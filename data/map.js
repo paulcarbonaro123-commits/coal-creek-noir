@@ -1,0 +1,271 @@
+// Coal Street Night Block. Units are meters: +x east, +z south, +y up.
+// This file is the single source of truth for both the visuals and the collision world.
+
+export const SURFACES = ['asphalt', 'dirt', 'fresh_snow', 'concrete', 'metal'];
+
+const CURB = 0.15;
+
+// ---------------------------------------------------------------- ground ----
+// Walkable patches. The back lot is split so the cellar stairwell is a real hole.
+export const HATCH = { x0: 3, x1: 5.2, z0: -23, z1: -20 };
+
+export const GROUND = [
+  { id: 'main_street', x0: -40, x1: 40, z0: -5, z1: 5, y: 0, surface: 'asphalt' },
+  { id: 'walk_north', x0: -40, x1: 40, z0: -8, z1: -5, y: CURB, surface: 'concrete' },
+  { id: 'walk_south_w', x0: -40, x1: 19.5, z0: 5, z1: 8, y: CURB, surface: 'concrete' },
+  { id: 'walk_south_e', x0: 27, x1: 40, z0: 5, z1: 8, y: CURB, surface: 'concrete' },
+  { id: 'side_road', x0: 19.5, x1: 27, z0: 5, z1: 36, y: 0, surface: 'dirt' },
+  { id: 'alley', x0: -5, x1: 0, z0: -20, z1: -8, y: 0, surface: 'asphalt' },
+  { id: 'lot_west', x0: -17, x1: HATCH.x0, z0: -34, z1: -20, y: 0, surface: 'dirt' },
+  { id: 'lot_mid', x0: HATCH.x0, x1: HATCH.x1, z0: -34, z1: HATCH.z0, y: 0, surface: 'dirt' },
+  { id: 'lot_east', x0: HATCH.x1, x1: 14, z0: -34, z1: -20, y: 0, surface: 'dirt' },
+  { id: 'cellar_floor', x0: 1, x1: 9, z0: -19.3, z1: -11, y: -3, surface: 'concrete' },
+];
+
+// Fresh snow lies on top of whatever is below it. Each entry is an irregular polygon.
+const SNOW_SEEDS = [
+  // north sidewalk
+  { x: -34, z: -7, rx: 5.5, rz: 1.5, on: 'walk_north' },
+  { x: -23.5, z: -7.2, rx: 3.4, rz: 1.2, on: 'walk_north' },
+  { x: -12, z: -6.9, rx: 5, rz: 1.5, on: 'walk_north' },
+  { x: 7, z: -7, rx: 6, rz: 1.5, on: 'walk_north' },
+  { x: 21, z: -6.8, rx: 5.5, rz: 1.6, on: 'walk_north' },
+  { x: 34, z: -7, rx: 5, rz: 1.4, on: 'walk_north' },
+  // south sidewalk (the liquor store salts its own front step)
+  { x: -33, z: 7, rx: 6, rz: 1.5, on: 'walk_south_w' },
+  { x: -18, z: 7.1, rx: 4.6, rz: 1.3, on: 'walk_south_w' },
+  { x: 11, z: 6.9, rx: 6.5, rz: 1.5, on: 'walk_south_w' },
+  { x: 34, z: 7, rx: 5.5, rz: 1.5, on: 'walk_south_e' },
+  // street shoulders
+  { x: -26, z: -4.4, rx: 7, rz: 1, on: 'main_street' },
+  { x: 14, z: -4.3, rx: 8, rz: 1.1, on: 'main_street' },
+  { x: -30, z: 4.4, rx: 8, rz: 0.9, on: 'main_street' },
+  { x: 33, z: 4.4, rx: 6, rz: 0.9, on: 'main_street' },
+  // alley
+  { x: -0.9, z: -10.2, rx: 1.3, rz: 1.9, on: 'alley' },
+  { x: -3.6, z: -17.4, rx: 1.6, rz: 2.3, on: 'alley' },
+  // back lot
+  { x: -9, z: -23, rx: 3.6, rz: 2.4, on: 'lot_west' },
+  { x: -1.4, z: -29, rx: 4, rz: 3.2, on: 'lot_west' },
+  { x: 10, z: -24, rx: 3.6, rz: 3.2, on: 'lot_east' },
+  { x: 9.5, z: -31, rx: 4, rz: 2.2, on: 'lot_east' },
+  // side road
+  { x: 20.8, z: 14, rx: 1.5, rz: 5, on: 'side_road' },
+  { x: 25.6, z: 24, rx: 1.7, rz: 6, on: 'side_road' },
+  { x: 23, z: 33.5, rx: 3.6, rz: 2, on: 'side_road' },
+];
+
+function snowPolygon(seed, index) {
+  const ground = GROUND.find((g) => g.id === seed.on);
+  const points = [];
+  const sides = 12;
+  for (let i = 0; i < sides; i++) {
+    const a = (i / sides) * Math.PI * 2;
+    const wobble = 0.78 + 0.22 * Math.sin(i * 2.7 + index * 1.9);
+    const x = seed.x + Math.cos(a) * seed.rx * wobble;
+    const z = seed.z + Math.sin(a) * seed.rz * wobble;
+    points.push([
+      Math.min(ground.x1, Math.max(ground.x0, x)),
+      Math.min(ground.z1, Math.max(ground.z0, z)),
+    ]);
+  }
+  return { id: `snow_${index}`, on: seed.on, y: ground.y, points, center: [seed.x, seed.z] };
+}
+
+export const SNOW = SNOW_SEEDS.map(snowPolygon);
+
+// -------------------------------------------------------------- buildings ----
+// `face` is the side that looks at the main street.
+export const BUILDINGS = [
+  { id: 'shoes', x0: -40, x1: -28, z0: -20, z1: -8, h: 7.5, face: 's', wall: 'brick_red', sign: ['HARLAN', 'SHOES'], signColor: 'cream', front: 'boarded' },
+  { id: 'hardware', x0: -28, x1: -17, z0: -20, z1: -8, h: 6.5, face: 's', wall: 'clapboard', sign: ['KESSLER', 'HARDWARE'], signColor: 'green', front: 'soaped' },
+  { id: 'majestic', x0: -17, x1: -5, z0: -20, z1: -8, h: 10, face: 's', wall: 'brick_dark', sign: ['MAJESTIC'], signColor: 'red', front: 'boarded', marquee: ['THANK YOU', 'GOODNIGHT'] },
+  { id: 'savings', x0: 0, x1: 14, z0: -20, z1: -8, h: 8.5, face: 's', wall: 'stucco', sign: ['VALLEY', 'SAVINGS'], signColor: 'blue', front: 'boarded' },
+  { id: 'fiveten', x0: 14, x1: 27, z0: -20, z1: -8, h: 6.5, face: 's', wall: 'brick_red', sign: ['MILLERS', '5 AND 10'], signColor: 'red', front: 'soaped' },
+  { id: 'bakery', x0: 27, x1: 40, z0: -20, z1: -8, h: 7.2, face: 's', wall: 'brick_dark', sign: ['COAL ST', 'BAKERY'], signColor: 'cream', front: 'boarded' },
+  { id: 'skate', x0: -40, x1: -26, z0: 8, z1: 20, h: 6.2, face: 'n', wall: 'brick_dark', sign: ['SKATELAND'], signColor: 'blue', front: 'boarded' },
+  { id: 'diner', x0: -26, x1: -12, z0: 8, z1: 20, h: 6.8, face: 'n', wall: 'stucco', sign: ['DOTTIES', 'DINER'], signColor: 'red', front: 'soaped' },
+  { id: 'liquor', x0: -12, x1: 2, z0: 8, z1: 20, h: 6, face: 'n', wall: 'brick_red', front: 'liquor' },
+  { id: 'drug', x0: 2, x1: 19.5, z0: 8, z1: 20, h: 7.8, face: 'n', wall: 'clapboard', sign: ['VALLEY', 'DRUG'], signColor: 'green', front: 'boarded' },
+  { id: 'union', x0: 27, x1: 40, z0: 8, z1: 20, h: 8.2, face: 'n', wall: 'brick_red', sign: ['UNION HALL', 'LOCAL 214'], signColor: 'cream', front: 'boarded' },
+];
+
+// ----------------------------------------------------------- prop anchors ----
+export const PROPS = {
+  barrel: { x: -4.0, y: 0, z: -10.4 },
+  dumpster: { x0: -2, x1: -0.1, z0: -15, z1: -12.4, h: 1.3 },
+  ladder: { x: -4.86, z: -13.55, y0: 0, y1: 4, half: 0.32 },
+  landing: { x0: -5, x1: -3.6, z0: -20, z1: -14, y: 4 },
+  catwalk: { x0: -9, x1: -3.6, z0: -21.4, z1: -20, y: 4 },
+  enclosure: { x0: -13, x1: -5, z0: -26, z1: -20, h: 2.4 },
+  breaker: { x: -11, y: 1.45, z: -20.16 },
+  hatch: HATCH,
+  salt: { x: -18.4, y: CURB, z: -7.55 },
+  trunk: { x: 2.0, y: -3, z: -12.6 },
+  cage: { x0: 6.4, x1: 9, z0: -13.6, z1: -11, gate0: 7.1, gate1: 8.2 },
+  evidence: { x: 8.1, y: -3, z: -11.7 },
+  cellarBulb: { x: 4.4, y: -0.75, z: -15.2 },
+  flood: { x: 1.4, y: 6.2, z: -20.3 },
+  liquorDoor: { x: -5, z: 7.94 },
+  locals: { x: -9.4, y: CURB, z: 6.7 },
+  payphone: { x: 4.2, y: CURB, z: 7.5 },
+  poster: { x: -13.2, y: 1.75, z: -7.88 },
+  truck: { x: 24.9, z: 26.5 },
+  tires: { x: 20.6, z: 31.2 },
+};
+
+export const STREETLIGHTS = [
+  { x: -31, z: -5.35, dir: 1 },
+  { x: -13.5, z: -5.35, dir: 1, flicker: true },
+  { x: 8.5, z: -5.35, dir: 1 },
+  { x: 31, z: -5.35, dir: 1 },
+  { x: -21, z: 5.35, dir: -1 },
+  { x: 18.6, z: 5.35, dir: -1 },
+];
+
+export const CARS = [
+  { x: 9, z: 3.8, len: 4.4, wid: 1.8, color: 0x3d4a57, axis: 'x' },
+  { x: -17, z: 3.8, len: 4.4, wid: 1.8, color: 0x5b3a33, axis: 'x' },
+  { x: 27, z: -3.7, len: 4.4, wid: 1.8, color: 0x4d4f45, axis: 'x', wreck: true },
+];
+
+// Hidden Mayor's Ledger Microcassettes.
+export const CASSETTES = [
+  { id: 'tape_landing', x: -8.4, y: 4.06, z: -20.3, label: 'LEDGER 3' },
+  { id: 'tape_dumpster', x: -0.55, y: 0.5, z: -12.9, label: 'LEDGER 7' },
+  { id: 'tape_sideroad', x: 20.6, y: 0.62, z: 31.2, label: 'LEDGER 11' },
+];
+export const CASSETTE_HUM_RADIUS = 5;
+
+export const PLAYER_START = { x: -26, y: 0, z: 1.5, yaw: -Math.PI / 2 };
+export const RESPAWN = { x: 6, y: 0, z: 0, yaw: Math.PI / 2 };
+
+// -------------------------------------------------------------- lookout ----
+// A small nav graph. `pause` is how long the lookout stands there on patrol.
+export const LOOKOUT = {
+  start: 'barrel',
+  nodes: {
+    barrel: { x: -3.0, z: -10.9, pause: 7, face: -Math.PI * 0.35 },
+    alley_mid: { x: -3.0, z: -14.5 },
+    alley_end: { x: -2.4, z: -19 },
+    lot: { x: -1.5, z: -24.5, pause: 3, face: Math.PI * 0.5 },
+    hatch: { x: 4.1, z: -24.6, pause: 4, face: 0 },
+    lot_east: { x: 10.5, z: -27, pause: 2.5, face: -Math.PI * 0.5 },
+    lot_west: { x: -3.2, z: -29.5 },
+  },
+  edges: [
+    ['barrel', 'alley_mid'], ['alley_mid', 'alley_end'], ['alley_end', 'lot'],
+    ['lot', 'hatch'], ['hatch', 'lot_east'], ['lot', 'lot_west'],
+  ],
+  patrol: ['barrel', 'alley_mid', 'alley_end', 'lot', 'hatch', 'lot_east', 'hatch', 'lot', 'alley_end', 'alley_mid'],
+  // The lookout is paid to mind the alley and the lot, not the street.
+  territory: { x0: -5, x1: 14, z0: -34, z1: -7.4 },
+};
+
+// ------------------------------------------------------------- colliders ----
+const colliders = [];
+/** opaque: blocks sight and muffles sound. */
+function solid(id, x0, y0, z0, x1, y1, z1, opts = {}) {
+  colliders.push({
+    id,
+    min: [Math.min(x0, x1), Math.min(y0, y1), Math.min(z0, z1)],
+    max: [Math.max(x0, x1), Math.max(y0, y1), Math.max(z0, z1)],
+    opaque: opts.opaque !== false,
+    surface: opts.surface || 'concrete',
+    kind: opts.kind || 'wall',
+  });
+}
+
+for (const b of BUILDINGS) solid(`bldg_${b.id}`, b.x0, 0, b.z0, b.x1, b.h, b.z1, { kind: 'building' });
+
+// Edges of the block: a bricked-up railroad underpass to the west, coal hoppers to the east.
+solid('end_west', -42, 0, -8, -40, 7, 8, { kind: 'underpass' });
+solid('end_east', 40, 0, -8, 43, 4.2, 8, { kind: 'hoppers', surface: 'metal' });
+
+// Side road: chain-link past the buildings, treeline at the end.
+solid('road_fence_w', 19.4, 0, 20, 19.5, 2.4, 36, { kind: 'chainlink', opaque: false, surface: 'metal' });
+solid('road_fence_e', 27, 0, 20, 27.1, 2.4, 36, { kind: 'chainlink', opaque: false, surface: 'metal' });
+solid('road_end', 19.4, 0, 36, 27.1, 2.4, 36.1, { kind: 'chainlink', opaque: false, surface: 'metal' });
+
+// Back lot.
+solid('lot_wall_n', -17.3, 0, -34.3, 14.3, 3.4, -34, { kind: 'lotwall' });
+solid('lot_wall_w', -17.3, 0, -34, -17, 3.4, -20, { kind: 'lotwall' });
+solid('lot_wall_e', 14, 0, -34, 14.3, 3.4, -20, { kind: 'lotwall' });
+
+// Breaker enclosure. Too tall to climb from outside; crates inside get you back out.
+const E = PROPS.enclosure;
+solid('encl_e', E.x1 - 0.05, 0, E.z0, E.x1 + 0.05, E.h, E.z1, { kind: 'chainlink', opaque: false, surface: 'metal' });
+solid('encl_n', E.x0, 0, E.z0 - 0.05, E.x1, E.h, E.z0 + 0.05, { kind: 'chainlink', opaque: false, surface: 'metal' });
+solid('encl_w', E.x0 - 0.05, 0, E.z0, E.x0 + 0.05, E.h, E.z1, { kind: 'chainlink', opaque: false, surface: 'metal' });
+solid('crate_low', -7.6, 0, -25.9, -6.5, 0.8, -24.8, { kind: 'crate' });
+solid('crate_high', -6.4, 0, -25.9, -5.2, 1.6, -24.7, { kind: 'crate' });
+
+// Alley.
+const D = PROPS.dumpster;
+solid('dumpster', D.x0, 0, D.z0, D.x1, D.h, D.z1, { kind: 'dumpster', surface: 'metal' });
+solid('barrel', -4.34, 0, -10.74, -3.66, 0.95, -10.06, { kind: 'barrel', surface: 'metal' });
+solid('pallets', -4.9, 0, -19.6, -3.8, 0.55, -18.4, { kind: 'crate' });
+
+// Fire escape.
+const L = PROPS.landing;
+const W = PROPS.catwalk;
+solid('landing', L.x0, L.y - 0.1, L.z0, L.x1, L.y, L.z1, { kind: 'grate', opaque: false, surface: 'metal' });
+solid('catwalk', W.x0, W.y - 0.1, W.z0, W.x1, W.y, W.z1, { kind: 'grate', opaque: false, surface: 'metal' });
+solid('rail_e', L.x1 - 0.05, L.y, W.z0, L.x1, L.y + 1, L.z1, { kind: 'rail', opaque: false, surface: 'metal' });
+solid('rail_n', W.x0, W.y, W.z0, W.x1, W.y + 1, W.z0 + 0.05, { kind: 'rail', opaque: false, surface: 'metal' });
+
+// Cellar shell. The bulkhead and cage gate are removed at runtime when opened.
+const H = HATCH;
+solid('bulkhead', H.x0 - 0.12, 0, H.z0 - 0.1, H.x1 + 0.12, 0.9, H.z1, { kind: 'bulkhead', surface: 'metal' });
+for (const [side, x] of [['w', H.x0 - 0.12], ['e', H.x1]]) solid(`hatch_cheek_${side}`, x, 0, -21.6, x + 0.12, 0.6, -20, { kind: 'cheek' });
+solid('stair_w', H.x0 - 0.3, -3.3, H.z0 - 0.3, H.x0, 0, -19.3, { kind: 'earth' });
+solid('stair_e', H.x1, -3.3, H.z0 - 0.3, H.x1 + 0.3, 0, -19.3, { kind: 'earth' });
+solid('stair_n', H.x0, -3.3, H.z0 - 0.3, H.x1, 0, H.z0, { kind: 'earth' });
+export const STAIRS = { count: 10, rise: 0.3, run: 0.4 };
+for (let i = 0; i < STAIRS.count; i++) {
+  const z = H.z0 + i * STAIRS.run;
+  solid(`stair_${i}`, H.x0, -3.3, z, H.x1, -STAIRS.rise * (i + 1), z + STAIRS.run, { kind: 'stair' });
+}
+solid('cellar_n1', 0.7, -3.3, -19.3, H.x0, 0, -19, { kind: 'cellarwall' });
+solid('cellar_n2', H.x1, -3.3, -19.3, 9.3, 0, -19, { kind: 'cellarwall' });
+solid('cellar_s', 0.7, -3.3, -11, 9.3, 0, -10.7, { kind: 'cellarwall' });
+solid('cellar_w', 0.7, -3.3, -19, 1, 0, -11, { kind: 'cellarwall' });
+solid('cellar_e', 9, -3.3, -19, 9.3, 0, -11, { kind: 'cellarwall' });
+solid('cellar_ceiling', 0.7, -0.3, -19.3, 9.3, -0.02, -10.7, { kind: 'cellarceiling' });
+solid('trunk', 1.2, -3, -13.2, 2.8, -2.35, -12.1, { kind: 'trunk' });
+solid('shelf', 5.4, -3, -18.95, 8.8, -1.1, -18.4, { kind: 'shelf' });
+
+const C = PROPS.cage;
+solid('cage_w', C.x0 - 0.04, -3, C.z0, C.x0 + 0.04, -0.3, C.z1, { kind: 'bars', opaque: false, surface: 'metal' });
+solid('cage_n1', C.x0, -3, C.z0 - 0.04, C.gate0, -0.3, C.z0 + 0.04, { kind: 'bars', opaque: false, surface: 'metal' });
+solid('cage_n2', C.gate1, -3, C.z0 - 0.04, C.x1, -0.3, C.z0 + 0.04, { kind: 'bars', opaque: false, surface: 'metal' });
+solid('cage_gate', C.gate0, -3, C.z0 - 0.04, C.gate1, -0.3, C.z0 + 0.04, { kind: 'gate', opaque: false, surface: 'metal' });
+
+// Street furniture.
+for (const [i, s] of STREETLIGHTS.entries()) {
+  solid(`pole_${i}`, s.x - 0.1, 0, s.z - 0.1, s.x + 0.1, 6, s.z + 0.1, { kind: 'pole', opaque: false, surface: 'metal' });
+}
+for (const [i, c] of CARS.entries()) {
+  solid(`car_${i}`, c.x - c.len / 2, 0, c.z - c.wid / 2, c.x + c.len / 2, 0.95, c.z + c.wid / 2, { kind: 'car', surface: 'metal' });
+}
+solid('utility_pole', -5.52, 0, -7.72, -5.28, 7.3, -7.48, { kind: 'utility', opaque: false });
+const T = PROPS.truck;
+solid('truck', T.x - 0.95, 0, T.z - 2.4, T.x + 0.95, 1.1, T.z + 2.4, { kind: 'truck', surface: 'metal' });
+const R = PROPS.tires;
+solid('tires', R.x - 0.4, 0, R.z - 0.4, R.x + 0.4, 0.5, R.z + 0.4, { kind: 'tires' });
+const P = PROPS.payphone;
+solid('payphone', P.x - 0.4, 0, P.z - 0.3, P.x + 0.4, 2.1, P.z + 0.42, { kind: 'payphone', surface: 'metal' });
+const N = PROPS.locals;
+solid('local_walt', N.x - 0.85, 0, N.z - 0.25, N.x - 0.35, 1.8, N.z + 0.25, { kind: 'npc', opaque: false });
+solid('local_denny', N.x + 0.35, 0, N.z - 0.25, N.x + 0.85, 1.8, N.z + 0.25, { kind: 'npc', opaque: false });
+
+export const COLLIDERS = colliders;
+
+// Overhead cable: from the pole feed, past the fire escape, down to the dead breaker box...
+export const CABLE_FEED = [
+  [-5.4, 7.2, -7.6], [-4.7, 6.3, -14.2], [-4.75, 5.9, -20.1], [-8.2, 5.2, -20.4], [-10.9, 4.4, -20.25], [-11, 1.9, -20.2],
+];
+// ...and from the box to the heat tape on the bulkhead.
+export const CABLE_LOAD = [
+  [-10.8, 1.9, -20.2], [-10.7, 3.4, -20.25], [-4.9, 3.5, -20.3], [0.2, 3.7, -20.25], [2.7, 3.2, -20.2], [2.8, 1.0, -20.4], [3.4, 0.62, -21.6],
+];

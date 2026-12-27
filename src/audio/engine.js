@@ -1,0 +1,183 @@
+// Web Audio, unlocked on the first click. Positional sources are THREE.PositionalAudio.
+import * as THREE from 'three';
+import { SAMPLE_RATE, FOOTSTEP_VARIANTS, MURMUR_VARIANTS, synthesize, soundNames, impulse, resample } from './synth.js';
+
+const OPEN_AIR_HZ = 18000;
+
+export class AudioEngine {
+  constructor(scene, camera, world) {
+    this.scene = scene;
+    this.camera = camera;
+    this.world = world;
+    this.ready = false;
+    this.buffers = new Map();
+    this.loops = [];
+    this.pendingLoops = [];
+    this.occlusionTimer = 0;
+    this.lastStep = -1;
+    this.ear = new THREE.Vector3();
+  }
+
+  /** Must be called from a user gesture. Safe to call again to resume. */
+  unlock() {
+    if (this.ready) {
+      this.ctx.resume();
+      return;
+    }
+    this.listener = new THREE.AudioListener();
+    this.ctx = this.listener.context;
+    this.ctx.resume();
+    this.camera.add(this.listener);
+    for (const name of soundNames()) this.buffers.set(name, this.#toBuffer(synthesize(name)));
+
+    this.reverb = this.ctx.createConvolver();
+    this.reverb.buffer = this.#toBuffer(resample(impulse(1.9), this.ctx.sampleRate), this.ctx.sampleRate);
+    this.reverbGain = this.ctx.createGain();
+    this.reverbGain.gain.value = 0.35;
+    this.reverb.connect(this.reverbGain).connect(this.listener.getInput());
+
+    this.ready = true;
+    this.wind = this.loop('wind_loop', 0.22);
+    for (const args of this.pendingLoops) this.#startLoop(...args);
+    this.pendingLoops.length = 0;
+  }
+
+  #toBuffer(samples, rate = SAMPLE_RATE) {
+    const buffer = this.ctx.createBuffer(1, samples.length, rate);
+    buffer.copyToChannel(samples, 0);
+    return buffer;
+  }
+
+  setPaused(paused) {
+    if (this.ready) paused ? this.ctx.suspend() : this.ctx.resume();
+  }
+
+  /** Non-positional loop. */
+  loop(name, volume) {
+    const a = new THREE.Audio(this.listener);
+    a.setBuffer(this.buffers.get(name)).setLoop(true).setVolume(volume);
+    a.play();
+    return a;
+  }
+
+  /** Howard's own sounds: hands, gun, boots. */
+  play(name, { volume = 0.6, rate = 1, reverb = 0 } = {}) {
+    if (!this.ready) return;
+    const src = this.ctx.createBufferSource();
+    src.buffer = this.buffers.get(name);
+    src.playbackRate.value = rate;
+    const gain = this.ctx.createGain();
+    gain.gain.value = volume;
+    src.connect(gain).connect(this.listener.getInput());
+    if (reverb > 0) {
+      const send = this.ctx.createGain();
+      send.gain.value = reverb;
+      gain.connect(send).connect(this.reverb);
+    }
+    src.start();
+  }
+
+  /** One-shot at a point in the world, dulled by any walls in the way. */
+  playAt(name, pos, { volume = 0.8, rate = 1, ref = 2, rolloff = 1.2, reverb = 0.25 } = {}) {
+    if (!this.ready) return;
+    const a = new THREE.PositionalAudio(this.listener);
+    a.setBuffer(this.buffers.get(name)).setRefDistance(ref).setRolloffFactor(rolloff);
+    const walls = this.#walls(pos);
+    a.setVolume(volume * 0.6 ** walls).setPlaybackRate(rate);
+    if (walls) a.setFilter(this.#lowpass(walls));
+    a.position.set(...pos);
+    this.scene.add(a);
+    a.updateMatrixWorld(true);
+    const send = this.ctx.createGain();
+    send.gain.value = reverb;
+    a.gain.connect(send).connect(this.reverb);
+    a.onEnded = () => {
+      a.isPlaying = false;
+      a.disconnect();
+      a.gain.disconnect();
+      this.scene.remove(a);
+    };
+    a.play();
+  }
+
+  /**
+   * Looping source fixed at a point. Returns a handle with setVolume/stop that works
+   * even before audio is unlocked.
+   */
+  loopAt(name, pos, opts = {}) {
+    const handle = {
+      volume: opts.volume ?? 0.8,
+      stopped: false,
+      audio: null,
+      setVolume(v) {
+        this.volume = v;
+        this.audio?.setVolume(v);
+      },
+      stop() {
+        this.stopped = true;
+        if (this.audio?.isPlaying) this.audio.stop();
+        this.audio?.removeFromParent();
+      },
+    };
+    if (this.ready) this.#startLoop(name, pos, opts, handle);
+    else this.pendingLoops.push([name, pos, opts, handle]);
+    return handle;
+  }
+
+  #startLoop(name, pos, { ref = 1.5, rolloff = 1.2, maxDistance = null, occlude = true }, handle) {
+    if (handle.stopped) return;
+    const a = new THREE.PositionalAudio(this.listener);
+    a.setBuffer(this.buffers.get(name)).setLoop(true).setRefDistance(ref).setRolloffFactor(rolloff);
+    // A max distance means a hard edge: silent beyond it, not merely quiet.
+    if (maxDistance) a.setDistanceModel('linear').setMaxDistance(maxDistance).setRolloffFactor(1);
+    a.setVolume(handle.volume);
+    const filter = this.#lowpass(0);
+    a.setFilter(filter);
+    a.position.set(...pos);
+    this.scene.add(a);
+    a.updateMatrixWorld(true);
+    a.play();
+    handle.audio = a;
+    if (occlude) this.loops.push({ handle, filter, pos });
+  }
+
+  #lowpass(walls) {
+    const f = this.ctx.createBiquadFilter();
+    f.type = 'lowpass';
+    f.frequency.value = OPEN_AIR_HZ / 6 ** Math.min(walls, 3);
+    return f;
+  }
+
+  #walls(pos) {
+    this.camera.getWorldPosition(this.ear);
+    return Math.min(3, this.world.occluders(this.ear.toArray(), pos).length);
+  }
+
+  footstep(surface, gait) {
+    let v = Math.floor(Math.random() * FOOTSTEP_VARIANTS);
+    if (v === this.lastStep) v = (v + 1) % FOOTSTEP_VARIANTS;
+    this.lastStep = v;
+    const volume = { crouch: 0.12, walk: 0.34, sprint: 0.52 }[gait];
+    this.play(`step_${surface}_${v}`, { volume, rate: 0.94 + Math.random() * 0.12, reverb: surface === 'metal' ? 0.3 : 0.08 });
+  }
+
+  /** One muffled syllable. `pitch` is in Hz. */
+  syllable(pos, pitch) {
+    const v = Math.floor(Math.random() * MURMUR_VARIANTS);
+    this.playAt(`murmur_${v}`, pos, { volume: 0.5, rate: (pitch / 110) * (0.92 + Math.random() * 0.2), ref: 2, rolloff: 1.6, reverb: 0.1 });
+  }
+
+  update(dt, { indoors = false } = {}) {
+    if (!this.ready) return;
+    this.occlusionTimer -= dt;
+    if (this.occlusionTimer > 0) return;
+    this.occlusionTimer = 0.2;
+    const now = this.ctx.currentTime;
+    this.wind.gain.gain.setTargetAtTime(indoors ? 0.05 : 0.22, now, 0.4);
+    this.reverbGain.gain.setTargetAtTime(indoors ? 0.7 : 0.35, now, 0.3);
+    for (const { handle, filter, pos } of this.loops) {
+      if (handle.stopped) continue;
+      filter.frequency.setTargetAtTime(OPEN_AIR_HZ / 5 ** this.#walls(pos), now, 0.12);
+    }
+  }
+}
