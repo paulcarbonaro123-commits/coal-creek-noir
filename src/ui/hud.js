@@ -6,10 +6,14 @@ export class Hud {
     this.el = {
       hud: $('hud'), crosshair: $('crosshair'), thought: $('thought'), speech: $('speech'), ammo: $('ammo'),
       compass: $('compass'), marker: $('marker'), points: $('points'), fade: $('fade'),
+      vignette: $('vignette'), hitmark: $('hitmark'), card: $('levelcard'),
     };
     this.thoughtTime = 0;
     this.speechTime = 0;
     this.ammoTime = 0;
+    this.cardTime = 0;
+    this.hitTime = 0;
+    this.pain = 0;
     this.compassOn = true;
     this.fadeTarget = 0;
     this.fadeLevel = 0;
@@ -46,6 +50,35 @@ export class Hud {
     this.el.speech.replaceChildren(who, text);
     this.el.speech.classList.add('on');
     this.speechTime = seconds;
+  }
+
+  /** Cut whoever is talking, Howard's own head included. */
+  hush() {
+    this.speechTime = 0;
+    this.thoughtTime = 0;
+    this.el.speech.classList.remove('on');
+    this.el.thought.classList.remove('on');
+  }
+
+  /** Level name over the first seconds of play. */
+  card(small, name, sub, seconds = 5) {
+    const [a, b, c] = this.el.card.children;
+    a.textContent = small;
+    b.textContent = name;
+    c.textContent = sub;
+    this.el.card.classList.add('on');
+    this.cardTime = seconds;
+  }
+
+  /** A tick on the crosshair when a round lands on somebody. */
+  hit(strong) {
+    this.el.hitmark.className = strong ? 'on strong' : 'on';
+    this.hitTime = strong ? 0.28 : 0.16;
+  }
+
+  /** Howard keeps no health bar. The edges of the world close in instead. 0..1. */
+  hurt(level) {
+    this.pain = level;
   }
 
   ammo(rounds, reserve) {
@@ -90,6 +123,12 @@ export class Hud {
     tick('thoughtTime', this.el.thought);
     tick('speechTime', this.el.speech);
     tick('ammoTime', this.el.ammo);
+    tick('cardTime', this.el.card);
+    if (this.hitTime > 0) {
+      this.hitTime -= dt;
+      if (this.hitTime <= 0) this.el.hitmark.className = '';
+    }
+    this.el.vignette.style.opacity = this.pain.toFixed(3);
     this.fadeLevel += Math.max(-dt * 1.8, Math.min(dt * 2.6, this.fadeTarget - this.fadeLevel));
     this.el.fade.style.opacity = this.fadeLevel.toFixed(3);
   }

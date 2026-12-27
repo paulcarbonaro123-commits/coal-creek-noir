@@ -1,7 +1,16 @@
 // Two locals outside the liquor store. The loop ends where it starts, forever.
-export const LOCALS = {
-  walt: { name: 'WALT', color: '#d9b36c', pitch: 96 },
-  denny: { name: 'DENNY', color: '#8fb4c9', pitch: 138 },
+// `gesture` is how each of them talks with their hands.
+export const VOICES = {
+  howard: { name: 'HOWARD', color: '#d8d2c2', pitch: 88, gesture: 'small' },
+  walt: { name: 'WALT', color: '#d9b36c', pitch: 96, gesture: 'point' },
+  denny: { name: 'DENNY', color: '#8fb4c9', pitch: 138, gesture: 'shrug' },
+  jess: { name: 'JESS', color: '#e0a08a', pitch: 178, gesture: 'small' },
+  earl: { name: 'EARL', color: '#c9b98c', pitch: 90, gesture: 'point' },
+  gus: { name: 'GUS', color: '#d98b7c', pitch: 122, gesture: 'shrug' },
+  miles: { name: 'MILES', color: '#e2b56a', pitch: 156, gesture: 'small' },
+  dale: { name: 'DALE', color: '#e0a552', pitch: 84, gesture: 'shrug' },
+  ronnie: { name: 'RONNIE', color: '#9fc0ae', pitch: 144, gesture: 'point' },
+  sal: { name: 'SAL', color: '#d0604c', pitch: 66, gesture: 'point' },
 };
 
 export const ARGUMENT = [
@@ -54,6 +63,15 @@ export const HOWARD = {
   breaker_done: "It's on. So is every light I didn't want.",
   dumpster_in: "Twenty-two years on the force.",
   dumpster_out: "I've had worse hotel rooms.",
+  trunk_after: "Heavier. Louder. Somewhere across this room there's a padlock that hasn't heard the news.",
+  locked_padlock_v2: "Hardened steel. So is the .357.",
+  tunnel_shut: "Steel door, warm draft. Coal went out this way once. I haven't finished in here.",
+  tunnel_file: "Deed says deliveries by the old coal tunnel. Air's moving behind the cage. Tunnels go somewhere.",
+  hurt: "That one had my name on it. It spelled it wrong.",
+  shot_down: "I come to in the slush with my collar in somebody's fist. Not dead. Just told.",
+  ammo: "Loose rounds. Somebody was expecting company.",
+  coffee: "Gas station coffee. Tastes like a second chance. A bad one.",
+  coffee_full: "I'm awake enough. That's the problem.",
   locked_padlock_v1: "Hardened steel. The .38 would just introduce itself.",
   padlock_ping_v1: "Scratched the paint. The lock seemed to enjoy it.",
   padlock_broken: "That's a different conversation.",
@@ -71,12 +89,231 @@ export const HOWARD = {
   caught: "He walks me back to the street. Says it's a cold night to be curious.",
   lookout_down: "He'll live. He'll also limp, and remember my face.",
   empty: "Click. The loneliest sound there is.",
+
+  // Level 2
+  depot_start: "The coal tunnel lets out behind a bus depot. Last bus left. Somebody forgot to tell the lights.",
+  gate_dead: "Magnetic gate. No hum, no give. Whoever runs this room took the lights with them.",
+  gate_shut: "It's awake now. It wants four numbers and I've got a badge.",
+  keypad_dead: "Four digits and no pulse.",
+  keypad_wrong: "It buzzed at me. I've been turned down nicer.",
+  keypad_open: "Click. The Mayor's office uses the same number for everything. Men like that always do.",
+  gate_release: "Opens from this side. They were never worried about people getting out.",
+  starter_dry: "Turns over. Coughs. Dies thirsty.",
+  valve_open: "Fuel's moving. I can smell a long night in it.",
+  valve_done: "Open is open.",
+  generator_on: "There's a heartbeat. Half the yard heard it too.",
+  generator_done: "It's running. Loudly.",
+  board_dead: "Departure board. Every few seconds it tries to remember something.",
+  board_lit: "Every line cancelled but one. A charter. No destination, just a number.",
+  cart: "Porter's cart. Weighs as much as a porter. The wheels still turn.",
+  transom_high: "Transom's hanging open, a good four feet over my best years.",
+  transom_through: "Dropped into baggage like I'd been checked.",
+  locker_lamp: "Forensic pocket lamp. City property. Novak signed for it in March.",
+  locker_empty: "Lost gloves. Nobody comes back for just one.",
+  bench_before: "Signal ballast, off a locomotive. Hot enough to weld a rosary. Nothing to feed it to.",
+  bench: "Signal ballast. Novak's lamp. This is how the kid lost his eyebrows.",
+  bench_done: "It's given all it had.",
+  lamp_after: "There's writing on these walls. It was there the whole time, minding its own business.",
+  manifest_hidden: "Crates. Dozens of them. One of these matters, and they'd all swear it isn't them.",
+  manifest: "Fleet manifest. Pickups at two, two-thirty, three-fifteen. One package. Two packages. They wrote packages.",
+  decoy: "Ribbon. Four hundred yards of it, for cutting.",
+  road_early: "Dirt road, fresh tire tracks. I'd like to know where it goes before I walk it.",
+  vending: "It has gum. It has had this gum since Reagan.",
+  bus_map: "Marrow Creek to Pittsburgh in four stops. Used to be you could leave.",
+  vans: "Transit Renewal. The engine's warm. The office closed at five.",
+  phone_dead: "Dead. They cut the line before they cut the buses.",
+
+  // Level 3
+  yard_start: "End of the road. That's where they put it, too.",
+  gate_yard: "Chain, three locks and a sign that says they're not responsible for anything. Honest sign.",
+  barn_doors: "Chained from the inside. Somebody in there doesn't want help.",
+  junction: "Every light on this side drinks from that one box.",
+  junction_out: "Dark comes down like a shutter. Somebody'll be along to swear at it.",
+  lift_low: "Junked sedan, parked right on top of the grease pit. Parked careful, for junk.",
+  lift_up: "Up she goes. First thing in this town to rise in two years.",
+  lift_done: "High enough.",
+  crawl: "Drainage run, pit to yard. I'm too old for this, and exactly thin enough.",
+  ladder_high: "Loft ladder. Counterweight's got it hauled up out of reach, and there's a padlock on the chain.",
+  ladder_down: "Subtle. They'll have heard that in Ohio.",
+  loft: "Smells like brake fluid and burnt sugar. Every car in here belonged to somebody who saw something.",
+  office_locked: "Sal's office. The door's locked and Sal's got the key.",
+  sal_down: "He sits down like a man who's been meaning to for years.",
+  office_open: "His keys. A rabbit's foot on the ring. Didn't work for the rabbit either.",
+  safe: "A charm bracelet. A skate, a horse, a letter M. Child's size.",
+  soda: "Exact change. Nobody here has ever had it.",
+  sign_impound: "Not responsible for anything. They should put that on City Hall.",
+  workbench: "Forty wrenches and a calendar that gave up in June.",
 };
 
-export const LOOKOUT_BARKS = {
-  suspicious: ["Hello?", "Somebody back there?", "Better be a raccoon."],
-  sight: ["Hey. Hey!", "You. Stop right there."],
-  lost: ["...Raccoon.", "Twelve bucks an hour for this."],
-  barrel: ["Man, it's cold.", "Mind the hatch, he says. It's a hatch."],
-  down: ["Ah! My leg! Who shoots a guy in the leg?"],
+export const BARKS = {
+  lookout: {
+    suspicious: ["Hello?", "Somebody back there?", "Better be a raccoon."],
+    sight: ["Hey. Hey!", "You. Stop right there."],
+    lost: ["...Raccoon.", "Twelve bucks an hour for this."],
+    warm: ["Man, it's cold.", "Mind the hatch, he says. It's a hatch."],
+    dark: ["Great. Now I'm blind and cold."],
+    hit: ["Ah!"],
+    down: ["Ah! My leg! Who shoots a guy in the leg?"],
+  },
+  transit: {
+    suspicious: ["You hear that?", "Depot's closed, pal.", "Generator's not supposed to do that."],
+    sight: ["There! By the light!", "He's got a coat! Get the coat!"],
+    lost: ["Gone. Or patient.", "I'm not chasing a coat all night."],
+    warm: ["Union would've had a heater out here.", "Last van's at three-fifteen. Then I'm done."],
+    dark: ["Who killed the lights?", "I can't see my own hands!"],
+    hit: ["I'm hit!", "He's shooting back!"],
+    down: ["Okay. Okay! I'm down. I'm staying down."],
+  },
+  yardguard: {
+    suspicious: ["That better be one of the catalytic guys.", "Somebody in the rows?"],
+    sight: ["Hey! Yard's closed!", "Got a live one!"],
+    lost: ["Rats. Big ones.", "Sal's gonna ask. I'm gonna say rats."],
+    warm: ["Box out by the road's been buzzing again.", "Four more hours."],
+    dark: ["There goes the box. Again.", "Who turned off the outside?"],
+    hit: ["Son of a...", "He got me in the coat!"],
+    down: ["I just drive the forklift!"],
+  },
+};
+
+export const BUS_ARGUMENT = [
+  { who: 'earl', text: "Eleven-forty's late." },
+  { who: 'gus', text: "Eleven-forty's not late. Eleven-forty's cancelled. Three months now." },
+  { who: 'earl', text: "Two years." },
+  { who: 'gus', text: "Three months. I was on it three months ago." },
+  { who: 'earl', text: "That was the nine-fifteen." },
+  { who: 'gus', text: "Nine-fifteen goes to Altoona. I went to Pittsburgh." },
+  { who: 'earl', text: "You got off in Altoona." },
+  { who: 'gus', text: "I got off where it stopped." },
+  { who: 'earl', text: "Then you've never been to Pittsburgh." },
+  { who: 'gus', text: "I've had it described to me." },
+  { who: 'earl', text: "Mayor cut the transit budget two years ago. I was at the meeting." },
+  { who: 'gus', text: "What'd they say at the meeting?" },
+  { who: 'earl', text: "Couldn't tell you. Bus didn't come. I missed it." },
+  { who: 'gus', text: "So you don't know it was two years." },
+  { who: 'earl', text: "I know how long I've been standing here." },
+  { who: 'gus', text: "Three months." },
+  { who: 'earl', text: "If it's been cancelled three months, what are you waiting for?" },
+  { who: 'gus', text: "I'm not waiting. I'm keeping you company." },
+  { who: 'earl', text: "I don't need company. I've got a bus coming." },
+  { who: 'gus', text: "Which one?" },
+];
+
+export const TOW_ARGUMENT = [
+  { who: 'ronnie', text: "They got truck six." },
+  { who: 'dale', text: "Got it how? It was in the impound." },
+  { who: 'ronnie', text: "Catalytic converter. Sawed clean off. Sounds like a lawnmower having a breakdown." },
+  { who: 'dale', text: "Meth heads stole a converter. Out of our own impound." },
+  { who: 'ronnie', text: "Off our own truck." },
+  { who: 'dale', text: "That's not stealing. That's shopping." },
+  { who: 'ronnie', text: "Same guy came in Tuesday to get his Buick back. Paid the whole three hundred. Cash." },
+  { who: 'dale', text: "Where's he get three hundred dollars?" },
+  { who: 'ronnie', text: "...Truck five." },
+  { who: 'dale', text: "So the Mayor bought a converter, we lost it, and then he paid us with it." },
+  { who: 'ronnie', text: "Technically it's a renewal program." },
+  { who: 'dale', text: "Put up a camera, I said." },
+  { who: 'ronnie', text: "We put up a camera." },
+  { who: 'dale', text: "And?" },
+  { who: 'ronnie', text: "They got the camera." },
+  { who: 'dale', text: "Sal says the next one he catches goes in the crusher." },
+  { who: 'ronnie', text: "Was he laughing when he said it?" },
+  { who: 'dale', text: "Sal doesn't laugh. He just gets quieter." },
+  { who: 'ronnie', text: "...Truck six was the one with the heater." },
+  { who: 'dale', text: "Don't tell me that." },
+];
+
+export const PLATFORM_GUNSHOT = [
+  { who: 'earl', text: "Backfire." },
+  { who: 'gus', text: "Bus?" },
+  { who: 'earl', text: "Gun." },
+  { who: 'gus', text: "Don't get my hopes up like that." },
+];
+export const TOW_GUNSHOT = [
+  { who: 'dale', text: "That's Sal's side of the fence." },
+  { who: 'ronnie', text: "I didn't hear anything. Did you hear anything?" },
+  { who: 'dale', text: "I heard my shift end." },
+];
+
+export const JESS_BRIEFING = [
+  { who: 'jess', text: "You look like you came out of a drain, Roarke." },
+  { who: 'howard', text: "Coal tunnel. It's a nicer class of drain." },
+  { who: 'jess', text: "Those vans. Transit Renewal. City says they've never left the garage. My bookie says they're out every night at two." },
+  { who: 'howard', text: "Your bookie's up at two?" },
+  { who: 'jess', text: "My bookie's up when I'm down. Late pickups. No tickets, no names. Somebody gets on, nobody gets off." },
+  { who: 'howard', text: "Who writes the runs?" },
+  { who: 'jess', text: "Dispatcher. Locked himself a room in there with a magnet on the door, then went home sick a week ago. Nobody's sick a week." },
+  { who: 'howard', text: "What's the paper in your hand?" },
+  { who: 'jess', text: "Five-leg parlay. Four and three-quarters of it is a new car. I lost by half a point, Howard. Half. There is no such thing as half a point." },
+  { who: 'howard', text: "There is on that paper." },
+  { who: 'jess', text: "I'll watch the street. They've got three men in there with flashlights and one brain. Don't let them share it." },
+];
+export const JESS_ASIDES = [
+  "Half a point. A man could sneeze half a point.",
+  "Power's dead in there except the board on the platform. That thing's been twitching all night.",
+  "If you hear me lean on the horn, somebody's coming. If you hear me lean on it twice, I've fallen asleep.",
+  "The kicker's name is Dwayne. I want you to remember that name, in case I'm ever a suspect.",
+  "Watch the yard behind the tracks. There's an old generator back there. It's louder than my mother.",
+];
+
+export const MILES_BRIEFING = [
+  { who: 'miles', text: "Detective? Oh, thank God. I've been saying 'who goes there' to a bicycle." },
+  { who: 'howard', text: "How'd you get in there, Novak?" },
+  { who: 'miles', text: "There's a gap. I'm narrow. I don't think I can do it backwards." },
+  { who: 'howard', text: "What have you got?" },
+  { who: 'miles', text: "Deeds. Lackawan Holdings owns this yard. Lackawan's owned by a company that's owned by a mailbox. The mailbox belongs to three of the Mayor's campaign donors." },
+  { who: 'howard', text: "Say it plain." },
+  { who: 'miles', text: "They crush the cars here. The ones from the case files. Every witness who took a bus instead of driving home, sir. Their cars came here first." },
+  { who: 'howard', text: "Who runs the crusher?" },
+  { who: 'miles', text: "Salvatore Vance. He was vice, twenty years. He has a commendation. The Mayor pinned it on." },
+  { who: 'howard', text: "Stay put. Stay low. If it gets loud, you were never here." },
+  { who: 'miles', text: "I'd love that. Um. The man in the garage hates that junction box by the road. He goes out and kicks it." },
+];
+export const MILES_ASIDES = [
+  "I alphabetized the deeds. It helps with the shaking.",
+  "Is that the new ballast in my lamp? Sir, that's... please don't look into it.",
+  "The barn's chained from inside. I saw them haul the side ladder up, too.",
+  "I'm fine. I'm very fine. How are you?",
+];
+
+export const SAL_CUTSCENE = [
+  { who: 'sal', text: "Howard Roarke. They told me it was raccoons." },
+  { who: 'howard', text: "Evening, Sal. Heard you retired." },
+  { who: 'sal', text: "Took a position. Dental. You know what they give you after twenty years in vice? A plaque and a knee." },
+  { who: 'howard', text: "Whose cars are these?" },
+  { who: 'sal', text: "Nobody's. That's the service." },
+  { who: 'howard', text: "There were girls on that bus, Sal. You've got a daughter." },
+  { who: 'sal', text: "So do you. New Jersey, right? Go home, Howard. Call her. Last time I say it nice." },
+  { who: 'howard', text: "It's past her bedtime." },
+];
+
+export const SAL_BARKS = {
+  aim: ["Hold still, Howard.", "Both barrels, old friend.", "Say goodnight."],
+  reload: ["Gimme a second here...", "Two more coming."],
+  flank: ["I know every inch of this barn.", "You always did guard your left.", "I can hear your knees, Howard."],
+  loft: ["Let's get some air."],
+  blind: ["My eyes! You son of a...", "Where are you? WHERE ARE YOU?", "What the hell is that thing?"],
+  hit: ["That's a good coat!", "Twenty years, nobody got me!", "Still got the shakes, huh?"],
+  relight: ["Lights are coming back, Howard."],
+  down: ["Okay... okay. That's my good knee."],
+};
+
+export const COLLECTOR_LETTER = [
+  'Detective,',
+  'You keep looking for a madman. I keep books.',
+  'Seven came in on the 4417. Six went out by the valley line.',
+  'One would not stop talking, so I am told she was set aside.',
+  'The Mayor smiles. The donors sign. I only write down what they owe.',
+  'Hello from the ledger. Hello from the cracks in Coal Street.',
+  '\u2014 THE COLLECTOR',
+];
+
+export const CHAPTER_END = {
+  monologue: [
+    "The bracelet weighs nothing. A skate, a horse, a letter M. Somebody picked those out one at a time.",
+    "The letter wants me to see a lunatic. But lunatics don't keep receipts.",
+    "One of them wouldn't stop talking. Set aside, it says. Not gone. Set aside.",
+    "Two in the morning. In New Jersey a kid is asleep with a night-light she says she's too old for.",
+    "I owe her a phone call. I'd like to have something to say.",
+  ],
+  heading: 'End of Chapter 1',
+  next: 'Chapter 2: Bad Odds & Burn Barrels Ready Next',
 };

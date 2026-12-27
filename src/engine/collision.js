@@ -32,7 +32,8 @@ export function rayBox(o, d, min, max) {
 
 export class CollisionWorld {
   constructor(colliders, ground, snow) {
-    this.colliders = colliders;
+    // Props that move get their own copy, so reloading a level starts them where they belong.
+    this.colliders = colliders.map((c) => (c.dynamic ? { ...c, min: [...c.min], max: [...c.max] } : c));
     this.ground = ground;
     this.snow = snow;
     this.disabled = new Set();
@@ -41,6 +42,28 @@ export class CollisionWorld {
   setEnabled(id, enabled) {
     if (enabled) this.disabled.delete(id);
     else this.disabled.add(id);
+  }
+
+  get(id) {
+    return this.colliders.find((c) => c.id === id);
+  }
+
+  /** Slide a dynamic collider. Returns false, and leaves it alone, if something is in the way. */
+  shift(id, dx, dz) {
+    const m = this.get(id);
+    const x0 = m.min[0] + dx;
+    const x1 = m.max[0] + dx;
+    const z0 = m.min[2] + dz;
+    const z1 = m.max[2] + dz;
+    for (const c of this.active()) {
+      if (c === m || c.max[1] <= m.min[1] + 0.05 || c.min[1] >= m.max[1]) continue;
+      if (x1 > c.min[0] && x0 < c.max[0] && z1 > c.min[2] && z0 < c.max[2]) return false;
+    }
+    m.min[0] = x0;
+    m.max[0] = x1;
+    m.min[2] = z0;
+    m.max[2] = z1;
+    return true;
   }
 
   *active() {
@@ -101,13 +124,19 @@ export class CollisionWorld {
     const steps = Math.max(1, Math.ceil(Math.hypot(dx, dz) / 0.08));
     let hitX = false;
     let hitZ = false;
+    let touched = null;
+    const free = (x, z) => {
+      const c = this.blocked(x, pos.y, z, radius, height, step);
+      if (c) touched = c;
+      return !c;
+    };
     for (let i = 0; i < steps; i++) {
-      if (!this.blocked(pos.x + dx / steps, pos.y, pos.z, radius, height, step)) pos.x += dx / steps;
+      if (free(pos.x + dx / steps, pos.z)) pos.x += dx / steps;
       else hitX = true;
-      if (!this.blocked(pos.x, pos.y, pos.z + dz / steps, radius, height, step)) pos.z += dz / steps;
+      if (free(pos.x, pos.z + dz / steps)) pos.z += dz / steps;
       else hitZ = true;
     }
-    return { hitX, hitZ };
+    return { hitX, hitZ, touched };
   }
 
   /** Nearest hit along a unit ray: { distance, collider } or null. */

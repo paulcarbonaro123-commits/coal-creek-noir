@@ -1,4 +1,4 @@
-// What the lookout can see, and how the lookout finds the way around. Pure.
+// What a guard can see, and how a guard finds the way around. Pure.
 
 export const VISION = {
   range: 15,
@@ -8,14 +8,14 @@ export const VISION = {
 };
 
 /** Visibility 0..1 of the player's own body: stance, light and cover. */
-export function playerVisibility({ crouched, light, inDumpster }) {
-  if (inDumpster && crouched) return 0;
+export function playerVisibility({ crouched, light, hiding = false }) {
+  if (hiding && crouched) return 0;
   const lit = 0.45 + 0.55 * Math.min(1, Math.max(0, light));
   return lit * (crouched ? VISION.crouchFactor : 1);
 }
 
 /**
- * Rate (per second) at which the lookout becomes certain. 0 means unseen.
+ * Rate (per second) at which a guard becomes certain. 0 means unseen.
  * `facing` is a yaw where 0 looks toward +z.
  */
 export function sightRate({ from, facing, to, visibility, clear }) {

@@ -1,8 +1,8 @@
-// The revolver: low-poly model shared by the viewmodel and the evolution cutscene, plus the
+// The revolver: model shared by the viewmodel and the evolution cutscene, plus the
 // first-person view with sway, recoil and reload.
 import * as THREE from 'three';
 import { REVOLVER, RESERVE_ROUNDS } from '../../data/weapons.js';
-import { material, texture } from '../engine/textures.js';
+import { glowMaterial, material, plain } from '../engine/textures.js';
 import { boxGeometry } from '../world/geometry.js';
 
 /** Muzzle points down -z. Roughly life-size, in meters. */
@@ -10,7 +10,6 @@ export function buildRevolver() {
   const root = new THREE.Group();
   const steel = material('gunmetal');
   const wood = material('walnut');
-  const flat = (color) => new THREE.MeshLambertMaterial({ color, flatShading: true });
   const box = (parent, mat, [w, h, d], [x, y, z], rx = 0) => {
     const m = new THREE.Mesh(boxGeometry(w, h, d, { scale: 0.12 }), mat);
     m.position.set(x, y, z);
@@ -19,7 +18,7 @@ export function buildRevolver() {
     return m;
   };
   const tube = (parent, mat, r0, r1, len, sides, [x, y, z]) => {
-    const g = new THREE.CylinderGeometry(r0, r1, len, sides);
+    const g = new THREE.CylinderGeometry(r0, r1, len, Math.max(18, sides * 3));
     g.rotateX(-Math.PI / 2);
     const m = new THREE.Mesh(g, mat);
     m.position.set(x, y, z);
@@ -44,8 +43,14 @@ export function buildRevolver() {
   crane.position.set(-0.012, -0.02, -0.016);
   const cylinder = new THREE.Group();
   cylinder.position.set(0.012, 0.025, 0);
-  tube(cylinder, steel, 0.027, 0.027, 0.054, 6, [0, 0, 0]);
-  const brass = flat(0xb08a3a);
+  tube(cylinder, steel, 0.0262, 0.0262, 0.054, 8, [0, 0, 0]);
+  tube(cylinder, steel, 0.0272, 0.0262, 0.008, 8, [0, 0, 0.022]);
+  const flute = plain(0x0c0d10, { roughness: 0.5 });
+  for (let i = 0; i < 6; i++) {
+    const a = ((i + 0.5) / 6) * Math.PI * 2;
+    tube(cylinder, flute, 0.0052, 0.0052, 0.034, 4, [Math.cos(a) * 0.0242, Math.sin(a) * 0.0242, -0.012]);
+  }
+  const brass = plain(0xb08a3a, { metalness: 0.7, roughness: 0.3 });
   const cartridges = [];
   for (let i = 0; i < 6; i++) {
     const a = (i / 6) * Math.PI * 2;
@@ -69,12 +74,12 @@ export function buildRevolver() {
   const barrelV2 = new THREE.Group();
   tube(barrelV2, steel, 0.0165, 0.0175, 0.175, 8, [0, 0.02, -0.158]);
   box(barrelV2, steel, [0.017, 0.02, 0.168], [0, -0.004, -0.154]);
-  tube(barrelV2, flat(0x08080a), 0.0085, 0.0085, 0.004, 8, [0, 0.02, -0.247]);
+  tube(barrelV2, plain(0x08080a), 0.0085, 0.0085, 0.004, 8, [0, 0.02, -0.247]);
   root.add(barrelV2);
   const sightV2 = new THREE.Group();
   box(sightV2, steel, [0.011, 0.006, 0.172], [0, 0.048, -0.156]);
   for (let i = 0; i < 5; i++) box(sightV2, steel, [0.009, 0.012, 0.014], [0, 0.041, -0.086 - i * 0.036]);
-  box(sightV2, flat(0xe0662a), [0.006, 0.014, 0.018], [0, 0.057, -0.232]);
+  box(sightV2, plain(0xe0662a, { emissive: 0xe0662a, emissiveIntensity: 0.35 }), [0.006, 0.014, 0.018], [0, 0.057, -0.232]);
   box(sightV2, steel, [0.022, 0.011, 0.008], [0, 0.05, 0.018]);
   root.add(sightV2);
   const gripV2 = new THREE.Group();
@@ -98,6 +103,15 @@ export function setRevolverVersion(model, version) {
   model.gripV2.visible = v2;
 }
 
+/** How the evolution cutscene takes V1 apart and puts V2 together. */
+export function revolverStages(m) {
+  return {
+    root: m.root, offset: [0, 0.02, 0.05], zoom: 1, spinner: m.cylinder,
+    out: [[m.barrelV1, 'barrel', [0, 0, -0.35]], [m.gripV1, 'grip', [0, -0.35, 0]]],
+    in: [[m.barrelV2, 'barrel', [0, 0, -0.7]], [m.sightV2, 'sight', [0, 0.5, 0]], [m.gripV2, 'grip', [0, -0.5, 0.2]]],
+  };
+}
+
 const RELOAD_STEPS = [
   [0, 'cylinder_open'], [0.18, 'shell_drop'], [0.4, 'round_in'], [0.5, 'round_in'], [0.6, 'round_in'], [0.7, 'round_in'], [0.88, 'cylinder_close'],
 ];
@@ -117,6 +131,8 @@ export class Revolver {
     this.flash = 0;
     this.spin = 0;
     this.sway = { x: 0, y: 0 };
+    this.bob = { x: 0, y: 0 };
+    this.time = 0;
 
     this.scene = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(50, 1, 0.01, 5);
@@ -132,28 +148,31 @@ export class Revolver {
     this.#buildArm();
 
     this.muzzle = new THREE.Mesh(
-      new THREE.PlaneGeometry(0.16, 0.16),
-      new THREE.MeshBasicMaterial({ map: texture('blob'), color: 0xffb040, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }),
+      new THREE.PlaneGeometry(0.2, 0.2),
+      glowMaterial(0xffb868, 1, 'spark'),
     );
     this.muzzle.visible = false;
     this.hand.add(this.muzzle);
   }
 
   #buildArm() {
-    const skin = new THREE.MeshLambertMaterial({ color: 0xb98a6c, flatShading: true });
-    const sleeve = material('coat', { color: 0x8a7656 });
-    const add = (mat, size, pos, rot = [0, 0, 0]) => {
-      const m = new THREE.Mesh(boxGeometry(...size, { scale: 0.3 }), mat);
+    const glove = material('leather', { color: 0x8a6248 }); // December, and no trigger-finger prints
+    const sleeve = material('cloth', { color: 0x6d5d42 });
+    const put = (geometry, mat, pos, rot = [0, 0, 0], scale = [1, 1, 1]) => {
+      const m = new THREE.Mesh(geometry, mat);
       m.position.set(...pos);
       m.rotation.set(...rot);
+      m.scale.set(...scale);
       this.hand.add(m);
     };
-    add(skin, [0.05, 0.06, 0.05], [0.006, -0.066, 0.086], [-0.38, 0, 0]);
-    for (let i = 0; i < 3; i++) add(skin, [0.052, 0.018, 0.03], [-0.002, -0.052 - i * 0.02, 0.036 + i * 0.008], [0.3, 0, 0]);
-    add(skin, [0.016, 0.018, 0.05], [0.02, -0.036, 0.0]);
-    add(skin, [0.018, 0.02, 0.055], [-0.024, -0.024, 0.05], [0.2, 0.2, 0]);
-    add(sleeve, [0.1, 0.1, 0.3], [0.02, -0.12, 0.26], [0.32, 0.06, 0]);
-    add(sleeve, [0.115, 0.115, 0.05], [0.014, -0.082, 0.14], [0.32, 0.06, 0]);
+    const finger = (len, pos, rot) => put(new THREE.CapsuleGeometry(0.0088, len, 4, 10), glove, pos, rot);
+    // Back of the hand, three fingers round the grip, one along the guard, thumb over the top.
+    put(new THREE.SphereGeometry(0.036, 18, 14), glove, [0.006, -0.062, 0.082], [-0.38, 0, 0], [0.78, 1.15, 0.92]);
+    for (let i = 0; i < 3; i++) finger(0.034, [-0.004, -0.05 - i * 0.0195, 0.035 + i * 0.0075], [0.2, 0.1, Math.PI / 2 - 0.12]);
+    finger(0.036, [0.019, -0.034, 0.004], [Math.PI / 2 - 0.1, 0, 0.12]);
+    finger(0.034, [-0.02, -0.022, 0.05], [Math.PI / 2 - 0.25, 0, -0.2]);
+    put(new THREE.CylinderGeometry(0.044, 0.056, 0.32, 18), sleeve, [0.024, -0.145, 0.27], [1.1, 0, 0.08]);
+    put(new THREE.CylinderGeometry(0.05, 0.047, 0.04, 18), sleeve, [0.012, -0.092, 0.142], [1.1, 0, 0.08]);
   }
 
   get spec() {
@@ -233,10 +252,13 @@ export class Revolver {
     this.sway.y = ease(this.sway.y, Math.max(-0.03, Math.min(0.03, input.dy * 0.0011)), 10);
     const stride = player.bob * Math.PI * 2;
     const move = Math.min(1, player.speed / 4) * (player.grounded ? 1 : 0.2);
-    const breathe = Math.sin(performance.now() / 900) * 0.0022;
+    this.time += dt;
+    const breathe = Math.sin(this.time * 1.1) * 0.0022;
+    this.bob.x = Math.cos(stride) * 0.009 * move;
+    this.bob.y = Math.abs(Math.sin(stride)) * 0.009 * move;
     this.hand.position.set(
-      0.135 - this.sway.x + Math.cos(stride) * 0.009 * move - tilt * 0.04,
-      -0.118 + this.sway.y - Math.abs(Math.sin(stride)) * 0.009 * move + breathe - this.lowered * 0.26 + this.recoil * 0.03 + tilt * 0.02,
+      0.135 - this.sway.x + this.bob.x - tilt * 0.04,
+      -0.118 + this.sway.y - this.bob.y + breathe - this.lowered * 0.26 + this.recoil * 0.03 + tilt * 0.02,
       -0.46 + this.recoil * 0.12,
     );
     this.hand.rotation.set(this.recoil * 0.55 - this.lowered * 0.7 + tilt * 0.45, 0.1 - this.sway.x * 1.6, tilt * 0.35 - this.sway.x);
@@ -253,8 +275,8 @@ export class Revolver {
     this.key.intensity = light.warm + (this.flash > 0 ? 6 : 0);
   }
 
+  /** Draws both hands. */
   render(renderer, aspect) {
-    if (!this.hand.visible) return;
     if (this.camera.aspect !== aspect) {
       this.camera.aspect = aspect;
       this.camera.updateProjectionMatrix();

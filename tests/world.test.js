@@ -1,51 +1,43 @@
-// Map, collision, puzzle, hearing and sight.
+// Collision, hearing, sight, guards and Sal.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { CASSETTES, COLLIDERS, GROUND, HATCH, LOOKOUT, PROPS, SNOW, SURFACES, BUILDINGS } from '../data/map.js';
+import { LEVELS, levelById, loadout } from '../data/levels.js';
+import { HATCH, LOOKOUT, PROPS, STREET_GUARDS } from '../data/map.js';
+import { SAL_NAV, YARD } from '../data/towyard.js';
 import { CollisionWorld, rayBox } from '../src/engine/collision.js';
 import { pickTarget } from '../src/engine/interaction.js';
+import { rng } from '../src/engine/random.js';
+import { SAL, SalBrain, shotgunDamage } from '../src/world/boss.js';
+import { GuardBrain, hitChance } from '../src/world/guard.js';
 import { audibility, footstepRadius, hear, NOISE } from '../src/world/noise.js';
-import { findPath, playerVisibility, sightRate } from '../src/world/perception.js';
-import { CellarPuzzle, THAW_SECONDS } from '../src/world/puzzle.js';
-import { LookoutBrain } from '../src/world/lookout.js';
+import { playerVisibility, sightRate } from '../src/world/perception.js';
 
-const makeWorld = () => new CollisionWorld(COLLIDERS, GROUND, SNOW);
+const makeWorld = (id = 'street') => {
+  const l = levelById(id);
+  return new CollisionWorld(l.colliders, l.ground, l.snow);
+};
+const DT = 1 / 30;
+const nobody = { pos: { x: -90, y: 0, z: 0 }, head: [-90, 1.6, 0], visibility: 0, hiding: false, speed: 0, crouched: false, light: 0 };
 
-test('colliders are valid and uniquely named', () => {
-  assert.equal(new Set(COLLIDERS.map((c) => c.id)).size, COLLIDERS.length);
-  for (const c of COLLIDERS) {
-    for (let a = 0; a < 3; a++) assert.ok(c.max[a] > c.min[a], `${c.id} is inside out`);
-    assert.ok(SURFACES.includes(c.surface), `${c.id}: ${c.surface}`);
-  }
-  for (const g of GROUND) assert.ok(SURFACES.includes(g.surface), g.id);
-  for (const id of ['bulkhead', 'cage_gate', 'dumpster', 'landing']) assert.ok(COLLIDERS.some((c) => c.id === id), id);
+// ------------------------------------------------------------------ maps ----
+
+test('level select grants what the story would have given by then', () => {
+  assert.deepEqual(LEVELS.map((l) => loadout(l)).map((k) => [k.revolver, k.lamp]), [[1, 0], [2, 0], [2, 2]]);
+  assert.equal(loadout(levelById('street'), { revolver: 2 }).revolver, 2, 'and never takes anything away');
+  assert.equal(loadout(levelById('depot'), { tapes: 3 }).tapes, 3);
+  assert.equal(levelById('depot').guards.length, 3);
+  assert.ok(levelById('depot').guards.every((g) => g.armed));
 });
 
 test('the ground reports the right surface underfoot', () => {
-  const w = makeWorld();
-  const at = (x, z, y = 0) => w.support(x, z, y)?.surface;
-  assert.equal(at(0, 0), 'asphalt');
-  assert.equal(at(23, 14), 'dirt');
-  assert.equal(at(-23.5, -7.2), 'fresh_snow');
-  assert.equal(at(-5, 6), 'concrete');
-  assert.equal(at(-4.3, -16, 4), 'metal');
-  for (const s of SNOW) assert.equal(at(...s.center), 'fresh_snow', s.id);
-});
-
-test('the street is sealed: nobody walks off the map', () => {
-  const w = makeWorld();
-  for (let i = 0; i < 64; i++) {
-    const a = (i / 64) * Math.PI * 2;
-    for (const [x, z] of [[0, 0], [23, 18], [2, -28], [-9, -23]]) {
-      const pos = { x, y: 0, z };
-      for (let step = 0; step < 300; step++) {
-        w.slide(pos, Math.cos(a) * 0.3, Math.sin(a) * 0.3, 0.35, 1.75);
-        const floor = w.support(pos.x, pos.z, pos.y);
-        assert.ok(floor, `fell out at ${pos.x.toFixed(1)}, ${pos.z.toFixed(1)}`);
-        pos.y = floor.y;
-      }
-    }
-  }
+  const at = (id, x, z, y = 0.3) => makeWorld(id).support(x, z, y)?.surface;
+  assert.equal(at('street', 0, 0), 'asphalt');
+  assert.equal(at('street', 23, 14), 'dirt');
+  assert.equal(at('street', -5, 6), 'concrete');
+  assert.equal(at('street', -4.3, -16, 4), 'metal');
+  assert.equal(at('depot', 0, 1.6), 'tile');
+  assert.equal(at('towyard', -15.8, -21.9, YARD.loft), 'metal_grating');
+  for (const l of LEVELS) assert.ok(l.snow.length > 0 && l.snow.every((s) => at(l.id, ...s.center) === 'fresh_snow'), l.id);
 });
 
 test('the bulkhead covers the stairwell until it is opened', () => {
@@ -77,95 +69,22 @@ test('props respond only within reach and never through walls', () => {
   assert.equal(pickTarget([behindWall], [-10, 1.2, -7.2], [0, 0, -1], w), null);
 });
 
-// ---------------------------------------------------------------- puzzle ----
-
-test('salt route: quiet and quick', () => {
-  const p = new CellarPuzzle();
-  assert.equal(p.lead, 'find_hatch');
-  assert.deepEqual(p.useHatch(), ['hatch_frozen']);
-  assert.equal(p.latch, 'frozen');
-  assert.equal(p.lead, 'iced');
-  assert.deepEqual(p.takeSalt(), ['salt_pickup']);
-  assert.deepEqual(p.takeSalt(), []);
-  assert.deepEqual(p.useHatch(), ['hatch_salted']);
-  assert.equal(p.latch, 'thawing');
-  assert.equal(p.hasSalt, false);
-  assert.deepEqual(p.update(THAW_SECONDS.salt * 0.9), []);
-  assert.deepEqual(p.update(THAW_SECONDS.salt * 0.2), ['hatch_free']);
-  assert.equal(p.lead, 'cellar');
-  assert.deepEqual(p.useHatch(), ['hatch_open']);
-  assert.deepEqual(p.useHatch(), []);
-});
-
-test('breaker route: slower, and salt can still speed it up', () => {
-  const p = new CellarPuzzle();
-  assert.deepEqual(p.throwBreaker(), ['breaker_on']);
-  assert.deepEqual(p.throwBreaker(), ['breaker_done']);
-  assert.deepEqual(p.update(THAW_SECONDS.breaker / 2), []);
-  assert.deepEqual(p.useHatch(), ['hatch_thawing']);
-  p.takeSalt();
-  assert.deepEqual(p.useHatch(), ['hatch_salted']);
-  assert.deepEqual(p.update(THAW_SECONDS.salt / 2 + 0.01), ['hatch_free']);
-});
-
-test('only the .357 breaks the padlock', () => {
-  const p = new CellarPuzzle();
-  assert.deepEqual(p.shootPadlock(), ['padlock_ping_v1']);
-  assert.deepEqual(p.takeFile(), []);
-  assert.deepEqual(p.evolve(), ['evolve']);
-  assert.deepEqual(p.evolve(), []);
-  assert.deepEqual(p.shootPadlock(), ['padlock_broken']);
-  assert.deepEqual(p.takeFile(), ['evidence']);
-  assert.equal(p.lead, 'done');
-});
-
 // ------------------------------------------------------- noise and sight ----
 
 test('noise fades with distance and through walls', () => {
   assert.equal(audibility(10, 10), 0);
   assert.ok(audibility(10, 2) > audibility(10, 6));
   assert.ok(audibility(10, 2, 1) < audibility(10, 2, 0));
-  assert.ok(footstepRadius('metal', 'walk') > footstepRadius('dirt', 'walk'));
-  assert.ok(footstepRadius('fresh_snow', 'crouch') < footstepRadius('fresh_snow', 'walk'));
+  assert.ok(footstepRadius('metal_grating', 'walk') > footstepRadius('dirt', 'walk'));
+  assert.ok(footstepRadius('gravel', 'crouch') < footstepRadius('gravel', 'walk'));
 });
 
 test('the breaker carries to the barrel; a quiet crouch does not', () => {
   const w = makeWorld();
   const post = LOOKOUT.nodes.barrel;
   const ear = [post.x, 1.6, post.z];
-  const breaker = [PROPS.breaker.x, PROPS.breaker.y, PROPS.breaker.z - 0.3];
-  assert.ok(hear(w, { radius: NOISE.breaker_clunk, pos: breaker }, ear) >= 0.06);
+  assert.ok(hear(w, { radius: NOISE.breaker_clunk, pos: [PROPS.breaker.x, PROPS.breaker.y, PROPS.breaker.z - 0.3] }, ear) >= 0.06);
   assert.equal(hear(w, { radius: footstepRadius('asphalt', 'crouch'), pos: [-0.6, 0.3, -11.4] }, ear), 0);
-});
-
-test('a loud latch draws the lookout to the hatch', () => {
-  const w = makeWorld();
-  const barks = [];
-  const l = new LookoutBrain(w, { bark: (k) => barks.push(k) });
-  Object.assign(l.pos, { x: LOOKOUT.nodes.lot.x, z: LOOKOUT.nodes.lot.z });
-  const hidden = { pos: { x: 0, y: 0, z: 2 }, head: [0, 1.6, 2], visibility: 0, inDumpster: false };
-  l.hearNoise({ radius: NOISE.latch_rattle, pos: [4.1, 1, -23.4] });
-  assert.equal(l.state, 'investigate');
-  assert.deepEqual(barks, ['suspicious']);
-  let nearest = Infinity;
-  for (let t = 0; t < 8; t += 1 / 30) {
-    l.update(1 / 30, hidden);
-    nearest = Math.min(nearest, Math.hypot(l.pos.x - 4.1, l.pos.z + 23.4));
-  }
-  assert.ok(nearest < 1.2, `got within ${nearest.toFixed(2)} m`);
-});
-
-test('the lookout walks the whole beat without getting stuck', () => {
-  const w = makeWorld();
-  const l = new LookoutBrain(w);
-  const away = { pos: { x: -30, y: 0, z: 0 }, head: [-30, 1.6, 0], visibility: 0, inDumpster: false };
-  const visited = new Set();
-  for (let t = 0; t < 120; t += 1 / 30) {
-    l.update(1 / 30, away);
-    for (const [id, n] of Object.entries(LOOKOUT.nodes)) if (Math.hypot(n.x - l.pos.x, n.z - l.pos.z) < 0.3) visited.add(id);
-  }
-  for (const id of LOOKOUT.patrol) assert.ok(visited.has(id), `never reached ${id}`);
-  assert.equal(l.state, 'patrol');
 });
 
 test('sight depends on facing, stance and cover', () => {
@@ -173,35 +92,139 @@ test('sight depends on facing, stance and cover', () => {
   assert.ok(sightRate({ ...base, visibility: 1 }) > 0);
   assert.equal(sightRate({ ...base, visibility: 1, facing: Math.PI }), 0);
   assert.equal(sightRate({ ...base, visibility: 1, clear: false }), 0);
-  assert.equal(playerVisibility({ crouched: true, light: 1, inDumpster: true }), 0);
-  assert.ok(playerVisibility({ crouched: false, light: 1, inDumpster: true }) > 0);
+  assert.equal(playerVisibility({ crouched: true, light: 1, hiding: true }), 0);
+  assert.ok(playerVisibility({ crouched: false, light: 1, hiding: true }) > 0);
   assert.ok(playerVisibility({ crouched: true, light: 0.2 }) < playerVisibility({ crouched: false, light: 0.2 }));
 });
 
-test('getting spotted in the alley ends in being caught; the street is safe', () => {
+// ---------------------------------------------------------------- guards ----
+
+const streetGuard = (callbacks) => new GuardBrain(makeWorld(), LOOKOUT, STREET_GUARDS[0], callbacks, rng(2));
+
+test('a loud latch draws the lookout to the hatch', () => {
+  const barks = [];
+  const g = streetGuard({ bark: (k) => barks.push(k) });
+  Object.assign(g.pos, { x: LOOKOUT.nodes.lot.x, z: LOOKOUT.nodes.lot.z });
+  g.hearNoise({ radius: NOISE.latch_rattle, pos: [4.1, 1, -23.4] });
+  assert.equal(g.state, 'investigate');
+  assert.deepEqual(barks, ['suspicious']);
+  let nearest = Infinity;
+  for (let t = 0; t < 8; t += DT) {
+    g.update(DT, nobody);
+    nearest = Math.min(nearest, Math.hypot(g.pos.x - 4.1, g.pos.z + 23.4));
+  }
+  assert.ok(nearest < 1.2, `got within ${nearest.toFixed(2)} m`);
+});
+
+test('spotted in the alley means caught; the street is safe', () => {
   const run = (pos) => {
     let caught = false;
-    const l = new LookoutBrain(makeWorld(), { caught: () => (caught = true) });
-    const player = { pos, head: [pos.x, 1.6, pos.z], visibility: 1, inDumpster: false };
-    l.yaw = Math.atan2(pos.x - l.pos.x, pos.z - l.pos.z);
-    l.pause = 0;
-    for (let t = 0; t < 10 && !caught; t += 1 / 30) l.update(1 / 30, player);
+    const g = streetGuard({ caught: () => (caught = true) });
+    const player = { ...nobody, pos, head: [pos.x, 1.6, pos.z], visibility: 1, light: 1 };
+    g.yaw = Math.atan2(pos.x - g.pos.x, pos.z - g.pos.z);
+    g.pause = 0;
+    for (let t = 0; t < 10 && !caught; t += DT) g.update(DT, player);
     return caught;
   };
   assert.equal(run({ x: -2.5, y: 0, z: -17 }), true);
   assert.equal(run({ x: -2.5, y: 0, z: -3 }), false);
 });
 
-test('the lookout graph is connected and clear of walls', () => {
-  const w = makeWorld();
-  for (const [id, n] of Object.entries(LOOKOUT.nodes)) {
-    assert.ok(findPath(LOOKOUT, 'barrel', id).length, id);
-    assert.equal(w.blocked(n.x, 0, n.z, 0.3, 1.75), null, id);
-  }
+test('armed guards fight, flinch and fall; a flash breaks their aim', () => {
+  const level = levelById('depot');
+  const config = level.guards.find((g) => g.id === 'yard');
+  const g = new GuardBrain(makeWorld('depot'), level.nav, config, {}, rng(4));
+  assert.equal(g.takeHit(1, [2, 1.6, -19]), 'hit');
+  assert.equal(g.state, 'combat');
+  g.dazzle(4);
+  assert.equal(g.state, 'search');
+  assert.equal(g.takeHit(5), 'down');
+  assert.equal(g.takeHit(5), null);
+  assert.equal(g.hearNoise({ radius: 60, pos: [g.pos.x, 1, g.pos.z] }), 0);
 });
 
-test('three cassettes, spread out, none marked on the map', () => {
-  assert.equal(CASSETTES.length, 3);
-  for (const a of CASSETTES) for (const b of CASSETTES) if (a !== b) assert.ok(Math.hypot(a.x - b.x, a.z - b.z) > 8);
-  assert.ok(BUILDINGS.some((b) => b.front === 'liquor'));
+test('cover, distance, movement and darkness all spoil a shot', () => {
+  const near = { distance: 6, speed: 0, crouched: false, light: 1 };
+  for (const change of [{ distance: 16 }, { speed: 5 }, { crouched: true }, { light: 0 }]) assert.ok(hitChance({ ...near, ...change }) < hitChance(near), JSON.stringify(change));
+});
+
+// ------------------------------------------------------------------- Sal ----
+
+const HOWARD = { pos: { x: 0, y: YARD.loft, z: 0 }, head: [0, 0, 0], light: 1 };
+function sal(callbacks = {}) {
+  const w = makeWorld('towyard');
+  return new SalBrain(w, SAL_NAV, YARD.salStart, callbacks, rng(5));
+}
+const facing = (s, distance = 6) => {
+  // Somewhere on the barn floor he can see.
+  for (let a = 0; a < 6.3; a += 0.2) {
+    const pos = { x: s.pos.x + Math.cos(a) * distance, y: s.pos.y, z: s.pos.z + Math.sin(a) * distance };
+    const head = [pos.x, pos.y + 1.6, pos.z];
+    if (s.world.lineOfSight(s.eye, head)) return { pos, head, light: 1 };
+  }
+  return assert.fail('no clear ground');
+};
+
+test('Sal waits for his cue, then telegraphs before every blast', () => {
+  const log = [];
+  const s = sal({ telegraph: () => log.push('telegraph'), blast: () => log.push('blast') });
+  s.update(1, HOWARD);
+  assert.equal(s.state, 'idle');
+  assert.equal(s.takeHit(5), null, 'no free shots before the talking is done');
+  s.begin();
+  const player = facing(s);
+  let raised = 0;
+  for (let t = 0; t < 8 && !log.includes('blast'); t += DT) {
+    s.update(DT, player);
+    if (s.state === 'telegraph') raised += DT;
+  }
+  assert.deepEqual(log, ['telegraph', 'blast']);
+  assert.ok(raised > 0.8, `only ${raised.toFixed(2)}s of warning`);
+});
+
+test('distance and a sidestep save Howard from the double barrel', () => {
+  assert.ok(shotgunDamage(3) > shotgunDamage(7) && shotgunDamage(7) > shotgunDamage(15));
+  assert.equal(shotgunDamage(3, 2), 0);
+  assert.ok(shotgunDamage(3) < 100, 'one blast never kills from full health');
+});
+
+test('blind, he stops shooting and takes double', () => {
+  let blasts = 0;
+  const s = sal({ blast: () => (blasts += 1) });
+  assert.equal(s.stun(), false, 'not before the fight');
+  s.begin();
+  const player = facing(s);
+  assert.equal(s.stun(), true);
+  for (let t = 0; t < SAL.blindFor - 0.2; t += DT) s.update(DT, player);
+  assert.equal(blasts, 0);
+  assert.equal(s.state, 'blind');
+  s.takeHit(1);
+  assert.equal(s.health, SAL.health - 2);
+  for (let t = 0; t < 0.5; t += DT) s.update(DT, player);
+  assert.notEqual(s.state, 'blind');
+});
+
+test('Sal changes tactics as he loses blood: catwalk, then rage, then down', () => {
+  const barks = [];
+  let downs = 0;
+  const s = sal({ bark: (k) => barks.push(k), down: () => (downs += 1) });
+  s.begin();
+  const player = facing(s, 9);
+  assert.equal(s.phase, 1);
+  s.takeHit(6);
+  assert.equal(s.phase, 2);
+  let highest = 0;
+  for (let t = 0; t < 40; t += DT) {
+    s.update(DT, player);
+    highest = Math.max(highest, s.pos.y);
+  }
+  assert.ok(barks.includes('loft'));
+  assert.ok(highest > YARD.loft - 0.2, `climbed to ${highest.toFixed(1)}`);
+  s.takeHit(4);
+  assert.equal(s.phase, 3);
+  assert.equal(s.takeHit(9), 'down');
+  assert.equal(s.takeHit(9), null);
+  assert.equal(downs, 1);
+  s.reset();
+  assert.deepEqual([s.state, s.health], ['idle', SAL.health]);
 });

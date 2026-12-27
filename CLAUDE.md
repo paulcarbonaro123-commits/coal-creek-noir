@@ -1,21 +1,28 @@
 # Coal Street: project rules
 
-First-person neo-noir detective game that should look and feel like a 1998 GoldSrc title.
+First-person neo-noir detective game with early-2000s Valve grit (Half-Life 2, "Source-lite").
 Three.js + Vite, vanilla JS ES modules, no framework, no binary assets: every texture and
 sound is generated in code.
 
 Read `GAME_SPEC.md` for story and design. Read `HANDOFF.md` for current status before starting work.
 
-## 1. Visual target: 1998 GoldSrc / Half-Life 1
+## 1. Visual target: Source-lite grit, 2004
 
-- Low-poly geometry only. Boxes, prisms, short cylinders (5 to 8 sides), flat shading.
-- Textures are procedural and exactly `64x64`, built in `src/engine/textures.js`, with
-  `THREE.NearestFilter` for both `magFilter` and `minFilter`. Never bilinear, never mipmap-blended.
+- Surfaces are procedural, weathered and `256x256`, painted in `src/engine/surface.js` and turned into
+  materials by `material(name)` in `src/engine/textures.js`: `THREE.LinearMipmapLinearFilter`,
+  `SRGBColorSpace` color, plus a grayscale `bumpMap` (`bumpScale` 0.03 to 0.08) and a `roughnessMap`
+  (`NoColorSpace`) on `MeshStandardMaterial`. Wet asphalt must catch neon and sodium light, brick must
+  show mortar depth, metal must look rusted and oily.
+- Lettering, posters and faces are canvas art in `src/engine/signage.js`.
+- No bare boxes in view. Buildings use the trim kit in `src/world/architecture.js`: cornices, plinths,
+  recessed windows, gabled roofs, drainpipes, AC units, chain-link and sagging power lines.
+- People come from `createHumanoidCharacter()` in `src/world/humanoid.js`: elbows, knees, layered coats,
+  sculpted heads. No box people. Their motion comes from the pose functions there.
 - Distance fog is always on. Night lighting is sodium-vapor orange against cold blue ambient.
-- No shadow maps, PBR materials, bloom, SSAO or other post-processing. Fake it the 1998 way:
-  blob shadows, additive cones, painted glow quads.
-- Retro low-res render scaling (`0.5x`, upscaled with `image-rendering: pixelated`) is optional and
-  toggled with `P`. Both modes must look right.
+- No shadow maps, bloom, SSAO or other post-processing: use blob shadows, additive light shafts, painted
+  glow. Never add or hide a light at run time (it recompiles every shader); set its intensity to 0.
+- Render scale is native by default, `devicePixelRatio` capped at 2. Lower scales, including the old
+  `0.5x` pixel look, are a choice in Settings (`P` toggles it). All of them must look right.
 
 ## 2. Interaction: no hand-holding UI
 
@@ -32,7 +39,9 @@ Read `GAME_SPEC.md` for story and design. Read `HANDOFF.md` for current status b
 - NO RPG skill trees, XP, perk points or stat percentages.
 - Weapons and tools evolve V1 -> V2 -> V3, Ratchet & Clank / Pokemon style. Each step changes the
   silhouette, gets a spinning low-poly wireframe cutscene, and unlocks a new verb
-  (V2 revolver: shatters heavy padlocks).
+  (V2 revolver: shatters heavy padlocks. V2 lamp: reads hidden ink, blows out lights).
+- Every cutscene shows one quiet corner prompt, `[SPACE] Skip Cutscene`. `Space` or `Enter` ends it at
+  once, stops its sound, and leaves the game exactly as if it had played through.
 - The only loadout is two Trench-Coat Pocket slots for Keepsakes.
 
 ## 4. Quality gate
@@ -48,13 +57,14 @@ Then update `HANDOFF.md`. Do not claim a feature works unless you have run it.
 
 ## Architecture rules
 
-- `data/` holds plain data: map, dialogue, weapons, notepad text. No Three.js, no DOM.
-- Game logic that can be pure must be pure (`collision`, `daynight`, `noise`, `puzzle`,
-  `perception`, `synth`), so `npm test` can run it in Node with no browser.
+- `data/` holds plain data: maps, levels, dialogue, weapons, notepad text. No Three.js, no DOM.
+- Game logic that can be pure must be pure (`collision`, `daynight`, `noise`, `perception`, `settings`,
+  `synth`, `surface`, the three puzzle files, `GuardBrain`, `SalBrain`), so `npm test` can run it in Node with no browser.
 - No module may touch `window`, `document` or `AudioContext` at import time. Only
   `src/main.js` boots the game, and only when `document` exists. The tests import every module.
-- The visuals and the collision world are both built from `data/map.js`. Never hand-place a wall in
-  the renderer that has no entry there.
+- A level is an entry in `data/levels.js`, a map file in `data/` and a script in `src/levels/`. Visuals
+  and collision are both built from the map file. Never hand-place a wall that has no entry there.
+- Every level must be finishable by the bot in `tests/campaign.test.js`, using real input.
 - Every noise the player can make goes through `game.emitNoise()`, so the AI hears what the player hears.
 
 ## Content guardrails

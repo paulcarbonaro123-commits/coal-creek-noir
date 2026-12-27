@@ -1,0 +1,451 @@
+// Anything with lettering or a likeness: signs, posters, labels, live displays, faces.
+// Drawn on a 2D canvas in the browser. In Node (tests) it falls back to a flat swatch.
+import * as THREE from 'three';
+import { fbm } from './surface.js';
+import { hashString, rng } from './random.js';
+
+const HEAVY = 'Impact, Haettenschweiler, "Arial Narrow Bold", "Franklin Gothic Bold", sans-serif';
+const SERIF = 'Georgia, "Times New Roman", serif';
+const TYPED = '"Courier New", Courier, monospace';
+
+function canvas(w, h) {
+  if (typeof document === 'undefined') return null;
+  const c = document.createElement('canvas');
+  c.width = w;
+  c.height = h;
+  return c;
+}
+
+function finish(t) {
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 4;
+  return t;
+}
+
+const css = (c, a = 1) => (typeof c === 'string' ? c : `rgb(${c[0]} ${c[1]} ${c[2]} / ${a})`);
+
+/** One line of lettering, squeezed to fit `width`. */
+function letter(g, text, x, y, size, width, font, color, weight = '') {
+  g.font = `${weight} ${size}px ${font}`;
+  g.fillStyle = css(color);
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  g.fillText(text, x, y, width);
+}
+
+/** Decades of weather over a finished drawing. */
+function weather(g, w, h, seed, amount) {
+  const image = g.getImageData(0, 0, w, h);
+  const d = image.data;
+  const broad = fbm(seed, 4, 4, 5);
+  const fine = fbm(seed + 5, 24, 8, 3);
+  const random = rng(seed);
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const k = ((((y * 256) / h) | 0) << 8) | (((x * 256) / w) | 0);
+      const dirt = 1 - amount * (0.55 * Math.max(0, broad[k] - 0.4) + 0.35 * Math.max(0, fine[k] - 0.55)) - random() * 0.07 * amount;
+      const chip = fine[k] * 0.6 + broad[k] * 0.4 > 1.02 - amount * 0.34 ? 0.45 : 1;
+      const i = (y * w + x) * 4;
+      for (let c = 0; c < 3; c++) d[i + c] *= dirt * chip;
+    }
+  }
+  g.putImageData(image, 0, 0);
+}
+
+const cache = new Map();
+/** Cached texture from `draw(ctx, w, h, random)`. */
+export function artTexture(key, w, h, draw, { grime = 0.7, swatch = [128, 120, 104] } = {}) {
+  if (!cache.has(key)) {
+    const c = canvas(w, h);
+    let t;
+    if (c) {
+      const g = c.getContext('2d', { willReadFrequently: true });
+      draw(g, w, h, rng(hashString(key)));
+      if (grime) weather(g, w, h, hashString(key), grime);
+      t = new THREE.CanvasTexture(c);
+    } else {
+      t = new THREE.DataTexture(new Uint8Array([...swatch, 255]), 1, 1);
+      t.needsUpdate = true;
+    }
+    cache.set(key, finish(t));
+  }
+  return cache.get(key);
+}
+
+const materials = new Map();
+function artMaterial(key, texture, { glow = false, ...opts } = {}) {
+  const id = key + glow + JSON.stringify(opts);
+  if (!materials.has(id)) {
+    const m = glow ? new THREE.MeshBasicMaterial({ map: texture, ...opts }) : new THREE.MeshStandardMaterial({ map: texture, roughness: 0.7, ...opts });
+    m.userData.shared = true;
+    materials.set(id, m);
+  }
+  return materials.get(id);
+}
+
+const SIGN_COLORS = {
+  cream: [[186, 170, 134], [96, 40, 30]],
+  green: [[42, 74, 54], [212, 200, 158]],
+  red: [[122, 34, 30], [226, 208, 166]],
+  blue: [[40, 58, 92], [208, 204, 184]],
+  marquee: [[214, 206, 184], [30, 27, 30]],
+  steel: [[70, 74, 78], [214, 210, 196]],
+  yellow: [[196, 152, 36], [26, 25, 24]],
+  white: [[190, 188, 176], [128, 26, 24]],
+};
+
+/** Painted sign. `aspect` is width over height. */
+export function signMaterial(lines, colorName, aspect = 4, { font = HEAVY, glow = false } = {}) {
+  const key = `sign:${lines.join('|')}:${colorName}:${aspect}`;
+  const h = 128;
+  const w = Math.round(h * aspect);
+  const [bg, fg] = SIGN_COLORS[colorName];
+  const t = artTexture(key, w, h, (g) => {
+    g.fillStyle = css(bg);
+    g.fillRect(0, 0, w, h);
+    g.strokeStyle = css(fg, 0.75);
+    g.lineWidth = 3;
+    g.strokeRect(6, 6, w - 12, h - 12);
+    const step = (h - 20) / lines.length;
+    lines.forEach((line, i) => letter(g, line, w / 2, 11 + step * (i + 0.55), step * 0.82, w * 0.88, font, fg));
+  }, { swatch: bg });
+  return artMaterial(key, t, { glow });
+}
+
+/** Neon tubing: a hot core inside a colored bloom, on transparent black. */
+export function neonMaterial(text, color) {
+  const w = 512;
+  const h = 128;
+  const t = artTexture(`neon:${text}`, w, h, (g) => {
+    g.clearRect(0, 0, w, h);
+    g.font = `bold 92px "Arial Rounded MT Bold", "Trebuchet MS", sans-serif`;
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.lineJoin = 'round';
+    for (const [width, blur, stroke] of [[9, 26, css(color, 0.55)], [6, 10, css(color)], [2.4, 3, css(color.map((v) => v * 0.4 + 153))]]) {
+      g.lineWidth = width;
+      g.shadowBlur = blur;
+      g.shadowColor = css(color);
+      g.strokeStyle = stroke;
+      g.strokeText(text, w / 2, h / 2 + 4, w - 50);
+    }
+  }, { grime: 0, swatch: color });
+  return new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending });
+}
+
+function lines(g, list, x, y, step, size, width, font, color) {
+  list.forEach((l, i) => letter(g, l, x, y + i * step, size, width, font, color));
+}
+
+function portrait(g, x, y, w, h) {
+  // A school picture, photocopied until nobody is in it.
+  g.fillStyle = '#8f979c';
+  g.fillRect(x, y, w, h);
+  g.save();
+  g.beginPath();
+  g.rect(x, y, w, h);
+  g.clip();
+  g.fillStyle = '#39302c';
+  g.beginPath();
+  g.ellipse(x + w / 2, y + h * 0.46, w * 0.27, h * 0.36, 0, 0, 7);
+  g.fill();
+  g.fillStyle = '#5d6a78';
+  g.beginPath();
+  g.ellipse(x + w / 2, y + h * 1.08, w * 0.46, h * 0.36, 0, 0, 7);
+  g.fill();
+  g.fillStyle = '#b9a698';
+  g.beginPath();
+  g.ellipse(x + w / 2, y + h * 0.47, w * 0.18, h * 0.25, 0, 0, 7);
+  g.fill();
+  g.fillRect(x + w * 0.43, y + h * 0.66, w * 0.14, h * 0.14);
+  g.fillStyle = 'rgb(60 50 46 / 0.55)';
+  for (const s of [-1, 1]) g.fillRect(x + w / 2 + s * w * 0.075 - w * 0.03, y + h * 0.44, w * 0.06, h * 0.03);
+  g.fillRect(x + w * 0.45, y + h * 0.6, w * 0.1, h * 0.018);
+  g.restore();
+}
+
+const ART = {
+  poster: [256, 320, (g, w, h) => {
+    g.fillStyle = '#d8d1bd';
+    g.fillRect(0, 0, w, h);
+    g.fillStyle = '#8f1f1c';
+    g.fillRect(0, 0, w, 62);
+    letter(g, 'MISSING', w / 2, 33, 54, w - 24, HEAVY, '#efe6d2');
+    portrait(g, 66, 76, 124, 142);
+    letter(g, 'AGE 15', w / 2, 243, 30, w, HEAVY, '#2a2624');
+    letter(g, 'LAST SEEN ON COAL STREET', w / 2, 272, 15, w - 20, SERIF, '#3a3532');
+    letter(g, 'PLEASE CALL HOME', w / 2, 297, 19, w - 20, SERIF, '#8f1f1c', 'bold');
+  }],
+  welcome: [512, 512, (g, w, h) => {
+    g.fillStyle = '#33523f';
+    g.fillRect(0, 0, w, h);
+    g.strokeStyle = '#cbbf94';
+    g.lineWidth = 8;
+    g.strokeRect(20, 20, w - 40, h - 40);
+    letter(g, 'Welcome to', w / 2, 96, 46, w - 80, SERIF, '#cbbf94', 'italic');
+    letter(g, 'MARROW CREEK', w / 2, 180, 92, w - 80, HEAVY, '#ded2a8');
+    letter(g, 'A GOOD PLACE TO', w / 2, 282, 40, w - 80, SERIF, '#cbbf94');
+    letter(g, 'RAISE A FAMILY', w / 2, 334, 40, w - 80, SERIF, '#cbbf94');
+    g.save();
+    g.translate(w * 0.64, 420);
+    g.rotate(-0.12);
+    letter(g, 'ONCE', 0, 0, 96, 300, '"Segoe Print", "Comic Sans MS", cursive', '#a32622', 'bold');
+    g.restore();
+  }],
+  for_lease: [256, 128, (g, w, h) => {
+    g.fillStyle = '#c9bd96';
+    g.fillRect(0, 0, w, h);
+    letter(g, 'FOR LEASE', w / 2, 52, 60, w - 20, HEAVY, '#7c221c');
+    letter(g, 'Valley Realty, no phone', w / 2, 104, 20, w - 20, SERIF, '#3a322a');
+  }],
+  liquor_door: [256, 440, (g, w, h) => {
+    g.fillStyle = '#54201c';
+    g.fillRect(0, 0, w, h);
+    const pane = g.createRadialGradient(w / 2, 150, 20, w / 2, 160, 220);
+    pane.addColorStop(0, '#ffe3a0');
+    pane.addColorStop(1, '#a86f34');
+    g.fillStyle = pane;
+    g.fillRect(28, 26, w - 56, 270);
+    g.fillStyle = '#efe8d6';
+    g.fillRect(58, 74, w - 116, 74);
+    letter(g, 'OPEN', w / 2, 113, 62, w - 126, HEAVY, '#b3231f');
+    g.fillStyle = 'rgb(30 16 14 / 0.55)';
+    g.fillRect(28, 330, w - 56, 78);
+    g.fillStyle = '#c9b27a';
+    g.fillRect(212, 306, 26, 12);
+  }],
+  county: [256, 96, (g, w, h) => {
+    g.fillStyle = '#b8b094';
+    g.fillRect(0, 0, w, h);
+    letter(g, 'COUNTY WASTE', w / 2, 36, 40, w - 16, HEAVY, '#2c4636');
+    letter(g, 'NO HOT ASHES', w / 2, 74, 22, w - 16, HEAVY, '#7c2a20');
+  }],
+  road_closed: [512, 160, (g, w, h) => {
+    g.fillStyle = '#cfc8b6';
+    g.fillRect(0, 0, w, h);
+    g.fillStyle = '#b7501f';
+    for (let x = -h; x < w; x += 80) {
+      g.beginPath();
+      g.moveTo(x, h);
+      g.lineTo(x + h, 0);
+      g.lineTo(x + h + 40, 0);
+      g.lineTo(x + 40, h);
+      g.fill();
+    }
+    g.fillStyle = '#d8d2c0';
+    g.fillRect(70, 34, w - 140, 92);
+    letter(g, 'ROAD CLOSED', w / 2, 83, 76, w - 160, HEAVY, '#1d1c1c');
+  }],
+  breaker: [256, 340, (g, w, h) => {
+    g.fillStyle = '#676c68';
+    g.fillRect(0, 0, w, h);
+    g.fillStyle = '#c59c2c';
+    g.fillRect(24, 22, w - 48, 58);
+    letter(g, 'DANGER', w / 2, 53, 50, w - 64, HEAVY, '#1d1b18');
+    g.fillStyle = '#2c2e30';
+    g.fillRect(36, 104, w - 72, 206);
+    for (let i = 0; i < 6; i++) {
+      for (const x of [54, 142]) {
+        g.fillStyle = '#121314';
+        g.fillRect(x, 118 + i * 31, 60, 21);
+        g.fillStyle = '#55585a';
+        g.fillRect(x + (i % 3 === 1 ? 34 : 6), 122 + i * 31, 20, 13);
+      }
+    }
+  }],
+  cassette: [256, 164, (g, w, h) => {
+    g.fillStyle = '#242428';
+    g.fillRect(0, 0, w, h);
+    g.fillStyle = '#d8c998';
+    g.fillRect(20, 18, w - 40, 74);
+    g.fillStyle = '#9c2a22';
+    g.fillRect(20, 78, w - 40, 10);
+    letter(g, "MAYOR'S LEDGER", w / 2, 50, 30, w - 60, TYPED, '#2c2824', 'bold');
+    for (const x of [80, 176]) {
+      g.fillStyle = '#cfcfc8';
+      g.beginPath();
+      g.arc(x, 126, 22, 0, 7);
+      g.fill();
+      g.fillStyle = '#242428';
+      g.beginPath();
+      g.arc(x, 126, 8, 0, 7);
+      g.fill();
+    }
+  }],
+  shelves: [512, 384, (g, w, h, random) => {
+    g.fillStyle = '#c98f45';
+    g.fillRect(0, 0, w, h);
+    const colors = ['#3f6b30', '#7f3d18', '#b08a3a', '#6d2424', '#c8ccca', '#33507a', '#2c4a2a'];
+    for (let shelf = 0; shelf < 4; shelf++) {
+      const floor = shelf * 96 + 88;
+      const glow = g.createLinearGradient(0, floor - 88, 0, floor);
+      glow.addColorStop(0, '#ffe2a0');
+      glow.addColorStop(1, '#8c5a28');
+      g.fillStyle = glow;
+      g.fillRect(0, floor - 88, w, 88);
+      for (let x = 6; x < w - 14; x += 15 + random() * 5) {
+        const bh = 40 + random() * 22;
+        g.fillStyle = colors[Math.floor(random() * colors.length)];
+        g.beginPath();
+        g.roundRect(x, floor - bh, 13, bh, [5, 5, 1, 1]);
+        g.fill();
+        g.fillRect(x + 4, floor - bh - 14, 5, 16);
+        g.fillStyle = 'rgb(236 226 196 / 0.9)';
+        g.fillRect(x + 1, floor - bh * 0.6, 11, bh * 0.34);
+        g.fillStyle = 'rgb(255 255 255 / 0.45)';
+        g.fillRect(x + 2, floor - bh + 5, 2, bh * 0.7);
+      }
+      g.fillStyle = '#4c3018';
+      g.fillRect(0, floor, w, 8);
+    }
+  }],
+  bus_map: [384, 256, (g, w, h) => {
+    g.fillStyle = '#c4c0a6';
+    g.fillRect(0, 0, w, h);
+    letter(g, 'COAL CREEK LINES', w / 2, 24, 28, w - 20, HEAVY, '#28405a');
+    const stops = [[40, 200], [110, 160], [180, 172], [240, 110], [330, 70]];
+    g.strokeStyle = '#a3302a';
+    g.lineWidth = 6;
+    g.beginPath();
+    stops.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
+    g.stroke();
+    ['MARROW CREEK', 'ALTOONA', 'JOHNSTOWN', 'GREENSBURG', 'PITTSBURGH'].forEach((name, i) => letter(g, name, stops[i][0] + 14, stops[i][1] + 18, 13, 90, SERIF, '#2a2826', 'bold'));
+    g.save();
+    g.translate(250, 200);
+    g.rotate(-0.16);
+    letter(g, 'SERVICE SUSPENDED', 0, 0, 28, 230, HEAVY, '#8f1f1c');
+    g.restore();
+  }],
+  renewal: [512, 320, (g, w, h) => {
+    g.fillStyle = '#26415c';
+    g.fillRect(0, 0, w, h);
+    g.fillStyle = '#c99a3a';
+    g.fillRect(0, 214, w, 12);
+    letter(g, "THE MAYOR'S", w / 2, 52, 44, w - 40, SERIF, '#d9cfae', 'italic');
+    letter(g, 'TRANSIT RENEWAL', w / 2, 122, 84, w - 40, HEAVY, '#e6dcba');
+    letter(g, 'A NEW ROUTE FOR EVERY FAMILY', w / 2, 184, 27, w - 40, SERIF, '#d9cfae');
+    letter(g, 'COMPLETION: SPRING', w / 2, 266, 40, w - 40, HEAVY, '#c99a3a');
+  }],
+  impound: [512, 256, (g, w, h) => {
+    g.fillStyle = '#b8a94a';
+    g.fillRect(0, 0, w, h);
+    letter(g, 'CITY RENEWAL TOW & IMPOUND', w / 2, 58, 50, w - 30, HEAVY, '#1e1d1a');
+    letter(g, 'RELEASE FEE $300 CASH', w / 2, 126, 40, w - 30, HEAVY, '#7c211b');
+    letter(g, 'WE ARE NOT RESPONSIBLE FOR ANYTHING', w / 2, 190, 26, w - 30, SERIF, '#1e1d1a', 'bold');
+    letter(g, 'THE MANAGEMENT', w / 2, 226, 18, w - 30, SERIF, '#1e1d1a');
+  }],
+  soda: [256, 480, (g, w, h) => {
+    const bg = g.createLinearGradient(0, 0, 0, h);
+    bg.addColorStop(0, '#c9382c');
+    bg.addColorStop(1, '#7c1d1a');
+    g.fillStyle = bg;
+    g.fillRect(0, 0, w, h);
+    g.save();
+    g.translate(w * 0.42, 190);
+    g.rotate(-Math.PI / 2);
+    letter(g, 'Zip-Cola', 0, 0, 104, 330, '"Brush Script MT", "Segoe Script", cursive', '#fff2d8', 'bold');
+    g.restore();
+    for (let i = 0; i < 6; i++) {
+      g.fillStyle = i === 3 ? '#38302c' : '#efe6d0';
+      g.fillRect(190, 60 + i * 42, 44, 28);
+    }
+    g.fillStyle = '#181414';
+    g.fillRect(34, 390, 150, 58);
+    letter(g, 'EXACT CHANGE', 112, 372, 18, 150, HEAVY, '#f1d27a');
+  }],
+  manifest: [256, 330, (g, w, h) => {
+    g.fillStyle = '#d2c8a6';
+    g.fillRect(0, 0, w, h);
+    letter(g, 'FLEET MANIFEST', w / 2, 30, 30, w - 30, TYPED, '#2a2724', 'bold');
+    ['CHARTER 4417', 'UNIT 6   02:10  1 PKG', 'UNIT 9   02:35  2 PKG', 'UNIT 6   03:15  1 PKG', 'DELIVER: TOW-YARD', 'NO SIGNATURE REQ.'].forEach((l, i) => letter(g, l, w / 2, 84 + i * 34, 19, w - 30, TYPED, '#3a3430'));
+    g.fillStyle = 'rgb(140 30 26 / 0.7)';
+    g.save();
+    g.translate(180, 296);
+    g.rotate(-0.2);
+    letter(g, 'PAID', 0, 0, 40, 100, HEAVY, 'rgb(140 30 26 / 0.7)');
+    g.restore();
+  }],
+};
+
+/** Material for a named piece of art. */
+export function art(name, opts = {}) {
+  const [w, h, draw] = ART[name];
+  return artMaterial(`art:${name}`, artTexture(`art:${name}`, w, h, draw), opts);
+}
+
+/** Ghost sign over brick: lettering only, on transparency. */
+export function muralMaterial() {
+  const t = artTexture('mural', 512, 512, (g, w, h) => {
+    g.clearRect(0, 0, w, h);
+    lines(g, ['RAISE YOUR', 'FAMILY IN'], w / 2, 90, 92, 88, w - 40, HEAVY, 'rgb(206 190 154 / 0.62)');
+    lines(g, ['MARROW', 'CREEK'], w / 2, 290, 116, 122, w - 40, HEAVY, 'rgb(206 190 154 / 0.62)');
+  }, { grime: 1 });
+  return artMaterial('mural', t, { transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
+}
+
+/** Ink that only the V2 lamp can see. Opacity is driven by the lamp. */
+export function cipherTexture(kind) {
+  return artTexture(`uv:${kind}`, 256, 256, (g, w, h) => {
+    g.clearRect(0, 0, w, h);
+    g.strokeStyle = '#d4ffe0';
+    g.fillStyle = '#d4ffe0';
+    g.shadowColor = '#2fff9c';
+    g.shadowBlur = 16;
+    g.lineWidth = 13;
+    g.lineCap = 'round';
+    if (kind === 'arrow') {
+      g.beginPath();
+      g.moveTo(28, 134);
+      g.bezierCurveTo(80, 118, 140, 142, 218, 126);
+      g.moveTo(168, 74);
+      g.lineTo(222, 126);
+      g.lineTo(172, 184);
+      g.stroke();
+    } else if (kind === 'mark') {
+      g.beginPath();
+      g.arc(128, 128, 74, 0, 7);
+      g.moveTo(128, 20);
+      g.lineTo(128, 236);
+      g.moveTo(20, 128);
+      g.lineTo(236, 128);
+      g.stroke();
+    } else lines(g, kind.split('|'), w / 2, 128 - (kind.split('|').length - 1) * 26, 52, 46, w - 24, '"Segoe Print", "Comic Sans MS", cursive', '#d4ffe0');
+  }, { grime: 0, swatch: [200, 255, 220] });
+}
+
+/** A screen the game redraws while it runs. */
+export class Display {
+  constructor(w, h) {
+    this.w = w;
+    this.h = h;
+    this.canvas = canvas(w, h);
+    this.g = this.canvas?.getContext('2d') ?? null;
+    this.texture = finish(this.canvas ? new THREE.CanvasTexture(this.canvas) : new THREE.DataTexture(new Uint8Array([10, 10, 10, 255]), 1, 1));
+    this.texture.needsUpdate = true;
+    this.material = new THREE.MeshBasicMaterial({ map: this.texture });
+    this.key = null;
+  }
+
+  /** Redraws only when `key` changes. */
+  draw(key, paint) {
+    if (key === this.key) return;
+    this.key = key;
+    if (!this.g) return;
+    this.g.shadowBlur = 0;
+    this.g.fillStyle = '#07080a';
+    this.g.fillRect(0, 0, this.w, this.h);
+    paint(this.g, this.w, this.h);
+    this.texture.needsUpdate = true;
+  }
+}
+
+/** Glowing dot-matrix style text for displays. */
+export function glowText(g, text, x, y, size, color, { align = 'left', width } = {}) {
+  g.font = `bold ${size}px ${TYPED}`;
+  g.textAlign = align;
+  g.textBaseline = 'middle';
+  g.shadowColor = color;
+  g.shadowBlur = size * 0.35;
+  g.fillStyle = color;
+  g.fillText(text, x, y, width);
+}

@@ -9,6 +9,8 @@ export class Input {
     this.hits = new Set();
     this.dx = 0;
     this.dy = 0;
+    this.sensitivity = 1; // both set from the settings menu
+    this.invertY = false;
     this.active = false; // true while the player is in control
     this.fallback = false;
     this.dragging = false;

@@ -22,6 +22,16 @@ export const REVOLVER = {
   },
 };
 
+/** Damage is in guard-sized helpings: most guards take two. */
+export const DAMAGE = { body: 1, head: 2 };
+
+// The other tool. V1 lights a wall. V2 reads it, and can put the lights out.
+export const LAMP = {
+  1: { name: 'Forensic Pocket Lamp', color: 0xffe0a8, intensity: 42, angle: 0.36, range: 15, reveals: false, pulse: false },
+  2: { name: 'Overclocked Arc-Lamp', color: 0x9f94ff, intensity: 90, angle: 0.44, range: 22, reveals: true, pulse: true },
+};
+export const PULSE = { range: 15, cooldown: 2.6, dazzle: 6 };
+
 export const MAX_VERSION = 2;
 export const RESERVE_ROUNDS = 24;
 
@@ -33,11 +43,12 @@ export const EVOLUTION_TIMELINE = {
   sight: 4.2, // rib and front sight
   grip: 5.0, // taped grip wraps on
   flash: 6.0, // white flash, model turns solid
-  title: 6.4, // "EVOLVED" card
+  title: 6.4, // the "EVOLVED" card
   done: 10.0, // returns to gameplay by itself
 };
 
-export const EVOLUTION_CARD = {
-  heading: 'EVOLVED: Coal-Town .357 Custom (V2)',
-  detail: 'Shatters Heavy Padlocks',
+export const EVOLUTION_CARDS = {
+  revolver: { heading: 'EVOLVED: Coal-Town .357 Custom (V2)', detail: 'Shatters Heavy Padlocks' },
+  lamp: { heading: 'EVOLVED: Overclocked Arc-Lamp (V2)', detail: 'Reads Hidden Ink. Blows Out Lights (F)' },
 };
+export const SKIP_PROMPT = '[SPACE] Skip Cutscene';

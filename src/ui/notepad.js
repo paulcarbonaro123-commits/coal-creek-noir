@@ -1,5 +1,15 @@
 // Howard's Case Notepad. Flips up in front of him; the world does not stop for it.
-import { LEADS, PHONE_LOG, JESS_NOTE, MILES_NOTE } from '../../data/notepad.js';
+import { LEADS, PHONE_LATE, PHONE_LOG } from '../../data/notepad.js';
+
+const GUNS = { 1: 'the .38', 2: 'the .357' };
+const LAMPS = { 1: "Novak's pocket lamp", 2: 'the arc lamp' };
+const ORDER = ['street', 'depot', 'towyard'];
+
+/** Everything on Howard's phone by the time he reaches a level. Newest last, three at most. */
+export function phoneLog(level) {
+  const late = ORDER.slice(0, ORDER.indexOf(level) + 1).flatMap((id) => PHONE_LATE[id] ?? []);
+  return [...PHONE_LOG, ...late].slice(-3);
+}
 
 export class Notepad {
   constructor(root) {
@@ -15,32 +25,29 @@ export class Notepad {
     return e;
   }
 
-  /** state: { lead, tapes, tapeTotal, hasSalt, version, compassOn } */
+  /** state: { level, lead, slip: { from, text }, tapes, gun, lamp, carrying: [text], compassOn } */
   render(state) {
     const lead = LEADS[state.lead];
     const left = this.#el('section', 'lead');
     left.append(this.#el('h2', '', 'Lead'), this.#el('h3', '', lead.title), this.#el('p', '', lead.body));
+    if (state.slip) {
+      const slip = this.#el('div', 'slip');
+      slip.append(this.#el('b', '', state.slip.from), this.#el('p', '', state.slip.text));
+      left.append(slip);
+    }
 
-    const pockets = this.#el('p', 'pockets');
-    const items = [state.version >= 2 ? 'the .357' : 'the .38'];
-    if (state.hasSalt) items.push('a heavy bag, no label');
+    const items = [GUNS[state.gun], LAMPS[state.lamp], ...state.carrying].filter(Boolean);
     if (state.tapes) items.push(`${state.tapes} microcassette${state.tapes > 1 ? 's' : ''}`);
-    if (state.lead === 'done') items.push('one deed');
-    pockets.textContent = `On me: ${items.join(', ')}.`;
-    left.append(pockets, this.#el('p', 'hint', `Compass ${state.compassOn ? 'out' : 'put away'} (M)`));
+    left.append(this.#el('p', 'pockets', `On me: ${items.join(', ')}.`), this.#el('p', 'hint', `Compass ${state.compassOn ? 'out' : 'put away'} (M)`));
 
     const right = this.#el('section', 'log');
     right.append(this.#el('h2', '', 'Phone'));
-    for (const c of PHONE_LOG) {
+    for (const c of phoneLog(state.level)) {
       const row = this.#el('div', c.kind === 'MISSED CALL' ? 'call missed' : 'call');
       row.append(this.#el('b', '', c.from), this.#el('span', '', `${c.time}  ${c.kind}`));
       if (c.text) row.append(this.#el('p', '', c.text));
       right.append(row);
     }
-    const note = state.lead === 'done' ? MILES_NOTE : JESS_NOTE;
-    const slip = this.#el('div', 'slip');
-    slip.append(this.#el('b', '', note.from), this.#el('p', '', note.text));
-    right.append(slip);
     this.root.replaceChildren(left, right);
   }
 

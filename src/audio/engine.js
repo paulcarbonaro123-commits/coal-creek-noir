@@ -5,10 +5,12 @@ import { SAMPLE_RATE, FOOTSTEP_VARIANTS, MURMUR_VARIANTS, synthesize, soundNames
 const OPEN_AIR_HZ = 18000;
 
 export class AudioEngine {
-  constructor(scene, camera, world) {
-    this.scene = scene;
+  constructor(camera) {
     this.camera = camera;
-    this.world = world;
+    this.scene = null;
+    this.world = null;
+    this.handles = new Set();
+    this.volume = 1;
     this.ready = false;
     this.buffers = new Map();
     this.loops = [];
@@ -16,6 +18,25 @@ export class AudioEngine {
     this.occlusionTimer = 0;
     this.lastStep = -1;
     this.ear = new THREE.Vector3();
+  }
+
+  /** Point the engine at a new level. Everything the old one was playing stops. */
+  attach(scene, world) {
+    this.stopAll();
+    this.scene = scene;
+    this.world = world;
+  }
+
+  stopAll() {
+    for (const h of [...this.handles]) h.stop();
+    this.handles.clear();
+    this.loops.length = 0;
+    this.pendingLoops.length = 0;
+  }
+
+  setVolume(v) {
+    this.volume = v;
+    if (this.ready) this.listener.setMasterVolume(v);
   }
 
   /** Must be called from a user gesture. Safe to call again to resume. */
@@ -28,6 +49,7 @@ export class AudioEngine {
     this.ctx = this.listener.context;
     this.ctx.resume();
     this.camera.add(this.listener);
+    this.listener.setMasterVolume(this.volume);
     for (const name of soundNames()) this.buffers.set(name, this.#toBuffer(synthesize(name)));
 
     this.reverb = this.ctx.createConvolver();
@@ -60,12 +82,15 @@ export class AudioEngine {
     return a;
   }
 
-  /** Howard's own sounds: hands, gun, boots. */
-  play(name, { volume = 0.6, rate = 1, reverb = 0 } = {}) {
-    if (!this.ready) return;
+  /** Howard's own sounds: hands, gun, boots. Returns a handle, so a skipped cutscene can hush. */
+  play(name, { volume = 0.6, rate = 1, reverb = 0, loop = false } = {}) {
+    const handle = { stopped: false, stop() {} };
+    if (!this.ready) return handle;
     const src = this.ctx.createBufferSource();
     src.buffer = this.buffers.get(name);
     src.playbackRate.value = rate;
+    src.loop = loop;
+    if (loop) this.handles.add(handle); // so a level change silences it
     const gain = this.ctx.createGain();
     gain.gain.value = volume;
     src.connect(gain).connect(this.listener.getInput());
@@ -75,18 +100,26 @@ export class AudioEngine {
       gain.connect(send).connect(this.reverb);
     }
     src.start();
+    handle.stop = (fade = 0.06) => {
+      if (handle.stopped) return;
+      handle.stopped = true;
+      gain.gain.setTargetAtTime(0, this.ctx.currentTime, fade / 3);
+      src.stop(this.ctx.currentTime + fade * 2);
+    };
+    return handle;
   }
 
   /** One-shot at a point in the world, dulled by any walls in the way. */
   playAt(name, pos, { volume = 0.8, rate = 1, ref = 2, rolloff = 1.2, reverb = 0.25 } = {}) {
-    if (!this.ready) return;
+    if (!this.ready || !this.scene) return;
+    const scene = this.scene;
     const a = new THREE.PositionalAudio(this.listener);
     a.setBuffer(this.buffers.get(name)).setRefDistance(ref).setRolloffFactor(rolloff);
     const walls = this.#walls(pos);
     a.setVolume(volume * 0.6 ** walls).setPlaybackRate(rate);
     if (walls) a.setFilter(this.#lowpass(walls));
     a.position.set(...pos);
-    this.scene.add(a);
+    scene.add(a);
     a.updateMatrixWorld(true);
     const send = this.ctx.createGain();
     send.gain.value = reverb;
@@ -95,7 +128,7 @@ export class AudioEngine {
       a.isPlaying = false;
       a.disconnect();
       a.gain.disconnect();
-      this.scene.remove(a);
+      scene.remove(a);
     };
     a.play();
   }
@@ -119,6 +152,7 @@ export class AudioEngine {
         this.audio?.removeFromParent();
       },
     };
+    this.handles.add(handle);
     if (this.ready) this.#startLoop(name, pos, opts, handle);
     else this.pendingLoops.push([name, pos, opts, handle]);
     return handle;
@@ -158,7 +192,7 @@ export class AudioEngine {
     if (v === this.lastStep) v = (v + 1) % FOOTSTEP_VARIANTS;
     this.lastStep = v;
     const volume = { crouch: 0.12, walk: 0.34, sprint: 0.52 }[gait];
-    this.play(`step_${surface}_${v}`, { volume, rate: 0.94 + Math.random() * 0.12, reverb: surface === 'metal' ? 0.3 : 0.08 });
+    this.play(`step_${surface}_${v}`, { volume, rate: 0.94 + Math.random() * 0.12, reverb: { metal: 0.3, metal_grating: 0.35, tile: 0.45 }[surface] ?? 0.08 });
   }
 
   /** One muffled syllable. `pitch` is in Hz. */

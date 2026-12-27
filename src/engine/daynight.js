@@ -12,8 +12,8 @@ export const KEYFRAMES = {
     streetlight: 0.55, neon: 0.75, cone: 0.35, snowfall: 0.35,
   },
   night: {
-    fog: hex(0x0d1119), fogDensity: 0.034,
-    ambient: hex(0x5a6e96), ground: hex(0x1c1e28), ambientIntensity: 0.8,
+    fog: hex(0x161c28), fogDensity: 0.031,
+    ambient: hex(0x64789f), ground: hex(0x2a2a34), ambientIntensity: 1.25,
     sun: hex(0x8fa8d8), sunIntensity: 0.28, sunDir: [0.35, 0.8, 0.3],
     streetlight: 1, neon: 1, cone: 1, snowfall: 0.8,
   },

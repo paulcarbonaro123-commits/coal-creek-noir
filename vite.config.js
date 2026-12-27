@@ -5,7 +5,7 @@ export default defineConfig({
   base: './',
   build: {
     target: 'es2022',
-    // Three.js alone is over the default 500 kB warning threshold.
-    chunkSizeWarningLimit: 900,
+    // Three.js alone is over the default 500 kB warning threshold; 261 kB gzipped in all.
+    chunkSizeWarningLimit: 1000,
   },
 });

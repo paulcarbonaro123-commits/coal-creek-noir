@@ -9,6 +9,11 @@ export const NOISE = {
   ladder_rung: 5,
   land_hard: 9,
   gun_impact_metal: 20,
+  generator_start: 46,
+  cart_squeak: 9,
+  ladder_drop: 26,
+  arc_pulse: 12,
+  lift: 9,
 };
 
 // Radius of one footstep, by surface, at walking pace.
@@ -18,6 +23,9 @@ export const STEP_NOISE = {
   dirt: 3.2,
   fresh_snow: 5.2, // dry snow crunches
   metal: 8,
+  metal_grating: 7,
+  tile: 6, // hard floor, big room
+  gravel: 5.6,
 };
 
 export const GAIT_NOISE = { crouch: 0.3, walk: 1, sprint: 2 };

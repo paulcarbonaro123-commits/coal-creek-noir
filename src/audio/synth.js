@@ -1,5 +1,5 @@
-// All sound, synthesized to mono Float32Arrays at 22 kHz. Pure: runs in Node.
-import { rng } from '../engine/pixels.js';
+﻿// All sound, synthesized to mono Float32Arrays at 22 kHz. Pure: runs in Node.
+import { rng } from '../engine/random.js';
 
 export const SAMPLE_RATE = 22050;
 const TAU = Math.PI * 2;
@@ -122,6 +122,32 @@ const FOOTSTEPS = {
     const out = clang(0.4, 210 + (seed % 4) * 22, seed, 13);
     return add(out, shape(filter(noise(0.05, seed), 'high', 1800), decay(80)), 0, 1);
   },
+  // Hard heel in a big empty room: a tick, a knock and the room answering.
+  tile(seed) {
+    const out = new Float32Array(Math.floor(0.5 * SAMPLE_RATE));
+    const knock = (at, gain) => {
+      add(out, shape(filter(noise(0.04, seed), 'band', 2500, 1.8), decay(110)), at, 1.8 * gain);
+      add(out, render(0.08, (t) => Math.sin(TAU * (330 + seed) * t) * Math.exp(-t * 62)), at, 0.8 * gain);
+    };
+    knock(0, 1);
+    knock(0.045, 0.3);
+    knock(0.13, 0.26);
+    knock(0.24, 0.13);
+    return out;
+  },
+  // Loose stones turning over each other.
+  gravel(seed) {
+    const r = rng(seed + 31);
+    const out = new Float32Array(Math.floor(0.32 * SAMPLE_RATE));
+    for (let i = 0; i < 24; i++) add(out, shape(filter(noise(0.025, seed * 60 + i), 'band', 900 + r() * 2400, 3), decay(130, 0.0008)), 0.24 * r() ** 1.3, 0.6 + r());
+    return add(out, shape(filter(noise(0.12, seed + 4), 'low', 380), decay(30)), 0, 1.5);
+  },
+  // Open steel grate: a dull ring with a rattle under it.
+  metal_grating(seed) {
+    const out = clang(0.6, 128 + (seed % 5) * 17, seed + 3, 9);
+    add(out, clang(0.3, 610 + (seed % 3) * 50, seed + 8, 26), 0.02, 0.4);
+    return add(out, clang(0.2, 890, seed + 9, 30), 0.09, 0.22);
+  },
 };
 export const FOOTSTEP_VARIANTS = 4;
 
@@ -139,7 +165,114 @@ function chime(notes, step, length, seed) {
   return filter(out, 'low', 5200 + seed, 0.7);
 }
 
+const saw = (f, t) => ((f * t) % 1) * 2 - 1;
+
 const RECIPES = {
+  // ----------------------------------------------------------- depot ----
+  fluoro_hum: () => render(2, (t) => (Math.sin(TAU * 120 * t) + 0.5 * Math.sin(TAU * 240 * t) + 0.22 * saw(120, t)) * (0.82 + 0.18 * Math.sin(TAU * 3 * t)) + Math.sin(TAU * 3600 * t) * 0.03),
+  train_horn() {
+    // Five-chime horn, two blasts, from a long way down the valley.
+    const blast = (len) => render(len, (t) => [311, 370, 415, 466, 622].reduce((s, f, i) => s + saw(f * (1 - 0.012 * Math.max(0, t - len + 0.5)), t) / (1 + i * 0.3), 0) * Math.min(1, t / 0.18) * Math.min(1, (len - t) / 0.45));
+    const out = new Float32Array(Math.floor(6 * SAMPLE_RATE));
+    add(out, blast(1.7), 0, 1);
+    add(out, blast(2.6), 2.3, 1);
+    return filter(filter(out, 'low', 850), 'low', 1100);
+  },
+  generator_loop() {
+    const chug = render(3.25, (t) => saw(37, t) * (0.6 + 0.4 * Math.sin(TAU * 18.5 * t)) + 0.5 * Math.sin(TAU * 74 * t) + 0.25 * saw(148, t));
+    add(chug, filter(noise(3.25, 81), 'band', 700, 0.6), 0, 0.5);
+    return loopable(filter(chug, 'low', 900));
+  },
+  generator_start() {
+    const out = new Float32Array(Math.floor(2.6 * SAMPLE_RATE));
+    for (let i = 0; i < 6; i++) add(out, shape(filter(render(0.2, (t) => saw(60 + i * 9, t)), 'low', 700), decay(12, 0.02)), i * 0.21, 0.8);
+    return add(out, filter(render(1.3, (t) => saw(24 + 20 * Math.min(1, t), t) * Math.min(1, t * 3)), 'low', 800), 1.3, 1.3);
+  },
+  starter_cough() {
+    const out = new Float32Array(Math.floor(1.5 * SAMPLE_RATE));
+    for (let i = 0; i < 5; i++) add(out, shape(filter(render(0.2, (t) => saw(58 - i * 5, t)), 'low', 600), decay(13, 0.02)), i * 0.22 + i * i * 0.012, 1 - i * 0.16);
+    return out;
+  },
+  valve_squeak: () => filter(render(0.9, (t) => saw(620 + 160 * Math.sin(t * 9), t) * Math.sin((t / 0.9) * Math.PI) * (0.5 + 0.5 * Math.sin(TAU * 9 * t))), 'band', 1500, 2),
+  key_beep: () => render(0.11, (t) => (Math.sin(TAU * 1240 * t) + 0.3 * Math.sin(TAU * 2480 * t)) * Math.min(1, t / 0.004) * Math.min(1, (0.11 - t) / 0.02)),
+  key_dead: () => shape(filter(noise(0.05, 82), 'band', 1300, 2), decay(110)),
+  key_error: () => render(0.5, (t) => saw(148, t) * (t < 0.2 || (t > 0.27 && t < 0.48) ? 1 : 0)),
+  gate_unlock() {
+    const out = clang(1.1, 150, 83, 8);
+    add(out, render(0.3, (t) => saw(60, t) * Math.exp(-t * 9)), 0, 1);
+    return add(out, shape(noise(0.06, 84), decay(70)), 0, 2.4);
+  },
+  cart_squeak: () => filter(render(0.42, (t) => saw(980 + 240 * Math.sin(t * 15), t) * Math.sin((t / 0.42) * Math.PI)), 'band', 2300, 5),
+  board_flap() {
+    const out = new Float32Array(Math.floor(1.1 * SAMPLE_RATE));
+    for (let i = 0; i < 20; i++) add(out, shape(filter(noise(0.02, 200 + i), 'band', 2100 + (i % 4) * 260, 3), decay(190, 0.0006)), i * 0.047, 1 - i * 0.03);
+    return out;
+  },
+  // ------------------------------------------------------------ arc lamp ----
+  lamp_click: () => shape(filter(noise(0.05, 85), 'band', 2600, 3), decay(150)),
+  arc_pulse() {
+    const out = new Float32Array(Math.floor(1.3 * SAMPLE_RATE));
+    add(out, render(0.12, (t) => Math.sin(TAU * (400 + 26000 * t * t * 3) * t) * (t / 0.12)), 0, 0.5);
+    add(out, shape(noise(0.5, 86), decay(13, 0.0005)), 0.11, 1.5);
+    add(out, render(1, (t) => saw(90 - 50 * t, t) * Math.exp(-t * 5)), 0.11, 1.3);
+    return add(out, shape(filter(noise(0.9, 87), 'high', 4200), decay(6)), 0.13, 0.6);
+  },
+  bulb_pop() {
+    const r = rng(88);
+    const out = new Float32Array(Math.floor(0.9 * SAMPLE_RATE));
+    add(out, shape(noise(0.05, 88), decay(80, 0.0004)), 0, 2);
+    for (let i = 0; i < 14; i++) add(out, clang(0.12, 2600 + r() * 2600, 300 + i, 42), 0.05 + r() * 0.6, 0.22 + r() * 0.25);
+    return out;
+  },
+  relight: () => render(0.7, (t) => (saw(120, t) * 0.7 + Math.sin(TAU * 240 * t)) * (Math.sin(TAU * 13 * t) > 0 ? 1 : 0.1) * Math.exp(-t * 2)),
+  // -------------------------------------------------------------- combat ----
+  shot_guard() {
+    const out = new Float32Array(Math.floor(0.7 * SAMPLE_RATE));
+    add(out, shape(noise(0.2, 89), decay(34, 0.0005)), 0, 1.5);
+    return add(out, shape(filter(noise(0.7, 90), 'low', 1200), decay(8, 0.001)), 0, 1.4);
+  },
+  shot_shotgun() {
+    const out = new Float32Array(Math.floor(2 * SAMPLE_RATE));
+    for (const at of [0, 0.028]) {
+      add(out, shape(noise(0.5, 91 + at * 100), decay(12, 0.0004)), at, 1.6);
+      add(out, shape(filter(noise(1.9, 92), 'low', 420), decay(3, 0.001)), at, 3);
+    }
+    return add(out, render(0.7, (t) => Math.sin(TAU * (74 - 60 * t) * t) * Math.exp(-t * 7)), 0, 2.4);
+  },
+  barrels_break: () => add(shape(filter(noise(0.4, 93), 'band', 1500, 2), decay(45)), clang(0.4, 480, 93, 18), 0.05, 0.6),
+  barrels_close: () => add(shape(filter(noise(0.3, 94), 'band', 1100, 1.6), decay(38)), clang(0.35, 360, 94, 20), 0, 0.8),
+  body_hit: () => add(shape(filter(noise(0.18, 95), 'low', 900), decay(30)), render(0.16, (t) => Math.sin(TAU * (130 - 300 * t) * t) * Math.exp(-t * 22)), 0, 1.4),
+  bullet_by: () => shape(filter(noise(0.24, 96), 'band', 3400, 1.4), (t) => Math.sin(Math.min(1, t / 0.24) * Math.PI) ** 3),
+  hurt() {
+    const out = render(0.5, (t) => Math.sin(TAU * (88 - 70 * t) * t) * Math.exp(-t * 8));
+    return add(out, shape(filter(noise(0.2, 97), 'low', 700), decay(24)), 0, 1.2);
+  },
+  sip: () => shape(filter(noise(0.5, 98), 'band', 1500, 1.2), (t) => Math.sin(Math.min(1, t / 0.5) * Math.PI) ** 2 * (0.6 + 0.4 * Math.sin(t * 60))),
+  // ------------------------------------------------------------ tow-yard ----
+  lift_loop: () => loopable(filter(add(render(2.25, (t) => saw(96, t) * 0.6 + saw(143, t) * 0.35), noise(2.25, 99), 0, 0.5), 'low', 1300)),
+  ladder_drop() {
+    const out = new Float32Array(Math.floor(2 * SAMPLE_RATE));
+    for (let i = 0; i < 13; i++) add(out, clang(0.25, 420 + (i % 3) * 60, 400 + i, 24), 0.05 + i * 0.075, 0.5);
+    return add(out, clang(0.95, 104, 120, 5), 1.02, 2);
+  },
+  crusher_loop: () => loopable(filter(add(render(4.25, (t) => saw(29, t) * (0.7 + 0.3 * Math.sin(TAU * 0.5 * t)) + 0.4 * Math.sin(TAU * 58 * t)), noise(4.25, 121), 0, 0.22), 'low', 420)),
+  fight_loop() {
+    // Low strings on one ugly interval, a heartbeat under them.
+    const out = filter(render(8.25, (t) => [41.2, 43.7, 82.4].reduce((s, f) => s + saw(f * (1 + 0.002 * Math.sin(t * 2)), t), 0) * (0.65 + 0.35 * Math.sin(TAU * 0.25 * t))), 'low', 420);
+    for (let i = 0; i < 16; i++) for (const [d, g] of [[0, 1], [0.17, 0.7]]) add(out, render(0.22, (t) => Math.sin(TAU * (62 - 90 * t) * t) * Math.exp(-t * 20)), i * 0.5 + d, 2.4 * g);
+    return loopable(out);
+  },
+  safe_open() {
+    const out = new Float32Array(Math.floor(1.7 * SAMPLE_RATE));
+    for (let i = 0; i < 5; i++) add(out, shape(filter(noise(0.03, 130 + i), 'band', 3000, 4), decay(150)), i * 0.12, 0.7);
+    add(out, clang(0.8, 88, 131, 8), 0.7, 1.6);
+    return add(out, filter(render(0.7, (t) => saw(70 + 30 * Math.sin(t * 5), t) * Math.sin((t / 0.7) * Math.PI)), 'band', 500, 1.5), 0.95, 0.7);
+  },
+  collector_chord() {
+    const out = new Float32Array(Math.floor(6 * SAMPLE_RATE));
+    [40, 47, 51, 54, 59].forEach((m, i) => add(out, chime([m], 0, 5, 0), i * 0.09, 0.6));
+    return out;
+  },
   fire_loop() {
     const r = rng(77);
     const out = filter(noise(6.25, 70), 'band', 480, 0.5);
@@ -263,7 +396,7 @@ function murmur(index) {
   return filter(shape(out, (t) => Math.sin((t / dur) * Math.PI) ** 0.7), 'low', 1300);
 }
 
-export const LOOPS = new Set(['fire_loop', 'fire_rumble', 'tape_whir', 'mains_hum', 'neon_buzz', 'wind_loop']);
+export const LOOPS = new Set(['fire_loop', 'fire_rumble', 'tape_whir', 'mains_hum', 'neon_buzz', 'wind_loop', 'fluoro_hum', 'generator_loop', 'lift_loop', 'crusher_loop', 'fight_loop']);
 
 export function soundNames() {
   const names = Object.keys(RECIPES);

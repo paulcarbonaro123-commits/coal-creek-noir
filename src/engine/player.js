@@ -1,6 +1,5 @@
 // Howard's body: GoldSrc-style ground friction and acceleration, ladders, crouching, hiding.
 // Pure simulation: reads an input-like object, writes position and view angles.
-import { PROPS } from '../../data/map.js';
 
 export const BODY = { radius: 0.35, stand: 1.75, crouch: 1.05, eyeStand: 1.62, eyeCrouch: 0.92 };
 const SPEED = { crouch: 1.7, walk: 3.6, sprint: 6 };
@@ -9,14 +8,17 @@ const GRAVITY = 15;
 const JUMP = 5.1;
 const SENSITIVITY = 0.0022;
 
-const LADDER = PROPS.ladder;
-const LADDER_X = LADDER.x + 0.48;
-const DUMPSTER_IN = { x: -1.05, y: 0.25, z: -14.3 };
-const DUMPSTER_OUT = { x: -2.55, y: 0, z: -14.3 };
+const LADDER_GAP = 0.48; // how far Howard hangs off the rungs
 
+/**
+ * ladders: [{ x, z, y0, y1, n: [nx, nz], top: { x, y, z }, enabled }], n pointing away from the wall.
+ * A hiding place is { in: { x, y, z }, out: { x, y, z } }.
+ */
 export class Player {
-  constructor(world, start) {
+  constructor(world, start, ladders = []) {
     this.world = world;
+    this.ladders = ladders;
+    this.home = start;
     this.pos = { x: 0, y: 0, z: 0 };
     this.vel = { x: 0, y: 0, z: 0 };
     this.events = { step() {}, land() {}, rung() {} };
@@ -28,7 +30,9 @@ export class Player {
     Object.assign(this.vel, { x: 0, y: 0, z: 0 });
     this.yaw = yaw;
     this.pitch = 0;
-    this.mode = 'walk'; // walk | ladder | dumpster | tween
+    this.mode = 'walk'; // walk | ladder | hide | tween
+    this.ladder = null;
+    this.touched = null;
     this.grounded = true;
     this.crouched = false;
     this.crouchToggle = false;
@@ -42,8 +46,8 @@ export class Player {
     this.tween = null;
   }
 
-  get inDumpster() {
-    return this.mode === 'dumpster';
+  get hiding() {
+    return this.mode === 'hide';
   }
 
   get height() {
@@ -71,26 +75,30 @@ export class Player {
     Object.assign(this.vel, { x: 0, y: 0, z: 0 });
   }
 
-  grabLadder() {
+  grabLadder(ladder) {
     this.mode = 'ladder';
-    this.pos.x = LADDER_X;
-    this.pos.z = LADDER.z;
-    this.pos.y = Math.min(Math.max(this.pos.y, 0), LADDER.y1 - 0.1);
+    this.ladder = ladder;
+    this.pos.x = ladder.x + ladder.n[0] * LADDER_GAP;
+    this.pos.z = ladder.z + ladder.n[1] * LADDER_GAP;
+    this.pos.y = Math.min(Math.max(this.pos.y, ladder.y0), ladder.y1 - 0.1);
     this.rungAt = this.pos.y;
     Object.assign(this.vel, { x: 0, y: 0, z: 0 });
   }
 
-  enterDumpster() {
-    this.#glide({ ...DUMPSTER_IN }, 0.55, 'dumpster');
+  enterHide(spot) {
+    this.spot = spot;
+    this.#glide({ ...spot.in }, 0.55, 'hide');
   }
 
-  leaveDumpster() {
-    this.#glide({ ...DUMPSTER_OUT }, 0.5, 'walk');
+  leaveHide() {
+    this.#glide({ ...this.spot.out }, 0.5, 'walk');
   }
 
+  /** `input.sensitivity` and `input.invertY` come from the settings menu. */
   look(input) {
-    this.yaw -= input.dx * SENSITIVITY;
-    this.pitch = Math.max(-1.5, Math.min(1.5, this.pitch - input.dy * SENSITIVITY));
+    const speed = SENSITIVITY * (input.sensitivity ?? 1);
+    this.yaw -= input.dx * speed;
+    this.pitch = Math.max(-1.5, Math.min(1.5, this.pitch - input.dy * speed * (input.invertY ? -1 : 1)));
   }
 
   update(dt, input) {
@@ -124,7 +132,7 @@ export class Player {
     w.t = Math.min(1, w.t + dt / w.seconds);
     const e = w.t * w.t * (3 - 2 * w.t);
     for (const a of ['x', 'y', 'z']) this.pos[a] = w.from[a] + (w.to[a] - w.from[a]) * e;
-    this.pos.y += Math.sin(w.t * Math.PI) * (w.then === 'dumpster' || w.from.y > 0.2 ? 0.9 : 0.1) * (w.climb ? 0 : 1);
+    this.pos.y += Math.sin(w.t * Math.PI) * (w.then === 'hide' ? 0.9 : 0.1) * (w.climb ? 0 : 1);
     if (w.t >= 1) {
       this.mode = w.then;
       this.tween = null;
@@ -142,6 +150,7 @@ export class Player {
 
   #updateLadder(dt, input) {
     const { f } = this.#wish(input);
+    const L = this.ladder;
     // Half-Life rule: forward climbs, unless you are looking down at your boots.
     const dir = f * (this.pitch < -0.7 ? -1 : 1);
     this.pos.y += dir * 2.1 * dt;
@@ -152,21 +161,30 @@ export class Player {
     if (input.hit('Space')) {
       this.mode = 'walk';
       this.ladderCooldown = 0.6;
-      this.vel.x = 2;
+      this.vel.x = L.n[0] * 2;
+      this.vel.z = L.n[1] * 2;
       this.grounded = false;
-    } else if (this.pos.y >= LADDER.y1) {
+    } else if (this.pos.y >= L.y1) {
       this.ladderCooldown = 0.8;
-      this.#glide({ x: LADDER_X, y: LADDER.y1, z: PROPS.landing.z1 - 0.55 }, 0.45, 'walk');
+      this.#glide({ ...L.top }, 0.45, 'walk');
       this.tween.climb = true;
-    } else if (this.pos.y <= 0 && dir < 0) {
-      this.pos.y = 0;
+    } else if (this.pos.y <= L.y0 && dir < 0) {
+      this.pos.y = L.y0;
       this.mode = 'walk';
       this.ladderCooldown = 0.5;
     }
   }
 
-  #inLadderZone() {
-    return Math.abs(this.pos.z - LADDER.z) < 0.42 && this.pos.x < LADDER.x + 0.75 && this.pos.y < LADDER.y1 - 0.05;
+  /** The ladder Howard is standing against, if any. */
+  #ladderHere() {
+    return this.ladders.find((L) => {
+      if (L.enabled === false || this.pos.y > L.y1 - 0.05 || this.pos.y < L.y0 - 0.3) return false;
+      const dx = this.pos.x - L.x;
+      const dz = this.pos.z - L.z;
+      const off = dx * L.n[0] + dz * L.n[1];
+      const side = Math.abs(dx * L.n[1]) + Math.abs(dz * L.n[0]);
+      return side < 0.42 && off > -0.1 && off < 0.75;
+    });
   }
 
   #updateWalk(dt, input) {
@@ -174,10 +192,12 @@ export class Player {
     this.gait = this.crouched ? 'crouch' : input.held('ShiftLeft', 'ShiftRight') && wish.f > 0 ? 'sprint' : 'walk';
 
     // Walk into the ladder, or drop past it, and Howard takes hold.
-    if (this.ladderCooldown === 0 && this.#inLadderZone()) {
-      const into = wish.any && wish.x < -0.6 && this.pos.x < LADDER.x + 0.6;
-      if (into || (!this.grounded && this.pos.y > 0.3)) {
-        this.grabLadder();
+    const near = this.ladderCooldown === 0 ? this.#ladderHere() : null;
+    if (near) {
+      const off = (this.pos.x - near.x) * near.n[0] + (this.pos.z - near.z) * near.n[1];
+      const into = wish.any && wish.x * near.n[0] + wish.z * near.n[1] < -0.6 && off < 0.6;
+      if (into || (!this.grounded && this.pos.y > near.y0 + 0.3)) {
+        this.grabLadder(near);
         return;
       }
     }
@@ -200,6 +220,7 @@ export class Player {
     const beforeX = this.pos.x;
     const beforeZ = this.pos.z;
     const hit = this.world.slide(this.pos, this.vel.x * dt, this.vel.z * dt, BODY.radius, this.height);
+    this.touched = hit.touched && wish.any ? { collider: hit.touched, x: wish.x, z: wish.z } : null;
     if (hit.hitX) this.vel.x = 0;
     if (hit.hitZ) this.vel.z = 0;
 
@@ -238,7 +259,7 @@ export class Player {
       }
       this.pos.y = y;
       // Nothing below: never let the player leave the world.
-      if (this.pos.y < -12) this.place({ x: beforeX, y: 0, z: 0, yaw: this.yaw });
+      if (this.pos.y < -12) this.place({ ...this.home, yaw: this.yaw });
     }
 
     if (this.grounded) {

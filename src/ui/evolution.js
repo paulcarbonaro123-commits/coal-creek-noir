@@ -1,9 +1,12 @@
-// V1 -> V2 evolution cutscene: a 1998 wireframe inspection chamber.
+// V1 -> V2 evolution cutscene: a wireframe inspection chamber. Space or Enter skips it at any time.
 import * as THREE from 'three';
-import { EVOLUTION_TIMELINE as T, EVOLUTION_CARD } from '../../data/weapons.js';
-import { buildRevolver } from '../weapons/revolver.js';
+import { EVOLUTION_CARDS, EVOLUTION_TIMELINE as T, SKIP_PROMPT } from '../../data/weapons.js';
+import { buildLamp, lampStages } from '../weapons/lamp.js';
+import { buildRevolver, revolverStages } from '../weapons/revolver.js';
 
 const GREEN = 0x3dffa0;
+const SUBJECTS = { revolver: () => revolverStages(buildRevolver()), lamp: () => lampStages(buildLamp()) };
+export const SKIP_KEYS = ['Space', 'Enter'];
 const clamp01 = (v) => Math.max(0, Math.min(1, v));
 /** Ease-out with a snap of overshoot. */
 const snap = (t) => 1 + 2.7 * (t - 1) ** 3 + 1.7 * (t - 1) ** 2;
@@ -28,8 +31,9 @@ export class EvolutionSequence {
     const key = new THREE.DirectionalLight(0xffb060, 3);
     key.position.set(1, 1.4, 1);
     this.scene.add(key);
+    this.subjects = {};
+    this.sounds = [];
     this.#buildChamber();
-    this.#buildSubject();
   }
 
   #buildChamber() {
@@ -60,51 +64,62 @@ export class EvolutionSequence {
     });
   }
 
-  #buildSubject() {
-    this.model = buildRevolver();
-    this.pivot = new THREE.Group();
-    this.model.root.position.set(0, 0.02, 0.05);
-    this.pivot.add(this.model.root);
-    this.scene.add(this.pivot);
+  /** Build a tool the first time it evolves. */
+  #subject(kind) {
+    if (this.subjects[kind]) return this.subjects[kind];
+    const stages = SUBJECTS[kind]();
+    const pivot = new THREE.Group();
+    stages.root.position.set(...stages.offset);
+    pivot.add(stages.root);
+    this.scene.add(pivot);
     // Give every part its own fading solid and a wireframe twin.
-    this.solids = [];
-    this.wires = [];
+    const solids = [];
+    const wires = [];
     const meshes = [];
-    this.model.root.traverse((o) => o.isMesh && meshes.push(o));
+    stages.root.traverse((o) => o.isMesh && meshes.push(o));
     for (const m of meshes) {
       m.material = m.material.clone();
       m.material.transparent = true;
       m.material.fog = false;
-      this.solids.push(m.material);
+      solids.push(m.material);
       const wire = new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry, 12), new THREE.LineBasicMaterial({ color: GREEN, transparent: true, fog: false }));
       m.add(wire);
-      this.wires.push(wire.material);
+      wires.push(wire.material);
     }
+    this.subjects[kind] = { stages, pivot, solids, wires };
+    return this.subjects[kind];
   }
 
-  start(onDone) {
+  #play(name, opts) {
+    this.sounds.push(this.audio.play(name, opts));
+  }
+
+  start(kind, onDone) {
     this.running = true;
+    this.kind = kind;
+    this.subject = this.#subject(kind);
+    for (const [k, s] of Object.entries(this.subjects)) s.pivot.visible = k === kind;
     this.time = 0;
     this.angle = 0.9;
     this.onDone = onDone;
     this.fired = new Set();
-    this.audio.play('evolve_rise', { volume: 0.55, reverb: 0.6 });
-    this.card.heading.textContent = EVOLUTION_CARD.heading;
-    this.card.detail.textContent = EVOLUTION_CARD.detail;
+    this.#play('evolve_rise', { volume: 0.55, reverb: 0.6 });
+    this.card.heading.textContent = EVOLUTION_CARDS[kind].heading;
+    this.card.detail.textContent = EVOLUTION_CARDS[kind].detail;
+    if (this.card.skip) this.card.skip.textContent = SKIP_PROMPT;
     this.card.root.classList.add('on');
     this.card.root.classList.remove('titled');
     this.card.flash.style.opacity = 0;
     this.#pose();
   }
 
-  /** The card is up: any key may dismiss it. */
-  get skippable() {
-    return this.running && this.time > T.title + 0.8;
-  }
-
+  /** Ends the sequence, by itself or because the player skipped it. The upgrade is applied either way. */
   finish() {
     if (!this.running) return;
     this.running = false;
+    for (const s of this.sounds) s?.stop?.(0.12);
+    this.sounds.length = 0;
+    this.card.flash.style.opacity = 0;
     this.card.root.classList.remove('on', 'titled');
     this.onDone?.();
   }
@@ -119,7 +134,7 @@ export class EvolutionSequence {
   update(dt) {
     if (!this.running) return;
     this.time += dt;
-    const click = () => this.audio.play('evolve_snap', { volume: 0.6, reverb: 0.5 });
+    const click = () => this.#play('evolve_snap', { volume: 0.6, reverb: 0.5 });
     // Parts land a beat after they start flying in.
     for (const part of ['barrel', 'sight', 'grip']) {
       if (this.time >= T[part] + 0.42 && !this.fired.has(part)) {
@@ -128,7 +143,7 @@ export class EvolutionSequence {
         click();
       }
     }
-    this.#once('flash', () => this.audio.play('evolve_flash', { volume: 0.7, reverb: 0.8 }));
+    this.#once('flash', () => this.#play('evolve_flash', { volume: 0.7, reverb: 0.8 }));
     this.#once('title', () => this.card.root.classList.add('titled'));
 
     // Slow, then a frantic spin, then settle into profile.
@@ -149,10 +164,10 @@ export class EvolutionSequence {
 
   #pose() {
     const t = this.time;
-    const m = this.model;
+    const { stages, pivot, solids, wires } = this.subject;
     const wire = t < T.flash ? clamp01((t - T.wireframe) / 0.7) : 1 - clamp01((t - T.flash) / 0.5);
-    for (const s of this.solids) s.opacity = 1 - 0.94 * wire;
-    for (const w of this.wires) {
+    for (const s of solids) s.opacity = 1 - 0.94 * wire;
+    for (const w of wires) {
       w.opacity = 0.12 + 0.88 * wire;
       w.color.setHex(t < T.flash ? GREEN : 0xffc070);
     }
@@ -162,17 +177,16 @@ export class EvolutionSequence {
       part.visible = t >= at;
       part.position.set(...from.map((v) => v * (1 - snap(k))));
     };
-    m.barrelV1.visible = t < T.barrel + 0.3;
-    m.gripV1.visible = t < T.grip + 0.3;
-    m.barrelV1.position.z = -0.35 * clamp01((t - T.barrel) / 0.3) ** 2;
-    m.gripV1.position.y = -0.35 * clamp01((t - T.grip) / 0.3) ** 2;
-    fly(m.barrelV2, T.barrel, [0, 0, -0.7]);
-    fly(m.sightV2, T.sight, [0, 0.5, 0]);
-    fly(m.gripV2, T.grip, [0, -0.5, 0.2]);
-    m.cylinder.rotation.z = t * 3;
+    for (const [part, beat, away] of stages.out) {
+      const k = clamp01((t - T[beat]) / 0.3) ** 2;
+      part.visible = t < T[beat] + 0.3;
+      part.position.set(...away.map((v) => v * k));
+    }
+    for (const [part, beat, from] of stages.in) fly(part, T[beat], from);
+    if (stages.spinner) stages.spinner.rotation.z = t * 3;
 
-    this.pivot.rotation.set(0.16 * Math.sin(t * 0.8), this.angle, 0.1);
-    this.pivot.scale.setScalar(1 + 0.12 * (this.kick ?? 0));
+    pivot.rotation.set(0.16 * Math.sin(t * 0.8), this.angle, 0.1);
+    pivot.scale.setScalar(stages.zoom * (1 + 0.12 * (this.kick ?? 0)));
     const near = clamp01(t / 2);
     this.camera.position.set(0, 0.07, 0.82 - 0.22 * near * near * (3 - 2 * near));
     this.camera.lookAt(0, -0.005, 0);
