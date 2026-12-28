@@ -31,7 +31,7 @@ It was the best thing the company ever did. It was free.
 
 ## What it became
 
-[[The Collector]] bought the boards in 1983. The [[Appalachian Renewal Charter]] hung them up again, in
+[[The Collector]] bought the boards in 2004. The [[Appalachian Renewal Charter]] hung them up again, in
 cellars and lofts and one roof, with new brass. The tags have no names on them. They have dates.
 
 In the ledger the missing girls are called **canaries**. It is the only word in the book chosen to be

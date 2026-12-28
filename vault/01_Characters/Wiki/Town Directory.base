@@ -1,0 +1,42 @@
+filters:
+  and:
+    - file.hasTag("wiki")
+properties:
+  note.born:
+    displayName: Born
+  note.sign:
+    displayName: Sign
+  note.age:
+    displayName: Age
+  note.height:
+    displayName: Height
+  note.weight:
+    displayName: Weight
+  note.job:
+    displayName: Job
+  note.lives:
+    displayName: Lives
+  note.phone:
+    displayName: Phone
+  note.catchphrase:
+    displayName: Always says
+views:
+  - type: table
+    name: Everyone
+    order:
+      - file.name
+      - job
+      - age
+      - sign
+      - height
+      - weight
+      - lives
+      - phone
+      - catchphrase
+  - type: table
+    name: Birthdays
+    order:
+      - file.name
+      - born
+      - sign
+      - age

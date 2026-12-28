@@ -75,4 +75,4 @@ He gets one bar of signal, on the sanatorium roof, after it's over. Plays in [[S
 
 ## House rule
 
-She is heard and never seen in Chapters 1 and 2. She is never in danger, and nobody uses her name as a threat. [[Mayor Elias Vance]] asks everyone about their children, and he does not ask Howard. Howard notices.
+She is heard and never seen in Chapters 1 and 2. She is never in danger. [[Big Sal Vance]] uses her as a threat once, without her name, and it costs him. Nobody else does. [[Mayor Elias Vance]] asks everyone about their children, and he does not ask Howard. Howard notices.

@@ -20,7 +20,7 @@ A valley town with one long street, nine mine shafts and four shut factories. It
 a family, and people who say so are not being sentimental. There was a rink, a movie house and a shoe
 store that put four kids through college.
 
-It is some winter near the end of the nineties. Nobody here is sure it matters which.
+It is March 2026, by the phones. By the storefronts it's 2004, the year the mine shut. See [[Marrow Creek 2026]].
 
 The meth came in after the money went out. The Mayor came in after the meth. The snow is always last week's.
 

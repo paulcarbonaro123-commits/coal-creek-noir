@@ -2,7 +2,7 @@
 type: character
 role: "Miles's grandmother, night cleaner at the records annex"
 iq: 128
-testing_profile: "Was given an English test in 1951 and marked slow. She was correcting the grammar."
+testing_profile: "Was given an English test in 1957 and marked slow. She was correcting the grammar."
 ritual: "Salts the step at dusk, then sets a place for somebody who is late"
 faction: "Marrow Creek"
 voice_profile: none

@@ -48,7 +48,7 @@ talks to a good customer who loses.
 
 ## Pocket items
 
-- **Shaved Brass Die.** Lands on six more than it should. Her father took it off a cheat in 1971. She lends it to Howard for one reason only: the last one ought to count.
+- **Shaved Brass Die.** Lands on six more than it should. Her father took it off a cheat in 1991. She lends it to Howard for one reason only: the last one ought to count.
 - Betting slips, a box of cinnamon toothpicks, six matchbooks from bars that no longer exist.
 - Her father's check-tag, number 214.
 

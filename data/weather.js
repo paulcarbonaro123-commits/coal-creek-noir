@@ -1,4 +1,4 @@
-// Eighteen days of weather, late winter to the thaw, and the two turns Chapter 1's own night takes.
+// Eighteen days of weather in March 2026, late winter to the thaw, and the two turns Chapter 1's own night takes.
 // Plain numbers: src/world/weatherSystem.js blends them and hangs the icicles, src/world/environment.js draws the air.
 //   fog      multiplies the level's fog, and tint pulls its color (rgb 0..1) by `mix`
 //   snow     what falls: how many of the flakes, how fast (m/s), the wind that carries them, size, opacity
@@ -13,13 +13,13 @@
 //   wind     loudness of the wind. loop: the sound of the rest of it, and how loud
 export const WEATHER = {
   ch1_hard_freeze: {
-    name: 'Anthracite Freezing Fog', when: 'Hard freeze, late February', season: true,
+    name: 'Anthracite Freezing Fog', when: 'Hard freeze, early March', season: true,
     fog: 2.5, tint: [0.25, 0.255, 0.26], mix: 0.78, ambient: 0.95,
     snow: { amount: 0.09, fall: 0.45, wind: [0.25, 0.1], size: 0.055, opacity: 0.5 }, grip: 1, muffle: 0, roar: 0, reach: 1,
     wet: 0, rime: 0, grime: 0, melt: 0, thaw: 0, icicles: 1, drip: 0, knock: 1, dawn: 0, birds: 0, wind: 0.22, loop: 'fog_loop', volume: 0.35,
   },
   ch2_dirty_slush_thaw: {
-    name: 'Dirty Slush Thaw', when: 'Early March', season: true,
+    name: 'Dirty Slush Thaw', when: 'Thaw, second week of March', season: true,
     fog: 1.2, tint: [0.19, 0.19, 0.185], mix: 0.5, ambient: 1.05,
     snow: { amount: 0.08, fall: 5.5, wind: [0.6, 0.2], size: 0.02, opacity: 0.35 }, grip: 0.62, muffle: 0, roar: 0, reach: 1,
     wet: 0.95, rime: 0, grime: 1, melt: 0.4, thaw: 1, icicles: 0.55, drip: 1, knock: 0.3, dawn: 0, birds: 0, wind: 0.15, loop: 'slush_loop', volume: 0.42,

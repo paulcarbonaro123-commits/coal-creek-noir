@@ -171,7 +171,7 @@ export const HOWARD = {
   phone_dead: "Dead. They cut the line before they cut the buses.",
 
   // Blackridge Valley High, over the depot fence
-  school_in: "Home of the Fighting Canaries. The trophies stop in 1983, and so does the paint.",
+  school_in: "Home of the Fighting Canaries. The trophies stop in 2004, and so does the paint.",
   cinder: "Cinder the Canary, one eye and no takers. The left shoe's still double-knotted.",
   trophies: "Track, band, track, band. Then a lot of clean shelf.",
   roster: "Seat numbers, scores, and three names underlined with a ruler. Who grades a kid with a ruler?",

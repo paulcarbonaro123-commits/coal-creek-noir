@@ -27,7 +27,7 @@ boilers came off one siding. A utility tunnel from the same year runs under the 
 
 ## In the lobby
 
-- A trophy case. The last year on a trophy is 1983.
+- A trophy case. The last year on a trophy is 2004.
 - The Cinder suit on a stand, one eye missing, tail feathers gone to string. It has not been worn since
   [[Tessa Pritchard]] wore it. Nobody will be the one to put it away.
 - A roster from the testing day. Three names have been underlined, in pencil, with a ruler.

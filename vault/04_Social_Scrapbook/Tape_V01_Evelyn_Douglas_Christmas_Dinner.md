@@ -27,7 +27,7 @@ A warm dining room, rose wallpaper, two candles. Four places laid, four chairs, 
 has cut. Frost on the windows. The camera drifts from the window to the table and back, slowly, the way a
 person holds one. Mrs. Douglas is alone in the house. She's delighted that you could come.
 
-The clock in the corner of the picture says **DEC 25 1998, 06:47 PM.**
+The clock in the corner of the picture says **DEC 25 2022, 06:47 PM.**
 
 ## Transcript
 

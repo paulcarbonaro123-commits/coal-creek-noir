@@ -4,7 +4,7 @@ Working title. A three-chapter, first-person neo-noir detective game with the gr
 
 ## Premise
 
-Marrow Creek, Pennsylvania (working name): a quiet valley town near Appalachia. It used to be a good
+Marrow Creek, Pennsylvania (working name), March 2026: a quiet valley town near Appalachia. It used to be a good
 place to raise a family. Then the new Mayor took office. Now the storefronts are boarded, meth has
 hollowed out the side streets, and the only sign still lit on Coal Street says LIQUOR.
 
@@ -156,7 +156,7 @@ Each level hides six tapes, and the set teaches Howard something he used to know
 They open shortcuts and small rooms, never the way forward and never another tape.
 
 ### Seasons
-The case runs eighteen days, from a hard freeze in late February to the first morning of spring:
+The case runs eighteen days, March 3 to March 20, 2026, from the last hard freeze to the first morning of spring:
 Anthracite Freezing Fog (Chapter 1), Dirty Slush Thaw (Chapter 2), Ridge Whiteout (Chapter 3), and a clear gold
 morning with birds on the wires once the case is closed. Dates and titles are in `src/data/episodes.js`.
 

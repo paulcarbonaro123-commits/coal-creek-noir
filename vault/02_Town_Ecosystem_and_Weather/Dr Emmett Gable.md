@@ -36,4 +36,4 @@ patient enough to read a mile of plastic. He told [[Mayor Elias Vance]] that he 
 *Under the water:* he left the lamp on so that somebody would come in.
 
 **Threads.** [[Gables Rexall Pharmacy]]. [[The Keystone Horizon Cognitive Battery]]. He and
-[[Maeve Callahan]] have played checkers every Sunday since 1980, and lately he has been losing.
+[[Maeve Callahan]] have played checkers every Sunday since 2004, and lately he has been losing.

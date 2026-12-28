@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { LEVELS } from '../data/levels.js';
 import { SEASON_SPOTS, WEATHER, WEATHER_ORDER } from '../data/weather.js';
 import { soundNames } from '../src/audio/synth.js';
-import { CHAPTERS, chapterById, EPISODES } from '../src/data/episodes.js';
+import { CASE_BEGINS, CHAPTERS, chapterById, EPISODES } from '../src/data/episodes.js';
 import { LEADS } from '../src/data/notepad.js';
 import { material } from '../src/engine/textures.js';
 import { dripCover, shotCarries, stepCarries, stepSound, Weather } from '../src/world/weatherSystem.js';
@@ -33,6 +33,9 @@ test('eighteen days, four seasons, no gaps', () => {
     day = c.days[1] + 1;
   }
   assert.equal(day - 1, 18);
+  const date = (n) => new Date(Date.parse(`${CASE_BEGINS}T00:00:00Z`) + (n - 1) * 86400000);
+  assert.equal(date(1).getUTCDay(), 2, 'it starts on a Tuesday');
+  assert.equal(date(18).toISOString().slice(0, 10), '2026-03-20', 'and ends on the first day of spring');
 });
 
 test('every episode on paper is a level that stands up', () => {
