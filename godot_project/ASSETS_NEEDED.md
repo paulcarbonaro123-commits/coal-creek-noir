@@ -10,7 +10,9 @@ Drop a file in under the exact name, let the editor import it, and press Play. N
 
 Rigged, facing +Z (the glTF default), feet at the origin. Any size: each one is scaled to the height in the vault. While a slot is empty, a flat silhouette stands in.
 
-- [ ] `luther_gaines.glb` : 62, 5'10". Navy transit coat, old badge, pressed trousers, cap
+**From Mixamo:** pick an animation first (Idle), then download as FBX Binary, *With Skin*. A character downloaded with no animation picked stands in a T-pose. The other clips go in the next folder, *Without Skin*, *In Place* ticked.
+
+- [x] `luther_gaines.fbx` : 62, 5'10". Navy transit coat, old badge, pressed trousers, cap
 - [ ] `devin_morales.glb` : 29, 5'11". Kitchen whites, red scarf, leather jacket. Leans on the wall
 - [ ] `wes_trimble.glb` : 26, 5'9". White puffer jacket, canvas sneakers, fingerless gloves, phone held up
 - [ ] `stan_wojcik.glb` : 71. Work coat, flat cap. Points when he talks
@@ -33,9 +35,9 @@ Clips inside a character file are used first, matched by these words anywhere in
 
 Origin on the ground, in the middle, unless it says otherwise. Collision stays as it is.
 
-- [ ] `street_lamp.glb` : 5.4 m, arm along +Z, lantern at the end. Origin at the foot
-- [ ] `burn_barrel.glb` : 0.9 m oil drum, open top, punched holes
-- [ ] `oil_drum_table.glb` : 0.95 m drum with a round wooden top, 0.45 m radius
+- [x] `street_lamp.gltf` : 5.4 m. Either an arm along +Z with the lantern at 5.1 m, or a post with it on top. Origin at the foot
+- [x] `burn_barrel.gltf` : 0.9 m oil drum, open top, punched holes
+- [x] `oil_drum_table.gltf` : 0.95 m drum with a round wooden top, 0.45 m radius
 - [ ] `shot_cup.glb` : Brass or steel, upside down, 9 cm tall. Origin at the rim on the table
 - [ ] `machinist_bench.glb` : 2.4 m workbench with a lathe and a vise, 0.92 m top. Front along +Z
 - [ ] `dumpster.glb` : 1.9 x 1.3 x 2.6 m, open lid. Must be hollow
@@ -43,16 +45,21 @@ Origin on the ground, in the middle, unless it says otherwise. Collision stays a
 - [ ] `sedan.glb` : 4.5 m four-door, 2000s, along X
 - [ ] `sedan_howard.glb` : Howard's dark 2009 sedan, along X, trunk toward -X
 - [ ] `payphone.glb` : 1.5 m pedestal or wall phone. Front along +Z
-- [ ] `bench.glb` : 2.1 m bus stop bench along X, 0.45 m seat
-- [ ] `tire.glb` : 0.62 m tire lying flat
-- [ ] `crate.glb` : 1 m wooden crate
-- [ ] `trash_drum.glb` : 0.86 m litter drum
+- [x] `bench.gltf` : 2.1 m bus stop bench along X, 0.45 m seat
+- [x] `tire.gltf` : 0.62 m tire lying flat
+- [x] `crate.gltf` : Long wooden crate, 0.5 m tall, about 0.6 x 1.25 m. They get stacked in twos
+- [x] `covered_car.gltf` : A car under a tarp, 4.4 m along X
+- [x] `trash_bag.gltf` : A full black bag, 0.55 m
+- [x] `drill_press.gltf` : Bench drill, about 1 m tall. Front along +Z
+- [x] `wall_lamp.gltf` : Caged wall lamp, 0.34 m tall, back flat against the wall, facing +Z. Origin in the middle
+- [x] `trash_drum.gltf` : 0.86 m litter drum
 - [ ] `pine.glb` : 7 m hemlock or pine with snow
 - [ ] `cassette.glb` : Microcassette, 5 x 3.3 x 0.8 cm, modeled 3x size
 - [ ] `brass_scrip.glb` : Brass coin with a center hole, 3 cm
-- [ ] `revolver_v1.glb` : Service .38, short barrel. Barrel along -Z, origin at the grip
+- [ ] `revolver_v1.glb` : Service .357, short barrel. Barrel along -Z, origin at the grip
 - [ ] `revolver_v2.glb` : Coal-Town .357 Custom, long ribbed barrel, taped grip
-- [ ] `lamp_v1.glb` : Pocket flashlight along -Z
+- [ ] `revolver_v3.glb` : Ported Subsonic .357, the same gun with a fat ported shroud
+- [x] `lamp_v1.gltf` : Pocket flashlight along -Z
 - [ ] `lamp_v2.glb` : Same lamp, wide violet lens and an exposed ballast
 - [ ] `howard_boot.glb` : Right black oxford and trouser cuff, toe along -Z
 
@@ -60,26 +67,26 @@ Origin on the ground, in the middle, unless it says otherwise. Collision stays a
 
 One folder a slot, 1K. Inside, any names that contain `Color` (or `albedo`, `diff`), `NormalGL` (or `nor_gl`), `Roughness`, `AmbientOcclusion`, `Metalness`, or a packed `arm`. An ambientCG or Poly Haven folder can also be dropped in under its own name if it starts with one of the words on the right. Use the OpenGL normal map, not DX.
 
-- [ ] `asphalt/` : The street. Also found as: asphalt, road
-- [ ] `concrete/` : Sidewalks, sills, cornices. Also found as: concrete, pavingstones, pavement
-- [ ] `dirt/` : The side road and the back lot. Also found as: ground, dirt, mud, gravel
-- [ ] `snow/` : Slush and last week's snow. Also found as: snow, ice
-- [ ] `brick_red/` : Liquor store, union hall, shoe store. Also found as: bricks, brick, red_brick
-- [ ] `brick_dark/` : Picture house, bakery, rink. Also found as: brick_dark, dark_brick, castle_brick
-- [ ] `stucco/` : The bank and the diner. Also found as: plaster, stucco, paintedplaster
-- [ ] `clapboard/` : The hardware store and the pharmacy. Also found as: woodsiding, clapboard
-- [ ] `shingle/` : Pitched roofs. Also found as: rooftiles, roofingtiles, shingle, roof
-- [ ] `wood/` : Boards, doors, crates, trim. Also found as: planks, wood, wood_planks
+- [x] `asphalt/` : The street. Also found as: asphalt, road
+- [x] `concrete/` : Sidewalks, sills, cornices. Also found as: concrete, pavingstones, pavement
+- [x] `dirt/` : The side road and the back lot. Also found as: ground, dirt, mud, gravel
+- [x] `snow/` : Slush and last week's snow. Also found as: snow, ice
+- [x] `brick_red/` : Liquor store, union hall, shoe store. Also found as: bricks, brick, red_brick
+- [x] `brick_dark/` : Picture house, bakery, rink. Also found as: brick_dark, dark_brick, castle_brick
+- [x] `stucco/` : The bank and the diner. Also found as: plaster, stucco, paintedplaster
+- [x] `clapboard/` : The hardware store and the pharmacy. Also found as: woodsiding, clapboard
+- [x] `shingle/` : Pitched roofs. Also found as: rooftiles, roofingtiles, shingle, roof
+- [x] `wood/` : Boards, doors, crates, trim. Also found as: planks, wood, wood_planks
 - [ ] `painted/` : Painted trim, window frames, poles, beams. Also found as: paintedwood, woodfine, wood_painted
-- [ ] `tile/` : The floor at Gable's. Also found as: tiles, tile, marble
+- [x] `tile/` : The floor at Gable's. Also found as: tiles, tile, marble
 - [ ] `metal/` : Catwalk, lamp posts, drums. Also found as: metal, metalplates, steel
-- [ ] `rust/` : The barrel, the dumpster, the hoppers. Also found as: rust, rusted, corrugatedsteel
+- [x] `rust/` : The barrel, the dumpster, the hoppers. Also found as: rust, rusted, corrugatedsteel
 - [ ] `copper/` : The steam pipe. Also found as: copper, verdigris
-- [ ] `plaster/` : Walls indoors and in the cellar. Also found as: wallpaper, damaged_plaster
+- [x] `plaster/` : Walls indoors and in the cellar. Also found as: wallpaper, damaged_plaster
 
 ## Sky: `godot_project/assets/hdr/`
 
-- [ ] any one `.hdr` or `.exr`, 2K, night or overcast dusk. The first by name is used
+- [x] any one `.hdr` or `.exr`, 2K, night or overcast dusk. The first by name is used: `preller_drive_2k.hdr`
 
 ## Sounds: `godot_project/assets/audio/` (optional)
 

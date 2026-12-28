@@ -1,8 +1,8 @@
 class_name Pickup
 extends Node3D
-## A microcassette or loose company scrip. It sits there looking like what it is.
+## A microcassette, loose company scrip, or the arc lamp somebody left behind. It sits there looking like what it is.
 
-enum Kind { CASSETTE, SCRIP }
+enum Kind { CASSETTE, SCRIP, ARC_LAMP }
 
 @export var kind: Kind = Kind.CASSETTE
 ## The tape's id in the vault, for a cassette.
@@ -21,6 +21,8 @@ func _ready() -> void:
 		_hum.unit_size = 1.0
 		add_child(_hum)
 		_hum.play()
+	elif kind == Kind.ARC_LAMP:
+		PropLoader.spawn("lamp_v2", self, StandIns.lamp_v2, Transform3D(Basis.IDENTITY, Vector3(0, 0.04, 0)))
 	else:
 		for i: int in mini(scrip_value, 5):
 			var spread: Vector3 = Vector3(cos(i * 2.4) * 0.035, 0.0048 * (i if i < 3 else 0), sin(i * 2.4) * 0.035) if i > 0 else Vector3.ZERO
@@ -32,6 +34,11 @@ func _take(_by: Howard) -> void:
 	if kind == Kind.CASSETTE:
 		SoundBank.play_at("cassette", global_position)
 		CaseState.collect_tape(tape_id)
+	elif kind == Kind.ARC_LAMP:
+		SoundBank.play_at("cassette", global_position, 0.0, 0.7)
+		CaseState.evolve("lamp")
+		CaseState.say("arc_lamp")
+		CaseState.cutscene_wanted.emit("arc_lamp")
 	else:
 		SoundBank.play_at("coin", global_position, -4.0, randf_range(0.94, 1.06))
 		CaseState.add_scrip(scrip_value)

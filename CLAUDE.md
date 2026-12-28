@@ -125,6 +125,7 @@ Godot 4.8, Forward+, Direct3D 12, Jolt. The target is a 4 GB RTX 3050 laptop at 
   Wet ground is the one shader, and it takes the same maps. Never load a texture by path anywhere else.
 - **Props** go through `PropLoader.spawn(slot, parent, stand_in)`. A new slot gets a line in `scripts/assets/asset_manifest.gd`. `ASSETS_NEEDED.md` is written from
   that file, so never edit it by hand. Binary assets are allowed here, in `assets/` only.
+- **Starter art** is fetched by `npm run godot:assets` from Poly Haven, CC0 only, and credited in `assets/CREDITS.md`. Look at a new asset in the scene before keeping it.
 - **Strictly typed GDScript.** Every variable, parameter, loop variable and return has a type. `untyped_declaration` is set to Error in `project.godot`: leave it there.
 - **Every cost has a preset:** `scripts/autoload/graphics_settings.gd`, Low, Medium and High. A shadow-casting lamp joins one of its two groups.
 - Texture streaming only applies to the *Streamed Texture* importer. The `streamed_textures` addon moves everything in `assets/textures/` onto it. Keep it enabled.

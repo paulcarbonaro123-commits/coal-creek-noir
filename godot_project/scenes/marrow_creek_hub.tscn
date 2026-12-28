@@ -253,6 +253,11 @@ transform = Transform3D(0.87758255, 0, 0.47942555, 0, 1, 0, -0.47942555, 0, 0.87
 script = ExtResource("16_q64lt")
 tape_id = "tape_sideroad"
 
+[node name="ArcLamp" type="Node3D" parent="."]
+transform = Transform3D(-0.7648422, 0, -0.6442177, 0, 1, 0, 0.6442177, 0, -0.7648422, -3, 1.01, -35.2)
+script = ExtResource("16_q64lt")
+kind = 2
+
 [node name="Scrip" type="Node3D" parent="." unique_id=97924622]
 
 [node name="Scrip1" type="Node3D" parent="Scrip" unique_id=397522465]
@@ -285,7 +290,7 @@ kind = 1
 scrip_value = 2
 
 [node name="Scrip6" type="Node3D" parent="Scrip" unique_id=426803276]
-transform = Transform3D(0.05395523, 0, 0.9985434, 0, 1, 0, -0.9985434, 0, 0.05395523, 12.9, 1.02, -34.6)
+transform = Transform3D(0.05395523, 0, 0.9985434, 0, 1, 0, -0.9985434, 0, 0.05395523, 12.62, 1.02, -34.6)
 script = ExtResource("16_q64lt")
 kind = 1
 scrip_value = 4

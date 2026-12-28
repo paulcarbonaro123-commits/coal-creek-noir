@@ -5,9 +5,11 @@ extends Node3D
 ## Nobody is ever built out of boxes, capsules or spheres.
 
 const BLEND: float = 0.25
+## Mixamo files often carry their T-pose along as a clip one frame long. Nothing this short is a performance.
+const SHORTEST_CLIP: float = 0.2
 ## Words to look for in a clip's name, best first. Every pose falls back to idle.
 const CLIP_WORDS: Dictionary[String, Array] = {
-	"idle": ["idle", "breath", "stand", "mixamo_com", "mixamo.com"],
+	"idle": ["idle", "breath", "stand", "mixamo_com", "mixamo.com", "take"],
 	"talk": ["talk", "gesture", "speak", "argu"],
 	"walk": ["walk"],
 	"stagger": ["stagger", "hit", "react", "stumble"],
@@ -115,7 +117,10 @@ func _borrow_clips(model: Node3D) -> void:
 
 
 func _clip_for(wanted: String) -> String:
-	var clips: PackedStringArray = _player.get_animation_list()
+	var clips: Array[String] = []
+	for clip: String in _player.get_animation_list():
+		if _player.get_animation(clip).length >= SHORTEST_CLIP:
+			clips.append(clip)
 	for word: String in CLIP_WORDS.get(wanted, [wanted]):
 		for clip: String in clips:
 			if clip.to_lower().contains(word):

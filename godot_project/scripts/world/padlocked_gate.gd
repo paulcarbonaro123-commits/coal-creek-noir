@@ -1,6 +1,6 @@
 class_name PadlockedGate
 extends StaticBody3D
-## A chain-link gate with hardened steel on it. A boot rattles it. A .38 introduces itself. The .357 opens it.
+## A chain-link gate with hardened steel on it. A boot rattles it. The .357 as issued introduces itself. The V2 opens it.
 ## Hinged at the node, with the gate running along its +X.
 
 @export var width: float = 1.4

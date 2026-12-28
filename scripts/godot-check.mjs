@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 
 const GODOT = process.env.GODOT ?? 'godot';
 const project = fileURLToPath(new URL('../godot_project', import.meta.url));
-const PARTS = ['movement', 'climbing', 'tapes', 'kick', 'goon', 'table', 'bench', 'menus'];
+const PARTS = ['movement', 'climbing', 'tapes', 'kick', 'goon', 'table', 'bench', 'menus', 'art'];
 const AT_ONCE = 4;
 const LIMIT = 120_000;
 
@@ -22,12 +22,16 @@ function godot(label, args) {
 function report({ label, ok, out }) {
   const said = out.split('\n').filter((l) => /smoke \[|load_all:/.test(l)).join(' ').trim();
   console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${said ? `   ${said}` : ''}`);
-  if (!ok) console.log(out.split('\n').filter((l) => /ERROR|FAIL|BROKEN|at:|\[\d\]/.test(l)).slice(0, 40).join('\n'));
+  if (!ok) console.log(out.split('\n').filter((l) => /ERROR|FAIL|BROKEN|at:|\[\d\]/.test(l)).slice(0, 20).join('\n'));
   return ok;
 }
 
 let good = report(await godot('import', ['--import']));
 good = report(await godot('load every file', ['res://tests/load_all.tscn'])) && good;
+if (!good) {
+  console.log('Not playing it until every file loads.');
+  process.exit(1);
+}
 const waiting = [...PARTS];
 await Promise.all(Array.from({ length: AT_ONCE }, async () => {
   while (waiting.length) {

@@ -7,13 +7,21 @@ extends Node3D
 @export var reach: float = 9.0
 @export var shadow_group: StringName = &""
 
+var _light: SpotLight3D
+var _bulb: MeshInstance3D
+var _out: float = 0.0
+
 
 func _ready() -> void:
-	var iron: Material = PBRMaterialLibrary.material("metal")
-	add_child(MeshKit.instance(MeshKit.bar(Vector3.ZERO, Vector3(0, 0.05, 0.3), 0.018, 8), iron))
-	add_child(MeshKit.instance(MeshKit.lathe(PackedVector2Array([Vector2(0.2, 0), Vector2(0.17, 0.05), Vector2(0.05, 0.12), Vector2(0, 0.12)]), 22), iron, Vector3(0, 0.0, 0.32)))
-	add_child(MeshKit.instance(MeshKit.lathe(PackedVector2Array([Vector2(0, -0.12), Vector2(0.035, -0.1), Vector2(0.045, -0.05), Vector2(0.025, 0.02), Vector2(0, 0.02)]), 14), PBRMaterialLibrary.glow(color, 4.0), Vector3(0, 0, 0.32)))
+	PropLoader.spawn("wall_lamp", self, StandIns.wall_lamp)
+	var caged: bool = not AssetManifest.find_model(AssetManifest.PROPS, "wall_lamp").is_empty()
+	var at: Vector3 = Vector3(0, 0.03, 0.03) if caged else Vector3(0, 0, 0.32)
+	_bulb = MeshKit.instance(MeshKit.lathe(PackedVector2Array([Vector2(0, -0.12), Vector2(0.035, -0.1), Vector2(0.045, -0.05), Vector2(0.025, 0.02), Vector2(0, 0.02)]), 14), PBRMaterialLibrary.glow(color, 4.0), at)
+	if caged:
+		_bulb.scale = Vector3.ONE * 0.55
+	add_child(_bulb)
 	var light: SpotLight3D = SpotLight3D.new()
+	_light = light
 	light.position = Vector3(0, -0.04, 0.32)
 	light.rotation.x = -PI * 0.5
 	light.light_color = color
@@ -26,3 +34,24 @@ func _ready() -> void:
 	if shadow_group != &"":
 		light.add_to_group(shadow_group)
 	add_child(light)
+	add_to_group(&"flashable")
+	set_process(false)
+
+
+func flash_point() -> Vector3:
+	return _light.global_position
+
+
+func flashed(seconds: float) -> void:
+	_out = seconds
+	_light.light_energy = 0.0
+	_bulb.visible = false
+	set_process(true)
+
+
+func _process(delta: float) -> void:
+	_out -= delta
+	if _out <= 0.0:
+		_light.light_energy = energy
+		_bulb.visible = true
+		set_process(false)

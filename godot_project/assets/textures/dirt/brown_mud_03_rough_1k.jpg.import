@@ -1,0 +1,26 @@
+[remap]
+
+importer="streamed_texture_2d"
+type="StreamedTexture2D"
+uid="uid://c4p1y638s86mv"
+path.s3tc="res://.godot/imported/brown_mud_03_rough_1k.jpg-33eda446625c645e0f8ab7ba1fbfff42.s3tc.stex"
+metadata={
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
+}
+
+[deps]
+
+source_file="res://assets/textures/dirt/brown_mud_03_rough_1k.jpg"
+dest_files=["res://.godot/imported/brown_mud_03_rough_1k.jpg-33eda446625c645e0f8ab7ba1fbfff42.s3tc.stex"]
+
+[params]
+
+compress/high_quality=false
+compress/hdr_compression=1
+compress/normal_map=0
+compress/channel_pack=0
+roughness/mode=0
+roughness/src_normal=""
+streaming/min_lod_override=0
+streaming/max_lod_override=0

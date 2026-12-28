@@ -1,9 +1,9 @@
 extends Node
 ## Plays the hub with real input and real physics, headless. Each part starts from a fresh scene and needs none of the others, so they can run side by side:
 ## godot --headless --fixed-fps 60 --path godot_project res://tests/smoke.tscn -- movement
-## Parts: movement, climbing, tapes, kick, goon, table, bench, menus. No name runs them all.
+## Parts: movement, climbing, tapes, kick, goon, table, bench, menus, art. No name runs them all.
 
-const PARTS: Array[String] = ["movement", "climbing", "tapes", "kick", "goon", "table", "bench", "menus"]
+const PARTS: Array[String] = ["movement", "climbing", "tapes", "kick", "goon", "table", "bench", "menus", "art"]
 
 var hub: MarrowCreekHub
 var howard: Howard
@@ -199,12 +199,12 @@ func _part_kick() -> void:
 	howard.draw_revolver()
 	await _tap("fire")
 	await _frames(5)
-	check(howard.rounds == 5 and not gate.open, "the .38 only introduces itself")
+	check(howard.rounds == 5 and not gate.open, "the .357 as issued only introduces itself")
 	CaseState.evolve("revolver")
 	await _frames(40)
 	await _tap("fire")
 	await _frames(100)
-	check(gate.open, "the .357 opens the gate")
+	check(gate.open, "the V2 opens the gate")
 
 
 func _part_goon() -> void:
@@ -219,6 +219,16 @@ func _part_goon() -> void:
 	check(goon.state == StreetGoon.State.SUSPICIOUS, "but he hears it")
 	await _until(func() -> bool: return goon.state == StreetGoon.State.ALERT, 240)
 	check(goon.state == StreetGoon.State.ALERT, "turns round, and there's Howard")
+	check(not howard.arc_flash(), "no flash without the ballast")
+	CaseState.gear["lamp"] = 2
+	CaseState.gear["arc_flash"] = 1
+	howard.look_at_point(goon.global_position + Vector3.UP * 1.5)
+	await _tap("arc_flash")
+	check(goon.state == StreetGoon.State.DAZZLED, "the flash blinds him")
+	var stuck: Vector3 = goon.global_position
+	await _frames(200)
+	check(goon.global_position.distance_to(stuck) < 0.4, "and he stays where he is")
+	await _until(func() -> bool: return goon.state == StreetGoon.State.ALERT, 500)
 	var was: Vector3 = howard.global_position
 	await _until(func() -> bool: return howard.global_position.distance_to(was) > 0.5, 400)
 	check(howard.global_position.distance_to(was) > 0.5, "and gets shoved")
@@ -296,17 +306,21 @@ func _part_table() -> void:
 
 func _part_bench() -> void:
 	var bench: MachinistBench = hub.bench
-	await _stand(bench.global_position + Vector3(0, 0.05, 1.3))
-	howard.look_at_point(bench.global_position + Vector3.UP * 1.05)
-	await _frames(3)
+	check(CaseState.gear["revolver"] == 1 and CaseState.gear["lamp"] == 1, "he starts with the gun and a pocket lamp")
+	howard.draw_revolver()
+	check(howard.fire(), "and the gun works")
+	await _at_the_bench()
 	CaseState.scrip = 10
 	await _tap("interact")
 	check(howard.is_busy(), "the bench has a card")
 	await _tap("choice_1")
 	check(CaseState.gear["revolver"] == 1 and CaseState.scrip == 10, "ten isn't enough")
-	CaseState.scrip = 55
+	CaseState.scrip = 200
+	await _tap("choice_2")
+	await _tap("choice_3")
+	check(CaseState.scrip == 200, "no V3 before V2, and no mod for a lamp he hasn't found")
 	await _tap("choice_1")
-	check(CaseState.gear["revolver"] == 2 and CaseState.scrip == 25, "thirty buys the .357")
+	check(CaseState.gear["revolver"] == 2 and CaseState.scrip == 170, "thirty buys the V2")
 	await _frames(5)
 	check(is_instance_valid(hub.cutscene) and howard.is_busy(), "and plays its cutscene")
 	await _tap("walk_away")
@@ -314,14 +328,84 @@ func _part_bench() -> void:
 	check(not is_instance_valid(hub.cutscene) and not howard.is_busy() and CaseState.gear["revolver"] == 2, "Space skips it and changes nothing")
 	await _tap("interact")
 	await _tap("choice_1")
-	check(CaseState.gear["revolver"] == 2 and CaseState.scrip == 25, "it can't be bought twice")
+	check(CaseState.scrip == 170, "it can't be bought twice")
 	await _tap("choice_2")
-	check(CaseState.gear["lamp"] == 2 and CaseState.scrip == 5, "twenty buys the arc lamp")
+	check(CaseState.gear["revolver"] == 3 and CaseState.scrip == 125, "then forty-five buys the V3")
 	await _frames(5)
-	await _until(func() -> bool: return not is_instance_valid(hub.cutscene), 700)
-	check(not howard.is_busy(), "left alone, the cutscene ends by itself")
+	await _tap("walk_away")
+	await _frames(4)
+	var loud: Array[float] = []
+	var ear: Callable = func(_at: Vector3, radius: float) -> void: loud.append(radius)
+	CaseState.noise_made.connect(ear)
+	await _frames(40)
+	loud.clear()
+	howard.fire()
+	CaseState.noise_made.disconnect(ear)
+	check(loud.size() == 1 and loud[0] < 15.0, "and nobody across the street hears it")
+
+	var lamp: Pickup = hub.get_node("ArcLamp") as Pickup
+	await _stand(lamp.global_position + Vector3(0, -0.95, 1.3))
+	howard.look_at_point(lamp.global_position)
+	await _frames(3)
+	await _tap("interact")
+	check(CaseState.gear["lamp"] == 2, "the arc lamp is found, not bought")
+	await _until(func() -> bool: return not is_instance_valid(hub.cutscene) and not howard.is_busy(), 700)
+	check(not howard.is_busy(), "left alone, its cutscene ends by itself")
 	await _tap("lamp")
-	check(howard.lamp_reads_ink(), "and the new lamp reads ink")
+	check(howard.lamp_reads_ink(), "and it reads ink")
+	await _at_the_bench()
+	await _tap("interact")
+	await _tap("choice_3")
+	check(CaseState.gear["arc_flash"] == 1 and CaseState.scrip == 105, "twenty fits the ballast")
+	await _frames(5)
+	await _tap("walk_away")
+	await _frames(4)
+	var street_lamp: StreetLamp = hub.get_node("Lamps/StreetLamp3") as StreetLamp
+	await _stand(Vector3(8.5, 0.1, 1.0))
+	howard.look_at_point(street_lamp.flash_point())
+	await _tap("arc_flash")
+	check(is_zero_approx(street_lamp._light.light_energy), "the flash puts a street lamp out")
+	await _frames(900)
+	check(street_lamp._light.light_energy > 1.0, "and it comes back")
+
+
+func _at_the_bench() -> void:
+	await _stand(hub.bench.global_position + Vector3(0, 0.05, 1.3))
+	howard.look_at_point(hub.bench.global_position + Vector3.UP * 1.05)
+	await _frames(3)
+
+
+## Everything that has been dropped in is found, wired and the right size.
+func _part_art() -> void:
+	for pair: Array in [["rusty_metal_04_diff_1k.jpg", "albedo"], ["rough_plaster_03_nor_gl_1k.jpg", "normal"], ["Asphalt012_1K-JPG_NormalDX.jpg", "skip"], ["Asphalt012_1K-JPG_Roughness.jpg", "roughness"],
+			["Metal032_1K-JPG_Metalness.png", "metal"], ["Bricks_Color.png", "albedo"], ["barrel_arm_1k.jpg", "arm"], ["notes.jpg", ""]]:
+		check(PBRMaterialLibrary.kind_of_map(pair[0]) == pair[1], "%s is %s (%s)" % [pair[0], pair[1], PBRMaterialLibrary.kind_of_map(pair[0])])
+	for slot: String in PBRMaterialLibrary.SLOTS:
+		if not PBRMaterialLibrary.has_textures(slot):
+			continue
+		var maps: Dictionary = PBRMaterialLibrary.maps_for(slot)
+		check(maps.has("normal") and (maps.has("roughness") or maps.has("arm")), "%s has its normals and roughness" % slot)
+		for kind: String in maps:
+			check(maps[kind] is StreamedTexture2D, "%s %s goes through the streaming budget (%s)" % [slot, kind, (maps[kind] as Object).get_class()])
+	if not EnvironmentRig.find_skies().is_empty():
+		var sky: PanoramaSkyMaterial = hub.rig.environment.sky.sky_material as PanoramaSkyMaterial
+		check(sky != null and sky.panorama != null and sky.panorama.get_width() >= 1024, "the .hdr is the sky")
+	for slot: String in AssetManifest.PROP_SLOTS:
+		if AssetManifest.find_model(AssetManifest.PROPS, slot).is_empty():
+			continue
+		var holder: Node3D = Node3D.new()
+		hub.add_child(holder)
+		var prop: Node3D = PropLoader.spawn(slot, holder, StandIns.nothing)
+		var box: AABB = AABB()
+		var first: bool = true
+		for node: Node in prop.find_children("*", "MeshInstance3D", true, false):
+			var part: MeshInstance3D = node as MeshInstance3D
+			var bounds: AABB = part.global_transform * part.get_aabb()
+			box = bounds if first else box.merge(bounds)
+			first = false
+		check(not first and box.size.length() > 0.05 and box.size.length() < 12.0, "%s loads at a sane size (%s)" % [slot, box.size])
+		check(absf(box.position.y) < 0.02 or box.get_center().length() < 0.02, "%s stands on its origin (%s)" % [slot, box.position])
+		holder.queue_free()
 
 
 func _part_menus() -> void:

@@ -31,6 +31,12 @@ const KICK_COOLDOWN: float = 0.95
 const KICK_SHOVE: float = 7.5
 const FIRE_DELAY: float = 0.5
 const ROUNDS: int = 6
+## The revolver by version: how far a shot carries, how loud and how high it sounds, and the kick of it. V3 is the one nobody across the street looks up for.
+const SHOTS: Dictionary[int, Array] = {1: [50.0, 6.0, 1.0, 0.07], 2: [60.0, 6.0, 0.85, 0.1], 3: [13.0, -10.0, 1.35, 0.06]}
+const FLASH_REACH: float = 15.0
+const FLASH_COOLDOWN: float = 2.6
+const LIGHTS_OUT: float = 14.0
+const DAZZLE: float = 6.0
 
 ## What a boot sounds like, and how far it carries at a walk.
 const SURFACES: Dictionary[String, Array] = {
@@ -71,6 +77,7 @@ var _kick_wait: float = 0.0
 var _fire_wait: float = 0.0
 var _recoil: float = 0.0
 var _was_in_reach: bool = false
+var _flash_wait: float = 0.0
 var _reloading: bool = false
 
 
@@ -147,6 +154,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("lamp"):
 		_lamp.light_energy = 0.0 if _lamp.light_energy > 0.0 else _lamp_power()
 		SoundBank.play_at("dry_fire", eye_position(), -18.0, 1.3)
+	elif event.is_action_pressed("arc_flash"):
+		arc_flash()
 	elif event.is_action_pressed("kick"):
 		kick()
 	elif event.is_action_pressed("draw_revolver"):
@@ -214,6 +223,7 @@ func surface_below() -> String:
 func _process(delta: float) -> void:
 	_kick_wait = maxf(0.0, _kick_wait - delta)
 	_fire_wait = maxf(0.0, _fire_wait - delta)
+	_flash_wait = maxf(0.0, _flash_wait - delta)
 	_height = lerpf(_height, LOW if crouching else TALL, 1.0 - exp(-12.0 * delta))
 	_view_lag = lerpf(_view_lag, 0.0, 1.0 - exp(-14.0 * delta))
 	for i: int in 2:
@@ -485,9 +495,10 @@ func fire() -> bool:
 		return false
 	rounds -= 1
 	var version: int = CaseState.gear["revolver"]
-	_recoil = 0.055 if version == 1 else 0.1
-	SoundBank.play_at("shot", eye_position() + look_direction() * 0.4, 6.0, 1.15 if version == 1 else 0.85)
-	CaseState.make_noise(global_position, 45.0 if version == 1 else 60.0)
+	var shot: Array = SHOTS[version]
+	_recoil = shot[3]
+	SoundBank.play_at("shot", eye_position() + look_direction() * 0.4, shot[1], shot[2])
+	CaseState.make_noise(global_position, shot[0])
 	var from: Vector3 = eye_position()
 	var query: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(from, from + look_direction() * 60.0, 1 | 4 | 8, [get_rid()])
 	var hit: Dictionary = get_world_3d().direct_space_state.intersect_ray(query)
@@ -520,13 +531,35 @@ func _hold_revolver() -> void:
 	if _held != null:
 		_held.queue_free()
 	var version: int = CaseState.gear["revolver"]
-	_held = PropLoader.spawn("revolver_v%d" % version, _hand, StandIns.revolver_v1 if version == 1 else StandIns.revolver_v2, Transform3D(Basis(Vector3.UP, 0.04), Vector3.ZERO))
+	_held = PropLoader.spawn("revolver_v%d" % version, _hand, [StandIns.revolver_v1, StandIns.revolver_v2, StandIns.revolver_v3][version - 1], Transform3D(Basis(Vector3.UP, 0.04), Vector3.ZERO))
 	_hand.visible = _drawn and not is_busy()
 
 
 # ---------------------------------------------------------------------- lamp
 func lamp_reads_ink() -> bool:
 	return _lamp.light_energy > 0.0 and CaseState.gear["lamp"] >= 2
+
+
+## The mod from the bench: one white second. Every lamp he can see goes out for a while, and anybody looking his way sees nothing.
+func arc_flash() -> bool:
+	if CaseState.gear["arc_flash"] < 1 or _flash_wait > 0.0 or climbing != null or is_busy():
+		return false
+	_flash_wait = FLASH_COOLDOWN
+	SoundBank.play_at("lock_break", eye_position(), -6.0, 1.7)
+	CaseState.make_noise(global_position, 8.0)
+	var beam: float = _lamp.light_energy
+	_lamp.light_energy = 60.0
+	create_tween().tween_property(_lamp, "light_energy", beam, 0.35)
+	for node: Node in get_tree().get_nodes_in_group(&"flashable"):
+		var spot: Vector3 = node.call(&"flash_point")
+		if spot.distance_to(eye_position()) > FLASH_REACH or look_direction().angle_to(spot - eye_position()) > 1.0:
+			continue
+		var query: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(eye_position(), spot, 1)
+		var hit: Dictionary = get_world_3d().direct_space_state.intersect_ray(query)
+		# A lamp may be inside its own post. Close enough is seen.
+		if hit.is_empty() or (hit["position"] as Vector3).distance_to(spot) < 0.6:
+			node.call(&"flashed", DAZZLE if node is StreetGoon else LIGHTS_OUT)
+	return true
 
 
 func _lamp_power() -> float:

@@ -9,24 +9,29 @@ The game is moving to Godot 4.8, in `godot_project/`. The browser version below 
 ```
 # open godot_project/project.godot in Godot 4.8, press F5
 npm run lore:godot     # after editing the vault: rewrites godot_project/data/lore.json
+npm run godot:assets   # fetches the starter CC0 art. Keeps what is already there. --force to fetch it all again
 npm run godot:check    # headless gate. Set GODOT to Godot_v4.8-stable_win64_console.exe first
 ```
 
 **In it:** the whole block with its back lot, Gable's shop, the union hall roof and a cellar. Howard's movement, crouch, footsteps on seven surfaces, pipes and ladders.
 Neon, burn barrel, steam pipe, seven people and a lookout. Tapes 01 to 06, the gloves at three (his trunk), the Boot-Kick at six. Brass scrip, the shell game, the
-machinist's bench (.357 and arc lamp), the folding map. Pause menu with Low, Medium, High and FXAA or TAA.
+machinist's bench (upgrades and mods), the folding map. Pause menu with Low, Medium, High and FXAA or TAA.
 
 **Keys that differ from the browser:** `M` is the folding map, not the compass marker. `1` draws and holsters the revolver. In the pause menu, *Playtest* hands over scrip, gloves and the kick.
 
-**Measured** on the RTX 3050 laptop at 1920x1080, no dropped-in models or textures: Low 5 ms a frame, Medium 6.5, High 9. High uses about 1 GB of video memory.
+**Measured** on the RTX 3050 laptop at 1920x1080, High. The fetched art adds about 1 ms a frame, and video memory is about 1 GB. The total depends on the laptop: the same scene took 9 ms cool, and 17 ms once the GPU was hot and had slowed to 1.3 GHz (18 with the art). Medium was 11 to 13 ms then.
 
-**Art: none yet.** `godot_project/assets/` is empty, so all eight people are silhouette markers, and props, surfaces, sky and sounds are generated stand-ins.
-Drop files in under the names in `godot_project/ASSETS_NEEDED.md` and they are picked up when the scene loads. The scene file does not change. Characters are scaled to
-their height in the vault, stood with their lowest point on the floor, and their idle, talk and walk clips are looped. That was tested with dummy files, not with real art.
-GitHub refuses any file over 100 MB: check sizes before committing assets.
+**Art: the street has it, the people mostly don't.** `npm run godot:assets` (`scripts/fetch-cc0.mjs`) fetched a night sky, 13 of 16 surfaces and 12 props from Poly Haven, all CC0,
+listed in `godot_project/assets/CREDITS.md`. Luther has a Mixamo model (`luther_gaines.fbx`), in a T-pose: the file has no motion in it, so he needs an `idle` clip. It is also a young man in sunglasses, and the dossier says 62 and white-haired. The other seven people are still silhouette markers. What is missing is unticked in `godot_project/ASSETS_NEEDED.md`.
+Files are picked up by name when the scene loads, and the scene file does not change. Characters are scaled to their height in the vault, stood on the floor, and looped.
+To swap a fetched asset, change its id at the top of the script, delete the old file and run it again. GitHub refuses any file over 100 MB: a test fails at 50.
+Left out on purpose: Poly Haven's payphone (Korean labels), its pines (millions of polygons), and any sky with tower blocks in it.
 
-**Waiting for a yes** (in the vault as `review`, in `Hub_Street_Lines`): New Marrow Creek and Sovereign Ridge as places, company scrip that still spends, the hustler and the
-machinist. In the browser version the .357 comes from Miles's evidence trunk and the arc lamp from the depot. Here both are bought. Only one of those can be true in the end.
+**Gun and lamp, decided:** Howard starts with a .357 and a pocket lamp. The arc lamp is on the crates in the back lot. The machinist only sells upgrades and mods: the .357 V2 and
+V3, and the Arc-Flash ballast (right mouse: lamps go out for 14 s, the lookout is blind for 6). It is written down in `Hub_Street_Lines`.
+
+**Still `review`, until it has been playtested:** the three new places on the map, brass scrip, the hustler and the machinist. No canon dossier was changed. The two `review`
+articles on the revolver and the lamp still describe the browser version.
 
 **Not in it yet:** conversations with choices, the phone, the notepad, seasons, Levels 1 to 3 as missions, saving, any recorded voice. The other three places on the map can't be visited.
 

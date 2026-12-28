@@ -920,6 +920,12 @@
     "text": "Twelve bucks an hour for this."
    }
   ],
+  "lookout_dark": [
+   {
+    "who": "LOOKOUT",
+    "text": "Great. Now I'm blind and cold."
+   }
+  ],
   "lookout_hit": [
    {
     "who": "LOOKOUT",
@@ -1073,7 +1079,13 @@
   "lock_heavy": [
    {
     "who": "HOWARD",
-    "text": "Hardened steel. The .38 would just introduce itself."
+    "text": "Hardened steel. The gun as issued would just introduce itself."
+   }
+  ],
+  "arc_lamp": [
+   {
+    "who": "HOWARD",
+    "text": "County property, violet glass, and a ballast it wasn't born with. Somebody left in a hurry."
    }
   ],
   "kick": [

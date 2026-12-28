@@ -3,15 +3,13 @@ extends Node3D
 ## Down the steps behind the picture house. Company scrip goes in one side and a better argument comes out of the other.
 
 signal card_changed(title: String, rows: PackedStringArray)
-## The hub plays the cutscene. The work is already done by then, so skipping it changes nothing.
-signal evolved(gear: String)
-
+## Upgrades and mods only: Howard brings the gun and the lamp himself. `needs` is what must be in his pocket, and at what version, before it is offered.
 ## Prices are tuning, not story.
 const OFFERS: Array[Dictionary] = [
-	{"gear": "revolver", "price": 30, "name": "Coal-Town .357 Custom", "does": "Shatters heavy padlocks"},
-	{"gear": "lamp", "price": 20, "name": "Overclocked Arc-Lamp", "does": "Reads hidden ink"},
+	{"gear": "revolver", "to": 2, "price": 30, "needs": ["revolver", 1], "card": "revolver_v2", "says": "machinist_revolver", "name": "Coal-Town .357 Custom (V2)", "does": "Shatters heavy padlocks"},
+	{"gear": "revolver", "to": 3, "price": 45, "needs": ["revolver", 2], "card": "revolver_v3", "says": "machinist_revolver", "name": "Ported Subsonic .357 (V3)", "does": "Fires without the next street hearing it"},
+	{"gear": "arc_flash", "to": 1, "price": 20, "needs": ["lamp", 2], "card": "arc_flash", "says": "machinist_lamp", "name": "Arc-Flash Ballast (mod)", "does": "Blows out lights, blinds whoever is looking"},
 ]
-const LAST_VERSION: int = 2
 
 var _howard: Howard
 var _light: SpotLight3D
@@ -38,6 +36,7 @@ func _ready() -> void:
 	_light.spot_angle = 52.0
 	_light.add_to_group(GraphicsSettings.EXTRA_LAMPS)
 	add_child(_light)
+	PropLoader.spawn("drill_press", self, StandIns.nothing, Transform3D(Basis(Vector3.UP, 0.25), Vector3(-1.65, 0.0, -0.05)))
 	var spin: AudioStreamPlayer3D = SoundBank.make_speaker("lathe", -20.0, 9.0)
 	spin.position = Vector3(-0.8, 1.2, 0)
 	add_child(spin)
@@ -65,17 +64,25 @@ func close_card() -> void:
 
 func buy(offer: int) -> bool:
 	var spec: Dictionary = OFFERS[offer]
-	var gear: String = spec["gear"]
-	if CaseState.gear[gear] >= LAST_VERSION:
+	if is_done(spec) or not is_open(spec):
 		return false
 	if not CaseState.spend_scrip(spec["price"]):
 		CaseState.say("machinist_poor")
 		return false
 	close_card()
-	CaseState.evolve(gear)
-	CaseState.say("machinist_" + gear)
-	evolved.emit(gear)
+	CaseState.evolve(spec["gear"])
+	CaseState.say(spec["says"])
+	CaseState.cutscene_wanted.emit(spec["card"])
 	return true
+
+
+static func is_done(spec: Dictionary) -> bool:
+	return CaseState.gear[spec["gear"]] >= int(spec["to"])
+
+
+## The step before it has been taken, or the thing it bolts onto has been found.
+static func is_open(spec: Dictionary) -> bool:
+	return CaseState.gear[spec["needs"][0]] >= int(spec["needs"][1])
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -91,16 +98,16 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _nothing_left() -> bool:
-	return OFFERS.all(func(o: Dictionary) -> bool: return CaseState.gear[o["gear"]] >= LAST_VERSION)
+	return OFFERS.all(is_done)
 
 
 func _show() -> void:
 	var rows: PackedStringArray = PackedStringArray()
 	for i: int in OFFERS.size():
 		var o: Dictionary = OFFERS[i]
-		if CaseState.gear[o["gear"]] >= LAST_VERSION:
+		if is_done(o):
 			rows.append("     %s. Done." % o["name"])
-		else:
+		elif is_open(o):
 			rows.append("[%d] %s. %s.   %d scrip" % [i + 1, o["name"], o["does"], o["price"]])
 	rows.append("[SPACE] Walk away")
 	card_changed.emit("THE BENCH    You have %d" % CaseState.scrip, rows)

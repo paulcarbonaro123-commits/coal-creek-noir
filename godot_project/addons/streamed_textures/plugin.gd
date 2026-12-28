@@ -1,9 +1,9 @@
 @tool
 extends EditorPlugin
 ## Godot 4.8 streams only textures brought in by the "Streamed Texture" importer, and new images get the ordinary one.
-## This moves everything under assets/textures/ across as soon as it has been imported, and marks normal maps as normal maps.
+## This moves everything under assets/textures/ and the props' own textures across as soon as it has been imported, and marks normal maps as normal maps.
 
-const FOLDER: String = "res://assets/textures/"
+const FOLDERS: Array[String] = ["res://assets/textures/", "res://assets/models/props/textures/"]
 const PLAIN: String = "texture"
 const STREAMED: String = "streamed_texture_2d"
 
@@ -28,7 +28,8 @@ func _on_reimported(paths: PackedStringArray) -> void:
 
 func _sweep() -> void:
 	var paths: PackedStringArray = PackedStringArray()
-	_collect(FOLDER, paths)
+	for folder: String in FOLDERS:
+		_collect(folder, paths)
 	_convert.call_deferred(paths)
 
 
@@ -45,13 +46,16 @@ func _convert(paths: PackedStringArray) -> void:
 		return
 	var moved: PackedStringArray = PackedStringArray()
 	for path: String in paths:
-		if not path.begins_with(FOLDER):
+		if not FOLDERS.any(func(folder: String) -> bool: return path.begins_with(folder)):
 			continue
 		var settings: ConfigFile = ConfigFile.new()
 		if settings.load(path + ".import") != OK or settings.get_value("remap", "importer", "") != PLAIN:
 			continue
 		var fresh: ConfigFile = ConfigFile.new()
 		fresh.set_value("remap", "importer", STREAMED)
+		# Models already point at this texture by its uid, so it has to stay the same one.
+		if settings.has_section_key("remap", "uid"):
+			fresh.set_value("remap", "uid", settings.get_value("remap", "uid"))
 		var name: String = path.get_file().to_lower()
 		fresh.set_value("params", "compress/normal_map", 1 if name.contains("normal") or name.contains("nor_gl") else 0)
 		fresh.save(path + ".import")

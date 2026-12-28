@@ -8,23 +8,24 @@ enum Pattern { NOISE, BRICK, BOARDS, SHINGLE, TILE, PLASTER }
 ## `size` is how many meters one repeat covers.
 const SLOTS: Dictionary[String, Dictionary] = {
 	"asphalt": {"use": "The street", "aliases": ["asphalt", "road"], "size": 3.0, "pattern": Pattern.NOISE, "a": Color("26282b"), "b": Color("3b3d40"), "rough": 0.82, "bump": 5.0},
-	"concrete": {"use": "Sidewalks, sills, cornices", "aliases": ["concrete", "pavingstones", "pavement"], "size": 2.4, "pattern": Pattern.PLASTER, "a": Color("5d5c59"), "b": Color("7c7a74"), "rough": 0.86, "bump": 2.5},
-	"dirt": {"use": "The side road and the back lot", "aliases": ["ground", "dirt", "mud", "gravel"], "size": 2.6, "pattern": Pattern.NOISE, "a": Color("33291f"), "b": Color("544636"), "rough": 0.93, "bump": 8.0},
+	"concrete": {"use": "Sidewalks, sills, cornices", "aliases": ["concrete", "pavingstones", "pavement"], "size": 3.00, "pattern": Pattern.PLASTER, "a": Color("5d5c59"), "b": Color("7c7a74"), "rough": 0.86, "bump": 2.5},
+	"dirt": {"use": "The side road and the back lot", "aliases": ["ground", "dirt", "mud", "gravel"], "size": 2.00, "pattern": Pattern.NOISE, "a": Color("33291f"), "b": Color("544636"), "rough": 0.93, "bump": 8.0},
 	"snow": {"use": "Slush and last week's snow", "aliases": ["snow", "ice"], "size": 2.0, "pattern": Pattern.NOISE, "a": Color("8b939c"), "b": Color("c3cad1"), "rough": 0.72, "bump": 4.0},
-	"brick_red": {"use": "Liquor store, union hall, shoe store", "aliases": ["bricks", "brick", "red_brick"], "size": 1.6, "pattern": Pattern.BRICK, "a": Color("5b2f26"), "b": Color("7a4334"), "rough": 0.88, "bump": 7.0},
-	"brick_dark": {"use": "Picture house, bakery, rink", "aliases": ["brick_dark", "dark_brick", "castle_brick"], "size": 1.6, "pattern": Pattern.BRICK, "a": Color("352c2b"), "b": Color("4d403c"), "rough": 0.88, "bump": 7.0},
-	"stucco": {"use": "The bank and the diner", "aliases": ["plaster", "stucco", "paintedplaster"], "size": 2.6, "pattern": Pattern.PLASTER, "a": Color("76705f"), "b": Color("918a76"), "rough": 0.9, "bump": 2.0},
-	"clapboard": {"use": "The hardware store and the pharmacy", "aliases": ["woodsiding", "clapboard"], "size": 1.4, "pattern": Pattern.BOARDS, "a": Color("5c6460"), "b": Color("78807a"), "rough": 0.76, "bump": 6.0},
-	"shingle": {"use": "Pitched roofs", "aliases": ["rooftiles", "roofingtiles", "shingle", "roof"], "size": 2.0, "pattern": Pattern.SHINGLE, "a": Color("26282c"), "b": Color("3d4044"), "rough": 0.85, "bump": 7.0},
-	"wood": {"use": "Boards, doors, crates, trim", "aliases": ["planks", "wood", "wood_planks"], "size": 1.2, "pattern": Pattern.BOARDS, "a": Color("3c2d20"), "b": Color("5a4430"), "rough": 0.74, "bump": 4.0},
+	"brick_red": {"use": "Liquor store, union hall, shoe store", "aliases": ["bricks", "brick", "red_brick"], "size": 1.00, "pattern": Pattern.BRICK, "a": Color("5b2f26"), "b": Color("7a4334"), "rough": 0.88, "bump": 7.0},
+	"brick_dark": {"use": "Picture house, bakery, rink", "aliases": ["brick_dark", "dark_brick", "castle_brick"], "size": 1.50, "pattern": Pattern.BRICK, "a": Color("352c2b"), "b": Color("4d403c"), "rough": 0.88, "bump": 7.0},
+	"stucco": {"use": "The bank and the diner", "aliases": ["plaster", "stucco", "paintedplaster"], "size": 2.00, "pattern": Pattern.PLASTER, "a": Color("76705f"), "b": Color("918a76"), "rough": 0.9, "bump": 2.0},
+	"clapboard": {"use": "The hardware store and the pharmacy", "aliases": ["woodsiding", "clapboard"], "size": 1.60, "pattern": Pattern.BOARDS, "a": Color("5c6460"), "b": Color("78807a"), "rough": 0.76, "bump": 6.0},
+	"shingle": {"use": "Pitched roofs", "aliases": ["rooftiles", "roofingtiles", "shingle", "roof"], "size": 2.40, "pattern": Pattern.SHINGLE, "a": Color("26282c"), "b": Color("3d4044"), "rough": 0.85, "bump": 7.0},
+	"wood": {"use": "Boards, doors, crates, trim", "aliases": ["planks", "wood", "wood_planks"], "size": 2.00, "pattern": Pattern.BOARDS, "a": Color("3c2d20"), "b": Color("5a4430"), "rough": 0.74, "bump": 4.0},
 	"painted": {"use": "Painted trim, window frames, poles, beams", "aliases": ["paintedwood", "woodfine", "wood_painted"], "size": 1.6, "pattern": Pattern.NOISE, "a": Color("2c2620"), "b": Color("4a4036"), "rough": 0.62, "bump": 1.6},
-	"tile": {"use": "The floor at Gable's", "aliases": ["tiles", "tile", "marble"], "size": 1.2, "pattern": Pattern.TILE, "a": Color("77776c"), "b": Color("a4a394"), "rough": 0.35, "bump": 3.0},
+	"tile": {"use": "The floor at Gable's", "aliases": ["tiles", "tile", "marble"], "size": 2.00, "pattern": Pattern.TILE, "a": Color("77776c"), "b": Color("a4a394"), "rough": 0.35, "bump": 3.0},
 	"metal": {"use": "Catwalk, lamp posts, drums", "aliases": ["metal", "metalplates", "steel"], "size": 1.5, "pattern": Pattern.NOISE, "a": Color("34383b"), "b": Color("4d5254"), "rough": 0.48, "bump": 1.5, "metal": 0.75},
-	"rust": {"use": "The barrel, the dumpster, the hoppers", "aliases": ["rust", "rusted", "corrugatedsteel"], "size": 1.4, "pattern": Pattern.NOISE, "a": Color("3a2620"), "b": Color("74452c"), "rough": 0.84, "bump": 4.0, "metal": 0.35},
+	"rust": {"use": "The barrel, the dumpster, the hoppers", "aliases": ["rust", "rusted", "corrugatedsteel"], "size": 2.00, "pattern": Pattern.NOISE, "a": Color("3a2620"), "b": Color("74452c"), "rough": 0.84, "bump": 4.0, "metal": 0.35},
 	"copper": {"use": "The steam pipe", "aliases": ["copper", "verdigris"], "size": 0.8, "pattern": Pattern.NOISE, "a": Color("7a4a2c"), "b": Color("4f7d6c"), "rough": 0.42, "bump": 2.0, "metal": 0.8},
-	"plaster": {"use": "Walls indoors and in the cellar", "aliases": ["wallpaper", "damaged_plaster"], "size": 2.4, "pattern": Pattern.PLASTER, "a": Color("5f5a4d"), "b": Color("7c7564"), "rough": 0.92, "bump": 2.0},
+	"plaster": {"use": "Walls indoors and in the cellar", "aliases": ["wallpaper", "damaged_plaster"], "size": 1.85, "pattern": Pattern.PLASTER, "a": Color("5f5a4d"), "b": Color("7c7564"), "rough": 0.92, "bump": 2.0},
 }
-## What the words in a texture file's name mean. The first hit wins, so the DX normal map is ruled out before anything else.
+## What the words in a texture file's name mean. The last one in the name wins, since the front of it is what the surface is called:
+## rusty_metal_04_diff_1k is a color map, whatever it says about metal.
 const MAP_WORDS: Array[Array] = [
 	["skip", ["normaldx", "nor_dx", "displacement", "disp", "height", "preview", "opacity"]],
 	["normal", ["normalgl", "nor_gl", "normal", "_nor"]],
@@ -162,12 +163,17 @@ static func maps_for(slot: String) -> Dictionary:
 
 
 static func kind_of_map(file: String) -> String:
-	var name: String = file.to_lower()
+	var name: String = file.get_basename().to_lower()
+	var kind: String = ""
+	var best: Vector2i = Vector2i(-1, 0)
 	for entry: Array in MAP_WORDS:
 		for word: String in entry[1]:
-			if name.contains(word):
-				return entry[0]
-	return ""
+			# Furthest along first, then the longer word, so NormalDX is never taken for Normal.
+			var hit: Vector2i = Vector2i(name.rfind(word), word.length())
+			if hit.x >= 0 and hit > best:
+				best = hit
+				kind = entry[0]
+	return kind
 
 
 ## Drops the cache, so a test can add a folder and look again.

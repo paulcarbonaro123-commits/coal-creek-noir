@@ -14,6 +14,7 @@ static func text() -> String:
 
 	out.append("## Characters: `godot_project/assets/models/characters/`\n")
 	out.append("Rigged, facing +Z (the glTF default), feet at the origin. Any size: each one is scaled to the height in the vault. While a slot is empty, a flat silhouette stands in.\n")
+	out.append("**From Mixamo:** pick an animation first (Idle), then download as FBX Binary, *With Skin*. A character downloaded with no animation picked stands in a T-pose. The other clips go in the next folder, *Without Skin*, *In Place* ticked.\n")
 	_slots(out, AssetManifest.CHARACTERS, AssetManifest.CHARACTER_SLOTS, ".glb")
 
 	out.append("## Animations: `godot_project/assets/models/animations/` (optional)\n")

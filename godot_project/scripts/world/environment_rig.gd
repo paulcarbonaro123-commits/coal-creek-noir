@@ -3,6 +3,10 @@ extends WorldEnvironment
 ## Puts a sky on environments/marrow_creek_night.tres: the first .hdr in assets/hdr/, or a painted night with a full moon behind low cloud.
 
 
+## Photographed nights are exposed to be looked at. This one has a street to sit behind.
+const SKY_ENERGY: float = 0.3
+
+
 static func find_skies() -> PackedStringArray:
 	var out: PackedStringArray = PackedStringArray()
 	for file: String in AssetManifest.files_in(AssetManifest.HDR):
@@ -25,7 +29,7 @@ func _ready() -> void:
 	else:
 		var panorama: PanoramaSkyMaterial = PanoramaSkyMaterial.new()
 		panorama.panorama = load(skies[0]) as Texture2D
-		panorama.energy_multiplier = 0.35
+		panorama.energy_multiplier = SKY_ENERGY
 		sky.sky_material = panorama
 	environment.sky = sky
 	GraphicsSettings.apply(environment)

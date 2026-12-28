@@ -1,0 +1,26 @@
+[remap]
+
+importer="streamed_texture_2d"
+type="StreamedTexture2D"
+uid="uid://ck44o5dnljtsg"
+path.s3tc="res://.godot/imported/worn_tile_floor_nor_gl_1k.jpg-a8f448d4e6095fb11dd0a33b93cffb44.s3tc.stex"
+metadata={
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
+}
+
+[deps]
+
+source_file="res://assets/textures/tile/worn_tile_floor_nor_gl_1k.jpg"
+dest_files=["res://.godot/imported/worn_tile_floor_nor_gl_1k.jpg-a8f448d4e6095fb11dd0a33b93cffb44.s3tc.stex"]
+
+[params]
+
+compress/high_quality=false
+compress/hdr_compression=1
+compress/normal_map=1
+compress/channel_pack=0
+roughness/mode=0
+roughness/src_normal=""
+streaming/min_lod_override=0
+streaming/max_lod_override=0

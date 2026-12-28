@@ -9,8 +9,10 @@ const TO_NEW: float = 3.6
 const FLASH: float = 4.4
 const DONE: float = 9.0
 const CARDS: Dictionary[String, Array] = {
-	"revolver": ["EVOLVED: Coal-Town .357 Custom (V2)", "Shatters Heavy Padlocks", "revolver_v1", "revolver_v2"],
-	"lamp": ["EVOLVED: Overclocked Arc-Lamp (V2)", "Reads Hidden Ink (F)", "lamp_v1", "lamp_v2"],
+	"revolver_v2": ["EVOLVED: Coal-Town .357 Custom (V2)", "Shatters Heavy Padlocks", "revolver_v1", "revolver_v2"],
+	"revolver_v3": ["EVOLVED: Ported Subsonic .357 (V3)", "Says It Quietly", "revolver_v2", "revolver_v3"],
+	"arc_lamp": ["FOUND: Overclocked Arc-Lamp", "Reads Hidden Ink (F)", "lamp_v1", "lamp_v2"],
+	"arc_flash": ["FITTED: Arc-Flash Ballast", "Blows Out Lights, and Blinds Whoever Is Looking (Right Mouse)", "lamp_v2", "lamp_v2"],
 	"kick": ["LEARNED: Breaching Boot-Kick", "Splinters Padlocked Doors, and Moves People (V)", "howard_boot", "howard_boot"],
 }
 
@@ -83,6 +85,7 @@ func _stand_in(slot: String) -> Callable:
 	match slot:
 		"revolver_v1": return StandIns.revolver_v1
 		"revolver_v2": return StandIns.revolver_v2
+		"revolver_v3": return StandIns.revolver_v3
 		"lamp_v1": return StandIns.lamp_v1
 		"lamp_v2": return StandIns.lamp_v2
 	return StandIns.howard_boot

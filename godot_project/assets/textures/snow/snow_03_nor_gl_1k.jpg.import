@@ -1,0 +1,26 @@
+[remap]
+
+importer="streamed_texture_2d"
+type="StreamedTexture2D"
+uid="uid://wkedqgbrf5cy"
+path.s3tc="res://.godot/imported/snow_03_nor_gl_1k.jpg-0fb9e9a2fae86e5aeb32bdb02c0100ad.s3tc.stex"
+metadata={
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
+}
+
+[deps]
+
+source_file="res://assets/textures/snow/snow_03_nor_gl_1k.jpg"
+dest_files=["res://.godot/imported/snow_03_nor_gl_1k.jpg-0fb9e9a2fae86e5aeb32bdb02c0100ad.s3tc.stex"]
+
+[params]
+
+compress/high_quality=false
+compress/hdr_compression=1
+compress/normal_map=1
+compress/channel_pack=0
+roughness/mode=0
+roughness/src_normal=""
+streaming/min_lod_override=0
+streaming/max_lod_override=0

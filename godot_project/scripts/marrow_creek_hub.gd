@@ -25,7 +25,7 @@ func _ready() -> void:
 	menu.watch(howard, rig.environment)
 	shell_game.card_changed.connect(hud.show_card)
 	bench.card_changed.connect(hud.show_card)
-	bench.evolved.connect(_play_evolution)
+	CaseState.cutscene_wanted.connect(_play_evolution)
 	CaseState.move_learned.connect(_on_move_learned)
 
 	var wind: AudioStreamPlayer = AudioStreamPlayer.new()

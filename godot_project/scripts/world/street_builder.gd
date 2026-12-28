@@ -533,9 +533,10 @@ func _street_furniture() -> void:
 	_batch.solid(Vector3(11.1, 0, -4.75), Vector3(20.9, 2.95, -2.35), "metal")
 	PropLoader.spawn("bench", _batch, StandIns.bench, Transform3D(Basis.IDENTITY, Vector3(13.55, StreetLayout.CURB, -7.5)))
 	_batch.solid(Vector3(12.5, 0.15, -7.72), Vector3(14.6, 0.6, -7.28), "wood")
-	for car: Array in [[9.0, 3.8, Color("3d4a57")], [-17.0, 3.8, Color("5b3a33")], [27.5, -3.7, Color("4d4f45")]]:
-		_car("sedan", Vector3(car[0], 0, car[1]), car[2])
-	_car("sedan_howard", Vector3(-31.8, 0, 3.6), Color("1d2126"))
+	for car: Array in [[9.0, 3.8, Color("3d4a57")], [-17.0, 3.8, Color("5b3a33")]]:
+		_car("sedan", Vector3(car[0], 0, car[1]), StandIns.sedan.bind(car[2]))
+	_car("covered_car", Vector3(27.5, 0, -3.7), StandIns.covered_car)
+	_car("sedan_howard", Vector3(-31.8, 0, 3.6), StandIns.sedan.bind(Color("1d2126")))
 	PropLoader.spawn("payphone", _batch, StandIns.payphone, Transform3D(Basis(Vector3.UP, PI), Vector3(4.2, StreetLayout.CURB, 7.5)))
 	_batch.solid(Vector3(3.9, 0.15, 7.25), Vector3(4.5, 1.7, 7.8), "metal")
 	PropLoader.spawn("trash_drum", _batch, StandIns.trash_drum, Transform3D(Basis.IDENTITY, Vector3(11.35, StreetLayout.CURB, -7.05)))
@@ -550,12 +551,18 @@ func _street_furniture() -> void:
 	_batch.solid(Vector3(20.3, 0, 30.9), Vector3(20.95, 0.6, 31.5), "dirt")
 	_batch.solid(Vector3(21.1, 0, 31.5), Vector3(21.7, 0.4, 32.1), "dirt")
 	for at: Vector3 in [Vector3(12.6, 0, -34.6), Vector3(13.2, 0, -33.3), Vector3(-3.0, 0, -35.2)]:
-		PropLoader.spawn("crate", _batch, StandIns.crate, Transform3D(Basis(Vector3.UP, at.x), at))
-		_batch.solid(at + Vector3(-0.55, 0, -0.55), at + Vector3(0.55, 1.0, 0.55), "wood")
+		var turned: Basis = Basis(Vector3.UP, at.x)
+		for lift: float in [0.0, 0.5]:
+			PropLoader.spawn("crate", _batch, StandIns.crate, Transform3D(turned, at + Vector3.UP * lift))
+		var stack: BoxShape3D = BoxShape3D.new()
+		stack.size = Vector3(0.6, 1.0, 1.25)
+		_batch.solid_shape(stack, Transform3D(turned, at + Vector3.UP * 0.5), "wood")
+	for bag: Vector3 in [Vector3(-0.5, 0, -11.75), Vector3(-0.95, 0, -11.95), Vector3(12.0, StreetLayout.CURB, -7.5), Vector3(3.2, StreetLayout.CURB, 7.6)]:
+		PropLoader.spawn("trash_bag", _batch, StandIns.trash_bag, Transform3D(Basis(Vector3.UP, bag.x * 3.0), bag))
 
 
-func _car(slot: String, at: Vector3, paint: Color) -> void:
-	PropLoader.spawn(slot, _batch, StandIns.sedan.bind(paint), Transform3D(Basis.IDENTITY, at))
+func _car(slot: String, at: Vector3, stand_in: Callable) -> void:
+	PropLoader.spawn(slot, _batch, stand_in, Transform3D(Basis.IDENTITY, at))
 	_batch.solid(at + Vector3(-2.2, 0.15, -0.88), at + Vector3(2.2, 0.95, 0.88), "metal")
 	_batch.solid(at + Vector3(-1.3, 0.95, -0.75), at + Vector3(0.9, 1.42, 0.75), "metal")
 

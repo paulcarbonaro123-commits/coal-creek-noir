@@ -5,6 +5,11 @@ extends RefCounted
 static var _pine_look: StandardMaterial3D
 
 
+## For a slot that is simply left empty until there is a model.
+static func nothing(_into: Node3D) -> void:
+	pass
+
+
 static func _put(into: Node3D, mesh: Mesh, material: Material, at: Vector3 = Vector3.ZERO, turn: Vector3 = Vector3.ZERO) -> MeshInstance3D:
 	var out: MeshInstance3D = MeshKit.instance(mesh, material, at, turn)
 	into.add_child(out)
@@ -192,7 +197,24 @@ static func dumpster(into: Node3D) -> void:
 			_put(into, MeshKit.bar(Vector3(x - 0.03, 0.06, z), Vector3(x + 0.03, 0.06, z), 0.06), PBRMaterialLibrary.plain(Color("111214"), 0.8))
 
 
-static func crate(into: Node3D) -> void:
+static func trash_bag(into: Node3D) -> void:
+	_put(into, MeshKit.mound(0.27, 0.24, 0.5, 31), PBRMaterialLibrary.plain(Color("101113"), 0.3))
+
+
+static func covered_car(into: Node3D) -> void:
+	sedan(into, Color("4d4f45"))
+
+
+static func wall_lamp(into: Node3D) -> void:
+	var iron: Material = PBRMaterialLibrary.material("metal")
+	_put(into, MeshKit.bar(Vector3.ZERO, Vector3(0, 0.05, 0.3), 0.018, 8), iron)
+	_put(into, MeshKit.lathe(PackedVector2Array([Vector2(0.2, 0), Vector2(0.17, 0.05), Vector2(0.05, 0.12), Vector2(0, 0.12)]), 22), iron, Vector3(0, 0.0, 0.32))
+
+
+static func crate(whole: Node3D) -> void:
+	var into: Node3D = Node3D.new()
+	into.scale = Vector3(0.6, 0.5, 1.25)
+	whole.add_child(into)
 	var wood: Material = PBRMaterialLibrary.material("wood")
 	var pale: Material = PBRMaterialLibrary.material("wood", Color("c9b394"))
 	_box(into, Vector3(-0.47, 0.03, -0.47), Vector3(0.47, 0.97, 0.47), wood)
@@ -287,6 +309,10 @@ static func revolver_v2(into: Node3D) -> void:
 	_revolver(into, 2)
 
 
+static func revolver_v3(into: Node3D) -> void:
+	_revolver(into, 3)
+
+
 static func _revolver(into: Node3D, version: int) -> void:
 	var blued: Material = PBRMaterialLibrary.plain(Color("23282f") if version == 1 else Color("1a1d22"), 0.26, 0.9)
 	var bright: Material = PBRMaterialLibrary.plain(Color("9aa0a8"), 0.2, 0.95)
@@ -316,6 +342,14 @@ static func _revolver(into: Node3D, version: int) -> void:
 	if version == 1:
 		_box(into, Vector3(-0.0015, 0.086, -0.158), Vector3(0.0015, 0.097, -0.146), blued, 0.0005)
 		return
+	if version == 3:
+		# V3: a fat shroud over the barrel, drilled through, and a sealed face on the cylinder.
+		var parkerized: Material = PBRMaterialLibrary.plain(Color("2b2e2c"), 0.6, 0.6)
+		_put(into, MeshKit.bar(Vector3(0, 0.074, -0.075), Vector3(0, 0.074, -0.27), 0.0205, 24), parkerized)
+		_put(into, MeshKit.bar(Vector3(0, 0.074, -0.2702), Vector3(0, 0.074, -0.2706), 0.0075, 12), PBRMaterialLibrary.plain(Color.BLACK, 1.0))
+		for i: int in 6:
+			_put(into, MeshKit.bar(Vector3(-0.0212, 0.078, -0.105 - i * 0.026), Vector3(0.0212, 0.078, -0.105 - i * 0.026), 0.0055, 10), PBRMaterialLibrary.plain(Color("070707"), 1.0))
+		_put(into, MeshKit.bar(Vector3(0, 0.066, -0.066), Vector3(0, 0.066, -0.056), 0.0235, 24), bright)
 	# V2: a ventilated rib, a tall front sight, and his mother's tape still on the grip.
 	_box(into, Vector3(-0.005, 0.094, -0.228), Vector3(0.005, 0.099, -0.05), blued, 0.001)
 	for i: int in 5:

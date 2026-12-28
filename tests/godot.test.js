@@ -1,7 +1,7 @@
 // The desktop version: its copy of the lore agrees with the vault, its lines keep the house rules, and nobody is built out of boxes. Needs no Godot.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ARGUMENT, BARKS, DEVIN_ASIDES, LUTHER_ASIDES } from '../src/data/dialogue.js';
@@ -44,6 +44,13 @@ const readVault = (name) => {
 test('the missing are never cast, scripted or modeled', () => {
   const everything = JSON.stringify([lore.lines, lore.characters.map((c) => c.id), lore.regions]) + text('scripts/assets/asset_manifest.gd');
   for (const name of ['Hannah', 'Nora', 'Tessa', 'Kowalski', 'Delgado', 'Pritchard']) assert.ok(!everything.includes(name), name);
+});
+
+test('no asset is anywhere near GitHub\'s 100 MB limit, and every fetched one is credited', () => {
+  const files = readdirSync(join(project, 'assets'), { recursive: true, withFileTypes: true }).filter((f) => f.isFile());
+  for (const f of files) assert.ok(statSync(join(f.parentPath, f.name)).size < 50 * 1024 * 1024, f.name);
+  const credits = text('assets/CREDITS.md');
+  for (const f of files.filter((k) => k.name.endsWith('.gltf'))) assert.ok(credits.includes(`models/props/${f.name.replace('.gltf', '')}`), f.name);
 });
 
 test('the project keeps its settings, and every tape on the street is placed', () => {

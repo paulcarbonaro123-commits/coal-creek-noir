@@ -3,7 +3,7 @@ extends RigidBody3D
 ## Twelve dollars an hour to mind an alley. He hears what CaseState.make_noise() says there is to hear, walks over, and shoves Howard back out.
 ## A real Jolt body: a boot moves him because it is an impulse, and a wall stops him because it is a wall.
 
-enum State { IDLE, SUSPICIOUS, ALERT, STAGGERED, DOWN }
+enum State { IDLE, SUSPICIOUS, ALERT, STAGGERED, DAZZLED, DOWN }
 
 const SIGHT: float = 9.0
 const SIGHT_CROUCHED: float = 4.0
@@ -53,6 +53,7 @@ func _ready() -> void:
 	add_child(_visual)
 	_home = global_position
 	_facing = watch_direction.normalized()
+	add_to_group(&"flashable")
 	CaseState.noise_made.connect(_on_noise)
 
 
@@ -62,6 +63,13 @@ func _physics_process(delta: float) -> void:
 	var howard: Howard = get_tree().get_first_node_in_group(&"howard") as Howard
 	match state:
 		State.DOWN:
+			return
+		State.DAZZLED:
+			linear_velocity = Vector3(0, linear_velocity.y, 0)
+			if _timer <= 0.0:
+				# The first thing he does with his eyes back is look where it came from.
+				_become(State.SUSPICIOUS)
+				_interest = howard.global_position if howard != null else _home
 			return
 		State.STAGGERED:
 			if linear_velocity.length() > 1.5 and get_contact_count() > 1:
@@ -102,6 +110,18 @@ func can_see(howard: Howard) -> bool:
 		return false
 	var query: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(eyes, howard.eye_position(), 1)
 	return get_world_3d().direct_space_state.intersect_ray(query).is_empty()
+
+
+func flash_point() -> Vector3:
+	return global_position + Vector3.UP * 1.65
+
+
+func flashed(seconds: float) -> void:
+	if state in [State.DOWN, State.STAGGERED]:
+		return
+	_become(State.DAZZLED)
+	_timer = seconds
+	CaseState.say("lookout_dark")
 
 
 func take_kick(direction: Vector3, shove: float) -> void:
