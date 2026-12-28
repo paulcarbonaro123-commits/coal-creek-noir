@@ -69,3 +69,5 @@ waited to say so.
 
 She teases [[Miles Novak]] so that nobody else will. She has never trusted [[Mayor Elias Vance]], who
 shook her father's hand at the bond signing and got his name wrong. See [[The Pit Charter and Brass Check-Tags]].
+
+Deep file: [[Jess O'Connell Tranches]].

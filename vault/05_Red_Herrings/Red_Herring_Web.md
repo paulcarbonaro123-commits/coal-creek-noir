@@ -39,6 +39,16 @@ Nobody goes backward. The order is always the same: look at the thing, talk to t
 - Mercer's pictures point at [[Arthur Pendelton]].
 - Walt's gauge points down the hill, to the [[Renewal Tow-Yard]].
 
+## Chapter 2 (blueprint)
+
+| Suspect | Looks like | Is really | Turns into |
+| --- | --- | --- | --- |
+| [[Jess O'Connell]] | Bought and paid for | Bought, without being asked | Her father's six o'clock phone call |
+| [[Ricky Halvorsen]] | A cop the lookouts wave to | Standing guard, badly, since November | A log of every van |
+| [[Dr Emmett Gable]] | The Collector, down to the gloves | The man whose typewriter gets borrowed | A mile of ribbon |
+
+Each one is worse to suspect than the last. That's on purpose.
+
 ## Rules
 
 A red herring is a person. When a suspect is cleared the player should feel a little ashamed of having been so

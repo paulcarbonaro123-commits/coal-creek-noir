@@ -64,6 +64,8 @@ Chapters are linear to semi-linear: a street block to read, a tactile puzzle int
 - **Ends on:** a child's charm bracelet, and a letter signed THE COLLECTOR.
 
 ### Chapter 2: Bad Odds & Burn Barrels
+First outline. The three-level blueprint in `vault/03_Cassettes_and_Episodes/Chapter_2_Episodes.md` is the newer plan. It is waiting for
+sign-off, and nothing in it is built.
 - **Street:** the courthouse square in bleak gray morning.
 - **Interior:** the municipal records annex, a puzzle of pneumatic tubes, card catalogs and dumbwaiters.
 - **Learns:** Miles traces the deeds. Half the boarded storefronts are owned by the Mayor's friends, and

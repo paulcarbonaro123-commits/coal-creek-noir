@@ -49,10 +49,10 @@ Keep the *shape* of the moment. Change everything that belongs to a real person.
 
 ## 5. To build it
 
-- **Speaker key and voice preset:** (`data/voices.js`)
-- **Script name:** (`data/dialogue.js`, then the list in `src/data/dialogueRegistry.js`)
-- **Clue, if any:** (`data/suspects.js`)
-- **Tape, if any:** (`data/footage.js`)
+- **Speaker key and voice preset:** (`src/data/voices.js`)
+- **Script name:** (`src/data/dialogue.js`, then the list in `src/data/dialogueRegistry.js`)
+- **Clue, if any:** (`src/data/suspects.js`)
+- **Tape, if any:** (`src/data/vhsTapes.js`)
 
 ## House rules that always win
 

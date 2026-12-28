@@ -76,3 +76,5 @@ and drives. He knows which closed stores have new padlocks.
 keeps getting there first. [[The Collector]]
 writes to him by name. The bracelet in Sal's safe has a letter M on it, and he has not told anyone what
 that did to him.
+
+Deep file: [[Howard Roarke Tranches]].
