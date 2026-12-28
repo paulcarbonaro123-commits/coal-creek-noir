@@ -15,6 +15,7 @@ import { castMember, poseIdle, poseTalk } from '../world/humanoid.js';
 import { NOISE } from '../world/noise.js';
 import { Contact, Conversation } from '../world/people.js';
 import { pickup, sedan, townBus } from '../world/vehicles.js';
+import { callbacksFor } from '../data/talks.js';
 import { YardPuzzle } from '../world/yardPuzzle.js';
 import { box, ease, Level, rayBox } from './level.js';
 import { desk, floodMast, tireStack, treeline } from './props.js';
@@ -455,7 +456,8 @@ export class TowYard extends Level {
   #people() {
     const { miles: m, drivers: d } = YARD;
     this.miles = new Contact(this.scene, {
-      person: { ...m, pose: 'clutch', base: { lean: 0.12 } }, who: 'miles', briefing: MILES_BRIEFING, asides: MILES_ASIDES,
+      person: { ...m, pose: 'clutch', base: { lean: 0.12 } }, who: 'miles', briefing: MILES_BRIEFING,
+      asides: [...callbacksFor('towyard', 'miles', (flag) => this.game.kept(flag)), ...MILES_ASIDES],
       onBriefed: () => {
         this.puzzle.briefed = true;
         this.game.refreshNotepad();
@@ -546,7 +548,8 @@ export class TowYard extends Level {
       this.recLight.power = 0;
       this.audio.play('pickup', { volume: 0.5 });
       this.audio.playAt('tape_click', camera, { volume: 0.4 });
-      this.say('dashcam_done');
+      // He told Luther he would. It is by the door, where Luther said.
+      this.say(this.game.kept('luther_hook') ? 'dashcam_hook' : 'dashcam_done');
       this.game.refreshNotepad();
     }, { through: ['bus17'], enabled: () => walking() && !this.hasDashcam });
     look('escrow', { min: [ESCROW.x0, 0.1, ESCROW.z0], max: [ESCROW.x1 - 0.95, 0.75, ESCROW.z1] }, 'escrow', { through: ['escrow'] });
@@ -679,7 +682,7 @@ export class TowYard extends Level {
 
   notes() {
     const p = this.puzzle;
-    return { carrying: [...(p.safe === 'open' ? ['a charm bracelet', 'a letter'] : ['a fleet manifest']), ...(this.hasDashcam ? ["Bus 17's camera tape"] : [])], slip: p.briefed ? NOTES.towyard : NOTES.cipher };
+    return { carrying: [...(p.safe === 'open' ? ['a charm bracelet', 'a letter'] : ['a fleet manifest']), ...(this.hasDashcam ? ["Bus 17's camera tape", ...(this.game.kept('luther_hook') ? ["Luther's brass hook"] : [])] : [])], slip: p.briefed ? NOTES.towyard : NOTES.cipher };
   }
 
   // --------------------------------------------------------------- frame ----

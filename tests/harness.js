@@ -5,6 +5,8 @@ import { rng } from '../src/engine/random.js';
 import { Input } from '../src/engine/input.js';
 import { Settings } from '../src/engine/settings.js';
 import { Game } from '../src/game.js';
+import { TALKS } from '../src/data/talks.js';
+import { Talk } from '../src/world/talk.js';
 
 class El {
   constructor(tag = 'div') {
@@ -46,7 +48,7 @@ class El {
   }
 
   querySelector(q) {
-    return (this.found[q] ??= new El());
+    return (this.found[q] ??= Object.assign(new El(), { ownerDocument: this.ownerDocument }));
   }
 
   /** All text below this element. */
@@ -80,10 +82,32 @@ export function makeGame({ settings = new Settings(null, { graphics: 'low' }) } 
   return { game, input, doc, renderer };
 }
 
+/** What is said, in order, if Howard gives these answers (1 is the first on the card): [[who, text]]. */
+export function route(name, picks) {
+  const talk = new Talk(TALKS[name]);
+  const said = [];
+  const left = [...picks];
+  talk.begin();
+  while (talk.busy) {
+    if (talk.phase === 'asking') {
+      assert.ok(left.length, `${name} asks more than ${picks.length} questions`);
+      talk.choose(left.shift() - 1);
+    } else {
+      said.push([talk.line.who, talk.line.text]);
+      talk.next();
+    }
+  }
+  return said;
+}
+
 /** The same dice every run. */
 export function seedRandom(t, seed = 7) {
   const real = Math.random;
-  Math.random = rng(seed);
+  let dice = rng(seed);
+  Math.random = () => dice();
+  // Building a level throws more dice the first time than the second, because painted signs are kept between games.
+  // A Bot starts the dice again once its level stands, so the game it plays does not depend on which test ran before it.
+  Math.random.again = () => (dice = rng(seed));
   t.after(() => (Math.random = real));
 }
 
@@ -94,6 +118,7 @@ export class Bot {
   constructor(level, { ghost = true, carried } = {}) {
     Object.assign(this, makeGame());
     if (level !== 'street' || carried) this.game.loadLevel(level, carried);
+    Math.random.again?.();
     this.game.begin();
     this.log = [];
     this.surfaces = new Set();
@@ -170,6 +195,18 @@ export class Bot {
     this.input.down.clear();
     const at = player.touched?.collider.id;
     assert.fail(`stuck at ${this.pos.x.toFixed(2)}, ${this.pos.y.toFixed(2)}, ${this.pos.z.toFixed(2)} going to ${x}, ${z}${at ? ` against ${at}` : ''}`);
+  }
+
+  /** In a conversation: listen until there is something to answer, or it is over. */
+  hear() {
+    this.until('them to finish', () => this.game.mode !== 'talk' || this.game.talkView.asking, 90);
+  }
+
+  /** Say the nth thing on the card, then listen. */
+  answer(n) {
+    assert.equal(this.game.talkView.asking, true, 'nobody asked him anything');
+    this.press(`Digit${n}`);
+    this.hear();
   }
 
   path(points, opts) {

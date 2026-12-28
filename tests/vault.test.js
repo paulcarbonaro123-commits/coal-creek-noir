@@ -177,11 +177,12 @@ test('every tape in the lore is lying in the level the lore says', () => {
   }
 });
 
+// Scenes and conversations written since may run to three: tests/talk.test.js holds those to their own length.
 test('Howard, Jess and Miles never say more than two sentences at a time', () => {
   const said = [
     ...Object.entries(D.HOWARD).flatMap(([key, v]) => [v].flat().map((text) => [key, text])),
-    ...[D.JESS_BRIEFING, D.MILES_BRIEFING, D.SAL_CUTSCENE, D.PHONE_CALL, D.LUTHER_BRIEFING, D.HARLAN_EXIT, D.MERCER_BRIEFING, D.JESS_COVER, D.DEVIN_BRIEFING, D.MERCER_CONFRONT, D.HUTCH_DOOR, D.WALT_GREETING, D.WALT_CONFRONT].flat().map(({ who, text }) => [who, text]),
-    ...[...D.JESS_ASIDES, ...D.MILES_ASIDES, ...D.LUTHER_ASIDES, ...D.MERCER_ASIDES, ...D.MAEVE_DOOR, ...D.HALVORSEN_LINES, ...D.DEVIN_ASIDES, ...D.HUTCH_ASIDES, ...D.WALT_ASIDES, ...D.CHAPTER_END.monologue].map((text) => ['aside', text]),
+    ...[D.JESS_BRIEFING, D.MILES_BRIEFING, D.SAL_CUTSCENE, D.PHONE_CALL, D.HARLAN_EXIT, D.MERCER_BRIEFING, D.JESS_COVER, D.MERCER_CONFRONT, D.HUTCH_DOOR, D.WALT_GREETING, D.WALT_CONFRONT].flat().map(({ who, text }) => [who, text]),
+    ...[...D.JESS_ASIDES, ...D.MILES_ASIDES, ...D.LUTHER_ASIDES, ...D.MERCER_ASIDES, ...D.MAEVE_ASIDES, ...D.HALVORSEN_LINES, ...D.DEVIN_ASIDES, ...D.HUTCH_ASIDES, ...D.WALT_ASIDES, ...D.CHAPTER_END.monologue].map((text) => ['aside', text]),
   ];
   for (const [who, text] of said) {
     assert.ok(sentences(text) <= 2, `${who}: ${text}`);

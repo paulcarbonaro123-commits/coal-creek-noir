@@ -93,6 +93,15 @@ sign-off, and nothing in it is built.
 Black for a second, then snow in four depths, then one sodium lamp, the title and three buttons at 3.2 seconds. Any key or
 click goes straight to the menu. The wind starts on the first touch, because browsers allow no sound before it.
 
+### The opening scene
+About two and a half minutes, before Level 1. Howard's voice over the town, then Jess and Miles by his car: who they are, why the bank, and where each of
+them is going. It cannot be skipped the first time. The script is in `vault/03_Cassettes_and_Episodes/Chapter_1_Opening.md`.
+
+### Conversations
+People with a job have something to say, and Howard chooses how to answer: two to four replies on a card, and `Space` to walk away. They remember. Luther
+gives his coffee to a man who admits he has a daughter. Devin tells a polite man twice as much. Maeve passes soup through the letter slot. What he said on
+Coal Street has got to the depot and the tow-yard before he has. Nothing is scored, and no answer closes off the case.
+
 ### Suspects and red herrings
 `K` opens the suspect page. A name goes from ACTIVE SUSPECT to CLEARED / RED HERRING to NEW LEAD as Howard looks at things
 and talks to people, and never backward. All of it is optional.

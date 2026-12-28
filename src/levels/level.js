@@ -2,6 +2,7 @@
 // A level subclass adds its own look in construct() and its own puzzle on top.
 import * as THREE from 'three';
 import { BARKS, HOWARD, VOICES } from '../data/dialogue.js';
+import { TALKS } from '../data/talks.js';
 import { STAGGER } from '../../data/gear.js';
 import { PALETTE, RITUALS } from '../../data/rituals.js';
 import { CollisionWorld, rayBox } from '../engine/collision.js';
@@ -18,6 +19,7 @@ import { NOISE } from '../world/noise.js';
 import { playerVisibility } from '../world/perception.js';
 import { billboard, ribbon, saltLine, stencil, tagBoard } from '../world/symbols.js';
 import { sedan } from '../world/vehicles.js';
+import { Talk } from '../world/talk.js';
 import { SeasonDressing, stepSound } from '../world/weatherSystem.js';
 import { buildClimbingHand } from '../weapons/gloves.js';
 
@@ -30,6 +32,8 @@ const GROUND = {
 const TAPE_HUM_RADIUS = 5;
 const WHISTLE_EVERY = 260; // seconds between blasts, after the first
 const WHISTLE_REMARK = 4.5;
+const HAIL = 6.5; // meters at which somebody with something to say calls out
+const QUIET = { speak() {} }; // what bystanders get to say during a scene: nothing
 
 export class Level {
   constructor(game, def, gear) {
@@ -501,6 +505,44 @@ export class Level {
     this.bark = { pos, pitch, left: Math.min(5, Math.ceil(text.length / 5)), wait: 0 };
   }
 
+  // ------------------------------------------------------------- talking ----
+
+  /** A conversation from TALKS, wired to what the game remembers. */
+  talkWith(name) {
+    const { game } = this;
+    return new Talk(TALKS[name], { kept: (flag) => game.kept(flag), on: { keep: (flag) => game.keep(flag), clue: (id) => game.clue(id), give: (what) => game.give(what) } });
+  }
+
+  /**
+   * Howard speaks to somebody. `face` is where their head is. `contact` is their Contact, for hands that move and
+   * asides once the talk is over. Without one it is a voice behind a door, and `asides` are what it says afterward.
+   */
+  converse(name, talk, face, { contact = null, asides = [] } = {}) {
+    const { who } = TALKS[name];
+    const { name: label, color, pitch } = VOICES[who];
+    if (talk.done) {
+      if (contact) contact.talk();
+      else if (asides.length) this.speakAt(face, label, asides[(talk.aside = (talk.aside ?? -1) + 1) % asides.length], color, pitch);
+      return;
+    }
+    this.game.talkTo(talk, {
+      face,
+      onLine: (speaker) => { if (contact) contact.speaker = speaker === who ? who : null; },
+      onEnd: ({ left, parting }) => { if (left && parting) this.speakAt(face, label, parting, color, pitch); },
+    });
+  }
+
+  /** Once, when he first comes near: they say something, so that he knows they would talk. */
+  hail(name, talk, face) {
+    const { hail, who } = TALKS[name];
+    if (talk.hailed || !hail || talk.phase !== 'idle') return;
+    const { x, z } = this.player.pos;
+    if (Math.hypot(face[0] - x, face[2] - z) > HAIL) return;
+    talk.hailed = true;
+    const { name: label, color, pitch } = VOICES[who];
+    this.speakAt(face, label, hail, color, pitch);
+  }
+
   // -------------------------------------------------------------- events ----
 
   say(key) {
@@ -626,7 +668,9 @@ export class Level {
     this.#animate(dt, camera);
 
     const eye = camera.position.toArray();
-    for (const t of this.talkers) t.update(dt, { ear: eye, audio: this.audio, hud: this.hud, near: this.game.mode === 'play' });
+    // While a scene has the screen, the street keeps moving and keeps its mouth shut.
+    const staged = this.game.mode === 'prologue' || this.game.mode === 'talk';
+    for (const t of this.talkers) t.update(dt, { ear: eye, audio: this.audio, hud: staged ? QUIET : this.hud, near: this.game.mode === 'play' });
     for (const g of this.guards) g.body.update(dt, sky.cone, [this.player.pos.x, this.player.pos.y + this.player.eye, this.player.pos.z]);
     // The two flashlights nearest the camera get real light.
     const near = [...this.guards].sort((a, b) => Math.hypot(a.brain.pos.x - eye[0], a.brain.pos.z - eye[2]) - Math.hypot(b.brain.pos.x - eye[0], b.brain.pos.z - eye[2]));

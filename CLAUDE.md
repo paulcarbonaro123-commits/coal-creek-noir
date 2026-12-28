@@ -17,7 +17,7 @@ The lanes keep the two kinds of work apart in the files. Do an engine pass and a
   existing prose as a side effect of an engine task.
 - Vault notes marked `status: blueprint` or `status: review` are proposals. "The vault wins" does not apply to them, and nothing in
   them gets built, or treated as settled, until the user says so. Open questions are listed in `HANDOFF.md`: ask before settling one.
-- **The bridge: `src/data/`.** Every spoken line, tape, suspect, notepad page, chapter and level title. Plain data with clear ids, so a
+- **The bridge: `src/data/`.** Every spoken line, conversation, tape, suspect, notepad page, chapter and level title. Plain data with clear ids, so a
   story drop is swapped in here without touching Three.js code. The schema is in `HANDOFF.md`.
 - **`story_drops/`** holds engine data that arrived before its level was built. The game never imports it.
 - Story text never goes in `src/levels/`, `src/world/` or `src/ui/`: put it in the bridge and import it. Maps, gear, weapon and weather
@@ -54,8 +54,9 @@ The lanes keep the two kinds of work apart in the files. Do an engine pass and a
 ## 2. Interaction: no hand-holding UI
 
 - NO floating "[Press E]" popups. NO yellow tutorial paint. NO outlines or glows on usable props.
-- Three exceptions, and no more: the small standpipe line and grip ring (`Hold [E] Climb Pipe`), the card
-  that slides in when a tape, keepsake or piece of found footage is collected, and the card of a ringing phone (`[C] Answer`).
+- Four exceptions, and no more: the small standpipe line and grip ring (`Hold [E] Climb Pipe`), the card
+  that slides in when a tape, keepsake or piece of found footage is collected, the card of a ringing phone (`[C] Answer`), and the
+  reply card while Howard is in a conversation (`1` to `4`, `[SPACE] Walk away`).
 - The only affordance is the center crosshair dot, which shifts color/shape slightly, and only
   within physical reach of a prop, hiding spot or climbable ladder.
 - Hints live in the world: a sound, a cable you can follow, a line of Howard's inner monologue.
@@ -71,6 +72,8 @@ The lanes keep the two kinds of work apart in the files. Do an engine pass and a
   (V2 revolver: shatters heavy padlocks. V2 lamp: reads hidden ink, blows out lights).
 - Every cutscene shows one quiet corner prompt, `[SPACE] Skip Cutscene`. `Space` or `Enter` ends it at
   once, stops its sound, and leaves the game exactly as if it had played through.
+- The one exception is the opening scene (`PROLOGUE`, `src/ui/prologue.js`): it cannot be skipped until it has been seen once. After that it skips
+  like the rest, and the level list never plays it.
 - The only loadout is two Trench-Coat Pocket slots for Keepsakes.
 - Howard has weight. No double jump, no dash. He gets higher by climbing a standpipe with both hands
   (`src/engine/pipes.js`), and only once he owns the gloves. No main objective may need the gloves.
@@ -81,6 +84,17 @@ The lanes keep the two kinds of work apart in the files. Do an engine pass and a
 - Tapes also pay out at the trunk of Howard's car at 3, 9 and 18 (`MILESTONES` in `data/gear.js`).
 
 - Found footage (`src/data/vhsTapes.js`, `src/ui/vhsPlayer.js`) counts as a cutscene, and `Esc` stops it too. The title's cold open skips on any key.
+
+## 3b. Conversations: people with a job remember
+
+- Somebody with a job (a driver, a cook, a landlady, a pharmacist) gets a conversation with choices: a tree in `src/data/talks.js`, run by `Talk` in
+  `src/world/talk.js`. Everybody else gets loops and asides, and is allowed to be funny.
+- Howard is offered two to four replies. What is on the card is what he says, word for word. `[SPACE]` walks away, from anybody, at any point.
+- What somebody remembers is a key of `MEMORIES`, and memories are only ever added. No meters, no reputation numbers, no "+5".
+- A choice may change what he is told, what he is handed (`GIFTS`), or what is said about him in a later level (`CALLBACKS`). It may never close off
+  a main objective or a tape.
+- Every reply is something Howard would say. He can be warm, dry or guarded. He is never cruel.
+- Other people may hint. Howard still never states a solution.
 
 ## 4. Quality gate
 
@@ -99,7 +113,7 @@ Then update `HANDOFF.md`. Do not claim a feature works unless you have run it.
 - Tape text lives in `vault/03_Cassettes_and_Episodes/Chapter_1_Tapes.md`. Edit it there and run `npm run lore`, which
   rewrites `src/data/cassettes.js`. Never edit that file by hand: the tests compare the two.
 - Game logic that can be pure must be pure (`physics`, `pipes`, `collision`, `daynight`, `noise`, `perception`, `settings`, `quality`,
-  `synth`, `surface`, `MistField`, `voiceSystem`, the `Weather` class and rules in `weatherSystem`, the four puzzle files, `GuardBrain`, `SalBrain`), so `npm test` can run it in Node with no browser.
+  `synth`, `surface`, `MistField`, `Talk`, `voiceSystem`, the `Weather` class and rules in `weatherSystem`, the four puzzle files, `GuardBrain`, `SalBrain`), so `npm test` can run it in Node with no browser.
 - No module may touch `window`, `document` or `AudioContext` at import time. Only
   `src/main.js` boots the game, and only when `document` exists. The tests import every module.
 - Social-media finds start as a copy of `vault/04_Social_Scrapbook/Scrapbook_Inbox_Template.md`. Red herrings live in `vault/05_Red_Herrings/`.
@@ -120,4 +134,5 @@ Then update `HANDOFF.md`. Do not claim a feature works unless you have run it.
   posters and the people left behind. Never depict or describe abuse, and never sexualize anyone.
 - No drug-making detail. Violence is brief and not gory.
 - All names, businesses and towns are fictional.
-- Spoken lines are one or two sentences. Backstory goes in props, the notepad or the vault.
+- Spoken lines are short. Thoughts, barks and asides: one or two sentences, 125 characters. Lines in the opening scene or a conversation: up to three
+  sentences, 160 characters. Howard's replies: two sentences and 90 characters, so they fit the card. Backstory goes in props, the notepad or the vault.

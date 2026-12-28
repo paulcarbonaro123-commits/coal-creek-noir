@@ -13,7 +13,7 @@ import { DIALOGUE } from '../src/data/dialogueRegistry.js';
 import { COLD_OPEN, ColdOpen, ColdOpenView, coldOpenPhase, SNOW_LAYERS, SnowField } from '../src/ui/coldOpen.js';
 import { captionSeconds, counter, footageAt, VhsPlayer } from '../src/ui/vhsPlayer.js';
 import { SuspectBoard } from '../src/world/suspects.js';
-import { Bot, fakePage } from './harness.js';
+import { Bot, fakePage, route } from './harness.js';
 
 const vault = (path) => readFileSync(fileURLToPath(new URL(`../vault/${path}`, import.meta.url)), 'utf8').replace(/\r\n/g, '\n');
 /** Every line of a script in a note, in order: > **Name.** "What they say." */
@@ -167,15 +167,16 @@ test('her words are the ones in the vault, and they have ids for a recording', (
 // ---------------------------------------------------------------- the words ----
 
 test('Devin, Hutch, Mercer and Walt say what the vault says they say', () => {
-  assert.deepEqual(spoken(D.DEVIN_BRIEFING), script('04_Social_Scrapbook/Encounter_Devin_Outside_Damp_Lamp.md'));
+  // The conversation as a polite man has it: thank him, then send him in out of the cold.
+  assert.deepEqual(route('devin', [1, 1]), script('04_Social_Scrapbook/Encounter_Devin_Outside_Damp_Lamp.md'));
   assert.deepEqual(spoken(D.HUTCH_DOOR), script('05_Red_Herrings/Travis Hutch Hutchins.md'));
   assert.deepEqual(spoken(D.MERCER_CONFRONT), script('05_Red_Herrings/Red_Herring_Julian_Mercer.md').map(([who, t]) => [who, t]));
   assert.deepEqual(spoken([...D.WALT_GREETING, ...D.WALT_CONFRONT]), script('05_Red_Herrings/Red_Herring_Walt_Kowalczyk.md'));
 });
 
 test('Devin is in the registry as a man with a bright voice, and Howard answers in his own', () => {
-  const scene = DIALOGUE.filter((l) => D.DEVIN_BRIEFING.some(({ text }) => text === l.text));
-  assert.equal(scene.length, D.DEVIN_BRIEFING.length);
+  const scene = DIALOGUE.filter((l) => l.lineId.startsWith('talk.devin.'));
+  assert.ok(scene.length >= 10);
   for (const l of scene) {
     assert.equal(l.gender, 'male');
     assert.equal(l.voicePreset, l.speaker === 'devin' ? 'devin_bright_male' : 'howard_suave_baritone');
@@ -231,7 +232,11 @@ test('Devin, on foot: a compliment, an answer, and two names on the board', () =
   const b = new Bot('street');
   at(b, 35.2, 4.2);
   b.walk(35.3, 5.6);
-  b.until('him to finish', () => b.level.devin.briefed && !b.level.devin.busy, 90);
+  b.use('devin');
+  b.hear();
+  b.answer(1);
+  b.answer(1);
+  b.wait(0.5);
   assert.equal(b.game.board.stage('harlan'), 'active');
   assert.equal(b.game.board.stage('hutch'), 'active');
   b.use('devin');

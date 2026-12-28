@@ -1,8 +1,8 @@
 // Case Notepad copy. `target` is where the compass leans, or null for no marker.
 export const LEADS = {
   find_hatch: {
-    title: 'The lot behind Valley Savings',
-    body: "Bank's been closed two years. Somebody's paying a man to stand behind it. Find out what he's minding.",
+    title: 'The lot behind First Anthracite',
+    body: "The bank failed two years ago. O'Connell's bookie says a man is paid to stand behind it, down the alley by the barrel fire. Find out what he's minding.",
     target: [-2.5, -24],
   },
   iced: {
@@ -17,7 +17,7 @@ export const LEADS = {
   },
   cellar: {
     title: 'The back-room cellar',
-    body: 'Hatch is loose. Novak dropped an evidence trunk down there before they changed the locks on him.',
+    body: "Hatch is loose. Novak's evidence trunk is down there, beside a cage of bank files he never got to read.",
     target: [4.1, -21],
   },
   cage: {

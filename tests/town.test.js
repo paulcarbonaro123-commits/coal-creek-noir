@@ -82,9 +82,11 @@ test("Gable's: a card in the lock, a room behind it, and Luther's four miles", (
   assert.ok(b.log.some((l) => /clove/i.test(l)));
   b.walk(REXALL.selectric.x, 9.7);
   b.use('selectric');
-  at(b, BUS_STOP.luther.x, 0.15, BUS_STOP.luther.z - 1.1);
-  b.until('Luther to finish', () => b.level.driver.briefed && !b.level.driver.busy, 90);
-  assert.ok(b.level.notes().carrying.length >= 2);
+  at(b, BUS_STOP.luther.x + 0.2, 0.15, BUS_STOP.luther.z + 1.3);
+  b.use('luther');
+  b.hear();
+  b.press('Space');
+  assert.ok(b.game.notes().carrying.length >= 2);
 });
 
 test('the pipe wants its risers in the order they drip, and says so when it does not get them', () => {

@@ -1001,6 +1001,16 @@ export function poseClutch(rig) {
   r.elbow.rotation.set(-1.6, 0, 0.62);
 }
 
+/** A clipboard held upright against the chest, with the other hand over it: paperwork as a shield. */
+export function poseShield(rig) {
+  const [r, l] = rig.arms;
+  l.shoulder.rotation.set(-0.2, 0, -0.1);
+  l.elbow.rotation.set(-2.2, 0, -0.55);
+  l.hand.rotation.x = -0.4;
+  r.shoulder.rotation.set(-0.3, 0, 0.05);
+  r.elbow.rotation.set(-1.9, 0, 0.75);
+}
+
 /** Shoulders and one boot against a wall, hands in his pockets. `k` 0..1. */
 export function poseLean(rig, k = 1) {
   const [free, stand] = rig.legs;
