@@ -5,6 +5,8 @@
 - Play it: https://paulcarbonaro123-commits.github.io/coal-creek-noir/. Every merge to `main` is tested and published by itself.
 - Story Batch 2 is imported: six deep character files, two new characters, three level blueprints and 18 tapes. It changes nothing in the game.
 - **Do not build Chapter 2 until the user says so.** See "Chapter 2: waiting" below.
+- **Proposed, not applied:** moving the story from the late nineties to March 2026, and a wiki page for every character. See `Marrow Creek 2026`
+  in the vault for the full list of facts that change, two of them in the game's text. Three sample pages are in `vault/01_Characters/Wiki/`.
 - Ignore any "Batch 1" vault files. They contradict the current game.
 
 ```

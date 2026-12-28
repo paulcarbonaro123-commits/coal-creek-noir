@@ -43,6 +43,9 @@ it. People who live there say "the Creek" for both.
 
 **New in Chapter 2.** [[Augie Bell]] and [[The Assessor]].
 
+**The wiki (samples, for review).** [[Howard Roarke Wiki]], [[Maeve Callahan Wiki]] and [[Wes Trimble Wiki]]. New pages start from
+[[Wiki_Dossier_Template]]. The move to the present day is in [[Marrow Creek 2026]].
+
 **Families.** [[Declan O'Connell]] and [[Claire O'Connell]]. [[Babcia Halina Novak]] and [[Danny Novak]].
 
 ## The schools
