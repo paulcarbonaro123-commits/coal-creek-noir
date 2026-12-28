@@ -1,0 +1,121 @@
+filters:
+  and:
+    - file.ext == "md"
+    - type != "template"
+properties:
+  note.category:
+    displayName: Category
+  note.role:
+    displayName: In a line
+  note.type:
+    displayName: Kind
+  note.status:
+    displayName: Status
+views:
+  - type: table
+    name: Everything
+    order:
+      - file.name
+      - category
+      - role
+      - type
+      - status
+  - type: table
+    name: Drafts to approve
+    filters:
+      and:
+        - 'status == "review"'
+    order:
+      - file.name
+      - category
+      - role
+      - type
+      - status
+  - type: table
+    name: Gear
+    filters:
+      and:
+        - 'category == "Gear" || category == "Keepsakes" || category == "Moves"'
+    order:
+      - file.name
+      - category
+      - role
+      - type
+      - status
+  - type: table
+    name: Evidence
+    filters:
+      and:
+        - 'category == "Evidence" || category == "Curiosities"'
+    order:
+      - file.name
+      - category
+      - role
+      - type
+      - status
+  - type: table
+    name: Places
+    filters:
+      and:
+        - 'category == "Places"'
+    order:
+      - file.name
+      - category
+      - role
+      - type
+      - status
+  - type: table
+    name: Minor people
+    filters:
+      and:
+        - 'category == "Minor people" || category == "Animals"'
+    order:
+      - file.name
+      - category
+      - role
+      - type
+      - status
+  - type: table
+    name: Groups
+    filters:
+      and:
+        - 'category == "Groups"'
+    order:
+      - file.name
+      - category
+      - role
+      - type
+      - status
+  - type: table
+    name: Vehicles
+    filters:
+      and:
+        - 'category == "Vehicles"'
+    order:
+      - file.name
+      - category
+      - role
+      - type
+      - status
+  - type: table
+    name: Town life
+    filters:
+      and:
+        - 'category == "Events" || category == "Customs" || category == "Food" || category == "Technology"'
+    order:
+      - file.name
+      - category
+      - role
+      - type
+      - status
+  - type: table
+    name: Jobs
+    filters:
+      and:
+        - 'category == "Jobs"'
+    order:
+      - file.name
+      - category
+      - role
+      - type
+      - status

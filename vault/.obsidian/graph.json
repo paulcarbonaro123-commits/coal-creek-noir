@@ -8,6 +8,13 @@
   "collapse-color-groups": false,
   "colorGroups": [
     {
+      "query": "path:06_Wiki",
+      "color": {
+        "a": 1,
+        "rgb": 11965439
+      }
+    },
+    {
       "query": "path:04_Social_Scrapbook",
       "color": {
         "a": 1,

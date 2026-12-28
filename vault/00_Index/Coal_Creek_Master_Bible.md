@@ -12,6 +12,8 @@ tags:
 Start here. Open the graph view (Ctrl+G) to see how everybody is connected, which is more than most of
 them know.
 
+Looking for one person, place or thing? The [[Coal Street Wiki]] has a page for it, or wants one.
+
 The year is 2026. The calendar, and everyone's birthday, is in [[Marrow Creek 2026]].
 
 **Coal Creek** is the valley, the old mining company and the bus line. **[[Marrow Creek]]** is the town in
