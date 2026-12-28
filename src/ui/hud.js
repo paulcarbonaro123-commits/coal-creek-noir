@@ -94,6 +94,11 @@ export class Hud {
     this.speechTime = seconds;
   }
 
+  /** Whatever was said last stays on screen until somebody says something else. */
+  holdSpeech() {
+    if (this.el.speech.classList.contains('on')) this.speechTime = 3600;
+  }
+
   /** Cut whoever is talking, Howard's own head included. */
   hush() {
     this.voice?.stop();

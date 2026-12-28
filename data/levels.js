@@ -61,6 +61,7 @@ export function loadout(level, carried = {}, jump = true) {
     pockets: [...(carried.pockets ?? STARTING_KEEPSAKES)],
     reserve: Math.max(24, carried.reserve ?? 0),
     clues: [...(carried.clues ?? [])], // what is pinned to the suspect board
+    said: [...(carried.said ?? [])], // what people remember him saying: keys of MEMORIES in src/data/talks.js
     footage: [...(carried.footage ?? [])], // video tapes he has watched
   };
 }

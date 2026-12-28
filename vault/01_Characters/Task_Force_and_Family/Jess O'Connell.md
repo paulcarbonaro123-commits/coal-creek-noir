@@ -7,7 +7,7 @@ ritual: "Cinnamon toothpick, and the odds written inside a matchbook"
 faction: "Coal Creek Task Force"
 voice_profile: jess_raspy_female
 status: alive
-first_appearance: "[[Coal Creek Bus Depot]]"
+first_appearance: "[[Chapter_1_Opening|The opening scene]], then the [[Coal Creek Bus Depot]]"
 aliases:
   - Jess
   - O'Connell

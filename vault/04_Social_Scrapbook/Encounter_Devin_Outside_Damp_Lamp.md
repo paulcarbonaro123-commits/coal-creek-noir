@@ -43,6 +43,15 @@ If Howard comes back:
 - "I run the kitchen in here. Maeve says I'm the only thing on the menu that talks back."
 - "Cream gloves, in this town. He might as well have worn a bell."
 
+## The other ways it can go
+
+This is the conversation a polite man has. All of it is in [[Level_1_Conversations]].
+
+- **If Howard is short with him** ("I'm working. Have you seen a burgundy coupe?"), Devin tells him about the coupe and stops. He keeps Hutch
+  to himself until Howard comes back and says hello properly.
+- **If Howard asks him to keep an eye on the bus stop,** he finds out that Devin already does. He has counted the girls onto the late bus every
+  night since October.
+
 ## What it opens
 
 Two names go up on the suspect board: [[Harlan Cross]], whose coupe it was, and [[Travis Hutch Hutchins]], who had

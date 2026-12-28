@@ -5,6 +5,7 @@ import { FOOTAGE } from './data/vhsTapes.js';
 import { BREATH, dueMilestones, KEEPSAKES, MEDAL_LEAVES, movesFor, swapPocket, tapeProgress } from '../data/gear.js';
 import { levelById, loadout } from '../data/levels.js';
 import { LEADS } from './data/notepad.js';
+import { GIFTS, MEMORIES } from './data/talks.js';
 import { nextWeather, WEATHER } from '../data/weather.js';
 import { COACHMAN, DAMAGE, MELEE, PULSE } from '../data/weapons.js';
 import { AudioEngine } from './audio/engine.js';
@@ -28,6 +29,8 @@ import { Hud } from './ui/hud.js';
 import { cassetteIcon, keepsakeIcon, RIBBON, videoIcon } from './ui/icons.js';
 import { Notepad } from './ui/notepad.js';
 import { PhoneCall } from './ui/phone.js';
+import { PrologueScene } from './ui/prologue.js';
+import { TalkView } from './ui/talk.js';
 import { VhsPlayer } from './ui/vhsPlayer.js';
 import { Coachman } from './weapons/coachman.js';
 import { Lamp } from './weapons/lamp.js';
@@ -40,6 +43,8 @@ import { stepCarries, stepSound } from './world/weatherSystem.js';
 const LEVEL_CLASSES = { street: CoalStreet, depot: Depot, towyard: TowYard };
 const SEE_THROUGH = new Set(['chainlink', 'bars', 'gate', 'rail', 'grate', 'maggate']);
 const MAX_HEALTH = 100;
+const FOV = 74;
+const TALK_FOV = 60; // a step closer, without taking one
 /** What U steps through, in the order Howard would come by them. */
 const PREVIEWS = ['revolver', 'lamp', 'gloves', 'kick', 'hook', 'coachman', 'revolver3'];
 const PIPE_TEXT = {
@@ -51,7 +56,7 @@ export class Game {
     this.renderer = renderer;
     this.input = input;
     this.settings = settings;
-    this.mode = 'title'; // title | play | paused | evolve | cutscene | footage | ending
+    this.mode = 'title'; // title | prologue | play | talk | paused | evolve | cutscene | footage | ending
     this.time = 0;
     this.tapes = new Set(); // cassette ids
     this.onTitle = () => {};
@@ -60,7 +65,7 @@ export class Game {
 
     setSurfaceSize(GRAPHICS[settings.get('graphics')].texture); // before anything is painted
     this.graphics = new Graphics(renderer, settings.get('graphics'));
-    this.camera = new THREE.PerspectiveCamera(74, 1, 0.05, 160);
+    this.camera = new THREE.PerspectiveCamera(FOV, 1, 0.05, 160);
     this.audio = new AudioEngine(this.camera);
     this.gun = new Revolver(this.audio);
     this.lamp = new Lamp(this.audio, this.gun.scene);
@@ -88,6 +93,8 @@ export class Game {
     });
     this.phone = new PhoneCall(doc.getElementById('phone'), doc.getElementById('phone-from'), this);
     this.scenePlayer = new DialogueScene(doc, this);
+    this.prologue = new PrologueScene(doc, this);
+    this.talkView = new TalkView(doc, this);
     this.vhs = new VhsPlayer(doc, this.audio);
     this.ending = new Ending(doc, this.audio);
     this.ambient = { color: new THREE.Color(), intensity: 1, warm: 1 };
@@ -127,6 +134,7 @@ export class Game {
     this.board = new SuspectBoard(gear.clues);
     this.boardFresh = false;
     this.medalSpent = false;
+    this.afterTalk = null;
     this.vhs.close();
     this.deck.stop(true);
     this.deck.tape = null;
@@ -208,7 +216,7 @@ export class Game {
     return {
       revolver: this.gun.version, lamp: this.lamp.version, reserve: this.gun.reserve, shells: this.coachman.reserve,
       tapes: [...this.tapes], moves: [...this.gear.moves], gloves, claimed, keepsakes, pockets,
-      clues: [...this.board.found], footage,
+      clues: [...this.board.found], footage, said: [...this.gear.said],
     };
   }
 
@@ -240,8 +248,8 @@ export class Game {
    * to keep, so a missed tape can be gone back for. So is the lamp, on the street where he first needed it.
    */
   jumpTo(id) {
-    const { tapes, moves, claimed, keepsakes, pockets, clues, footage, lamp } = this.carried;
-    this.loadLevel(id, { tapes, moves, claimed, keepsakes, pockets, clues, footage, revolver: claimed.includes('cylinder') ? 3 : 0, lamp: id === 'street' ? lamp : 0 });
+    const { tapes, moves, claimed, keepsakes, pockets, clues, footage, said, lamp } = this.carried;
+    this.loadLevel(id, { tapes, moves, claimed, keepsakes, pockets, clues, footage, said, revolver: claimed.includes('cylinder') ? 3 : 0, lamp: id === 'street' ? lamp : 0 });
   }
 
   #wearGloves() {
@@ -255,9 +263,25 @@ export class Game {
     this.hud.fade(1);
   }
 
-  begin() {
-    this.mode = 'play';
+  /** Onto the street. `prologue`: by way of the opening scene, if this level has one and he has only just arrived. */
+  begin({ prologue = false } = {}) {
     this.audio.wake();
+    const scene = prologue && !this.introduced ? this.level.prologue?.() : null;
+    if (scene) {
+      this.mode = 'prologue';
+      this.hud.show(false);
+      this.hud.hush();
+      // Nobody skips it the first time. After that it is a cutscene like any other.
+      this.prologue.start(scene, () => {
+        this.settings.set('seenPrologue', true);
+        this.camera.fov = FOV;
+        this.camera.updateProjectionMatrix();
+        this.#placeCamera();
+        this.begin();
+      }, { skippable: this.settings.get('seenPrologue') });
+      return;
+    }
+    this.mode = 'play';
     this.hud.show(true);
     this.hud.ammo(this.gun.rounds, this.gun.reserve);
     if (this.introduced) return;
@@ -371,6 +395,66 @@ export class Game {
       this.hud.show(true);
       onDone();
     });
+  }
+
+  /** Somebody will remember this. Memories are only ever added. flag: a key of MEMORIES. */
+  keep(flag) {
+    if (!MEMORIES[flag]) throw new Error(`Unknown memory: ${flag}`);
+    if (!this.gear.said.includes(flag)) this.gear.said.push(flag);
+  }
+
+  kept(flag) {
+    return this.gear.said.includes(flag);
+  }
+
+  /** Handed something across a counter, or through a letter slot. what: a key of GIFTS. He says what he thinks of it afterward. */
+  give(what) {
+    const gift = GIFTS[what];
+    this.health = Math.min(MAX_HEALTH, this.health + gift.heals);
+    this.audio.play('sip', { volume: 0.5 });
+    this.afterTalk = gift.thought;
+  }
+
+  /**
+   * A conversation with choices. `talk` is a Talk, `face` is where the other person's head is.
+   * Howard stands still for it, and can walk away at any point. False if it did not start.
+   */
+  talkTo(talk, { face, onLine = () => {}, onEnd = () => {} }) {
+    if (this.mode !== 'play' || this.evolving || this.leaving || this.downTimer > 0) return false;
+    if (this.level.guards.some(({ brain }) => brain.state === 'chase' || brain.state === 'combat')) {
+      this.hud.think(HOWARD.talk_busy);
+      return false;
+    }
+    if (!talk.begin()) return false;
+    this.mode = 'talk';
+    this.hud.show(false);
+    this.#putAway();
+    this.talkFace = face;
+    this.talkView.start(talk, {
+      mouth: (who) => (who === 'howard' ? this.player.eyePosition() : face),
+      onLine,
+      onEnd: (result) => {
+        this.mode = 'play';
+        this.hud.show(true);
+        if (this.afterTalk) this.hud.think(HOWARD[this.afterTalk]);
+        this.afterTalk = null;
+        this.refreshNotepad();
+        onEnd(result);
+      },
+    });
+    return true;
+  }
+
+  /** He turns to whoever he is talking to, and stays turned. */
+  #faceTalk(dt) {
+    const { player } = this;
+    const [ex, ey, ez] = player.eyePosition();
+    const [x, y, z] = this.talkFace;
+    const turn = Math.atan2(-(x - ex), -(z - ez)) - player.yaw;
+    const k = Math.min(1, dt * 5);
+    player.yaw += Math.atan2(Math.sin(turn), Math.cos(turn)) * k;
+    player.pitch += (Math.atan2(y - ey, Math.hypot(x - ex, z - ez)) - player.pitch) * k;
+    this.#placeCamera();
   }
 
   /**
@@ -767,12 +851,14 @@ export class Game {
   // ------------------------------------------------------------- notepad ----
 
   notes() {
+    const level = this.level.notes();
     return {
       level: this.level.def.id, lead: this.level.lead, tapes: [...this.tapes], gun: this.gun.version, lamp: this.lamp.version,
       moves: ['kick', 'hook', 'coachman'].filter((id) => this.hasMove(id)),
       gloves: this.player.gloves, claimed: this.gear.claimed, keepsakes: this.gear.keepsakes, pockets: this.gear.pockets,
       deck: { selected: this.deck.tape, playing: this.deck.playing, shown: this.deck.shown }, compassOn: this.hud.compassOn,
-      suspects: this.board.rows(), fresh: this.boardFresh, footage: this.gear.footage, ...this.level.notes(),
+      suspects: this.board.rows(), fresh: this.boardFresh, footage: this.gear.footage, ...level,
+      carrying: [...level.carrying, ...this.gear.said.map((flag) => MEMORIES[flag].carry).filter(Boolean)],
     };
   }
 
@@ -884,6 +970,13 @@ export class Game {
       else this.scenePlayer.update(dt);
       if (this.scenePlayer.running) this.scenePlayer.placeCamera(this.camera);
       else this.#placeCamera();
+    } else if (this.mode === 'prologue') {
+      if (this.input.hit(...SKIP_KEYS)) this.prologue.skipNow();
+      this.prologue.update(dt);
+      if (this.prologue.running) this.prologue.placeCamera(this.camera);
+    } else if (this.mode === 'talk') {
+      this.talkView.update(dt, this.input);
+      this.#faceTalk(dt);
     } else if (this.mode === 'footage') {
       if (this.input.hit(...SKIP_KEYS, 'Escape')) this.vhs.close();
       else this.vhs.update(dt);
@@ -892,6 +985,14 @@ export class Game {
       this.ending.update(dt);
     }
 
+    // A conversation is a step closer. Everything else is his own eyes.
+    const fov = this.mode === 'talk' ? TALK_FOV : FOV;
+    if (this.mode !== 'prologue' && this.camera.fov !== fov) {
+      const { camera } = this;
+      camera.fov += (fov - camera.fov) * Math.min(1, dt * 6);
+      if (Math.abs(camera.fov - fov) < 0.05) camera.fov = fov;
+      camera.updateProjectionMatrix();
+    }
     this.hud.update(dt);
     this.voice.update(dt);
     this.level.update(dt);

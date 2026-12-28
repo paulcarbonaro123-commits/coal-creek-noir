@@ -1,15 +1,17 @@
 // Level 1: the block, the alley, the back lot and the cellar under the bank.
 import * as THREE from 'three';
-import { ARGUMENT, DEVIN_ASIDES, DEVIN_BRIEFING, GUNSHOT_REACTION, LUTHER_ASIDES, LUTHER_BRIEFING, MAEVE_DOOR, PHONE_CALL, VOICES } from '../data/dialogue.js';
+import { ARGUMENT, DEVIN_ASIDES, GUNSHOT_REACTION, LUTHER_ASIDES, MAEVE_ASIDES, PHONE_CALL, PROLOGUE } from '../data/dialogue.js';
 import { BUILDING_PARTS, BUILDINGS, BUS_STOP, CABLE_FEED, CABLE_LOAD, CARS, DEVIN, DRUM, DUMPSTER_SPOT, HATCH, PROPS, PUB, REXALL, STREET_LADDERS, STREETLIGHTS } from '../../data/map.js';
 import { JESS_NOTE, MILES_NOTE } from '../data/notepad.js';
+import { PROLOGUE_CARD, PROLOGUE_CAST, PROLOGUE_SHOTS } from '../../data/prologue.js';
 import { PALETTE } from '../../data/rituals.js';
 import { rayBox } from '../engine/collision.js';
 import { rng } from '../engine/random.js';
 import { art, muralMaterial, neonMaterial, signMaterial } from '../engine/signage.js';
 import { material, plain } from '../engine/textures.js';
 import { bars, catenary, Facade, gableRoof, handrail, ladder, utilityPole } from '../world/architecture.js';
-import { assembly, boxMesh } from '../world/geometry.js';
+import { assembly, boxMesh, castShadows } from '../world/geometry.js';
+import { castMember } from '../world/humanoid.js';
 import { NOISE } from '../world/noise.js';
 import { Contact, Conversation, Customer } from '../world/people.js';
 import { CellarPuzzle } from '../world/puzzle.js';
@@ -22,6 +24,8 @@ const HATCH_NOISE_POS = [4.1, 1, -23.4];
 const LOCK = { x: PROPS.cage.gate0 + 0.08, y: -1.85, z: PROPS.cage.z0 - 0.12 };
 const CURB = 0.15;
 const CALL_AFTER = 16; // seconds on the street before New Jersey rings
+/** Where to look when talking to them. Maeve is a letter slot. */
+const FACES = { luther: [BUS_STOP.luther.x, CURB + 1.62, BUS_STOP.luther.z], devin: [DEVIN.x, CURB + 1.6, DEVIN.z], maeve: [PUB.door, 1.35, 8.05] };
 
 export class CoalStreet extends Level {
   opening = 'start';
@@ -60,7 +64,21 @@ export class CoalStreet extends Level {
     });
     this.talkers.push(this.locals);
     this.customer = new Customer(this.scene, this.world);
+    this.talks = { luther: this.talkWith('luther'), devin: this.talkWith('devin'), maeve: this.talkWith('maeve') };
+    // Jess, Miles and a Howard to look at, for the opening scene. Out of sight the rest of the night.
+    this.troupe = Object.fromEntries(['howard', 'jess', 'miles'].map((who) => {
+      const rig = castMember(who);
+      rig.root.visible = false;
+      this.scene.add(rig.root);
+      return [who, rig];
+    }));
     this.#interactables();
+  }
+
+  /** The opening scene: who is in it, and where the camera goes. */
+  prologue() {
+    for (const rig of Object.values(this.troupe)) castShadows(rig.root);
+    return { lines: PROLOGUE, shots: PROLOGUE_SHOTS, places: PROLOGUE_CAST, cast: this.troupe, card: PROLOGUE_CARD };
   }
 
   // --------------------------------------------------------------- looks ----
@@ -259,9 +277,9 @@ export class CoalStreet extends Level {
     for (const x of [bench.x0 + 0.2, bench.x1 - 0.2]) b.box(material('metal'), [x, 0.36, (bench.z0 + bench.z1) / 2], [0.06, 0.42, 0.36]);
     trashDrum(b, DRUM, CURB);
     this.driver = new Contact(this.scene, {
-      person: { ...luther, y: CURB, yaw: -Math.PI / 2, pose: 'clutch' }, who: 'luther', briefing: LUTHER_BRIEFING, asides: LUTHER_ASIDES,
-      onBriefed: () => this.game.refreshNotepad(),
+      person: { ...luther, y: CURB, yaw: -Math.PI / 2, pose: 'clutch' }, who: 'luther', briefing: [], asides: LUTHER_ASIDES,
     });
+    Object.assign(this.driver, { briefed: true, hold: true }); // what he has to tell is a conversation: src/data/talks.js
     this.talkers.push(this.driver);
   }
 
@@ -447,12 +465,9 @@ export class CoalStreet extends Level {
     lamp.faces.push({ material: beer, on: new THREE.Color(1.5, 1.4, 1.4), off: new THREE.Color(0.25, 0.2, 0.2) });
     this.pool(x, 6.7, [4, 3], PALETTE.crimson, 0.2, { y: CURB + 0.02, lamp });
     this.devin = new Contact(this.scene, {
-      person: { x, y: CURB, z, yaw, pose: 'lean' }, who: 'devin', briefing: DEVIN_BRIEFING, asides: DEVIN_ASIDES,
-      onBriefed: () => {
-        this.game.clue('harlan_devin');
-        this.game.clue('hutch_devin');
-      },
+      person: { x, y: CURB, z, yaw, pose: 'lean' }, who: 'devin', briefing: [], asides: DEVIN_ASIDES,
     });
+    Object.assign(this.devin, { briefed: true, hold: true });
     this.talkers.push(this.devin);
   }
 
@@ -676,7 +691,7 @@ export class CoalStreet extends Level {
     this.items.push(
       {
         id: 'devin', kind: 'use', ...box(DEVIN.x, 1.2, 7.55, 0.66, 1.6, 0.66), through: ['devin'],
-        enabled: () => walking() && !this.devin.busy, use: () => this.devin.talk(),
+        enabled: () => walking() && !this.devin.busy, use: () => this.converse('devin', this.talks.devin, FACES.devin, { contact: this.devin }),
       },
       {
         id: 'trash_drum', kind: 'use', ...box(DRUM.x, CURB + 0.52, DRUM.z, 0.62, 0.98, 0.62), through: ['trash_drum'], enabled: walking,
@@ -700,14 +715,14 @@ export class CoalStreet extends Level {
       {
         id: 'pub_door', kind: 'use', ...box(PUB.door, 1.25, 7.9, 1.1, 2.1, 0.3), enabled: walking,
         use: () => {
-          if (rounds === 0) this.say('pub_door');
           audio.playAt('wrench_tap', [PUB.door, 1.3, 7.9], { volume: 0.2, rate: 0.5 });
-          const { name, color, pitch } = VOICES.maeve;
-          this.speakAt([PUB.door, 1.5, 8.3], name, MAEVE_DOOR[rounds % MAEVE_DOOR.length], color, pitch);
+          // The first try is the handle. After that he knocks, and she answers.
+          if (rounds === 0) this.say('pub_door');
+          else this.converse('maeve', this.talks.maeve, FACES.maeve, { asides: MAEVE_ASIDES });
           rounds += 1;
         },
       },
-      { id: 'luther', kind: 'use', ...box(BUS_STOP.luther.x, 1.2, BUS_STOP.luther.z, 0.7, 1.6, 0.7), through: ['luther'], enabled: walking, use: () => this.driver.talk() },
+      { id: 'luther', kind: 'use', ...box(BUS_STOP.luther.x, 1.2, BUS_STOP.luther.z, 0.7, 1.6, 0.7), through: ['luther'], enabled: () => walking() && !this.driver.busy, use: () => this.converse('luther', this.talks.luther, FACES.luther, { contact: this.driver }) },
     );
     look('selectric', box(X.selectric.x, X.selectric.y + 0.18, X.selectric.z, 0.9, 0.45, 0.5), 'selectric');
     look('rexall_shelf', box(10.1, 1.5, X.wall - 0.3, 3.8, 1.4, 0.2), 'rexall_shelf', { through: ['rex_shelf_back'] });
@@ -835,7 +850,6 @@ export class CoalStreet extends Level {
     const carrying = [];
     if (this.puzzle.hasSalt) carrying.push('forty pounds of rock salt');
     if (this.puzzle.hasFile) carrying.push('the deed');
-    if (this.driver.briefed) carrying.push('four miles nobody drove');
     if (this.rexOpen) carrying.push("Harlan Cross's card");
     return { carrying, slip: this.puzzle.weaponVersion > 1 ? MILES_NOTE : JESS_NOTE };
   }
@@ -846,6 +860,7 @@ export class CoalStreet extends Level {
       this.game.refreshNotepad();
     }
     this.#newJersey(dt);
+    for (const who of ['luther', 'devin']) this.hail(who, this.talks[who], FACES[who]);
     if (!this.smelled && this.rexOpen && this.env.room?.id === 'rexall') {
       this.smelled = true;
       this.smellIn = 4.5;

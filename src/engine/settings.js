@@ -4,7 +4,7 @@ import { DEFAULT_GRAPHICS, GRAPHICS } from './quality.js';
 export const SENSITIVITY = { min: 0.15, max: 2.5, step: 0.05, default: 1 };
 export const RENDER_SCALES = { native: 'Native', soft: 'Performance (0.7x)', retro: 'Retro 1998 (0.5x)' };
 export const STORAGE_KEY = 'coal-street.settings';
-const DEFAULTS = { sensitivity: SENSITIVITY.default, invertY: false, graphics: DEFAULT_GRAPHICS, renderScale: 'native', volume: 0.8, debugGloves: false, grantMoves: false, voiceReadout: true };
+const DEFAULTS = { sensitivity: SENSITIVITY.default, invertY: false, graphics: DEFAULT_GRAPHICS, renderScale: 'native', volume: 0.8, debugGloves: false, grantMoves: false, voiceReadout: true, seenPrologue: false };
 
 const within = (v, lo, hi, otherwise) => (v !== null && Number.isFinite(Number(v)) ? Math.min(hi, Math.max(lo, Number(v))) : otherwise);
 const CHECK = {
@@ -16,6 +16,7 @@ const CHECK = {
   debugGloves: (v) => v === true,
   grantMoves: (v) => v === true,
   voiceReadout: (v) => v !== false,
+  seenPrologue: (v) => v === true,
 };
 
 export class Settings {

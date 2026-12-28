@@ -64,7 +64,7 @@ export const GUNSHOT_REACTION = [
 
 // Howard's inner monologue. He describes what is wrong. He never says what to do about it.
 export const HOWARD = {
-  start: "Coal Street. I used to know a man who raised four kids off a shoe store here.",
+  start: "One lit sign on Coal Street, and it says LIQUOR. Down the alley across from it, a man is paid to stand still.",
   hatch_frozen: "The latch is one solid fist of ice. Pull harder and I'll wake the county.",
   hatch_salted: "Forty pounds of the only thing this town still makes. Work.",
   hatch_thawing: "Ice is talking to itself. Give it a minute.",
@@ -136,6 +136,9 @@ export const HOWARD = {
   caught: "He walks me back to the street. Says it's a cold night to be curious.",
   lookout_down: "He'll live. He'll also limp, and remember my face.",
   empty: "Click. The loneliest sound there is.",
+  gift_thermos: "Luther's coffee. It's better than mine, and so is he.",
+  gift_soup: "Barley, onion, and something she won't name. It's the first warm thing since the car.",
+  talk_busy: "Not now. Somebody's looking for me.",
 
   // Level 2
   depot_start: "The coal tunnel lets out behind a bus depot. Last bus left, and nobody told the lights.",
@@ -235,6 +238,7 @@ export const HOWARD = {
   yard_bus: "Seventeen. Gaines drove her nine years, and they've got her next in line for the press.",
   dashcam: "There's a camera over the driver's seat, and the tape's still in it. Four miles of October.",
   dashcam_done: "Got the tape. Sal can have the bus.",
+  dashcam_hook: "Got the tape, and one brass hook off the door frame. I said I would.",
   coupe_tracks: "Narrow tires, fresh, and one cream glove button. He was here before the snow was.",
   yard_shed: "Tool crib, boarded over. There's a draft coming out of it, and a smell of gun oil.",
   yard_shed_open: "Knock, knock.",
@@ -329,6 +333,38 @@ export const TOW_GUNSHOT = [
   { who: 'dale', text: "I heard my shift end." },
 ];
 
+// ---------------------------------------------------------------- the opening scene
+/**
+ * Before he sets foot on the street. `shot` is a camera from data/prologue.js. `over` is Howard's voice over the picture.
+ * vault/03_Cassettes_and_Episodes/Chapter_1_Opening.md has it word for word.
+ */
+export const PROLOGUE = [
+  { shot: 'town', who: 'howard', over: true, text: "Marrow Creek, Pennsylvania. Forty-one hundred people, by the sign, and the sign was painted before the mine shut." },
+  { shot: 'town', who: 'howard', over: true, text: "I came on loan from New Jersey for six weeks. That was in September." },
+  { shot: 'poster', who: 'howard', over: true, text: "Three girls have gone missing since then. Hannah Kowalski never got on the late bus." },
+  { shot: 'poster', who: 'howard', over: true, text: "Nora Delgado returned a library book. Tessa Pritchard was the last one on the running track." },
+  { shot: 'cloth', who: 'howard', over: true, text: "The town ties red cloth to its railings and salts its doorsteps. It's what people here do instead of calling the police." },
+  { shot: 'liquor', who: 'howard', over: true, text: "Somebody writes letters about it. The papers say it's one madman, and I've been saying 'he' for six months." },
+  { shot: 'liquor', who: 'howard', over: true, text: "I'm Howard Roarke. I'm the police they didn't call." },
+  { shot: 'jess', who: 'jess', text: "Six weeks, they told me. I had you at three to one to see Halloween." },
+  { shot: 'howard', who: 'howard', text: "And now?" },
+  { shot: 'jess', who: 'jess', text: "Now it's March, and I owe myself forty dollars." },
+  { shot: 'jess', who: 'howard', over: true, text: "Jess O'Connell. Raised over the union hall on this street, and the best detective in any room she's in. She also owes most rooms money." },
+  { shot: 'miles', who: 'miles', text: "Sir? Sorry. I found the stamp again, and that makes twelve." },
+  { shot: 'miles', who: 'howard', over: true, text: "Miles Novak, county records. Twenty-six, with an inhaler and a binder. He reads paper the way I read people, and he apologizes to both." },
+  { shot: 'miles', who: 'miles', text: "It's the same notary stamp on a dozen deeds, sir, and I can't find whose it is. The bank's own deed is the one I never got to read." },
+  { shot: 'jess', who: 'jess', text: "And my bookie says there's a man behind the dead bank. Twelve dollars an hour to stand in the cold and mind a cellar hatch." },
+  { shot: 'howard', who: 'howard', text: "Nobody pays a man to guard an empty building." },
+  { shot: 'miles', who: 'miles', text: "It isn't empty, sir. The bank's files are in a cage down there, and so is my evidence trunk. They changed the locks before I'd finished." },
+  { shot: 'howard', who: 'howard', text: "What's in the trunk, Novak?" },
+  { shot: 'miles', who: 'miles', text: "A .357 from an old case, tagged and oiled. I'd like it noted that I never told you to take it." },
+  { shot: 'jess', who: 'jess', text: "I'll be at the bus depot by midnight. My bookie has a story about some vans, and I'd like to hear how it ends." },
+  { shot: 'miles', who: 'miles', text: "I'll be at the tow-yard, sir. The county tows a great many cars for a town with no traffic." },
+  { shot: 'wide', who: 'howard', text: "Go on, then, both of you. Mind the ice." },
+  { shot: 'wide', who: 'jess', text: "Hear that, Novak? He only says it to people he likes." },
+  { shot: 'alone', who: 'howard', over: true, text: "Around nine, a phone is going to ring from New Jersey. Tonight I'd like to have something to say." },
+];
+
 // ---------------------------------------------------------------- Coal Street, v0.4
 /** Howard's phone, on the worst corner in the valley. C answers it. It rings out if he lets it. */
 export const PHONE_CALL = [
@@ -349,40 +385,19 @@ export const PHONE_CALL = [
   { who: 'alexandra', text: "Friday at six, Howard. Wear the good tie, and bring all of yourself." },
 ];
 
-export const LUTHER_BRIEFING = [
-  { who: 'luther', text: "You're the detective. You've got the coat, and you've got the look of a man who missed a bus." },
-  { who: 'howard', text: "I'm told they've stopped running." },
-  { who: 'luther', text: "Mine ran. Seventeen did twenty-two miles by midnight and twenty-six by dawn, and I was in bed." },
-  { who: 'howard', text: "You're sure of the number?" },
-  { who: 'luther', text: "Golf pencil. Ink freezes, and I don't get argued with." },
-  { who: 'howard', text: "Four miles. Two out, two back." },
-  { who: 'luther', text: "Bus depot's two miles, by the old coal tunnel. I waited six minutes for that Kowalski girl." },
-];
+/** Luther, Devin and Maeve have conversations now: src/data/talks.js. These are what they say once those are over. */
 export const LUTHER_ASIDES = [
-  "Bench is for passengers.",
-  "Man in cream gloves went by. Tipped his hat like he was charging me for it.",
+  "I'm not early. That's what on time looks like from where you're standing.",
   "This fog's got coal in it. You can hear it land.",
   "Four miles. I've done it in my head every night since.",
+  "Watch your step, Detective. There's three of them.",
 ];
-export const MAEVE_DOOR = [
-  "Whistle's gone, love. Door's shut till it stops meaning anything.",
-  "Your partner owes me for a sandwich. Tell her it's going on the odds.",
-  "Don't tap on that pipe. It has manners, and I don't like it.",
+export const MAEVE_ASIDES = [
+  "Kitchen's closed, love. Come at seven, and I'll do you eggs.",
+  "I heard nothing tonight, and I'll tell you what it was.",
+  "Go on and find them, Roarke. The soup will keep.",
 ];
 
-/** Under the red sign at the Damp Lamp. vault/04_Social_Scrapbook/Encounter_Devin_Outside_Damp_Lamp.md has it word for word. */
-export const DEVIN_BRIEFING = [
-  { who: 'devin', text: "Well, look at you. You're awful cute for a man dressed like last call." },
-  { who: 'howard', text: "The coat does most of it. Thank you, that's the nicest thing I've heard since Sunday." },
-  { who: 'devin', text: "I'm Devin. I'm off at ten, I know where there's pie, and my heater works." },
-  { who: 'howard', text: "That's a good offer, Devin, and you made it well. My heart's got a forwarding address in New Jersey." },
-  { who: 'devin', text: "Lucky New Jersey. Most men around here check over their shoulder before they say no." },
-  { who: 'howard', text: "Nothing back there I'm worried about. I'm looking for a burgundy coupe." },
-  { who: 'devin', text: "By the Rexall, lights off, twenty minutes. Cream gloves, and he never once looked cold." },
-  { who: 'devin', text: "And Hutch Hutchins, the linebacker, at the bus stop. He was stuffing something yellow in the trash drum." },
-  { who: 'howard', text: "You've got good eyes. Get yourself inside where it's warm." },
-  { who: 'devin', text: "Nice to me twice in one night. Careful, Detective, I'll tell people." },
-];
 export const DEVIN_ASIDES = [
   "Pie stands, as friends. I don't make that offer to everybody.",
   "I run the kitchen in here. Maeve says I'm the only thing on the menu that talks back.",

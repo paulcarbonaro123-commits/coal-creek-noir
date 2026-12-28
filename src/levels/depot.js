@@ -8,6 +8,7 @@ import { rng } from '../engine/random.js';
 import { art, Display, glowText, signMaterial } from '../engine/signage.js';
 import { material, plain } from '../engine/textures.js';
 import { bars, Facade, handrail, powerLine } from '../world/architecture.js';
+import { callbacksFor } from '../data/talks.js';
 import { DepotPuzzle } from '../world/depotPuzzle.js';
 import { assembly, boxMesh } from '../world/geometry.js';
 import { NOISE } from '../world/noise.js';
@@ -722,7 +723,9 @@ export class Depot extends Level {
   #people() {
     const { jess: j, locals: l } = DEPOT;
     this.jess = new Contact(this.scene, {
-      person: { ...j, pose: 'clutch', base: { lean: -0.06, hips: 0.05 } }, who: 'jess', briefing: JESS_BRIEFING, asides: JESS_ASIDES,
+      person: { ...j, pose: 'clutch', base: { lean: -0.06, hips: 0.05 } }, who: 'jess', briefing: JESS_BRIEFING,
+      // Whatever he said on Coal Street has got here before him.
+      asides: [...callbacksFor('depot', 'jess', (flag) => this.game.kept(flag)), ...JESS_ASIDES],
       onBriefed: () => {
         this.puzzle.briefed = true;
         this.game.refreshNotepad();

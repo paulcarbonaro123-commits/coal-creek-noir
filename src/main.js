@@ -84,8 +84,8 @@ export function boot(doc) {
     await input.capture();
   };
   /** Off the title and onto the block. */
-  const walkOn = () => {
-    game.begin();
+  const walkOn = (prologue = false) => {
+    game.begin({ prologue });
     doc.body.classList.remove('cold');
   };
   const menu = new Menu(doc, settings, {
@@ -93,7 +93,7 @@ export function boot(doc) {
       menu.busy(true);
       await takeControl();
       menu.hide();
-      if (game.mode === 'title') walkOn();
+      if (game.mode === 'title') walkOn(true);
       else if (game.mode === 'paused') game.mode = game.resumeMode;
     },
     level: async (id) => {
@@ -121,7 +121,7 @@ export function boot(doc) {
   menu.busy(true, 'Loading');
 
   const pause = () => {
-    if (!['play', 'evolve', 'cutscene', 'footage', 'ending'].includes(game.mode)) return;
+    if (!['play', 'talk', 'prologue', 'evolve', 'cutscene', 'footage', 'ending'].includes(game.mode)) return;
     game.resumeMode = game.mode;
     game.mode = 'paused';
     input.active = false;

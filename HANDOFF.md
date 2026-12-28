@@ -1,9 +1,13 @@
 # Handoff
 
-## Status: v0.7, the stylized-realism pass. The Chapter 2 story is in the vault and is not built
+## Status: v0.8, an opening scene and conversations with choices. The Chapter 2 story is in the vault and is not built
 
 - Play it: https://paulcarbonaro123-commits.github.io/coal-creek-noir/. Every merge to `main` is tested and published by itself.
-- **v0.7 changes how the game looks and nothing about how it plays:** painterly surfaces, soft shadows, bloom, rounded architecture, sculpted people,
+- **v0.8 is about voice.** The game now opens with a two-and-a-half-minute scene that introduces Howard, Jess and Miles and cannot be skipped the first
+  time. On Coal Street, Luther, Devin and Maeve have conversations with choices, and they remember what Howard said. See "Opening scene and
+  conversations" below. Both scripts are in the vault, marked `review`: `Chapter_1_Opening` and `Level_1_Conversations`.
+- Levels 2 and 3 have not had this pass. Jess and Miles still brief Howard in one go.
+- **v0.7 changed how the game looks and nothing about how it plays:** painterly surfaces, soft shadows, bloom, rounded architecture, sculpted people,
   moving grass and ground mist, with Low, Medium and High presets. See "Graphics" below. The old "Source-lite" rules in `CLAUDE.md` are gone.
 - Story Batch 2 is imported: six deep character files, two new characters, three level blueprints and 18 tapes. It changes nothing in the game.
 - **Do not build Chapter 2 until the user says so.** See "Chapter 2: waiting" below.
@@ -42,11 +46,12 @@ Story and engine work both happen in the same session.
 | `W A S D`, mouse | Move, look |
 | `Shift` | Run |
 | `C` (toggle) or `Ctrl` (hold) | Crouch. While the phone rings, `C` answers it instead |
-| `Space` | Jump, let go of a ladder, leave a hiding spot. In a cutscene: skip (`Enter` too) |
+| `Space` | Jump, let go of a ladder, leave a hiding spot. In a cutscene: skip (`Enter` too). In a conversation: walk away |
 | `E` | Hands: pick up, use, hide, talk, pull the cart |
 | Hold `E` at a standpipe | Climb it (gloves needed). Let go to slide down. Hold at the top to go back down |
 | Left mouse, `R` | Fire, reload |
 | `1`, `3` | Revolver, Coachman shotgun (after 6/6 in Level 3) |
+| `1` to `4`, in a conversation | Say that reply. `E`, `Enter` or a click hurries the other person along |
 | `V` | Boot-Kick (after 6/6 in Level 1) |
 | `Q` | Collar-Hook & Disarm (after 6/6 in Level 2) |
 | `F` or right mouse | Lamp. V1: beam on/off. V2: arc flash (2.6 s to recharge) |
@@ -94,14 +99,17 @@ With `npm run dev`, or `?debug` on a built page, the console has `coal.game`, `c
 
 ### Level 1: Coal Street
 1. Take the unlabeled bag by the closed Kessler Hardware window.
-2. Down the alley, past the lookout, to the storm hatch behind Valley Savings. Salt thaws it in 7 s.
+2. Down the alley, past the lookout, to the storm hatch behind First Anthracite. Salt thaws it in 7 s.
    Loud alternative: fire escape, follow the cable, throw the breaker (16 s, and the lookout comes).
 3. In the cellar: trunk (revolver V2), shoot the padlock, read the deed, leave by the coal tunnel.
 
-On the way: the phone rings about 16 s in (`C`; the payphone rings back if missed). Luther is by Bus 17. Harlan's
+On the way: the phone rings about 16 s in (`C`; the payphone rings back if missed). Luther is by the late bus: he calls out, and `E` starts the
+conversation. Telling him about Maya gets his thermos (65 health), and promising to bring back his brass hook pays off at Bus 17 in Level 3. Harlan's
 card is wedged in the jimmied door of Gable's Rexall. The stockroom behind it is nailed shut: Boot-Kick.
 
-Devin leans under the ON TAP sign at the Damp Lamp. Walking up starts the talk, and it puts Harlan and Hutch on the suspect page (`K`).
+Devin leans under the ON TAP sign at the Damp Lamp. He calls out, and `E` starts the talk. A civil answer puts Harlan and Hutch on the suspect page
+(`K`). A brisk one gets Harlan only, until Howard comes back and says hello. The pub door is bolted: try it once, then again, and Maeve talks through it.
+She passes soup through the letter slot (65 health), and "Put tonight's on mine" is remembered by Jess in Level 2.
 The trash drum by the bus stop has the feathers.
 
 Tapes: fire-escape catwalk, the Rexall shop, inside the dumpster, by the Damp Lamp's front, by Bus 17, tire
@@ -153,6 +161,25 @@ Pipes: front of the garage (roof), east wall of the barn (hoist platform with a 
 ### Howard's trunk (his dark sedan, by the start of every level)
 3 tapes: Lineman's Pipe-Grip Gloves. 9: Jess's Shaved Brass Die. 18: Tape 00 and the Ported Subsonic Cylinder (revolver V3).
 Tapes and gear carry between levels and survive level select, but not a page reload.
+
+## Opening scene and conversations
+
+**The opening** (`PROLOGUE` in `src/data/dialogue.js`, cameras and marks in `data/prologue.js`, player in `src/ui/prologue.js`). Begin Investigation
+plays it: about 154 seconds, 24 lines, nine camera set-ups over the real street. Howard talks over the picture, then Jess and Miles talk by his car.
+It cannot be skipped until it has run once (`seenPrologue` in the saved settings). After that it shows `[SPACE] Skip Cutscene`. Episode Select never
+plays it. It leaves the game exactly as a plain start does (tested).
+
+**Conversations** (`src/data/talks.js`, run by `Talk` in `src/world/talk.js`, drawn by `src/ui/talk.js`). The rules are in `CLAUDE.md` section 3b.
+
+- Somebody with a conversation calls out once when Howard comes within 6.5 m. `E` starts it. Howard stands still and the picture moves a step closer.
+- Replies are on a numbered card. `Space` walks away, and they say something to his back. Leaving in the middle of a question finds the same question
+  waiting. Leaving in the middle of a sentence starts that part again.
+- An answer he has used is gone from the card. A goodbye stays.
+- What people remember is a list of plain facts, `game.gear.said`, carried from level to level like tapes are. It shows in the notepad as things he is
+  carrying ("a promise about a brass hook"). No guard will let a conversation start while he is being chased.
+- So far it pays off four ways: Luther's thermos and Maeve's soup, Devin's second tip, three lines from Jess and Miles in Levels 2 and 3, and
+  Luther's hook at Bus 17.
+- Stan and Denny by the liquor store are still a loop. They are allowed to be funny and nothing else.
 
 ## Seasons
 
@@ -234,7 +261,8 @@ Everything is in `src/data/`, and is plain JavaScript data. `npm test` checks th
 | `episodes.js` | `CHAPTERS` | `{ id, number, title, season, days: [first, last], weather, built }`. Days run 1 to 18 with no gaps (tested) |
 | | `EPISODES` | `{ id, chapter, number, name, card, sub, boss, lead, weather, next }`. `lead` is a key of `LEADS` (tested) |
 | `dialogue.js` | `VOICES` | `speaker: { name, color, pitch, gesture }`. The speaker keys used everywhere else |
-| | scenes, e.g. `DEVIN_BRIEFING` | `[{ who: 'devin', text: '...' }]`, in speaking order |
+| | scenes, e.g. `MERCER_BRIEFING` | `[{ who: 'mercer', text: '...' }]`, in speaking order |
+| | `PROLOGUE` | `[{ shot, who, over, text }]`. `shot` is a key of `PROLOGUE_SHOTS` in `data/prologue.js`. `over: true` is Howard's voice over the picture |
 | | `*_ASIDES` | `['...']`, one speaker |
 | | `HOWARD`, `BARKS` | Thoughts by key, and guard shouts by voice and mood |
 | `cassettes.js` | `TAPES`, `TAPE_ZERO` | `{ number, id, ledger, title, ribbon, level, hint, lines: [{ who, text }] }`. Generated: change the vault note, then `npm run lore` |
@@ -242,15 +270,19 @@ Everything is in `src/data/`, and is plain JavaScript data. `npm test` checks th
 | `suspects.js` | `SUSPECTS` | `id: { name, who }` |
 | | `CLUES` | `id: { suspect, to: 'active' or 'cleared' or 'lead', text }` |
 | `notepad.js` | `LEADS`, `NOTES`, `PHONE_LOG` | Howard's pages, by id |
+| `talks.js` | `TALKS` | `name: { who, hail, back, left, start, beats }`. A beat is `{ say: [text or { who, text }], replies: [{ text, to, keep, clues, gives, again }], next, then, keep, clues, gives }`. Every beat must be reachable (tested) |
+| | `MEMORIES` | `flag: { who, carry }`. What somebody remembers. `carry` is how it reads in the notepad |
+| | `GIFTS`, `CALLBACKS` | What he is handed, and `{ level, who, if, text }`: a line said in a later level if a memory is held |
 | `voices.js` | `VOICE_PRESETS`, `CAST_VOICES` | Male and female presets, and which speaker uses which |
 | `dialogueRegistry.js` | `DIALOGUE` | Built, not written: `{ lineId, speaker, gender, voicePreset, text, audio, scene }` |
 
 **Rules for a drop**
 - Rewording a line, title, clue or note is a text swap. No engine code changes.
-- Two sentences and 125 characters at most for a spoken line.
-- Line ids come from the script name, position and speaker (`devin_briefing.03.devin`), and name the recording:
-  `audio/vo/devin_briefing.03.devin.ogg`. Add lines at the end of a scene. One in the middle renumbers the rest.
-- Scenes that are also in the vault must match it word for word (tested), so send both.
+- Thoughts, barks and asides: two sentences and 125 characters at most. Lines in the opening or a conversation: three sentences and 160.
+  Howard's replies: two sentences and 90, so they fit the card (all tested).
+- Line ids come from the script name, position and speaker (`mercer_briefing.03.mercer`), and name the recording:
+  `audio/vo/mercer_briefing.03.mercer.ogg`. Conversation lines are `talk.<name>.<beat>.<n>`, replies `talk.<name>.<beat>.r<n>`. Add lines at the end of a scene. One in the middle renumbers the rest.
+- Scenes that are also in the vault must match it word for word (tested), so send both. The opening and the Level 1 conversations are two of them.
 - A new speaker needs entries in `VOICES` and `CAST_VOICES`. A new scene also needs its name in the list in `dialogueRegistry.js`.
 - A new tape, clue or scene also has to be placed in a level.
 
@@ -263,21 +295,29 @@ Everything is in `src/data/`, and is plain JavaScript data. `npm test` checks th
 | Path | What lives there |
 | --- | --- |
 | `vault/` | The lore, as an Obsidian vault. Open the folder in Obsidian for the graph |
-| `data/` | `levels` (geometry, guards and gear per level), `map`, `depot`, `towyard`, `build` (helpers), `rituals` (wards, marks, color pools), `gear` (milestones, moves, keepsakes), `foliage` (where things grow), `weather` (seasons, and where they show), weapons. Plain data. |
+| `data/` | `levels` (geometry, guards and gear per level), `map`, `depot`, `towyard`, `build` (helpers), `rituals` (wards, marks, color pools), `gear` (milestones, moves, keepsakes), `prologue` (cameras and marks for the opening), `foliage` (where things grow), `weather` (seasons, and where they show), weapons. Plain data. |
 | `src/data/` | The story. See "Data bridge" |
 | `story_drops/` | Story data waiting for its level. Never imported by the game |
-| `src/game.js` | Modes (title, play, paused, evolve, cutscene, footage, ending), level changes, damage, `tick` and `render` |
+| `src/game.js` | Modes (title, prologue, play, talk, paused, evolve, cutscene, footage, ending), what people remember (`keep`, `kept`, `give`), level changes, damage, `tick` and `render` |
 | `src/levels/` | `level` (shared: guards, tapes, pickups, ink, lights), `coalStreet`, `depot`, `towyard`, `props`, `redHerrings` (lockers, A.V. closet, darkroom, Walt's corner) |
 | `src/engine/` | `quality` (presets, tone curve), `graphics` (draws a frame, effects), `surface` (paints color, height, roughness, then brushes and normals), `textures` (materials, rim light), `signage` (canvas art, live displays), `settings`, `physics` (acceleration, friction, wall slide, step-up), `pipes` (climb state), `collision`, `player`, `input`, `interaction`, `daynight` |
-| `src/world/` | `geometry` (rounded boxes, moldings, light shafts), `mist` (`MistField` and how it is drawn), `foliage` (grass, weeds, hemlock branches), `architecture` (trim kit), `symbols` (wards, stencils, hook boards, billboards), `environment` (lights, sky, fog), `weatherSystem` (seasons, icicles, eaves, slush, ruts, birds), `humanoid`, `guard`, `boss`, `people` (and `Rival`), `suspects` (the board), `vehicles`, puzzles (`steampipe` is the new one), `perception`, `noise` |
+| `src/world/` | `geometry` (rounded boxes, moldings, light shafts), `mist` (`MistField` and how it is drawn), `foliage` (grass, weeds, hemlock branches), `architecture` (trim kit), `symbols` (wards, stencils, hook boards, billboards), `environment` (lights, sky, fog), `weatherSystem` (seasons, icicles, eaves, slush, ruts, birds), `humanoid`, `guard`, `boss`, `people` (and `Rival`), `talk` (a conversation as a state machine), `suspects` (the board), `vehicles`, puzzles (`steampipe` is the new one), `perception`, `noise` |
 | `src/weapons/` | `revolver`, `lamp`, `coachman`, `moves` (kick and hook): models shared by the viewmodel and the evolution cutscene |
 | `src/audio/` | `synth` (every sound as sample math), `engine` (Web Audio, positional, muffling, reverb), `voiceSystem` (recorded line, else browser speech) |
-| `src/ui/` | `coldOpen` (title snow and timing), `vhsPlayer` (the tube, the tape, the captions), `diningRoom` (what is on V-01), `menu`, `hud`, `phone`, `notepad`, `deck` (tape playback), `icons`, `evolution`, `cutscene` (scenes and the ending) |
-| `tests/` | `graphics` (presets, fallback, shader hooks, shapes, mist, grass), `campaign` (a bot plays every level through real input), `map-*` (one per level, so they run side by side), `movement` (physics and pipes), `progression` (tapes, trunk, pockets), `vault` (dossiers, links, tape text), `moves`, `town` (weather, pipe, phone, cast), `seasons` (weather, `W`, `U`, the bridge), `redherrings` (cold open, tape, scripts, suspect board, the three trails), `voice`, `world`, `systems`, `modules`, `build`, `harness` |
+| `src/ui/` | `coldOpen` (title snow and timing), `vhsPlayer` (the tube, the tape, the captions), `diningRoom` (what is on V-01), `menu`, `hud`, `phone`, `notepad`, `deck` (tape playback), `icons`, `evolution`, `cutscene` (scenes and the ending), `prologue` (the opening scene), `talk` (the reply card) |
+| `tests/` | `talk` (the opening, conversation trees, the reply card, memory), `graphics` (presets, fallback, shader hooks, shapes, mist, grass), `campaign` (a bot plays every level through real input), `map-*` (one per level, so they run side by side), `movement` (physics and pipes), `progression` (tapes, trunk, pockets), `vault` (dossiers, links, tape text), `moves`, `town` (weather, pipe, phone, cast), `seasons` (weather, `W`, `U`, the bridge), `redherrings` (cold open, tape, scripts, suspect board, the three trails), `voice`, `world`, `systems`, `modules`, `build`, `harness` |
 
 ## Verification
 
-- `npm test`: 183 of 183 pass. New with v0.7: presets cost more in order and are remembered, a preset can change in the middle of a game without touching it, no
+- `npm test`: 198 of 198 pass. New with v0.8: every conversation can be reached and finished, lines and replies keep to their lengths, every line has a
+  voice and a recording name, the vault matches word for word, answers are used up and goodbyes are not, walking away and coming back, nobody hands
+  over the same thing twice, the bot talks to Luther, Devin and Maeve with real key presses, memory carried into Levels 2 and 3, the opening cannot be
+  skipped the first time and can the second, and it adds no light and leaves the game as a plain start does.
+- A test-order fault was fixed in the test helper, not in the game: a Bot now restarts the seeded dice once its level is built, because painted signs
+  are kept between games and so a second level threw fewer dice than a first.
+- v0.8 by eye in a Chromium browser, no console errors: all nine camera set-ups of the opening, Begin Investigation into the opening with `Space` doing
+  nothing, and Luther's reply card.
+- From v0.7: presets cost more in order and are remembered, a preset can change in the middle of a game without touching it, no
   light is added or dropped while playing, a failed effects chain still leaves a picture, fog matches with and without it, every three.js shader line
   the game rewrites still exists, rounded boxes are closed, mist parts and closes, grass stays out of doors, coats lag and catch up. The bot still
   finishes all three levels. The tests play on Low, and paint at 512 in `modules`.
@@ -288,7 +328,7 @@ Everything is in `src/data/`, and is plain JavaScript data. `npm test` checks th
 - From v0.6: each season in each level (what shows, and that no light is added), eave cover, gunshots in the
   blizzard, boots by season, knocks, drips and birdsong heard in the world, birds leaving and coming back, a preview following Howard between
   levels, `U` leaving his gear alone, and the eighteen days.
-- `npm run build`: no errors or warnings. Three.js is 686 kB, effects included, and the game 568 kB (404 kB gzipped together, 343 before v0.7).
+- `npm run build`: no errors or warnings. Three.js is 686 kB, effects included, and the game 590 kB (412 kB gzipped together, 404 before v0.8).
 - v0.6 by eye in a Chromium browser, no console errors: all four seasons on Coal Street, three in the tow-yard and two at the depot, each bird up
   close, ruts, a survey nail, icicles, the .357 cutscene, `U`, `Space`, `Esc`, `W` and the season setting.
 - From v0.5, still covered: the scrapbook and red herring notes, black to snow to title and the skip, the tape's
@@ -309,6 +349,9 @@ Everything is in `src/data/`, and is plain JavaScript data. `npm test` checks th
   measured from each level's start point.
 
 **Not yet checked:**
+- The opening at full speed, by a person: its pace, and the voices over it. It was stepped through by script, 154 seconds of game time.
+- Devin's and Maeve's reply cards on screen. Their conversations were run by the bot. Only Luther's was looked at.
+- Whether the browser's speech keeps up with three-sentence lines. Each line waits up to five extra seconds for its voice to finish.
 - v0.7 in motion, by a person: grass, mist, hems and scarves were checked in stills and by numbers. The test browser was in the background, which slows live frames
   down, so there is no live frame rate either.
 - High on a real graphics card, and any preset above 1280x720.
@@ -334,7 +377,9 @@ The repository is https://github.com/paulcarbonaro123-commits/coal-creek-noir, a
 
 ## Known gaps
 
-- No save. Tapes and gear are lost on a page reload.
+- No save. Tapes, gear and what people remember are lost on a page reload.
+- Only Level 1 has conversations. Jess, Miles, Mercer and everyone in Levels 2 and 3 still talk in one go, and the phone call has no choices.
+- Faces do not move when people talk. Hands and heads do.
 - No recorded voices yet: `audio/vo/` is empty, so every line uses the browser's speech. Which voices exist depends
   on the player's system. This one has two male and one female, told apart by pitch and rate.
 - Lines written before v0.4 (the arguments, Sal's barks, the Collector's letter) may run past two sentences.
@@ -344,5 +389,9 @@ The repository is https://github.com/paulcarbonaro123-commits/coal-creek-noir, a
 
 ## Next milestones
 
-1. **v0.7 Playtest pass:** saves, difficulty and movement tuning from real play, a sound mix by ear.
-2. **v0.8 Chapter 2, "Bad Odds & Burn Barrels":** three levels in the slush thaw, once the open questions are answered and the user says go.
+1. **v0.9 Levels 2 and 3 in the same voice:** conversations for Jess and Miles (the two people most worth one), then Mercer. Saving the game, so
+   that what people remember survives a reload.
+2. **Things to do in town**, as the user asked for them, one at a time: one shop he can walk into and buy from, a health bar and stamina, an
+   inventory, cooking in his motel room, and a fortune teller. None is started. Bars and counters are new things on screen, so read `CLAUDE.md` sections 2 and 3 before adding one.
+3. **Playtest pass:** difficulty and movement tuning from real play, a sound mix by ear.
+4. **Chapter 2, "Bad Odds & Burn Barrels":** three levels in the slush thaw, once the open questions are answered and the user says go.
