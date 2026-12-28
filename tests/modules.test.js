@@ -24,23 +24,38 @@ test('data modules stay plain data', () => {
 });
 
 // Surfaces with nothing to emboss: glass, cutouts, paint, print.
-const FLAT = new Set(['glass_dark bumpMap', 'glass_frosted bumpMap', 'grate bumpMap', 'chainlink bumpMap', 'hazard bumpMap', 'paper bumpMap', 'needles roughnessMap', 'knit roughnessMap']);
+const FLAT = new Set(['needles roughnessMap', 'knit roughnessMap']);
 
-test('surfaces are 256x256, trilinear, with relief and roughness', async () => {
+test('surfaces are painted at 512, trilinear, with normals and roughness', async () => {
   const { SURFACE_NAMES, material, surfaceMaps } = await import('../src/engine/textures.js');
   for (const name of SURFACE_NAMES) {
     const maps = surfaceMaps(name);
     for (const [slot, t] of Object.entries(maps)) {
-      assert.deepEqual([t.image.width, t.image.height], [256, 256], `${name} ${slot}`);
+      const size = slot === 'roughnessMap' ? 256 : 512; // nobody can see a sharper edge on a shine
+      assert.deepEqual([t.image.width, t.image.height], [size, size], `${name} ${slot}`);
       assert.equal(t.minFilter, THREE.LinearMipmapLinearFilter, `${name} ${slot}`);
       assert.equal(t.colorSpace, slot === 'map' ? THREE.SRGBColorSpace : THREE.NoColorSpace, `${name} ${slot}`);
       if (!FLAT.has(`${name} ${slot}`)) assert.ok(new Set(t.image.data).size > 1, `${name} ${slot} is blank`);
     }
     const m = material(name);
     assert.ok(m.isMeshStandardMaterial);
-    assert.ok(m.bumpScale >= 0.03 && m.bumpScale <= 0.08, `${name} bump ${m.bumpScale}`);
-    assert.ok(m.bumpMap && m.roughnessMap, name);
+    assert.ok(m.normalMap && m.roughnessMap, name);
+    // Normals point out of the surface, on average straight out, or a flat wall would light like a slope.
+    const { data } = m.normalMap.image;
+    const mean = [0, 0, 0];
+    for (let i = 0; i < data.length; i += 4) for (let c = 0; c < 3; c++) mean[c] += data[i + c];
+    const [x, y, z] = mean.map((v) => v / (data.length / 4) / 127.5 - 1);
+    assert.ok(Math.abs(x) < 0.03 && Math.abs(y) < 0.03 && z > 0.5, `${name} leans ${[x, y, z]}`);
   }
+});
+
+test('Low gets smaller surfaces from the same paint', async () => {
+  const { paintSurface } = await import('../src/engine/surface.js');
+  const s = paintSurface('brick_red');
+  const [small, big] = [s.bake(256), s.bake(512)];
+  assert.deepEqual([small.color.length, big.color.length], [256 * 256 * 4, 512 * 512 * 4]);
+  const mean = (d) => d.reduce((a, b) => a + b, 0) / d.length;
+  assert.ok(Math.abs(mean(small.color) - mean(big.color)) < 3);
 });
 
 test('wet asphalt is patchy: puddles shine, the crown does not', async () => {

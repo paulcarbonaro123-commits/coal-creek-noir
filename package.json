@@ -1,8 +1,8 @@
 {
   "name": "coal-street",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "private": true,
-  "description": "A first-person neo-noir detective game with Source-era grit. Milestone v0.6: Chapter 1, four seasons from hard freeze to spring thaw, and story text kept apart from the engine.",
+  "description": "A first-person neo-noir detective game in stylized realism. Milestone v0.7: painterly surfaces, soft shadows, living mist and grass, and three graphics presets.",
   "type": "module",
   "engines": {
     "node": ">=22"

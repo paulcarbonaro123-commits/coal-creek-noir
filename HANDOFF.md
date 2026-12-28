@@ -1,8 +1,10 @@
 # Handoff
 
-## Status: v0.6 is live. The Chapter 2 story is in the vault and is not built
+## Status: v0.7, the stylized-realism pass. The Chapter 2 story is in the vault and is not built
 
 - Play it: https://paulcarbonaro123-commits.github.io/coal-creek-noir/. Every merge to `main` is tested and published by itself.
+- **v0.7 changes how the game looks and nothing about how it plays:** painterly surfaces, soft shadows, bloom, rounded architecture, sculpted people,
+  moving grass and ground mist, with Low, Medium and High presets. See "Graphics" below. The old "Source-lite" rules in `CLAUDE.md` are gone.
 - Story Batch 2 is imported: six deep character files, two new characters, three level blueprints and 18 tapes. It changes nothing in the game.
 - **Do not build Chapter 2 until the user says so.** See "Chapter 2: waiting" below.
 - **The story is set in 2026.** March 3, a Tuesday, to March 20, the first day of spring. The calendar, the birthdays and the reasons for the old
@@ -18,7 +20,7 @@
 ```
 npm install
 npm run dev      # play at the printed URL
-npm test         # under 20 seconds
+npm test         # about 20 seconds. The files are independent, so they can also be run in groups side by side
 npm run build    # writes dist/
 npm run lore     # after editing the tape note in vault/, rewrites src/data/cassettes.js
 ```
@@ -68,12 +70,13 @@ Story and engine work both happen in the same session.
 | `Esc` > Settings > Playtest: season | Pick a season, or "The level's own" to give the weather back. A pick stays up across levels until then |
 | `Esc` > Settings > Playtest: grant 6/6 moves | Kick, hook and shotgun, anywhere |
 | `Esc` > Settings > Debug: climbing gloves on | Pipe climbing, anywhere |
+| `Esc` > Settings > Graphics preset | Low, Medium or High. Applies at once, except how finely surfaces are painted, which waits for a reload |
 | `Esc` > Settings > Prototype voice readout | Browser speech for lines with no recording. On by default |
 | `Esc` > Playtest Episode Select | Jump to any level |
 
 **Title:** black, snow, then the lamp and menu at 3.2 s. Any key or click skips to the menu.
 
-**Menu (start and pause):** mouse sensitivity 0.15 to 2.50, volume, render scale, invert Y, and a button for
+**Menu (start and pause):** mouse sensitivity 0.15 to 2.50, volume, graphics preset, render scale, invert Y, and a button for
 each level. Settings persist in `localStorage`. Jumping to a level grants the tools the story would have
 given by then: Level 2 has the .357, Level 3 has the .357 and the arc lamp, both have the climbing gloves, and
 each has the moves of the levels before it. The playtest settings above hand those over anywhere.
@@ -166,6 +169,42 @@ Level 2 keeps its own two from the vault: `sleet_needle`, which turns to `black_
 `CHAPTERS` in `src/data/episodes.js` already names the season for each chapter. The spring morning starts by itself only when a level
 with that `weather` exists, because the case is not solved in Chapter 1.
 
+## Graphics
+
+Every number is in `GRAPHICS` in `src/engine/quality.js`. A first visit gets a guess from the name of the graphics chip. A choice is saved.
+
+| | Low | Medium (default) | High |
+| --- | --- | --- | --- |
+| How a frame is drawn | Straight to the canvas | HDR chain | HDR chain |
+| Shadows | Painted blobs | Two lamps at 512, sun at 1024, taking turns over three frames | Three lamps at 1024, sun at 2048, every frame |
+| Bloom | None | Quarter size | Half size |
+| Contact shading | None | None | Yes |
+| Smooth edges | The canvas's own | SMAA | Four samples |
+| Surfaces | 256 | 512 | 512 |
+| Grass, weeds, branches | 30% | 65% | All |
+| Mist | One sheet | Two sheets, 14 drifting pieces | Three sheets, 30 pieces |
+
+**Measured** at 1280x720 on integrated AMD graphics, from each level's start (game step, draw and GPU wait, median of 40 to 50 frames):
+
+| | v0.6 | Low | Medium | High |
+| --- | --- | --- | --- | --- |
+| Coal Street | 11.9 ms | 11.6 | 15.0 | 21.8 |
+| Depot | 11.0 ms | 11.0 | 14.0 | 19.1 |
+| Tow-yard | 11.1 ms | 11.0 | 14.0 | 20.1 |
+
+So Medium keeps 60 frames a second there and High does not (about 45 to 50). High was measured before the last mist and bloom tuning.
+
+**Different from the brief, on purpose:**
+- three.js 0.188 has no `GTAOPass` or `SAOPass` for WebGL. `ContactPass` in `graphics.js` does that job from depth.
+- `PCFSoftShadowMap` was removed from three.js. `PCFShadowMap` is the soft one now, and asking for the old one only logs a warning.
+- Medium smooths edges with SMAA. Two samples in the HDR target cost 4 ms on this chip, and SMAA costs 0.8.
+- Rim light is on people, not on usable props, so it cannot turn into the "this can be picked up" glow that section 2 of `CLAUDE.md` rules out.
+
+**Worth knowing:**
+- Fog is mixed in before tone mapping in the chain and after it on Low. `undoToneMap` makes the two match. Glows and light shafts have the same fix.
+- Howard's hands draw in the front hundredth of the depth range, so the world's depth is still there for contact shading.
+- If the chain throws, `Graphics` warns once, gives up on it and draws the plain way.
+
 ## Chapter 2: waiting
 
 **Ask the user before settling any of these.** The batch already assumes an answer to each, but none is settled.
@@ -224,26 +263,32 @@ Everything is in `src/data/`, and is plain JavaScript data. `npm test` checks th
 | Path | What lives there |
 | --- | --- |
 | `vault/` | The lore, as an Obsidian vault. Open the folder in Obsidian for the graph |
-| `data/` | `levels` (geometry, guards and gear per level), `map`, `depot`, `towyard`, `build` (helpers), `rituals` (wards, marks, color pools), `gear` (milestones, moves, keepsakes), `weather` (seasons, and where they show), weapons. Plain data. |
+| `data/` | `levels` (geometry, guards and gear per level), `map`, `depot`, `towyard`, `build` (helpers), `rituals` (wards, marks, color pools), `gear` (milestones, moves, keepsakes), `foliage` (where things grow), `weather` (seasons, and where they show), weapons. Plain data. |
 | `src/data/` | The story. See "Data bridge" |
 | `story_drops/` | Story data waiting for its level. Never imported by the game |
 | `src/game.js` | Modes (title, play, paused, evolve, cutscene, footage, ending), level changes, damage, `tick` and `render` |
 | `src/levels/` | `level` (shared: guards, tapes, pickups, ink, lights), `coalStreet`, `depot`, `towyard`, `props`, `redHerrings` (lockers, A.V. closet, darkroom, Walt's corner) |
-| `src/engine/` | `surface` (paints color, height, roughness), `textures` (materials), `signage` (canvas art, live displays), `settings`, `physics` (acceleration, friction, wall slide, step-up), `pipes` (climb state), `collision`, `player`, `input`, `interaction`, `daynight` |
-| `src/world/` | `architecture` (trim kit), `symbols` (wards, stencils, hook boards, billboards), `environment` (lights, sky, fog), `weatherSystem` (seasons, icicles, eaves, slush, ruts, birds), `humanoid`, `guard`, `boss`, `people` (and `Rival`), `suspects` (the board), `vehicles`, puzzles (`steampipe` is the new one), `perception`, `noise` |
+| `src/engine/` | `quality` (presets, tone curve), `graphics` (draws a frame, effects), `surface` (paints color, height, roughness, then brushes and normals), `textures` (materials, rim light), `signage` (canvas art, live displays), `settings`, `physics` (acceleration, friction, wall slide, step-up), `pipes` (climb state), `collision`, `player`, `input`, `interaction`, `daynight` |
+| `src/world/` | `geometry` (rounded boxes, moldings, light shafts), `mist` (`MistField` and how it is drawn), `foliage` (grass, weeds, hemlock branches), `architecture` (trim kit), `symbols` (wards, stencils, hook boards, billboards), `environment` (lights, sky, fog), `weatherSystem` (seasons, icicles, eaves, slush, ruts, birds), `humanoid`, `guard`, `boss`, `people` (and `Rival`), `suspects` (the board), `vehicles`, puzzles (`steampipe` is the new one), `perception`, `noise` |
 | `src/weapons/` | `revolver`, `lamp`, `coachman`, `moves` (kick and hook): models shared by the viewmodel and the evolution cutscene |
 | `src/audio/` | `synth` (every sound as sample math), `engine` (Web Audio, positional, muffling, reverb), `voiceSystem` (recorded line, else browser speech) |
 | `src/ui/` | `coldOpen` (title snow and timing), `vhsPlayer` (the tube, the tape, the captions), `diningRoom` (what is on V-01), `menu`, `hud`, `phone`, `notepad`, `deck` (tape playback), `icons`, `evolution`, `cutscene` (scenes and the ending) |
-| `tests/` | `campaign` (a bot plays every level through real input), `map-*` (one per level, so they run side by side), `movement` (physics and pipes), `progression` (tapes, trunk, pockets), `vault` (dossiers, links, tape text), `moves`, `town` (weather, pipe, phone, cast), `seasons` (weather, `W`, `U`, the bridge), `redherrings` (cold open, tape, scripts, suspect board, the three trails), `voice`, `world`, `systems`, `modules`, `build`, `harness` |
+| `tests/` | `graphics` (presets, fallback, shader hooks, shapes, mist, grass), `campaign` (a bot plays every level through real input), `map-*` (one per level, so they run side by side), `movement` (physics and pipes), `progression` (tapes, trunk, pockets), `vault` (dossiers, links, tape text), `moves`, `town` (weather, pipe, phone, cast), `seasons` (weather, `W`, `U`, the bridge), `redherrings` (cold open, tape, scripts, suspect board, the three trails), `voice`, `world`, `systems`, `modules`, `build`, `harness` |
 
 ## Verification
 
-- `npm test`: 170 of 170 pass. New with Batch 2: the deep files and blueprints are in place and marked as proposals, and the waiting
+- `npm test`: 183 of 183 pass. New with v0.7: presets cost more in order and are remembered, a preset can change in the middle of a game without touching it, no
+  light is added or dropped while playing, a failed effects chain still leaves a picture, fog matches with and without it, every three.js shader line
+  the game rewrites still exists, rounded boxes are closed, mist parts and closes, grass stays out of doors, coats lag and catch up. The bot still
+  finishes all three levels. The tests play on Low, and paint at 512 in `modules`.
+- v0.7 by eye in a Chromium browser, no console errors: all three levels, all four seasons on Coal Street, Low against High in the same spot, eleven of the
+  cast close up, the .357 cutscene, the barn, Gable's shop, and the preset in the menu.
+- From Batch 2, still covered: the deep files and blueprints are in place and marked as proposals, and the waiting
   Chapter 2 data matches the vault, keeps to the line rules and reuses no id.
 - From v0.6: each season in each level (what shows, and that no light is added), eave cover, gunshots in the
   blizzard, boots by season, knocks, drips and birdsong heard in the world, birds leaving and coming back, a preview following Howard between
   levels, `U` leaving his gear alone, and the eighteen days.
-- `npm run build`: no errors or warnings. Three.js is now its own file: 605 kB, plus 522 kB for the game (343 kB gzipped together).
+- `npm run build`: no errors or warnings. Three.js is 686 kB, effects included, and the game 568 kB (404 kB gzipped together, 343 before v0.7).
 - v0.6 by eye in a Chromium browser, no console errors: all four seasons on Coal Street, three in the tow-yard and two at the depot, each bird up
   close, ruts, a survey nail, icicles, the .357 cutscene, `U`, `Space`, `Esc`, `W` and the season setting.
 - From v0.5, still covered: the scrapbook and red herring notes, black to snow to title and the skip, the tape's
@@ -264,6 +309,10 @@ Everything is in `src/data/`, and is plain JavaScript data. `npm test` checks th
   measured from each level's start point.
 
 **Not yet checked:**
+- v0.7 in motion, by a person: grass, mist, hems and scarves were checked in stills and by numbers. The test browser was in the background, which slows live frames
+  down, so there is no live frame rate either.
+- High on a real graphics card, and any preset above 1280x720.
+- Loading: the first level now takes about a second longer, to paint the bigger surfaces.
 - The new season sounds by ear: birdsong, steam knock, drips, slush and mud underfoot.
 - Frame rate in the blizzard, which now draws up to 4,000 flakes (2,600 before).
 - Frame rate with the new rooms and lights, and the title's timing at full speed. The test browser was in the background, which slows it down.

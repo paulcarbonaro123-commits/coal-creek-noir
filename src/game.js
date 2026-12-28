@@ -13,8 +13,11 @@ import { TAPE_ZERO, tapeById, TAPES } from './data/cassettes.js';
 import { rayBox } from './engine/collision.js';
 import { blendSky, DayNight, SPRING } from './engine/daynight.js';
 import { pickTarget } from './engine/interaction.js';
+import { Graphics } from './engine/graphics.js';
 import { Player } from './engine/player.js';
+import { GRAPHICS } from './engine/quality.js';
 import { pixelRatio, Settings } from './engine/settings.js';
+import { setSurfaceSize } from './engine/textures.js';
 import { CoalStreet } from './levels/coalStreet.js';
 import { Depot } from './levels/depot.js';
 import { TowYard } from './levels/towyard.js';
@@ -55,6 +58,8 @@ export class Game {
     this.weatherPreview = null; // a season picked in Settings or with W, over the level's own
     this.previewed = 0;
 
+    setSurfaceSize(GRAPHICS[settings.get('graphics')].texture); // before anything is painted
+    this.graphics = new Graphics(renderer, settings.get('graphics'));
     this.camera = new THREE.PerspectiveCamera(74, 1, 0.05, 160);
     this.audio = new AudioEngine(this.camera);
     this.gun = new Revolver(this.audio);
@@ -94,6 +99,7 @@ export class Game {
         this.voice.volume = value;
       } else if (key === 'voiceReadout') this.voice.setReadout(value);
       else if (key === 'renderScale') this.resize();
+      else if (key === 'graphics') this.#setGraphics(value);
       else if (key === 'debugGloves') this.#wearGloves();
     });
     this.loadLevel('street');
@@ -147,10 +153,22 @@ export class Game {
     this.#wearGloves();
     this.#bindPlayer();
     this.level.build();
+    this.level.setGraphics(this.graphics.preset, this.graphics.post);
     this.#placeCamera();
     this.level.env.settle(this.sky, this.camera);
     this.level.seasons.update(0);
-    this.renderer.compile?.(this.level.scene, this.camera);
+    this.graphics.compile(this.level.scene, this.camera);
+  }
+
+  /** Low, Medium or High, there and then. Only how fine the surfaces are painted waits for the next visit. */
+  #setGraphics(name) {
+    if (!this.level || name === this.graphics.name) return;
+    this.graphics.setPreset(name);
+    this.level.setGraphics(this.graphics.preset, this.graphics.post);
+    this.level.env.settle(this.sky, this.camera);
+    // Shadows on or off is a different shader for everything already on screen.
+    this.level.scene.traverse((o) => { for (const m of [o.material].flat()) if (m) m.needsUpdate = true; });
+    this.graphics.compile(this.level.scene, this.camera);
   }
 
   #bindPlayer() {
@@ -839,6 +857,7 @@ export class Game {
     const scale = this.settings.get('renderScale');
     this.renderer.setPixelRatio(pixelRatio(scale, canvas.ownerDocument?.defaultView?.devicePixelRatio));
     this.renderer.setSize(w, h, false);
+    this.graphics.setSize(w, h, this.renderer.getPixelRatio?.() ?? 1);
     canvas.classList.toggle('retro', scale === 'retro');
     this.aspect = w / h;
     this.camera.aspect = this.aspect;
@@ -1005,7 +1024,7 @@ export class Game {
       this.evolution.render(r, this.aspect);
       return;
     }
-    r.render(this.level.scene, this.camera);
-    if (this.mode === 'play' || this.mode === 'paused') this.gun.render(r, this.aspect);
+    const hands = this.mode === 'play' || this.mode === 'paused' ? (renderer) => this.gun.render(renderer, this.aspect) : null;
+    this.graphics.render(this.level.scene, this.camera, hands);
   }
 }

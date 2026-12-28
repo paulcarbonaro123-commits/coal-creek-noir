@@ -1,6 +1,6 @@
 # Coal Street: project rules
 
-First-person neo-noir detective game with early-2000s Valve grit (Half-Life 2, "Source-lite").
+First-person neo-noir detective game in **stylized realism**: painterly surfaces, rounded shapes and soft light, over the bones of an early-2000s Valve level.
 Three.js + Vite, vanilla JS ES modules, no framework, no binary assets: every texture and
 sound is generated in code.
 
@@ -9,7 +9,8 @@ Read `GAME_SPEC.md` for story and design. Read `HANDOFF.md` for current status b
 
 ## 0. Folder lanes
 
-Story and engine work both happen in this session. The lanes keep them apart in the files, not between people.
+One agent does everything: Claude Code manages both `vault/` and `src/`, when asked. There is no second story chat, and neither folder is read-only.
+The lanes keep the two kinds of work apart in the files. Do an engine pass and a heavy prose pass separately, in separate commits.
 
 - **Engine lane: `src/`, `data/`, `public/`, `tests/`, `scripts/`, `.github/`.** (`public/` does not exist yet.)
 - **Narrative vault lane: `vault/`.** Editable here. Change it when the user asks for story work or hands over a drop. Do not rewrite
@@ -22,26 +23,33 @@ Story and engine work both happen in this session. The lanes keep them apart in 
 - Story text never goes in `src/levels/`, `src/world/` or `src/ui/`: put it in the bridge and import it. Maps, gear, weapon and weather
   numbers are engine tuning, and stay in `data/`.
 
-## 1. Visual target: Source-lite grit, 2004
+## 1. Visual target: stylized realism
 
-- Surfaces are procedural, weathered and `256x256`, painted in `src/engine/surface.js` and turned into
-  materials by `material(name)` in `src/engine/textures.js`: `THREE.LinearMipmapLinearFilter`,
-  `SRGBColorSpace` color, plus a grayscale `bumpMap` (`bumpScale` 0.03 to 0.08) and a `roughnessMap`
-  (`NoColorSpace`) on `MeshStandardMaterial`. Wet asphalt must catch neon and sodium light, brick must
-  show mortar depth, metal must look rusted and oily.
+- Surfaces are procedural and painterly, never photographic. A recipe in `src/engine/surface.js` paints color, height and roughness at `256x256`, then
+  `bake()` brushes the noise out of it and brings it up to `512x512` with a normal map. `material(name)` in `src/engine/textures.js` turns that into a
+  `MeshStandardMaterial` (`LinearMipmapLinearFilter`, `SRGBColorSpace` color, `NoColorSpace` data). Low keeps 256. Shapes and strokes, not grain.
 - Lettering, posters and faces are canvas art in `src/engine/signage.js`.
-- No bare boxes in view. Buildings use the trim kit in `src/world/architecture.js`: cornices, plinths,
-  recessed windows, gabled roofs, drainpipes, AC units, chain-link and sagging power lines.
-- People come from `createHumanoidCharacter()` in `src/world/humanoid.js`: elbows, knees, layered coats,
-  sculpted heads. No box people. Their motion comes from the pose functions there.
-- Distance fog is always on. Night lighting is sodium-vapor orange against cold blue ambient, with pools of
-  the four colors in `PALETTE` (`data/rituals.js`): crimson, verdigris, amber, and violet for hidden ink only.
-- The town's wards and the ring's marks (red cloth, salt, inverted lamps, hook boards, billboards) are placed
-  in `data/rituals.js` and drawn by `src/world/symbols.js`.
-- No shadow maps, bloom, SSAO or other post-processing: use blob shadows, additive light shafts, painted
-  glow. Never add or hide a light at run time (it recompiles every shader); set its intensity to 0.
-- Render scale is native by default, `devicePixelRatio` capped at 2. Lower scales, including the old
-  `0.5x` pixel look, are a choice in Settings (`P` toggles it). All of them must look right.
+- No bare boxes in view. `StaticBatch.box` rounds its edges by default: pass `bevel: 0` only for ground and for faces that must sit flush. Buildings use the
+  trim kit in `src/world/architecture.js`: molded cornices, stone arches, layered shingles, recessed windows, drainpipes, chain-link, sagging wires.
+- People come from `createHumanoidCharacter()` in `src/world/humanoid.js`: smooth normals with no seams, sculpted heads, painted faces, coats and scarves
+  that lag behind the body. No box people. Their motion comes from the pose functions there.
+- **Rim light** is one shared term, `rim` in `material()`. People wear it: friends, strangers and guards alike. It follows the moon and the nearest lamp, so it is
+  light and not a highlight. Never put it on a prop to show that it can be used (section 2).
+- Distance fog is always on. Night lighting is sodium-vapor orange against cold blue ambient, with pools of the four colors in `PALETTE`
+  (`data/rituals.js`): crimson, verdigris, amber, and violet for hidden ink only. Alleys stay dark: bloom belongs to lamps, signs and fire.
+- The town's wards and the ring's marks (red cloth, salt, inverted lamps, hook boards, billboards) are placed in `data/rituals.js` and drawn by `src/world/symbols.js`.
+- Ground mist and drifting fog are in `src/world/mist.js`, grass, weeds and pine in `src/world/foliage.js` (instanced, placed from `data/foliage.js`).
+  Both are for looking at. They never change collision, sight, noise or stealth.
+
+### Rendering and presets
+
+- **Every cost has a preset.** `GRAPHICS` in `src/engine/quality.js` is the only place that says what Low, Medium and High do. New effects get a number there.
+- `src/engine/graphics.js` draws the frame. Medium and High go through an `EffectComposer` (HDR target, contact shading on High, bloom, output). Low draws straight to
+  the canvas, and so does everything if the composer cannot start. All three must look right, and the fog must match between them.
+- ACES tone mapping, exposure in `quality.js`. Two lights cast shadows: the sun or moon, and one key lamp overhead. Point lights never do.
+- Never add or hide a light at run time (it recompiles every shader); set its intensity to 0. Changing the preset in the menu may recompile.
+- Three.js here has no `GTAOPass` or `SAOPass` for WebGL, and `PCFSoftShadowMap` was removed (`PCFShadowMap` is the soft one). Use what is in `graphics.js`.
+- Render scale is native by default, `devicePixelRatio` capped at 2. Lower scales, including the old `0.5x` pixel look, are a choice in Settings (`P` toggles it).
 
 ## 2. Interaction: no hand-holding UI
 
@@ -90,8 +98,8 @@ Then update `HANDOFF.md`. Do not claim a feature works unless you have run it.
 - `data/` (maps, gear, weather) and `src/data/` (story) hold plain data. No Three.js, no DOM.
 - Tape text lives in `vault/03_Cassettes_and_Episodes/Chapter_1_Tapes.md`. Edit it there and run `npm run lore`, which
   rewrites `src/data/cassettes.js`. Never edit that file by hand: the tests compare the two.
-- Game logic that can be pure must be pure (`physics`, `pipes`, `collision`, `daynight`, `noise`, `perception`, `settings`,
-  `synth`, `surface`, `voiceSystem`, the `Weather` class and rules in `weatherSystem`, the four puzzle files, `GuardBrain`, `SalBrain`), so `npm test` can run it in Node with no browser.
+- Game logic that can be pure must be pure (`physics`, `pipes`, `collision`, `daynight`, `noise`, `perception`, `settings`, `quality`,
+  `synth`, `surface`, `MistField`, `voiceSystem`, the `Weather` class and rules in `weatherSystem`, the four puzzle files, `GuardBrain`, `SalBrain`), so `npm test` can run it in Node with no browser.
 - No module may touch `window`, `document` or `AudioContext` at import time. Only
   `src/main.js` boots the game, and only when `document` exists. The tests import every module.
 - Social-media finds start as a copy of `vault/04_Social_Scrapbook/Scrapbook_Inbox_Template.md`. Red herrings live in `vault/05_Red_Herrings/`.

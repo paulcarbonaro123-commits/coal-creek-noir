@@ -1,6 +1,6 @@
-// Surfaces become color, bump and roughness maps on shared standard materials. Sprites live here too.
+// Surfaces become color, normal and roughness maps on shared standard materials. Rim light and sprites live here too.
 import * as THREE from 'three';
-import { TEX_SIZE, SURFACE_NAMES, fbm, paintSurface, smooth } from './surface.js';
+import { TEX_SIZE, SURFACE_NAMES, fbm, normalsFrom, paintSurface, smooth } from './surface.js';
 
 export { SURFACE_NAMES, TEX_SIZE };
 
@@ -17,19 +17,6 @@ function dataTexture(data, size, format, colorSpace) {
   return t;
 }
 
-const surfaces = new Map();
-/** { map, bumpMap, roughnessMap } for a named surface. */
-export function surfaceMaps(name) {
-  if (!surfaces.has(name)) {
-    const { color, height, rough } = paintSurface(name).bake();
-    surfaces.set(name, {
-      map: dataTexture(color, TEX_SIZE, THREE.RGBAFormat, THREE.SRGBColorSpace),
-      bumpMap: dataTexture(height, TEX_SIZE, THREE.RedFormat, THREE.NoColorSpace),
-      roughnessMap: dataTexture(rough, TEX_SIZE, THREE.RGBAFormat, THREE.NoColorSpace),
-    });
-  }
-  return surfaces.get(name);
-}
 
 const METALNESS = {
   metal: 0.45, gunmetal: 0.55, corrugated: 0.3, rust: 0.12, painted_steel: 0.25, car_paint: 0.25, treadplate: 0.4,
@@ -37,14 +24,35 @@ const METALNESS = {
 };
 // Height of the relief, in meters.
 const RELIEF = {
-  brick_red: 0.05, brick_dark: 0.05, brick_tan: 0.05, gravel: 0.08, snow: 0.06, dirt: 0.06, corrugated: 0.08, shingle: 0.05,
-  slush: 0.07, tire_rut: 0.08, clapboard: 0.05, asphalt: 0.035, tile_floor: 0.03, tile_wall: 0.03, coal: 0.08, parka: 0.05,
+  brick_red: 0.032, brick_dark: 0.032, brick_tan: 0.032, gravel: 0.08, snow: 0.06, dirt: 0.06, corrugated: 0.08, shingle: 0.05,
+  slush: 0.07, tire_rut: 0.08, clapboard: 0.05, asphalt: 0.035, tile_floor: 0.03, tile_wall: 0.03, coal: 0.08, parka: 0.05, stone: 0.05, sidewalk: 0.05,
 };
+const REPEAT = 2.2; // meters most surfaces repeat over, which is what turns relief into a slope
+
+let finish = 512;
+/** How fine surfaces are painted: 256 or 512. Whatever is painted already stays as it is. */
+export function setSurfaceSize(size) {
+  finish = size;
+}
+
+const surfaces = new Map();
+/** { map, normalMap, roughnessMap } for a named surface. */
+export function surfaceMaps(name) {
+  if (!surfaces.has(name)) {
+    const { size, color, height, rough } = paintSurface(name).bake(finish);
+    surfaces.set(name, {
+      map: dataTexture(color, size, THREE.RGBAFormat, THREE.SRGBColorSpace),
+      normalMap: dataTexture(normalsFrom(height, size, ((RELIEF[name] ?? 0.03) * size) / REPEAT), size, THREE.RGBAFormat, THREE.NoColorSpace),
+      roughnessMap: dataTexture(rough, TEX_SIZE, THREE.RGBAFormat, THREE.NoColorSpace),
+    });
+  }
+  return surfaces.get(name);
+}
 const CUTOUT = new Set(['grate', 'chainlink']);
 
-/** Which bits of snow go first. Compared against alphaTest, so a thaw is one number and never a new shader. */
+/** Broad tiling noise. Snow reads it as which bits go first (against alphaTest, so a thaw is one number and never a new shader), mist as where it lies. */
 let melt = null;
-function meltMap() {
+export function noiseTexture() {
   if (melt) return melt;
   const n = fbm(1803, 5, 5, 4);
   const data = new Uint8Array(n.length * 4);
@@ -63,21 +71,57 @@ const shared = (key, make) => {
   return materials.get(key);
 };
 
-/** Shared weathered material. opts: color, roughness, metalness, side, transparent, opacity. */
-export function material(name, opts = {}) {
-  return shared(name + JSON.stringify(opts), () => {
+// ------------------------------------------------------------- rim light ----
+
+/** One moon and one nearest lamp for everybody's edges. Environment keeps these up to date. */
+export const RIM = {
+  rimCool: { value: new THREE.Color(0x1c2a44) }, rimWarm: { value: new THREE.Color(0x000000) }, rimLamp: { value: new THREE.Vector3(0, 6, 0) },
+};
+const RIM_LIGHT = `
+  {
+    vec3 toEye = normalize( vViewPosition );
+    float edge = pow( 1.0 - saturate( dot( normal, toEye ) ), 3.0 );
+    vec3 toLamp = ( viewMatrix * vec4( rimLamp, 1.0 ) ).xyz + vViewPosition;
+    float far = length( toLamp );
+    float faces = saturate( dot( normal, toLamp / max( far, 0.01 ) ) * 0.75 + 0.25 );
+    float sky = saturate( dot( normal, ( viewMatrix * vec4( 0.0, 1.0, 0.0, 0.0 ) ).xyz ) * 0.5 + 0.6 );
+    outgoingLight += edge * rimStrength * ( rimCool * sky + rimWarm * faces / ( 1.0 + far * far * 0.035 ) );
+  }
+  #include <opaque_fragment>`;
+
+/** Light that catches the edge of a shape against the dark. `extra` can change the shader further; `kind` names what it did. */
+export function rimmed(m, strength = 1, { kind = '', extra = null } = {}) {
+  m.onBeforeCompile = (shader) => {
+    Object.assign(shader.uniforms, RIM, { rimStrength: { value: strength } });
+    extra?.(shader);
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', '#include <common>\nuniform vec3 rimCool;\nuniform vec3 rimWarm;\nuniform vec3 rimLamp;\nuniform float rimStrength;')
+      .replace('#include <opaque_fragment>', RIM_LIGHT);
+  };
+  m.customProgramCacheKey = () => `rim${kind}`;
+  return m;
+}
+
+/** Shared painted material. opts: color, roughness, metalness, side, transparent, opacity, and rim (0..1.5) for edge light. */
+export function material(name, { rim = 0, ...opts } = {}) {
+  return shared(name + rim + JSON.stringify(opts), () => {
     const m = new THREE.MeshStandardMaterial({
-      ...surfaceMaps(name), roughness: 1, metalness: METALNESS[name] ?? 0, bumpScale: RELIEF[name] ?? 0.03, ...opts,
+      ...surfaceMaps(name), roughness: 1, metalness: METALNESS[name] ?? 0, ...opts,
     });
-    if (name === 'snow') Object.assign(m, { alphaMap: meltMap(), alphaTest: 0.02 });
+    if (rim) rimmed(m, rim);
+    if (opts.emissive && name.startsWith('glass')) m.emissiveMap = m.map; // the lamp and the curtains, not a flat panel
+    if (name === 'snow') Object.assign(m, { alphaMap: noiseTexture(), alphaTest: 0.02 });
     if (CUTOUT.has(name)) Object.assign(m, { transparent: true, depthWrite: name !== 'chainlink', alphaTest: name === 'grate' ? 0.35 : 0.04, side: THREE.DoubleSide });
     return m;
   });
 }
 
 /** Shared untextured material for small parts. */
-export function plain(color, opts = {}) {
-  return shared(`plain${color}${JSON.stringify(opts)}`, () => new THREE.MeshStandardMaterial({ color, roughness: 0.75, metalness: 0.05, ...opts }));
+export function plain(color, { rim = 0, ...opts } = {}) {
+  return shared(`plain${color}${rim}${JSON.stringify(opts)}`, () => {
+    const m = new THREE.MeshStandardMaterial({ color, roughness: 0.75, metalness: 0.05, ...opts });
+    return rim ? rimmed(m, rim) : m;
+  });
 }
 
 // --------------------------------------------------------------- sprites ----
@@ -143,7 +187,19 @@ export function spriteTexture(name) {
 
 /** Additive camera-facing glow, or any flat additive sprite. Not shared: callers animate it. */
 export function glowMaterial(color, opacity = 1, name = 'blob') {
-  return new THREE.MeshBasicMaterial({
+  return evenGlow(new THREE.MeshBasicMaterial({
     map: spriteTexture(name), color, transparent: true, opacity, blending: THREE.AdditiveBlending, depthWrite: false, fog: false,
-  });
+  }));
+}
+
+/**
+ * Glows are tuned for adding onto finished pixels. In the HDR chain they are added to raw light instead, where the same number
+ * is far brighter, so there they are bent back to look the same.
+ */
+export function evenGlow(m) {
+  m.onBeforeCompile = (shader) => {
+    shader.fragmentShader = shader.fragmentShader.replace('#include <tonemapping_fragment>', '#include <tonemapping_fragment>\n#ifndef TONE_MAPPING\ngl_FragColor.a = pow( gl_FragColor.a, 1.55 );\n#endif');
+  };
+  m.customProgramCacheKey = () => 'glow';
+  return m;
 }

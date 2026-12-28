@@ -1,4 +1,5 @@
-// Weathered surface painter: 256x256 color, height and roughness layers that tile. Pure: runs in Node.
+// Painterly surfaces. Recipes lay down color, height and roughness at 256x256, tiling. bake() then goes over them with a brush:
+// grain is gathered into strokes, edges stay sharp, and the result comes up to 512 with a normal map. Pure: runs in Node.
 import { hashString, rng } from './random.js';
 
 export const TEX_SIZE = 256;
@@ -57,6 +58,79 @@ export function fbm(seed, fx, fy = fx, octaves = 4) {
   return out;
 }
 
+/** Running totals over a tile with `pad` pixels wrapped round every side, for box averages at any size for the same price. */
+function totals(read, pad) {
+  const W = S + pad * 2 + 1;
+  const sum = new Float64Array(W * W);
+  for (let y = 1; y < W; y++) {
+    let row = 0;
+    for (let x = 1; x < W; x++) {
+      row += read((((y - 1 - pad) & MASK) << 8) | ((x - 1 - pad) & MASK));
+      sum[y * W + x] = sum[(y - 1) * W + x] + row;
+    }
+  }
+  return (x0, y0, x1, y1) => sum[(y1 + pad + 1) * W + x1 + pad + 1] - sum[(y0 + pad) * W + x1 + pad + 1] - sum[(y1 + pad + 1) * W + x0 + pad] + sum[(y0 + pad) * W + x0 + pad];
+}
+
+/** Box blur. */
+function soften(field, r) {
+  const box = totals((i) => field[i], r);
+  const n = (2 * r + 1) ** 2;
+  const out = new Float32Array(N);
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) out[y * S + x] = box(x - r, y - r, x + r, y + r) / n;
+  return out;
+}
+
+/** Each pixel takes the average of the calmest quarter of its surroundings. Grain goes, edges stay: it reads as brushwork. */
+function brushed(rgb, r) {
+  const parts = [0, 1, 2].map((c) => totals((i) => rgb[i * 3 + c], r));
+  const light = (i) => rgb[i * 3] * 0.3 + rgb[i * 3 + 1] * 0.59 + rgb[i * 3 + 2] * 0.11;
+  const square = totals((i) => light(i) ** 2, r);
+  const n = (r + 1) ** 2;
+  const out = new Float32Array(N * 3);
+  const mean = [0, 0, 0];
+  for (let y = 0; y < S; y++) {
+    for (let x = 0; x < S; x++) {
+      let best = Infinity;
+      for (let q = 0; q < 4; q++) {
+        const x0 = q & 1 ? x : x - r;
+        const y0 = q & 2 ? y : y - r;
+        for (let c = 0; c < 3; c++) mean[c] = parts[c](x0, y0, x0 + r, y0 + r) / n;
+        const spread = square(x0, y0, x0 + r, y0 + r) / n - (mean[0] * 0.3 + mean[1] * 0.59 + mean[2] * 0.11) ** 2;
+        if (spread >= best) continue;
+        best = spread;
+        out.set(mean, (y * S + x) * 3);
+      }
+    }
+  }
+  return out;
+}
+
+/** Marks every surface shares: where the brush went, and how far the hand wandered. Made once. */
+let hand = null;
+const strokes = () => (hand ??= { along: fbm(4021, 7, 72, 3), across: fbm(4022, 72, 7, 3), turn: fbm(4023, 4, 4, 2), driftX: fbm(4024, 9, 9, 3), driftY: fbm(4025, 9, 9, 3) });
+
+/** Tangent-space normals from relief. `k` is how steep a full step between neighbors is. */
+export function normalsFrom(height, size, k) {
+  const out = new Uint8Array(size * size * 4);
+  const m = size - 1;
+  for (let y = 0; y < size; y++) {
+    const up = ((y + 1) & m) * size;
+    const down = ((y - 1) & m) * size;
+    for (let x = 0; x < size; x++) {
+      const nx = (height[y * size + ((x - 1) & m)] - height[y * size + ((x + 1) & m)]) * 0.5 * k;
+      const ny = (height[down + x] - height[up + x]) * 0.5 * k;
+      const len = Math.sqrt(nx * nx + ny * ny + 1);
+      const o = (y * size + x) * 4;
+      out[o] = (nx / len) * 127.5 + 127.5;
+      out[o + 1] = (ny / len) * 127.5 + 127.5;
+      out[o + 2] = 127.5 / len + 127.5;
+      out[o + 3] = 255;
+    }
+  }
+  return out;
+}
+
 export class Surface {
   constructor(name) {
     this.seed = hashString(name);
@@ -65,6 +139,8 @@ export class Surface {
     this.alpha = new Float32Array(N).fill(255);
     this.height = new Float32Array(N).fill(0.5);
     this.rough = new Float32Array(N).fill(0.85);
+    this.brush = 2; // how wide a stroke gathers, 0 for print and wire
+    this.weave = null; // (u, v) => -1..1, thread too fine to paint at 256
   }
 
   field(fx, fy, octaves) {
@@ -225,29 +301,79 @@ export class Surface {
     return this;
   }
 
-  /** Bytes for upload, bottom row first: { color: RGBA, height: R, rough: RGBA }. */
-  bake() {
-    const color = new Uint8Array(N * 4);
-    const height = new Uint8Array(N);
-    const rough = new Uint8Array(N * 4);
-    for (let y = 0; y < S; y++) {
-      for (let x = 0; x < S; x++) {
-        const i = y * S + x;
-        const o = (S - 1 - y) * S + x;
-        for (let c = 0; c < 3; c++) color[o * 4 + c] = Math.max(0, Math.min(255, this.rgb[i * 3 + c]));
-        color[o * 4 + 3] = this.alpha[i];
-        height[o] = sat(this.height[i]) * 255;
-        const q = sat(this.rough[i]) * 255;
-        rough.set([q, q, q, 255], o * 4);
+  /**
+   * The finished surface, bottom row first: { size, color: RGBA bytes, height: 0..1 floats, rough: RGBA bytes at 256 }.
+   * `size` is a power of two, 256 or more.
+   */
+  bake(size = S) {
+    const paint = this.brush ? brushed(this.rgb, this.brush) : this.rgb;
+    const relief = soften(this.height, 1);
+    const around = soften(this.height, 5);
+    const rough = soften(this.rough, 1);
+    const { along, across, turn, driftX, driftY } = strokes();
+    const wander = this.brush ? 2.6 : 0;
+    const M = size * size;
+    const color = new Uint8Array(M * 4);
+    const height = new Float32Array(M);
+    const step = S / size;
+    for (let y = 0; y < size; y++) {
+      for (let x = 0; x < size; x++) {
+        const o = (size - 1 - y) * size + x;
+        const near = at(x * step, y * step);
+        const u = x * step + (driftX[near] - 0.5) * wander;
+        const v = y * step + (driftY[near] - 0.5) * wander;
+        const x0 = Math.floor(u);
+        const y0 = Math.floor(v);
+        const fx = u - x0;
+        const fy = v - y0;
+        const [a, b, c, d] = [at(x0, y0), at(x0 + 1, y0), at(x0, y0 + 1), at(x0 + 1, y0 + 1)];
+        const [wa, wb, wc, wd] = [(1 - fx) * (1 - fy), fx * (1 - fy), (1 - fx) * fy, fx * fy];
+        const blend = (f) => f[a] * wa + f[b] * wb + f[c] * wc + f[d] * wd;
+        let h = blend(relief);
+        // One pass of the brush one way, one the other, and light laid along whatever stands proud.
+        const t = smooth(0.4, 0.6, turn[near]);
+        const mark = this.brush ? blend(along) * (1 - t) + blend(across) * t - 0.5 : 0;
+        const proud = h - blend(around);
+        let tone = 1 + mark * 0.2 + Math.max(-0.22, Math.min(0.26, proud * 0.75));
+        h += mark * 0.05;
+        if (this.weave) {
+          const thread = this.weave(x / size, y / size);
+          tone *= 1 + thread * 0.07;
+          h += thread * 0.05;
+        }
+        let r = (paint[a * 3] * wa + paint[b * 3] * wb + paint[c * 3] * wc + paint[d * 3] * wd) * tone;
+        let g = (paint[a * 3 + 1] * wa + paint[b * 3 + 1] * wb + paint[c * 3 + 1] * wc + paint[d * 3 + 1] * wd) * tone;
+        let e = (paint[a * 3 + 2] * wa + paint[b * 3 + 2] * wb + paint[c * 3 + 2] * wc + paint[d * 3 + 2] * wd) * tone;
+        // A painter's color: a little cleaner than the real thing.
+        const gray = r * 0.3 + g * 0.59 + e * 0.11;
+        r = gray + (r - gray) * 1.14;
+        g = gray + (g - gray) * 1.14;
+        e = gray + (e - gray) * 1.14;
+        color[o * 4] = r < 0 ? 0 : r > 255 ? 255 : r;
+        color[o * 4 + 1] = g < 0 ? 0 : g > 255 ? 255 : g;
+        color[o * 4 + 2] = e < 0 ? 0 : e > 255 ? 255 : e;
+        color[o * 4 + 3] = blend(this.alpha);
+        height[o] = sat(h);
       }
     }
-    return { color, height, rough };
+    const bytes = new Uint8Array(N * 4);
+    for (let y = 0; y < S; y++) {
+      for (let x = 0; x < S; x++) {
+        const q = sat(rough[y * S + x]) * 255;
+        const o = ((S - 1 - y) * S + x) * 4;
+        bytes[o] = q;
+        bytes[o + 1] = q;
+        bytes[o + 2] = q;
+        bytes[o + 3] = 255;
+      }
+    }
+    return { size, color, height, rough: bytes };
   }
 }
 
 // --------------------------------------------------------------- recipes ----
 
-function bricks(s, base, mortar, { soot = 0.5 } = {}) {
+function bricks(s, base, mortar, { soot = 0.5, moss = 0.42 } = {}) {
   s.fill(mortar, 0.95, 0.2);
   const rows = 24;
   const cols = 8;
@@ -264,8 +390,9 @@ function bricks(s, base, mortar, { soot = 0.5 } = {}) {
       const col = ((Math.floor(u) % cols) + cols) % cols;
       const fy = (v - Math.floor(v)) * 10.7;
       const fx = (u - Math.floor(u)) * 32;
-      const edge = Math.min(fx - 0.7, 31.3 - fx, fy - 0.7, 10 - fy);
-      const body = smooth(-0.3, 1.5, edge - (wear[i] > 0.72 ? 1 : 0));
+      // Hand-made: the corners are gone, and the face swells a little in the middle.
+      const edge = Math.min(fx - 0.7, 31.3 - fx, fy - 0.7, 10 - fy, (Math.min(fx, 32 - fx) + Math.min(fy, 10.7 - fy) - 3.2) * 0.8);
+      const body = smooth(-0.3, 2.2, edge - (wear[i] > 0.72 ? 0.8 : 0));
       if (body <= 0) continue;
       const shade = shades[row * cols + col];
       const k = 0.68 + shade * 0.55;
@@ -275,10 +402,11 @@ function bricks(s, base, mortar, { soot = 0.5 } = {}) {
       s.rough[i] = 0.95 - body * 0.14;
     }
   }
-  s.grain(0.22, 0.08).tone(wear, 0.35);
+  s.grain(0.12, 0.04).tone(wear, 0.35);
   s.stain(s.field(3, 2, 5), 0.52, 0.95, [26, 24, 26], soot, 0.7);
   s.stain(s.field(5, 5, 4), 0.72, 1, [170, 164, 154], 0.35); // efflorescence
   s.drips(7, [24, 22, 24], 0.3, 170);
+  s.stain(s.field(4, 5, 5), 0.6, 0.86, [74, 86, 48], moss, 0.98, 0.05);
 }
 
 function planks(s, count, base, { gap = 2, stain = 0.4 } = {}) {
@@ -317,8 +445,15 @@ function cloth(s, base, weave = 2, relief = 0.25) {
       s.height[i] = 0.4 + t * relief;
     }
   }
-  s.tone(folds, 0.32).relief(folds, 0.35).grain(0.1);
+  s.tone(folds, 0.4).relief(folds, 0.35);
+  s.weave = twill(weave > 1 ? 40 : 64);
 }
+
+/** Herringbone, `n` ribs across. */
+const twill = (n) => (u, v) => {
+  const rib = Math.floor(u * (n / 5)) % 2 ? 1 : -1;
+  return Math.sin((u * rib + v) * n * Math.PI * 2);
+};
 
 export const RECIPES = {
   asphalt(s) {
@@ -350,12 +485,36 @@ export const RECIPES = {
     s.stain(s.field(5, 5, 4), 0.74, 1, [120, 120, 126], 0.4); // road grit
   },
   sidewalk(s) {
-    s.fill([112, 111, 108], 0.86);
-    s.tone(s.field(6, 6, 5), 0.38).relief(s.field(24, 24, 3), 0.18).grain(0.18, 0.12);
-    s.cracks(3, 150, [38, 37, 37], 0.4);
-    for (const [x, y, w, h] of [[0, 0, S, 4], [0, 0, 4, S], [126, 0, 3, S]]) s.rect(x, y, w, h, { color: [40, 40, 42], t: 0.85, height: 0.1 });
-    s.stain(s.field(3, 3, 4), 0.6, 0.78, [52, 52, 56], 0.7, 0.2, -0.1);
-    s.stain(s.field(7, 7, 4), 0.72, 0.95, [186, 186, 184], 0.45); // road salt
+    s.fill([58, 57, 58], 0.9, 0.08);
+    const flags = [[0, 0, 128, 90], [128, 0, 128, 90], [-40, 90, 104, 82], [64, 90, 152, 82], [0, 172, 146, 84], [146, 172, 110, 84]];
+    const wobble = s.field(10, 10, 3);
+    const face = s.field(6, 6, 4);
+    for (const [x, y, w, h] of flags) {
+      const k = 0.84 + s.random() * 0.3;
+      const base = [118 * k, 116 * k, 112 * (k + (s.random() - 0.5) * 0.08)];
+      for (let j = 0; j < h; j++) {
+        for (let i = 0; i < w; i++) {
+          const o = at(x + i, y + j);
+          const n = (wobble[o] - 0.5) * 5;
+          const edge = Math.min(i, w - i, j, h - j, (Math.min(i, w - i) + Math.min(j, h - j) - 7) * 0.75) - 2.2 + n;
+          const body = smooth(0, 5, edge);
+          s.mix(o, base.map((v) => v * (0.82 + face[o] * 0.36)), body);
+          s.height[o] = 0.08 + body * (0.62 + face[o] * 0.16);
+        }
+      }
+    }
+    s.grain(0.08, 0.04).cracks(2, 80, [52, 51, 51], 0.25);
+    s.stain(s.field(5, 5, 4), 0.62, 0.86, [72, 84, 50], 0.4, 0.98); // moss in the joints and out over them
+    s.stain(s.field(3, 3, 4), 0.58, 0.78, [54, 56, 62], 0.7, 0.16, -0.06);
+    s.stain(s.field(7, 7, 4), 0.74, 0.95, [180, 180, 178], 0.4); // road salt
+  },
+  stone(s) {
+    s.fill([134, 129, 117], 0.88);
+    s.tone(s.field(3, 4, 4), 0.5).tone(s.field(14, 14, 3), 0.26).relief(s.field(9, 9, 4), 0.55).grain(0.06);
+    s.stain(s.field(5, 5, 4), 0.6, 0.9, [92, 92, 90], 0.55, 0.7, -0.05);
+    s.stain(s.field(4, 4, 5), 0.66, 0.9, [82, 94, 56], 0.5, 0.98, 0.05); // moss
+    s.stain(s.field(6, 6, 4), 0.76, 0.95, [172, 166, 150], 0.5); // where hands and weather have been at it
+    s.cracks(2, 90, [64, 60, 54], 0.25);
   },
   concrete(s) {
     s.fill([110, 109, 104], 0.9);
@@ -382,18 +541,23 @@ export const RECIPES = {
     s.drips(12, [50, 44, 40], 0.36, 200);
   },
   clapboard(s) {
-    s.fill([136, 142, 130], 0.8);
-    const paint = s.field(6, 24, 4);
+    s.fill([140, 146, 132], 0.82);
+    const grain = s.field(3, 48, 4);
+    const paint = s.field(5, 20, 4);
+    const boards = Array.from({ length: 8 }, () => 0.86 + s.random() * 0.26);
     for (let y = 0; y < S; y++) {
       const f = (y % 32) / 32;
       for (let x = 0; x < S; x++) {
         const i = y * S + x;
-        s.height[i] = 0.25 + f * 0.6;
-        s.scale(i, f < 0.07 ? 0.3 : 0.92 + f * 0.14);
+        // Each board leans out over the one below, and its bottom edge is worn round.
+        s.height[i] = 0.2 + f * 0.62 - smooth(0.9, 1, f) * 0.3 + (grain[i] - 0.5) * 0.16;
+        s.scale(i, boards[y >> 5] * (f < 0.1 ? 0.34 + f * 4 : 0.9 + f * 0.16) * (0.88 + grain[i] * 0.24));
       }
     }
-    s.stain(paint, 0.64, 0.74, [104, 90, 72], 0.9, 0.95, -0.12); // bare wood under peeling paint
-    s.tone(s.field(4, 4, 4), 0.26).grain(0.1, 0.06).drips(8, [58, 52, 44], 0.4, 120);
+    s.stain(paint, 0.56, 0.68, [116, 98, 76], 0.92, 0.96, -0.1); // bare wood
+    s.stain(grain, 0.66, 0.9, [70, 58, 46], 0.4, 0.95, -0.08);
+    s.tone(s.field(4, 4, 4), 0.26).drips(8, [58, 52, 44], 0.35, 120);
+    s.stain(s.field(4, 4, 5), 0.68, 0.9, [84, 94, 60], 0.36, 0.98);
   },
   tar(s) {
     s.fill([40, 40, 44], 0.7).tone(s.field(6, 6, 4), 0.5).grain(0.3, 0.3);
@@ -446,9 +610,41 @@ export const RECIPES = {
   },
   glass_frosted(s) {
     s.fill([255, 206, 130], 0.6);
-    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) s.scale(y * S + x, 0.55 + 0.5 * Math.exp(-(((x - 128) / 120) ** 2) - ((y - 120) / 130) ** 2));
-    s.stain(s.field(6, 6, 5), 0.5, 0.95, [150, 116, 78], 0.6, 0.8);
-    s.tone(s.field(3, 20, 3), 0.16);
+    // Somebody's lamp, low and to one side, and the curtains either side of it.
+    const folds = s.field(26, 2, 2);
+    for (let y = 0; y < S; y++) {
+      for (let x = 0; x < S; x++) {
+        const i = y * S + x;
+        const lamp = Math.exp(-(((x - 150) / 78) ** 2) - ((y - 158) / 92) ** 2);
+        const curtain = smooth(66, 30, Math.min(x, S - x) + Math.sin(y * 0.028) * 9);
+        s.scale(i, 0.4 + 0.72 * lamp);
+        s.mix(i, [166 * (0.5 + folds[i] * 0.7), 88 * (0.5 + folds[i] * 0.7), 48 * (0.5 + folds[i] * 0.7)], curtain * 0.82);
+      }
+    }
+    s.stain(s.field(6, 6, 5), 0.62, 0.95, [150, 116, 78], 0.4, 0.8);
+  },
+  /** A shop window somebody soaped over from the inside on the last day: big overlapping circles of the rag, thickest at their rims. */
+  glass_soaped(s) {
+    s.fill([70, 82, 90], 0.3).tone(s.field(3, 3, 3), 0.5);
+    const streak = s.field(10, 10, 3);
+    const film = new Float32Array(N).fill(0.16);
+    for (let n = 0; n < 26; n++) {
+      const [cx, cy, r] = [s.random() * S, s.random() * S, 20 + s.random() * 30];
+      for (let y = -r | 0; y <= r; y++) {
+        for (let x = -r | 0; x <= r; x++) {
+          const d = Math.hypot(x, y) / r;
+          if (d > 1) continue;
+          const i = at(cx + x, cy + y);
+          film[i] += (0.13 + 0.24 * smooth(0.7, 0.92, d) * smooth(1, 0.95, d)) * (0.6 + streak[i] * 0.8);
+        }
+      }
+    }
+    for (let i = 0; i < N; i++) {
+      const k = Math.min(0.86, film[i]);
+      s.mix(i, [206, 210, 206], k);
+      s.rough[i] = 0.25 + k * 0.6;
+      s.height[i] = 0.4 + k * 0.12;
+    }
   },
   rust(s) {
     s.fill([112, 66, 42], 0.92);
@@ -520,6 +716,7 @@ export const RECIPES = {
     s.tone(s.field(6, 6, 4), 0.6).stain(s.field(5, 5, 4), 0.5, 0.75, [104, 60, 38], 0.7);
   },
   chainlink(s) {
+    s.brush = 0;
     s.fill([150, 154, 158], 0.5, 0.6);
     s.alpha.fill(0);
     for (let y = 0; y < S; y++) {
@@ -605,6 +802,7 @@ export const RECIPES = {
     s.stain(s.field(5, 5, 4), 0.6, 0.9, [92, 80, 64], 0.6);
   },
   paper(s) {
+    s.brush = 0;
     s.fill([214, 204, 178], 0.95).tone(s.field(4, 4, 4), 0.16).grain(0.05);
     for (let y = 34; y < 230; y += 13) s.rect(26, y, 110 + s.random() * 94, 3, { color: [70, 66, 64], t: 0.75 });
   },
@@ -692,7 +890,8 @@ export const RECIPES = {
     s.stain(s.field(2, 5, 3), 0.62, 0.8, [40, 38, 38], 0.6, 0.12, -0.1).grain(0.16, 0.08);
   },
   hair(s) {
-    s.fill([150, 150, 150], 0.6).tone(s.field(64, 3, 3), 0.9).relief(s.field(64, 3, 3), 0.8);
+    // Locks, not strands.
+    s.fill([150, 150, 150], 0.5).tone(s.field(20, 2, 3), 1).relief(s.field(20, 2, 3), 0.9);
   },
 };
 

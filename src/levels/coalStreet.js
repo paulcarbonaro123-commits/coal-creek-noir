@@ -99,7 +99,7 @@ export class CoalStreet extends Level {
       else {
         const cols = Math.max(2, Math.round(winW / 1.5));
         for (const x of at) {
-          const glass = { soaped: () => material('glass_frosted'), tavern: () => art('stained', { glow: true, color: 0xd9c4a4 }) }[s.front]?.() ?? null;
+          const glass = { soaped: () => material('glass_soaped'), tavern: () => art('stained', { glow: true, color: 0xd9c4a4 }) }[s.front]?.() ?? null;
           f.window(x, 1.78, winW - 0.3, 2.1, { cols, rows: 1, glass, boarded: s.front === 'boarded' ? 4 : 0, random, lintel: false });
         }
         f.door(cx, CURB, { boarded: s.front === 'boarded', transom: false });
@@ -252,8 +252,8 @@ export class CoalStreet extends Level {
     for (const x of [s.x0 + 0.04, s.x1 - 0.04]) for (const z of [s.z0, s.z1]) b.box(steel, [x, 1.3, z], [0.07, 2.3, 0.07]);
     b.box(steel, [(s.x0 + s.x1) / 2, 2.44, (s.z0 + s.z1) / 2], [s.x1 - s.x0 + 0.3, 0.08, s.z1 - s.z0 + 0.4]);
     b.box(material('snow'), [(s.x0 + s.x1) / 2, 2.52, (s.z0 + s.z1) / 2], [s.x1 - s.x0 + 0.2, 0.09, s.z1 - s.z0 + 0.3]);
-    b.box(material('glass_frosted'), [(s.x0 + s.x1) / 2, 1.4, s.z0], [s.x1 - s.x0 - 0.1, 1.7, 0.03], { fit: true });
-    b.box(material('glass_frosted'), [s.x0 + 0.03, 1.4, (s.z0 + s.z1) / 2], [0.03, 1.7, s.z1 - s.z0 - 0.1], { fit: true });
+    b.box(material('glass_soaped'), [(s.x0 + s.x1) / 2, 1.4, s.z0], [s.x1 - s.x0 - 0.1, 1.7, 0.03], { fit: true });
+    b.box(material('glass_soaped'), [s.x0 + 0.03, 1.4, (s.z0 + s.z1) / 2], [0.03, 1.7, s.z1 - s.z0 - 0.1], { fit: true });
     b.box(signMaterial(['ROUTE 17', 'LATE BUS'], 'green', 2), [s.x1 - 0.55, 1.75, s.z0 + 0.04], [0.8, 0.4, 0.02], { fit: true });
     for (const k of [0, 1, 2]) b.box(material('wood'), [(bench.x0 + bench.x1) / 2, bench.y - 0.02, bench.z0 + 0.07 + k * 0.15], [bench.x1 - bench.x0, 0.04, 0.12]);
     for (const x of [bench.x0 + 0.2, bench.x1 - 0.2]) b.box(material('metal'), [x, 0.36, (bench.z0 + bench.z1) / 2], [0.06, 0.42, 0.36]);
@@ -328,8 +328,14 @@ export class CoalStreet extends Level {
     }
     // Underpass mouth, bricked shut around a dark arch.
     b.box(material('brick_dark'), [-39.96, 1.4, 0], [0.1, 2.7, 7.4], { scale: 2 });
-    for (const z of [-3.9, 3.9]) b.box(material('concrete'), [-39.85, 1.6, z], [0.4, 3.2, 0.6]);
-    b.box(material('concrete'), [-39.85, 6.1, 0], [0.5, 0.35, 16]);
+    // A full round of dressed stone on two piers, from when the railroad was showing off.
+    const mouth = new Facade(b, { axis: 'z', plane: -39.95, out: 1 });
+    for (const z of [-3.85, 3.85]) {
+      b.box(material('stone'), [-39.8, 0.55, z], [0.5, 1.1, 0.74]);
+      b.box(material('stone'), [-39.78, 1.16, z], [0.58, 0.14, 0.86]);
+    }
+    mouth.arch(0, 1.22, 6.98, 3.4, { size: 0.5, proud: 0.18, deep: 0.46, fill: false });
+    b.box(material('stone'), [-39.85, 6.1, 0], [0.5, 0.35, 16]);
     // The bridge itself: riveted copper-green girder over the bricked-up mouth.
     const girder = material('painted_steel', { color: PALETTE.verdigris });
     b.box(girder, [-39.7, 5.3, 0], [0.5, 1.1, 15.6], { scale: 1.6 });
@@ -351,7 +357,7 @@ export class CoalStreet extends Level {
     // Payphone.
     const p = PROPS.payphone;
     b.box(metal, [p.x, p.y + 1.05, p.z + 0.3], [0.8, 2.1, 0.08]);
-    for (const dx of [-0.38, 0.38]) b.box(material('glass_frosted'), [p.x + dx, p.y + 1.5, p.z + 0.05], [0.03, 1.1, 0.55], { fit: true });
+    for (const dx of [-0.38, 0.38]) b.box(material('glass_soaped'), [p.x + dx, p.y + 1.5, p.z + 0.05], [0.03, 1.1, 0.55], { fit: true });
     b.box(plain(0x27457f, { roughness: 0.4 }), [p.x, p.y + 2.1, p.z + 0.05], [0.84, 0.24, 0.6]);
     b.box(plain(0x101115, { roughness: 0.35 }), [p.x, p.y + 1.4, p.z + 0.18], [0.34, 0.52, 0.16]);
     for (let i = 0; i < 12; i++) b.box(plain(0xb9b6aa), [p.x + 0.01 + (i % 3) * 0.05, p.y + 1.48 - Math.floor(i / 3) * 0.05, p.z + 0.095], [0.032, 0.032, 0.01]);
@@ -406,7 +412,7 @@ export class CoalStreet extends Level {
     const pub = neonMaterial('THE DAMP LAMP', [255, 168, 70]);
     const tube = this.put(new THREE.Mesh(new THREE.PlaneGeometry(5.2, 1.3), pub), 30.05, 2.98, 7.62);
     tube.rotation.y = Math.PI;
-    flame.faces.push({ material: pub, on: new THREE.Color(1.4, 1.4, 1.4), off: new THREE.Color(0.25, 0.22, 0.2) });
+    flame.faces.push({ material: pub, on: new THREE.Color(0.8, 0.8, 0.8), off: new THREE.Color(0.25, 0.22, 0.2) });
     b.box(plain(0x0c0a0a), [30.05, 2.98, 7.7], [4.9, 0.62, 0.05]);
     this.#devin();
     this.leak([[31.6, 0.3, 8.6], [31.2, 0.3, 9.2], [30.6, 0.3, 9.8]], { volume: 0.7 });

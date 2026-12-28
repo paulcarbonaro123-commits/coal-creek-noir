@@ -70,7 +70,8 @@ export function fakeStorage(data = {}) {
   return { data, getItem: (k) => data[k] ?? null, setItem: (k, v) => (data[k] = String(v)) };
 }
 
-export function makeGame({ settings = new Settings() } = {}) {
+/** On Low unless told otherwise: the rules are the same, and small surfaces are painted in a third of the time. */
+export function makeGame({ settings = new Settings(null, { graphics: 'low' }) } = {}) {
   const doc = fakePage();
   const canvas = doc.getElementById('view');
   const renderer = { domElement: canvas, setPixelRatio: (r) => (renderer.ratio = r), setSize() {}, render() {}, clear() {}, clearDepth() {} };
