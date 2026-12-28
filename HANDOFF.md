@@ -7,8 +7,12 @@
 - **Do not build Chapter 2 until the user says so.** See "Chapter 2: waiting" below.
 - **The story is set in 2026.** March 3, a Tuesday, to March 20, the first day of spring. The calendar, the birthdays and the reasons for the old
   technology are in `vault/00_Index/Marrow Creek 2026.md`, and it wins on any year. The mine closed in 2004, not 1983.
-- **The town wiki** is in `vault/01_Characters/Wiki/`: Howard and the main cast, Maeve, and Wes Trimble, a new livestreamer. The eight main cast
-  pages are marked `review` until the user has read them. The rest of the town is still to do. None of it is in the game yet.
+- **The town wiki** is in `vault/01_Characters/Wiki/`: Howard and the main cast, Maeve, Devin, Luther, Walt, and Wes Trimble, a new
+  livestreamer. Devin, Luther and Walt are approved. Eight pages are still marked `review` until the user has read them. The rest of the town is still to do. None of it is in the game yet.
+- **The wiki** is in `vault/06_Wiki/`, modeled on a big game wiki. Front page: `Coal Street Wiki`. It has 69 articles on gear, evidence, vehicles, places,
+  minor people, animals, groups, customs and jobs, all marked `review`. `All Pages.base` lists every note in the vault, and `Wanted_Pages` is what to write
+  next. A new article must go on the front page (tested). None of its new lore is in the game yet.
+- **Settled:** the bank, First Anthracite, failed in spring 2024, two years before the case. Howard's notepad was right.
 - Ignore any "Batch 1" vault files. They contradict the current game.
 
 ```

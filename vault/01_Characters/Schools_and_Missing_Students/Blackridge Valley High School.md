@@ -9,7 +9,6 @@ voice_profile: none
 aliases:
   - Blackridge High
   - The Fighting Canaries
-  - Cinder the Canary
 tags:
   - location
   - school
@@ -18,7 +17,7 @@ tags:
 # Blackridge Valley High School
 
 Yellow brick, 1928, built by the mine for the children of the mine. The team is the **Fighting Canaries**.
-The mascot is **Cinder the Canary**. Visiting schools think that it's funny. Here it is a job
+The mascot is **[[Cinder the Canary]]**. Visiting schools think that it's funny. Here it is a job
 somebody's grandfather gave a bird.
 
 The old gym backs onto the railyard fence behind the [[Coal Creek Bus Depot]], because the coal for both

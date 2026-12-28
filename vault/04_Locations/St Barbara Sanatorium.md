@@ -127,7 +127,7 @@ before Howard can see it, and he doesn't pretend otherwise.
 
 | Stamp | What Howard writes down |
 | --- | --- |
-| NEW LEAD | His retainer, never cashed. Drawn on First Anthracite escrow, a bank that's been dead a year. |
+| NEW LEAD | His retainer, never cashed. Drawn on First Anthracite escrow, a bank that's been dead two years. |
 
 **The boss: [[The Assessor]], floor by floor.** He has the lift, two men and a pocket full of price tags. He rides, they
 shoot from the landings, and he ties a tag to every door he's finished with. The arena's trick is the water. Drain the cistern

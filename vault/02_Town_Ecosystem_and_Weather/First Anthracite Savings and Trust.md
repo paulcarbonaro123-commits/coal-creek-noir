@@ -17,7 +17,7 @@ tags:
 
 # First Anthracite Savings and Trust
 
-The savings bank on [[Coal Street]] went under in the spring. [[Lackawan Holdings]] bought the building for a
+The savings bank on [[Coal Street]] went under in the spring of 2024. [[Lackawan Holdings]] bought the building for a
 dollar. People assumed that the mortgages went down with it. The mortgages were the point.
 
 The branch is boarded. The escrow department never closed. It moved to a gray box in the office at the

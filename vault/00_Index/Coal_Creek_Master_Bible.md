@@ -12,6 +12,8 @@ tags:
 Start here. Open the graph view (Ctrl+G) to see how everybody is connected, which is more than most of
 them know.
 
+Looking for one person, place or thing? The [[Coal Street Wiki]] has a page for it, or wants one.
+
 The year is 2026. The calendar, and everyone's birthday, is in [[Marrow Creek 2026]].
 
 **Coal Creek** is the valley, the old mining company and the bus line. **[[Marrow Creek]]** is the town in
@@ -47,7 +49,7 @@ it. People who live there say "the Creek" for both.
 
 **The wiki.** Early life, wardrobe, sayings, objects and a day by the clock. [[Howard Roarke Wiki]], [[Alexandra Suarez Wiki]],
 [[Maya Roarke Wiki]], [[Jess O'Connell Wiki]], [[Miles Novak Wiki]], [[Harlan Cross Wiki]], [[Mayor Elias Vance Wiki]], [[Big Sal Vance Wiki]],
-[[The Collector Wiki]], [[Maeve Callahan Wiki]] and [[Wes Trimble Wiki]]. New pages start from [[Wiki_Dossier_Template]].
+[[The Collector Wiki]], [[Maeve Callahan Wiki]], [[Wes Trimble Wiki]], [[Devin Morales Wiki]], [[Luther Gaines Wiki]] and [[Walt Kowalczyk Wiki]]. New pages start from [[Wiki_Dossier_Template]].
 
 **Families.** [[Declan O'Connell]] and [[Claire O'Connell]]. [[Babcia Halina Novak]] and [[Danny Novak]].
 

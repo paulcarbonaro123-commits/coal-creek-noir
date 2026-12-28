@@ -112,6 +112,21 @@ test('every note has frontmatter, and every wikilink lands on a note', () => {
   }
 });
 
+test('every wiki article is filed, described, linked up and on the front page', () => {
+  const front = note('Coal Street Wiki');
+  const articles = notes.filter((n) => /^type: article$/m.test(n.front));
+  assert.ok(articles.length >= 69);
+  for (const n of articles) {
+    assert.ok(n.path.startsWith('06_Wiki/'), n.path);
+    for (const field of ['category', 'role', 'status']) assert.match(n.front, new RegExp(`^${field}: \\S`, 'm'), `${n.name}: ${field}`);
+    assert.ok(n.tags.includes('encyclopedia'), n.name);
+    assert.ok(front.links.includes(n.name), `${n.name} is on the front page`);
+    assert.ok(new Set(n.links.filter((to) => to !== front.name)).size >= 1, `${n.name} links to another page`);
+  }
+  const names = notes.flatMap((n) => [n.name, ...n.aliases]).map((s) => s.toLowerCase());
+  assert.deepEqual(names.filter((s, i) => names.indexOf(s) !== i), [], 'no two notes answer to the same name');
+});
+
 test('the graph is one piece: every note can be reached from the bible', () => {
   const seen = new Set(['Coal_Creek_Master_Bible']);
   const queue = [...seen];

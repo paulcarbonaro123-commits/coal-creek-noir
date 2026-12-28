@@ -42,7 +42,7 @@ Harlan is a man who has always been paid by the guilty and has always known it. 
 | Layer | What the player believes | Found where |
 | --- | --- | --- |
 | 1 | [[Mayor Elias Vance]] hired him in October to find out who was talking to the police. True | Tape 17 |
-| 2 | The checks are drawn on [[First Anthracite Savings and Trust]], which failed last spring. A dead bank is still paying | Tapes 22 and 23, Level 4 |
+| 2 | The checks are drawn on [[First Anthracite Savings and Trust]], which failed two years ago. A dead bank is still paying | Tapes 22 and 23, Level 4 |
 | 3 | The account is **escrow**. [[Victor Hale]] clears it. Harlan's fee is the families' own mortgage money | The uncashed check, Level 6 |
 | 4 | The Mayor signs, but [[The Collector]] approves it, every month, over the Mayor's objection | Tape 30, Level 5 |
 
