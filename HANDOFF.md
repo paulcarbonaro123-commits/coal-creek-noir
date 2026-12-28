@@ -244,7 +244,7 @@ Everything is in `src/data/`, and is plain JavaScript data. `npm test` checks th
 
 ## First deploy
 
-There is no GitHub remote yet, so nothing has been pushed. The workflow needs a branch called `main`.
+The repository is https://github.com/paulcarbonaro123-commits/coal-creek-noir. Its `main` starts as a README only: the game arrives with the v0.6 pull request.
 
 In the GitHub repo, set **Settings > Pages > Source** to **GitHub Actions**. A push to `main` then tests,
 builds and deploys. Pull requests run the same checks without deploying.
