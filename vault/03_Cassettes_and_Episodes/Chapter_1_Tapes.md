@@ -24,7 +24,7 @@ What each level is about, and what six out of six pays, is in [[Chapter_1_Episod
 
 > [!note] This note is the source
 > The game reads these exact words. After editing a tape, run `npm run lore` to rebuild
-> `src/data/loreData.js`. `npm test` fails if the two disagree. Keep the field names as they are,
+> `src/data/cassettes.js`. `npm test` fails if the two disagree. Keep the field names as they are,
 > and keep every transcript to two or three lines.
 
 **Ribbons.** Crimson is money. Amber is habit. Verdigris is the old mine.

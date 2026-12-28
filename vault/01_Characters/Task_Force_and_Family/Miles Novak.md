@@ -74,3 +74,5 @@ the files of three missing girls, and he has not slept properly since.
 [[Howard Roarke]] is the first person who ever asked him to finish a sentence. [[Jess O'Connell]] won his
 lunch money at cribbage and put it back in his coat. The paper trail he is following belongs to
 [[Lackawan Holdings]] and ends at the [[Appalachian Renewal Charter]].
+
+Deep file: [[Miles Novak Tranches]].

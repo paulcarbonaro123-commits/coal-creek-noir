@@ -38,6 +38,11 @@ it. People who live there say "the Creek" for both.
 | [[Mayor Elias Vance]] | To go on being thanked | The noun |
 | [[The Collector]] | A book that balances | Everything |
 
+**Deep files.** [[Howard Roarke Tranches]], [[Alexandra Suarez Tranches]], [[Maya Roarke Tranches]], [[Jess O'Connell Tranches]],
+[[Miles Novak Tranches]], [[Harlan Cross Tranches]].
+
+**New in Chapter 2.** [[Augie Bell]] and [[The Assessor]].
+
 **Families.** [[Declan O'Connell]] and [[Claire O'Connell]]. [[Babcia Halina Novak]] and [[Danny Novak]].
 
 ## The schools
@@ -85,11 +90,16 @@ Things people sent us, turned into Coal Creek. Start with [[Scrapbook_Inbox_Temp
 - [[Coal Street]], Level 1
 - [[Coal Creek Bus Depot]], Level 2
 - [[Renewal Tow-Yard]], Level 3
+- [[The Anthracite Room]], Level 4 (blueprint)
+- [[Ridge Road Slag Mill]], Level 5 (blueprint)
+- [[St Barbara Sanatorium]], Level 6 (blueprint)
 
 ## Evidence
 
 - [[Chapter_1_Tapes|The eighteen ledger tapes]], and the one that is not on the list
 - [[Chapter_1_Episodes|The episode guide]]: leads, weather, Harlan, and what six tapes buy
+
+- [[Chapter_2_Episodes|Chapter 2 on one page]] and [[Chapter_2_Tapes|the Retainer Tapes]], 19 to 36 (blueprint)
 
 ## House rules
 

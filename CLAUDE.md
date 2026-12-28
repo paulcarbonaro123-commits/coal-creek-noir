@@ -9,13 +9,16 @@ Read `GAME_SPEC.md` for story and design. Read `HANDOFF.md` for current status b
 
 ## 0. Folder lanes
 
-Two sessions work on this repository. Stay in your lane.
+Story and engine work both happen in this session. The lanes keep them apart in the files, not between people.
 
-- **Engine lane: `src/`, `data/`, `public/`, `tests/`, `scripts/`, `.github/`.** Owned by Claude Code. (`public/` does not exist yet.)
-- **Narrative vault lane: `vault/`.** Owned by the Narrative Studio session. Read-only reference here. Do not write, reword or
-  regenerate `vault/*.md` unless the user pastes a Story Studio drop and asks for it to be imported.
+- **Engine lane: `src/`, `data/`, `public/`, `tests/`, `scripts/`, `.github/`.** (`public/` does not exist yet.)
+- **Narrative vault lane: `vault/`.** Editable here. Change it when the user asks for story work or hands over a drop. Do not rewrite
+  existing prose as a side effect of an engine task.
+- Vault notes marked `status: blueprint` or `status: review` are proposals. "The vault wins" does not apply to them, and nothing in
+  them gets built, or treated as settled, until the user says so. Open questions are listed in `HANDOFF.md`: ask before settling one.
 - **The bridge: `src/data/`.** Every spoken line, tape, suspect, notepad page, chapter and level title. Plain data with clear ids, so a
   story drop is swapped in here without touching Three.js code. The schema is in `HANDOFF.md`.
+- **`story_drops/`** holds engine data that arrived before its level was built. The game never imports it.
 - Story text never goes in `src/levels/`, `src/world/` or `src/ui/`: put it in the bridge and import it. Maps, gear, weapon and weather
   numbers are engine tuning, and stay in `data/`.
 

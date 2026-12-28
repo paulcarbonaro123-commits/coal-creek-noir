@@ -9,6 +9,8 @@ import { LEVELS } from '../data/levels.js';
 import { RITUALS } from '../data/rituals.js';
 import { parseTapes, TAPE_NOTE } from '../scripts/lore.mjs';
 import { TAPE_ZERO, tapeById, TAPES } from '../src/data/cassettes.js';
+import { DIALOGUE } from '../src/data/dialogueRegistry.js';
+import * as DROP from '../story_drops/engine_sync_batch_2.js';
 
 const vault = fileURLToPath(new URL('../vault', import.meta.url));
 const notes = readdirSync(vault, { recursive: true, withFileTypes: true })
@@ -71,6 +73,33 @@ test('the scrapbook and the red herrings are in the vault, each with what its ki
   assert.match(note('Tape_V01_Evelyn_Douglas_Christmas_Dinner').body, /414 Mulberry/);
   const { colorGroups } = JSON.parse(readFileSync(join(vault, '.obsidian', 'graph.json'), 'utf8'));
   for (const folder of ['04_Social_Scrapbook', '05_Red_Herrings']) assert.ok(colorGroups.some((g) => g.query.includes(folder)), folder);
+});
+
+test('the deep files and the Chapter 2 blueprints are there, and marked as proposals', () => {
+  for (const who of ['Howard Roarke', 'Alexandra Suarez', 'Maya Roarke', "Jess O'Connell", 'Miles Novak', 'Harlan Cross']) {
+    const n = notes.find((k) => k.path === `01_Characters/Tranches/${who} Tranches.md`);
+    assert.match(n?.front ?? '', /^status: review$/m, who);
+    assert.ok(note(who).links.includes(n.name), `${who} links to the deep file`);
+  }
+  for (const name of ['Chapter_2_Episodes', 'Chapter_2_Tapes', 'The Anthracite Room', 'Ridge Road Slag Mill', 'St Barbara Sanatorium']) assert.match(note(name)?.front ?? '', /^status: blueprint$/m, name);
+});
+
+test('the Chapter 2 data that is waiting matches the vault, and is not in the game', () => {
+  const rows = new Map(notes.flatMap((n) => [...n.body.matchAll(/^\| `([a-z0-9_.-]+)` \|.*\| "(.+)" \|$/gm)]).map(([, id, text]) => [id, text]));
+  const live = new Set(DIALOGUE.map((l) => l.lineId));
+  const ids = DROP.dialogueRegistry.map((l) => l.lineId);
+  assert.equal(new Set(ids).size, ids.length);
+  for (const { lineId, text } of DROP.dialogueRegistry) {
+    assert.equal(rows.get(lineId), text, lineId);
+    assert.ok(!live.has(lineId), `${lineId} is switched on`);
+    assert.ok(sentences(text) <= 2 && text.length <= 125, lineId);
+  }
+  const tapes = note('Chapter_2_Tapes').body.split(/^### /m);
+  for (const t of DROP.cassettes) {
+    const part = tapes.find((p) => p.startsWith(`Tape ${t.number}: ${t.title}\n`)) ?? '';
+    for (const want of [t.id, t.hint, ...t.lines.map((l) => `**${l.who}:** ${l.text}`)]) assert.ok(part.includes(want), `tape ${t.number}: ${want}`);
+    assert.equal(tapeById(t.id), undefined, t.id);
+  }
 });
 
 test('every note has frontmatter, and every wikilink lands on a note', () => {

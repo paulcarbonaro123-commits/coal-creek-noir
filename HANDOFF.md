@@ -1,8 +1,11 @@
 # Handoff
 
-## Status: Milestone v0.6. Four seasons, a data bridge for the story, and folder lanes
+## Status: v0.6 is live. The Chapter 2 story is in the vault and is not built
 
-Chapters 2 and 3 are written in `GAME_SPEC.md` but not built.
+- Play it: https://paulcarbonaro123-commits.github.io/coal-creek-noir/. Every merge to `main` is tested and published by itself.
+- Story Batch 2 is imported: six deep character files, two new characters, three level blueprints and 18 tapes. It changes nothing in the game.
+- **Do not build Chapter 2 until the user says so.** See "Chapter 2: waiting" below.
+- Ignore any "Batch 1" vault files. They contradict the current game.
 
 ```
 npm install
@@ -14,10 +17,12 @@ npm run lore     # after editing the tape note in vault/, rewrites src/data/cass
 
 ## Folder lanes
 
-| Lane | Folders | Who edits |
+Story and engine work both happen in the same session.
+
+| Lane | Folders | Notes |
 | --- | --- | --- |
-| Engine | `src/`, `data/`, `public/` (not created yet), `tests/`, `scripts/`, `.github/` | Claude Code |
-| Narrative vault | `vault/` | The Narrative Studio session. Read-only here, unless the user pastes a drop to import |
+| Engine | `src/`, `data/`, `public/` (not created yet), `tests/`, `scripts/`, `.github/` | Code, maps and tuning |
+| Narrative vault | `vault/` | Editable for story work. Notes marked `blueprint` or `review` are proposals, not canon |
 | Data bridge | `src/data/` | Story drops land here, in the shapes under "Data bridge" below |
 
 ## Controls
@@ -153,7 +158,29 @@ Level 2 keeps its own two from the vault: `sleet_needle`, which turns to `black_
 `CHAPTERS` in `src/data/episodes.js` already names the season for each chapter. The spring morning starts by itself only when a level
 with that `weather` exists, because the case is not solved in Chapter 1.
 
-## Data bridge: what a Narrative Studio drop should look like
+## Chapter 2: waiting
+
+**Ask the user before settling any of these.** The batch already assumes an answer to each, but none is settled.
+
+| Question | Where the batch already assumes an answer |
+| --- | --- |
+| 1. Is Jess's father Declan the accidental leak to City Hall? | Jess's deep file, The Anthracite Room, tapes 20 and 21, `jess_matchbook` lines 5 to 8, `declan_asides`, clue `jess_calllog` |
+| 2. Did meth kill Danny Novak, or did he die checking the ninth shaft? | Assumes the shaft: Miles's deep file, tape 28. The older Danny note also points to the shaft |
+| 3. Is the Assessor the Level 6 boss? | The Assessor's note, St Barbara Sanatorium, tape 34, `tolliver_barks`. The first outline in `GAME_SPEC.md` had him in the records annex |
+
+**The plan:** Level 4 The Anthracite Room, Level 5 Ridge Road Slag Mill, Level 6 St. Barbara Sanatorium. Start from `Chapter_2_Episodes` in the vault.
+
+**The data:** `story_drops/engine_sync_batch_2.js` has 107 lines, tapes 19 to 36, 13 clues and three moves. A test holds it to the vault word for
+word, so a change to one needs the other. It fits the v0.6 rules. When Chapter 2 is built:
+- `vance` and `gable` speak on screen for the first time, and need entries in `VOICES` (name, color, pitch, gesture). The batch leaves them out.
+- `CH2_PHONE_CALL`, `PHONE_NAPKIN` and `MAYA_VOICEMAIL` need the `phone` tag that only `PHONE_CALL` has today.
+- `scripts/lore.mjs` and the tape tests only know Chapter 1's 18 tapes.
+- The clue `harlan_check` moves Harlan to NEW LEAD, where Chapter 1 may already have left him.
+- The quiet way into the archive needs the lockpick roll, which does not exist in the game yet.
+
+**One mismatch in the vault:** Maya's dossier says Big Sal uses her as a threat once. Her new deep file says nobody does. The game has no such line.
+
+## Data bridge: what a story drop should look like
 
 Everything is in `src/data/`, and is plain JavaScript data. `npm test` checks the parts marked "tested".
 
@@ -166,7 +193,7 @@ Everything is in `src/data/`, and is plain JavaScript data. `npm test` checks th
 | | `*_ASIDES` | `['...']`, one speaker |
 | | `HOWARD`, `BARKS` | Thoughts by key, and guard shouts by voice and mood |
 | `cassettes.js` | `TAPES`, `TAPE_ZERO` | `{ number, id, ledger, title, ribbon, level, hint, lines: [{ who, text }] }`. Generated: change the vault note, then `npm run lore` |
-| `vhsTapes.js` | `FOOTAGE` | `id: { id, number, label, title, room, speaker, name, osd, seconds, lines: [{ at, text }], sounds, glitches, shots }`. `at` is in seconds. A new `room` needs a painter from the engine lane |
+| `vhsTapes.js` | `FOOTAGE` | `id: { id, number, label, title, room, speaker, name, osd, seconds, lines: [{ at, text }], sounds, glitches, shots }`. `at` is in seconds. A new `room` needs a painter in code |
 | `suspects.js` | `SUSPECTS` | `id: { name, who }` |
 | | `CLUES` | `id: { suspect, to: 'active' or 'cleared' or 'lead', text }` |
 | `notepad.js` | `LEADS`, `NOTES`, `PHONE_LOG` | Howard's pages, by id |
@@ -180,9 +207,9 @@ Everything is in `src/data/`, and is plain JavaScript data. `npm test` checks th
   `audio/vo/devin_briefing.03.devin.ogg`. Add lines at the end of a scene. One in the middle renumbers the rest.
 - Scenes that are also in the vault must match it word for word (tested), so send both.
 - A new speaker needs entries in `VOICES` and `CAST_VOICES`. A new scene also needs its name in the list in `dialogueRegistry.js`.
-- A new tape, clue or scene needs the engine lane to place it in a level.
+- A new tape, clue or scene also has to be placed in a level.
 
-**Files that moved in v0.6.** Two vault notes (`Chapter_1_Tapes`, `Scrapbook_Inbox_Template`) still use the old names, and are the Narrative Studio's to update:
+**Files that moved in v0.6:**
 `data/dialogue.js`, `data/voices.js`, `data/suspects.js` and `data/notepad.js` are now in `src/data/`. `data/footage.js` is now `src/data/vhsTapes.js`.
 `src/data/loreData.js` is now `src/data/cassettes.js`.
 
@@ -193,6 +220,7 @@ Everything is in `src/data/`, and is plain JavaScript data. `npm test` checks th
 | `vault/` | The lore, as an Obsidian vault. Open the folder in Obsidian for the graph |
 | `data/` | `levels` (geometry, guards and gear per level), `map`, `depot`, `towyard`, `build` (helpers), `rituals` (wards, marks, color pools), `gear` (milestones, moves, keepsakes), `weather` (seasons, and where they show), weapons. Plain data. |
 | `src/data/` | The story. See "Data bridge" |
+| `story_drops/` | Story data waiting for its level. Never imported by the game |
 | `src/game.js` | Modes (title, play, paused, evolve, cutscene, footage, ending), level changes, damage, `tick` and `render` |
 | `src/levels/` | `level` (shared: guards, tapes, pickups, ink, lights), `coalStreet`, `depot`, `towyard`, `props`, `redHerrings` (lockers, A.V. closet, darkroom, Walt's corner) |
 | `src/engine/` | `surface` (paints color, height, roughness), `textures` (materials), `signage` (canvas art, live displays), `settings`, `physics` (acceleration, friction, wall slide, step-up), `pipes` (climb state), `collision`, `player`, `input`, `interaction`, `daynight` |
@@ -204,7 +232,9 @@ Everything is in `src/data/`, and is plain JavaScript data. `npm test` checks th
 
 ## Verification
 
-- `npm test`: 168 of 168 pass. New in v0.6: each season in each level (what shows, and that no light is added), eave cover, gunshots in the
+- `npm test`: 170 of 170 pass. New with Batch 2: the deep files and blueprints are in place and marked as proposals, and the waiting
+  Chapter 2 data matches the vault, keeps to the line rules and reuses no id.
+- From v0.6: each season in each level (what shows, and that no light is added), eave cover, gunshots in the
   blizzard, boots by season, knocks, drips and birdsong heard in the world, birds leaving and coming back, a preview following Howard between
   levels, `U` leaving his gear alone, and the eighteen days.
 - `npm run build`: no errors or warnings. Three.js is now its own file: 605 kB, plus 522 kB for the game (343 kB gzipped together).
@@ -240,14 +270,12 @@ Everything is in `src/data/`, and is plain JavaScript data. `npm test` checks th
 - The voices by ear. The right voice, pitch and rate are requested, but nobody has judged how they sound.
 - The sound mix. Every sound is synthesized and checked for errors, not listened to.
 - High-density displays at full resolution. If it is slow, use Settings > Render scale > Performance.
-- Firefox and Safari, and the deploy workflow, which has never run on GitHub.
+- Firefox and Safari.
 
-## First deploy
+## Deploy
 
-The repository is https://github.com/paulcarbonaro123-commits/coal-creek-noir. Its `main` starts as a README only: the game arrives with the v0.6 pull request.
-
-In the GitHub repo, set **Settings > Pages > Source** to **GitHub Actions**. A push to `main` then tests,
-builds and deploys. Pull requests run the same checks without deploying.
+The repository is https://github.com/paulcarbonaro123-commits/coal-creek-noir, and it is public. **Settings > Pages > Source** is set to
+**GitHub Actions**. A push to `main` tests, builds and deploys. v0.6 was the first, and all three levels loaded on the live site. Pull requests run the same checks without deploying.
 
 ## Known gaps
 
@@ -256,10 +284,10 @@ builds and deploys. Pull requests run the same checks without deploying.
   on the player's system. This one has two male and one female, told apart by pitch and rate.
 - Lines written before v0.4 (the arguments, Sal's barks, the Collector's letter) may run past two sentences.
 - Keepsakes: three exist. More are meant for Chapters 2 and 3.
-- Chapters 2 and 3 are outlined in `GAME_SPEC.md`, not built.
+- Chapter 2 is a blueprint in the vault, and Chapter 3 an outline in `GAME_SPEC.md`. Neither is built.
 - Keyboard and mouse only.
 
 ## Next milestones
 
 1. **v0.7 Playtest pass:** saves, difficulty and movement tuning from real play, a sound mix by ear.
-2. **v0.8 Chapter 2, "Bad Odds & Burn Barrels":** set in the slush thaw, the courthouse square and the records annex.
+2. **v0.8 Chapter 2, "Bad Odds & Burn Barrels":** three levels in the slush thaw, once the open questions are answered and the user says go.

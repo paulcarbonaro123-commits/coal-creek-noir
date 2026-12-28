@@ -66,3 +66,5 @@ He is on Howard's suspect board until the tow-yard. See [[Red_Herring_Web]].
 
 He has been to [[Gables Rexall Pharmacy]], to [[Blackridge Valley High School]] and to the
 [[Renewal Tow-Yard]], each time a few minutes ahead. See [[Chapter_1_Episodes]] for where the cards turn up.
+
+Deep file: [[Harlan Cross Tranches]].
