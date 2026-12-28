@@ -13,7 +13,7 @@ chapter: ch2
 season_state: ch2_dirty_slush_thaw
 weather_open: black_ice_thaw
 case_day: 10
-clock: "Thursday, 5:20 AM"
+clock: "Thursday, 6:55 AM"
 color_lead: verdigris
 suspect_in_play: "[[Ricky Halvorsen]]"
 reward_6_of_6: "Tipple Bar [4]"
@@ -29,7 +29,7 @@ tags:
 # Ridge Road Slag Mill
 
 Level 5. A cinder mill at the top of a dirt road, and the houses along it with foil in the windows. It opens in the
-dark on hard black ice. **Twenty minutes in, the sun comes up and the whole level starts to melt.**
+last of the dark, on hard black ice. **Twenty minutes in, the sun comes up and the whole level starts to melt.**
 
 **The level in one line.** The county pays to cinder a road that nobody lives on.
 

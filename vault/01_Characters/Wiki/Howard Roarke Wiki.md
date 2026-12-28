@@ -10,7 +10,7 @@ job: Detective, on loan
 lives: "Room 6, the Crestline Motor Lodge, Marrow Creek"
 phone: "Three years out of date. One crack, corner to corner"
 catchphrase: "Mind the ice."
-status: review
+status: canon
 tags:
   - wiki
   - character

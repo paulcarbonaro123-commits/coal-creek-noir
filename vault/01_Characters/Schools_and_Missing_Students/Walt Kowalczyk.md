@@ -21,7 +21,7 @@ tags:
 Sixty-six. "Boiler" Walt to four generations of students, two of whom are now teachers and still won't cross
 his wet floor.
 
-He has kept one boiler alive since 1961. It heats two schools, and off a branch that is on no drawing it
+He has kept one boiler alive since 1986. It heats two schools, and off a branch that is on no drawing it
 heats [[The Damp Lamp Pub]] too. [[Maeve Callahan]] pays him in soup.
 
 ## The three taps

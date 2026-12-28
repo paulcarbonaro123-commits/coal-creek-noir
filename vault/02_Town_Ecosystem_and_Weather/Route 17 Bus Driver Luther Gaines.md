@@ -21,7 +21,7 @@ tags:
 Sixty-two. Thirty-one years on Route 17, school run in the morning and the late bus at night. He has worn out
 four buses and one marriage and speaks well of all five.
 
-Luther keeps a mileage ledger, because in 1974 somebody accused him of joyriding and he resolved never to be
+Luther keeps a mileage ledger, because in 1996 somebody accused him of joyriding and he resolved never to be
 argued with again. It is in golf pencil. Ink freezes. On a Tuesday in October the book said twenty-two miles
 at midnight and twenty-six at dawn, and the engine was warm. Somebody else had taken [[Hannah Kowalski]]'s bus
 for a drive.

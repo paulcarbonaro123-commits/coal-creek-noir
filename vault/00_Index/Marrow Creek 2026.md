@@ -1,7 +1,7 @@
 ---
 type: setting
 role: "What changes if the story happens now"
-status: review
+status: canon
 tags:
   - index
   - setting
@@ -9,8 +9,7 @@ tags:
 
 # Marrow Creek, 2026
 
-A proposal. The older notes still say *near the end of the nineties*, and so does the game. Nothing there changes until this
-page is approved.
+The story happens in March 2026. This page is the calendar for it. If another note gives a year that disagrees, this one wins.
 
 ## The dates fall into place
 
@@ -22,9 +21,9 @@ March 20 is the first day of spring. Nobody had to bend anything.
 | 1 | Tue, March 3 | [[Coal Street]]. Before dawn that morning the moon set over the valley in total eclipse, dark red. Everybody saw it. Nobody brings it up |
 | 4 | Fri, March 6 | The recital, at six |
 | 6 | Sun, March 8 | The clocks go forward. [[The Nine O'Clock Curfew Whistle]] doesn't |
-| 7 | Mon, March 9 | [[The Anthracite Room]] |
-| 10 | Thu, March 12 | [[Ridge Road Slag Mill]]. It is also [[Babcia Halina Novak]]'s eightieth birthday |
-| 12 | Sat, March 14 | [[St Barbara Sanatorium]] |
+| 7 | Mon, March 9 | [[The Anthracite Room]] (planned) |
+| 10 | Thu, March 12 | [[Ridge Road Slag Mill]] (planned). Sunrise is about 7:20. It is also [[Babcia Halina Novak]]'s eightieth birthday |
+| 12 | Sat, March 14 | [[St Barbara Sanatorium]] (planned) |
 | 18 | Fri, March 20 | The first morning of spring |
 
 ## Why the old things are still here
@@ -72,28 +71,21 @@ niece is on one of the posters. She wants proof that somebody came.
 **In play.** Being filmed could work like a light on him: the longer he stays in the picture, the better the wrong people know where
 he is. Turning his collar up, stepping out of frame, or being decent to whoever is holding it are three different answers.
 
-## What has to move
+## Before the case
 
-Ages stay as they are. These are the facts that break.
-
-| Now | In 2026 | Where |
-| --- | --- | --- |
-| "Some winter near the end of the nineties" | Late winter, 2026 | [[Marrow Creek]] |
-| The mine closed in 1983 | **2004.** The Collector's stamp turns up "two decades later," which is now | [[The Collector]], [[The Pit Charter and Brass Check-Tags]], [[Lackawan Holdings]] |
-| The school's last trophy, 1983 | 2004 | [[Blackridge Valley High School]], and one line in the game |
-| Howard's exam, 1974 | 1998. He was born in 1974 | [[Howard Roarke]] |
-| Walt has kept the boiler since 1961 | 1986. Forty years, like his jars | [[Walt Kowalczyk]] |
-| Luther was accused in 1974 | 1996, in his first year on the route | [[Route 17 Bus Driver Luther Gaines]] |
-| Halina's English test, 1951 | 1957. She was eleven | [[Babcia Halina Novak]] |
-| Sunday checkers since 1980 | Since 2004, the winter after the mine | [[Dr Emmett Gable]] |
-| The cheat's brass die, 1971 | 1991 | [[Jess O'Connell]] |
-| Tape V-01's clock, 1998 | December 25, 2022. A camcorder tape from 2022 is worse | [[Tape_V01_Evelyn_Douglas_Christmas_Dinner]], and one line in the game |
-| Miles sends a fax | He sends a scan, and then a second one, straighter | [[Alexandra Suarez Tranches]] |
-| Chapter 1 is "late February" | It's March 3. Call it the last hard freeze | The game's chapter list |
-| Level 4 is the first Monday of the month | March 9 is the second | [[The Anthracite Room]] |
-| Level 5 opens at 5:20 AM, and the sun is up in twenty minutes | Sunrise that day is about 7:20. Open at 7:00 | [[Ridge Road Slag Mill]] |
-
-The sanatorium can keep 1983. It was shut long before the mine was.
+| When | What happened |
+| --- | --- |
+| 1911 | The pit charter is signed. See [[The Pit Charter and Brass Check-Tags]] |
+| 1983 | The county shuts the sanatorium on the ridge |
+| October 2004 | Number Nine closes. That winter somebody buys its paper at auction, with a rubber stamp. See [[The Collector]] |
+| Winter 2020 | A girl walks out of a skating rink in Bergen County. [[Howard Roarke]] starts ringing her mother on Fridays |
+| December 2022 | [[Evelyn Douglas]] dies, or doesn't |
+| Spring 2025 | [[First Anthracite Savings and Trust]] fails. The mortgages don't |
+| June 2025 | [[Jess O'Connell]] sees new brass on an old hook board |
+| September 18, 2025 | [[Hannah Kowalski]] doesn't get on the late bus. Howard arrives the same month |
+| October 18, 2025 | [[Nora Delgado]] returns a library book |
+| November 7, 2025 | [[Tessa Pritchard]] is the last one on the track |
+| March 3, 2026 | [[Coal Street]] |
 
 ## Birthdays
 
@@ -129,5 +121,6 @@ Every age matches the dossiers on the night the case begins.
 
 ## The wiki
 
-One page a person, in one layout. Start from [[Wiki_Dossier_Template]]. Finished samples: [[Howard Roarke Wiki]],
-[[Maeve Callahan Wiki]] and [[Wes Trimble Wiki]]. Everybody at once, sortable by sign or height, is in *Town Directory* in the same folder.
+One page a person, in one layout. Start from [[Wiki_Dossier_Template]]. Done so far: [[Howard Roarke Wiki]],
+[[Alexandra Suarez Wiki]], [[Maya Roarke Wiki]], [[Jess O'Connell Wiki]], [[Miles Novak Wiki]], [[Harlan Cross Wiki]], [[Mayor Elias Vance Wiki]],
+[[Big Sal Vance Wiki]], [[The Collector Wiki]], [[Maeve Callahan Wiki]] and [[Wes Trimble Wiki]]. Everybody at once, sortable by sign or height, is in *Town Directory* in the same folder.

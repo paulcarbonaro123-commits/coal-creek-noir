@@ -10,7 +10,7 @@ job: Landlady, the Damp Lamp
 lives: "Over the pub, Coal Street"
 phone: "A flip phone, in the bread bin"
 catchphrase: "Have you eaten?"
-status: review
+status: canon
 tags:
   - wiki
   - character

@@ -5,8 +5,10 @@
 - Play it: https://paulcarbonaro123-commits.github.io/coal-creek-noir/. Every merge to `main` is tested and published by itself.
 - Story Batch 2 is imported: six deep character files, two new characters, three level blueprints and 18 tapes. It changes nothing in the game.
 - **Do not build Chapter 2 until the user says so.** See "Chapter 2: waiting" below.
-- **Proposed, not applied:** moving the story from the late nineties to March 2026, and a wiki page for every character. See `Marrow Creek 2026`
-  in the vault for the full list of facts that change, two of them in the game's text. Three sample pages are in `vault/01_Characters/Wiki/`.
+- **The story is set in 2026.** March 3, a Tuesday, to March 20, the first day of spring. The calendar, the birthdays and the reasons for the old
+  technology are in `vault/00_Index/Marrow Creek 2026.md`, and it wins on any year. The mine closed in 2004, not 1983.
+- **The town wiki** is in `vault/01_Characters/Wiki/`: Howard and the main cast, Maeve, and Wes Trimble, a new livestreamer. The eight main cast
+  pages are marked `review` until the user has read them. The rest of the town is still to do. None of it is in the game yet.
 - Ignore any "Batch 1" vault files. They contradict the current game.
 
 ```
@@ -151,8 +153,8 @@ Numbers are in `data/weather.js`. `src/world/weatherSystem.js` blends them and d
 
 | Id | When | What it does |
 | --- | --- | --- |
-| `ch1_hard_freeze` | Late February. Level 1 | Freezing fog, long icicles, dry snow crunch, water hammer and steam from the boilers |
-| `ch2_dirty_slush_thaw` | Early March. Chapter 2, preview only for now | Gray slushbanks, wet ground, poor grip, mud with tire ruts and brass survey nails. Eaves drip where you hear them, and hide up to 30% of a footstep's reach within 4.5 m |
+| `ch1_hard_freeze` | Early March. Level 1 | Freezing fog, long icicles, dry snow crunch, water hammer and steam from the boilers |
+| `ch2_dirty_slush_thaw` | The second week of March. Chapter 2, preview only for now | Gray slushbanks, wet ground, poor grip, mud with tire ruts and brass survey nails. Eaves drip where you hear them, and hide up to 30% of a footstep's reach within 4.5 m |
 | `ch3_ridge_blizzard` | Mid-March. Level 3 now, Chapter 3 later | Whiteout and loud wind. Gunshots carry 45% as far outdoors, footsteps 65%. Outdoor lamps reach less, in tight cones |
 | `epilogue_spring_thaw` | The morning after the case closes, preview only for now | Clear gold sun, no fog, short dripping icicles, cardinals, chickadees and robins singing from the wires. A gunshot scares them off |
 
@@ -179,8 +181,6 @@ word, so a change to one needs the other. It fits the v0.6 rules. When Chapter 2
 - `scripts/lore.mjs` and the tape tests only know Chapter 1's 18 tapes.
 - The clue `harlan_check` moves Harlan to NEW LEAD, where Chapter 1 may already have left him.
 - The quiet way into the archive needs the lockpick roll, which does not exist in the game yet.
-
-**One mismatch in the vault:** Maya's dossier says Big Sal uses her as a threat once. Her new deep file says nobody does. The game has no such line.
 
 ## Data bridge: what a story drop should look like
 

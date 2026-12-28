@@ -12,7 +12,7 @@
 
 export const episodes = [
   {"id":"anthracite","chapter":"ch2","number":4,"name":"The Anthracite Room","card":"The Anthracite Room","sub":"Courthouse square. Monday, 4:45 PM.","boss":false,"lead":"ch2_paid","weather":"ch2_dirty_slush_thaw","next":"slagmill"},
-  {"id":"slagmill","chapter":"ch2","number":5,"name":"Ridge Road Slag Mill","card":"Ridge Road Slag Mill","sub":"Top of the dirt road. Thursday, 5:20 AM.","boss":false,"lead":"ch2_ridge","weather":"black_ice_thaw","next":"sanatorium"},
+  {"id":"slagmill","chapter":"ch2","number":5,"name":"Ridge Road Slag Mill","card":"Ridge Road Slag Mill","sub":"Top of the dirt road. Thursday, 6:55 AM.","boss":false,"lead":"ch2_ridge","weather":"black_ice_thaw","next":"sanatorium"},
   {"id":"sanatorium","chapter":"ch2","number":6,"name":"St. Barbara Sanatorium","card":"St. Barbara County Sanatorium","sub":"The ridge. Saturday, 8:05 PM.","boss":true,"lead":"ch2_barbara","weather":"ch2_dirty_slush_thaw","next":null},
 ];
 

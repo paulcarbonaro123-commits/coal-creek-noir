@@ -24,7 +24,7 @@ Nobody has described the Collector the same way twice. Most people, asked, descr
 
 What is known fits on an index card. It is in [[Miles Novak]]'s binder, and he keeps it at the back.
 
-In 1983, after the number nine closed, somebody bought the mine's paper at auction: pay books, lamp
+In 2004, after the number nine closed, somebody bought the mine's paper at auction: pay books, lamp
 registers, the hook boards, the tags. It went for eleven dollars. The buyer signed with a rubber stamp.
 The same stamp appears two decades later on every deed held by [[Lackawan Holdings]].
 

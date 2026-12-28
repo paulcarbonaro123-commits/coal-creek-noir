@@ -21,7 +21,7 @@ A company with an address and no phone. It owns the building of [[First Anthraci
 [[Renewal Tow-Yard]] and eleven other buildings, each bought for one dollar. It is owned by a company that
 is owned by a mailbox.
 
-[[Miles Novak]] found it by the notary stamp. The stamp is the one that bought the mine's papers in 1983,
+[[Miles Novak]] found it by the notary stamp. The stamp is the one that bought the mine's papers in 2004,
 which points at [[The Collector]]. The three signatures belong to donors to [[Mayor Elias Vance]], who each
 gave the legal maximum, twice.
 

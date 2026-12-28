@@ -376,9 +376,9 @@ const ART = {
     ['She plinks,', 'she plinks,', 'she hisses.', 'Answer her in order.', "It's just manners.", 'WALT'].forEach((t, i) => letter(g, t, w / 2, 28 + i * 28, 19, w - 30, '"Segoe Print", "Comic Sans MS", cursive', '#26314a'));
   }],
   // What is pinned up, pushed under doors and kept in the wrong places. Dossiers: vault/05_Red_Herrings
-  photo_hannah: [160, 212, (g, w, h) => schoolPicture(g, w, h, 'HANNAH', 'SEPT 20')],
+  photo_hannah: [160, 212, (g, w, h) => schoolPicture(g, w, h, 'HANNAH', 'SEPT 18')],
   photo_nora: [160, 212, (g, w, h) => schoolPicture(g, w, h, 'NORA', 'OCT 18')],
-  photo_tessa: [160, 212, (g, w, h) => schoolPicture(g, w, h, 'TESSA', 'NOV 9')],
+  photo_tessa: [160, 212, (g, w, h) => schoolPicture(g, w, h, 'TESSA', 'NOV 7')],
   tunnel_prints: [512, 384, (g, w, h, random) => {
     g.fillStyle = '#b3a88e';
     g.fillRect(0, 0, w, h);
@@ -436,9 +436,10 @@ const ART = {
     g.fillRect(0, 0, w, 66);
     letter(g, 'OCTOBER', w / 2, 36, 40, w - 30, HEAVY, '#e6dfc8');
     const ringed = [1, 4, 8, 9, 15, 16, 22, 23, 25, 29, 30];
+    // October 2025 starts on a Wednesday.
     for (let d = 1; d <= 31; d++) {
-      const x = 28 + (d % 7) * 33;
-      const y = 94 + Math.floor(d / 7) * 46;
+      const x = 28 + ((d + 2) % 7) * 33;
+      const y = 94 + Math.floor((d + 2) / 7) * 46;
       letter(g, String(d), x, y, 20, 30, SERIF, '#2a2624');
       if (!ringed.includes(d)) continue;
       g.strokeStyle = '#b02a22';

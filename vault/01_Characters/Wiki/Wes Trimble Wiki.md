@@ -10,7 +10,7 @@ job: Livestreamer
 lives: "A hatchback, mostly. The courthouse lot, for the signal"
 phone: "Two. The good one is always recording"
 catchphrase: "Okay, we're live."
-status: review
+status: canon
 tags:
   - wiki
   - character

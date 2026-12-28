@@ -29,7 +29,7 @@ tags:
 # The Anthracite Room
 
 Level 4. The off-track parlor on the courthouse square, and the foreclosure archive that it's secretly plumbed into.
-It's the first Monday of the month, so [[Mayor Elias Vance]] is on the courthouse steps cutting a ribbon.
+The ribbon was meant for the first Monday of the month and the slush put it off a week, so [[Mayor Elias Vance]] is on the courthouse steps with his scissors.
 
 **The level in one line.** Somebody paid Jess's tab. Follow the receipt through the wall.
 

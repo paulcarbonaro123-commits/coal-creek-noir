@@ -2,7 +2,7 @@
 type: character
 role: Player character
 iq: 134
-testing_profile: "Department exam, 1974. Finished early and used the time to read the proctor."
+testing_profile: "Department exam, 1998. Finished early and used the time to read the proctor."
 ritual: "Rolls Maya's brass New Jersey token across his knuckles"
 faction: "Coal Creek Task Force"
 voice_profile: howard_suave_baritone

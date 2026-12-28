@@ -27,7 +27,7 @@ tags:
 | Level | When | The paper that comes out of it | Who looked guilty | 6/6 |
 | --- | --- | --- | --- | --- |
 | 4, [[The Anthracite Room]] | Day 7, Monday, 4:45 PM | A docket for road cinders | [[Jess O'Connell]] | Brass Canister Lob `[G]` |
-| 5, [[Ridge Road Slag Mill]] | Day 10, Thursday, 5:20 AM | A scale strip and a policeman's log | [[Ricky Halvorsen]] | Tipple Bar `[4]` |
+| 5, [[Ridge Road Slag Mill]] | Day 10, Thursday, 6:55 AM | A scale strip and a policeman's log | [[Ricky Halvorsen]] | Tipple Bar `[4]` |
 | 6, [[St Barbara Sanatorium]] | Day 12, Saturday, 8:05 PM | The ninth shaft, and an uncashed check | [[Dr Emmett Gable]] | Night Orderly's Hold `[T]` |
 
 ## How each one causes the next

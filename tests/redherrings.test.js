@@ -138,7 +138,7 @@ test('stopping the tape halfway leaves no sound, no caption and no overlay, and 
 
 test("the tape is wrong in the ways the vault says, and the clock in the corner never moves", () => {
   const f = FOOTAGE.v01;
-  assert.equal(f.osd, 'DEC 25 1998  06:47 PM');
+  assert.equal(f.osd, 'DEC 25 2022  06:47 PM');
   assert.notEqual(counter(5), counter(65), 'the machine counts');
   for (let t = 0; t < f.seconds; t += 0.25) {
     const { view: [x, y, w, h] } = footageAt(f, t);

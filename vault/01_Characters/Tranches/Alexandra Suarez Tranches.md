@@ -44,7 +44,7 @@ Alexandra is the proof that Howard was loved by somebody with excellent judgment
 | [[Howard Roarke]] | He is funny, present and hers for nine minutes a night | He's braver with strangers than he is with a calendar |
 | [[Maya Roarke]] | They run the house like two partners in a small firm | Maya defends him before Alexandra has said anything |
 | [[Harlan Cross]] | Has never met him. Would see through him in a minute and quite enjoy the minute | He once sent flowers to the office, addressed to *Counsel*. She sent them to reception |
-| [[Miles Novak]] | One fax from him and she wants to hire him | He called her ma'am eleven times |
+| [[Miles Novak]] | He sent her a scan, then a second one, straighter. She wants to hire him | He called her ma'am eleven times |
 
 ## Communications Tranche 4: Voice & Micro-Blocking
 
