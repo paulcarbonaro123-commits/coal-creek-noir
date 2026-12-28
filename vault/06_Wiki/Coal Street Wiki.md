@@ -11,7 +11,7 @@ tags:
 
 # Coal Street Wiki
 
-Everything there is to know about [[Marrow Creek]], and a good deal that there isn't. **157 pages and counting.**
+Everything there is to know about [[Marrow Creek]], and a good deal that there isn't. **159 pages and counting.**
 
 Start with a person, a place or a thing, and follow the links. To see every page in one sortable table, open *All Pages*, in this folder. For
 the story itself, start from [[Coal_Creek_Master_Bible]].

@@ -7,7 +7,7 @@ ritual: "Cleans his glasses with an alcohol swab before he says something true"
 faction: "Coal Creek Task Force"
 voice_profile: miles_nerdy_tenor
 status: alive
-first_appearance: "[[Renewal Tow-Yard]]"
+first_appearance: "[[Chapter_1_Opening|The opening scene]], then the [[Renewal Tow-Yard]]"
 aliases:
   - Miles
   - Novak
