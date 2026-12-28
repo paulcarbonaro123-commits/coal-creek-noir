@@ -18,8 +18,34 @@ The desktop (Godot) version opens on [[Coal Street]] as a place to come back to.
 > 125 characters at most.
 
 **Already canon, word for word:** [[Route 17 Bus Driver Luther Gaines|Luther]], [[Devin Morales|Devin]], [[Wes Trimble Wiki|Wes]], [[Stan and Denny]] and
-[[The Twelve-Dollar Lookout]]. **New, and waiting for a yes:** the hustler, the machinist, company scrip that still spends, and three of the four places on the map.
-The two new people have no names on purpose.
+[[The Twelve-Dollar Lookout]]. **New, and still `review`:** see the table. The two new people have no names on purpose.
+
+## Still under review
+
+Nothing here is canon until it has been playtested and locked. No dossier is to be changed to fit it.
+
+| New thing | Status |
+| --- | --- |
+| New Marrow Creek, the outskirts and the forest shantytown | review |
+| Sovereign Ridge, the border tract | review |
+| City Hall and the Estate, as somewhere to go | review |
+| Brass scrip that still spends | review |
+| The hustler, and the shell game | review |
+| The machinist, and the bench | review |
+
+## What he carries, and where it comes from
+
+Decided for the desktop version. The browser version still does it the old way, and so do the articles on [[Howard's Revolver]] and the [[Forensic Pocket Lamp]].
+
+| Thing | Where it comes from |
+| --- | --- |
+| Service .357, and a pocket lamp | On him from the start |
+| Overclocked Arc-Lamp | Found, in the lot behind the bank. Reads hidden ink |
+| Coal-Town .357 Custom (V2) | The machinist. Shatters heavy padlocks |
+| Ported Subsonic .357 (V3) | The machinist, after V2. Fires without the next street hearing it |
+| Arc-Flash Ballast | The machinist, once he has the arc lamp. Blows out lights |
+
+The machinist sells upgrades and mods, and never a thing he hasn't already got.
 
 ## Street loops
 
@@ -57,6 +83,7 @@ The two new people have no names on purpose.
 | lookout_sight | LOOKOUT | "You. Stop right there." |
 | lookout_lost | LOOKOUT | "...Raccoon." |
 | lookout_lost | LOOKOUT | "Twelve bucks an hour for this." |
+| lookout_dark | LOOKOUT | "Great. Now I'm blind and cold." |
 | lookout_hit | LOOKOUT | "Ah!" |
 | lookout_down | LOOKOUT | "My leg! Who shoots a guy in the leg?" |
 
@@ -104,7 +131,8 @@ He says what's wrong. He never says what to do about it.
 | trunk_shut | HOWARD | "The lockbox wants something for its trouble. It always has." |
 | gloves | HOWARD | "WALT, inside the cuff. The left thumb's been resewn in blue." |
 | door_shut | HOWARD | "Padlocked, over cough drops. Somebody was in a hurry." |
-| lock_heavy | HOWARD | "Hardened steel. The .38 would just introduce itself." |
+| lock_heavy | HOWARD | "Hardened steel. The gun as issued would just introduce itself." |
+| arc_lamp | HOWARD | "County property, violet glass, and a ballast it wasn't born with. Somebody left in a hurry." |
 | kick | HOWARD | "Twenty-two years of knocking first. I'm cured." |
 | board | HOWARD | "Local 214's board. Old hooks, and new brass." |
 | ink | HOWARD | "Ink that waits for the right light. It wasn't left for me." |
