@@ -11,7 +11,7 @@ tags:
 
 # Coal Street Wiki
 
-Everything there is to know about [[Marrow Creek]], and a good deal that there isn't. **154 pages and counting.**
+Everything there is to know about [[Marrow Creek]], and a good deal that there isn't. **157 pages and counting.**
 
 Start with a person, a place or a thing, and follow the links. To see every page in one sortable table, open *All Pages*, in this folder. For
 the story itself, start from [[Coal_Creek_Master_Bible]].
@@ -25,9 +25,9 @@ the story itself, start from [[Coal_Creek_Master_Bible]].
 
 **The other side.** [[Mayor Elias Vance Wiki]] · [[Big Sal Vance Wiki]] · [[The Collector Wiki]] · [[Victor Hale]] · [[Harmon Pike]] · [[Judith Crane]] · [[The Assessor]]
 
-**The town.** [[Maeve Callahan Wiki]] · [[Wes Trimble Wiki]] · [[Devin Morales Wiki]] · [[Luther Gaines Wiki]] · [[Walt Kowalczyk Wiki]] · [[Dr Emmett Gable]] · [[Evelyn Douglas]] · [[Augie Bell]]
+**The town.** [[Maeve Callahan Wiki]] · [[Wes Trimble Wiki]] · [[Devin Morales Wiki]] · [[Luther Gaines Wiki]] · [[Walt Kowalczyk Wiki]] · [[Dr Emmett Gable Wiki]] · [[Evelyn Douglas Wiki]] · [[Augie Bell]]
 
-**The schools.** [[Julian Mercer]] · [[Arthur Pendelton]] · [[Ricky Halvorsen]] · [[Travis Hutch Hutchins]]
+**The schools.** [[Julian Mercer Wiki]] · [[Arthur Pendelton]] · [[Ricky Halvorsen]] · [[Travis Hutch Hutchins]]
 
 **Families.** [[Declan O'Connell]] · [[Claire O'Connell]] · [[Babcia Halina Novak]] · [[Danny Novak]]
 
