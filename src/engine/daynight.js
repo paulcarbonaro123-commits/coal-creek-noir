@@ -25,6 +25,14 @@ export const KEYFRAMES = {
   },
 };
 
+/** The first clear morning. Not an hour the clock comes to: the season has to bring it. */
+export const SPRING = {
+  fog: hex(0xc9a468), fogDensity: 0.006,
+  ambient: hex(0xb4c4dc), ground: hex(0x86704c), ambientIntensity: 1,
+  sun: hex(0xffd288), sunIntensity: 2.6, sunDir: [-0.72, 0.46, 0.34],
+  streetlight: 0, neon: 0.15, cone: 0, snowfall: 0,
+};
+
 const mix = (a, b, t) => (Array.isArray(a) ? a.map((v, i) => v + (b[i] - v) * t) : a + (b - a) * t);
 
 /** `t` runs 0 (dusk) -> 1 (night) -> 2 (morning) -> 3 (dusk again). */
@@ -40,6 +48,9 @@ export function sampleSky(t) {
   for (const key of Object.keys(a)) out[key] = mix(a[key], b[key], eased);
   return out;
 }
+
+/** Any sky, leaning toward another. */
+export const blendSky = (a, b, k) => (k <= 0 ? a : Object.fromEntries(Object.keys(a).map((key) => [key, mix(a[key], b[key], k)])));
 
 export class DayNight {
   constructor(phase = 'night', secondsPerPhase = 6) {

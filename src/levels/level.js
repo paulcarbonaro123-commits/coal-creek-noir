@@ -1,7 +1,7 @@
 // What every level shares: ground, solids, fires, lamps, tapes, pickups, hidden ink, guards and talkers.
 // A level subclass adds its own look in construct() and its own puzzle on top.
 import * as THREE from 'three';
-import { BARKS, HOWARD, VOICES } from '../../data/dialogue.js';
+import { BARKS, HOWARD, VOICES } from '../data/dialogue.js';
 import { STAGGER } from '../../data/gear.js';
 import { PALETTE, RITUALS } from '../../data/rituals.js';
 import { CollisionWorld, rayBox } from '../engine/collision.js';
@@ -16,6 +16,7 @@ import { NOISE } from '../world/noise.js';
 import { playerVisibility } from '../world/perception.js';
 import { billboard, ribbon, saltLine, stencil, tagBoard } from '../world/symbols.js';
 import { sedan } from '../world/vehicles.js';
+import { SeasonDressing, stepSound } from '../world/weatherSystem.js';
 import { buildClimbingHand } from '../weapons/gloves.js';
 
 export const box = (x, y, z, w, h, d) => ({ min: [x - w / 2, y - h / 2, z - d / 2], max: [x + w / 2, y + h / 2, z + d / 2] });
@@ -66,6 +67,7 @@ export class Level {
     this.construct();
     this.#rituals();
     this.batch.build(this.scene);
+    this.seasons = new SeasonDressing(this);
     this.hands = [-1, 1].map((s) => this.put(buildClimbingHand(s), 0, 0, 0));
     // A tape he already has is not here twice.
     for (const c of this.def.cassettes) if (!this.game.tapes.has(c.id)) this.#tape(c);
@@ -453,11 +455,13 @@ export class Level {
         this.game.emitNoise(NOISE.slam, at);
       },
       alert: () => this.audio.play('alert_sting', { volume: 0.4, reverb: 0.4 }),
-      step: (surface, p) => this.audio.playAt(`step_${surface}_${Math.floor(Math.random() * 4)}`, [p.x, p.y + 0.1, p.z], { volume: 0.5, ref: 1.6, rolloff: 1.5 }),
+      step: (surface, p) => this.audio.playAt(`step_${stepSound(surface, this.env.weather)}_${Math.floor(Math.random() * 4)}`, [p.x, p.y + 0.1, p.z], { volume: 0.5, ref: 1.6, rolloff: 1.5 }),
       shoot: ({ hit, damage }) => {
         const { x, y, z } = brain.pos;
         const muzzle = [x + Math.sin(brain.yaw) * 0.7, y + 1.42, z + Math.cos(brain.yaw) * 0.7];
-        this.audio.playAt('shot_guard', muzzle, { volume: 1, ref: 5, reverb: 0.6 });
+        // From across the yard in a blizzard, a shot is a cough.
+        const far = Math.min(1, Math.hypot(x - this.player.pos.x, z - this.player.pos.z) / 18);
+        this.audio.playAt('shot_guard', muzzle, { volume: 1 - (1 - this.env.shotCarries) * far, ref: 5, reverb: 0.6 });
         this.env.flash(muzzle, 0xffc070, 45);
         if (hit) this.game.hurt(damage);
         else this.audio.play('bullet_by', { volume: 0.3, rate: 0.9 + Math.random() * 0.3 });
@@ -529,14 +533,16 @@ export class Level {
   }
 
   hearGunshot(pos) {
-    for (const t of this.talkers) if (t.distance(pos) < 45) t.hearGunshot();
+    for (const t of this.talkers) if (t.distance(pos) < 45 * this.env.shotCarries) t.hearGunshot();
+    this.seasons.startle();
   }
 
   /** How lit Howard is, 0..1. */
   lightOn(pos) {
     const indoors = this.env.isIndoors(pos.x, pos.y + 1, pos.z);
     const day = indoors ? 0.1 : [0.6, 0.12, 1][['dusk', 'night', 'morning'].indexOf(this.game.daynight.phase)];
-    return Math.min(1, Math.max(day, lightAt(this.env.fixtures, pos.x, pos.y, pos.z)) + (this.game.lamp.on ? 0.3 : 0));
+    const { dawn, reach } = this.env.weather;
+    return Math.min(1, Math.max(day, indoors ? 0 : dawn, lightAt(this.env.fixtures, pos.x, pos.y, pos.z, reach)) + (this.game.lamp.on ? 0.3 : 0));
   }
 
   // --------------------------------------------------------------- frame ----
@@ -597,6 +603,7 @@ export class Level {
     this.time += dt;
     const { camera, sky } = this.game;
     this.env.update(dt, sky, camera);
+    this.seasons.update(dt);
     this.#weather();
     this.#animate(dt, camera);
 
@@ -653,6 +660,7 @@ export class Level {
     const eye = camera.position.toArray();
     for (const { mesh, opacity, lamp: source } of this.pools) {
       const d = Math.hypot(mesh.position.x - eye[0], mesh.position.y - eye[1], mesh.position.z - eye[2]);
+      mesh.scale.setScalar(source && !source.zone ? this.env.weather.reach : 1);
       const k = opacity * (source?.level ?? 1) * Math.exp(-((d * this.scene.fog.density) ** 2));
       mesh.material.opacity = k;
       mesh.visible = k > 0.004;

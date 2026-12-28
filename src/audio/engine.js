@@ -224,12 +224,13 @@ export class AudioEngine {
     return Math.min(3, this.world.occluders(this.ear.toArray(), pos).length);
   }
 
-  footstep(surface, gait) {
+  /** `sound` is what the ground sounds like in this weather, when that is not its own name. */
+  footstep(surface, gait, sound = surface) {
     let v = Math.floor(Math.random() * FOOTSTEP_VARIANTS);
     if (v === this.lastStep) v = (v + 1) % FOOTSTEP_VARIANTS;
     this.lastStep = v;
     const volume = { crouch: 0.12, walk: 0.34, sprint: 0.52 }[gait];
-    this.play(`step_${surface}_${v}`, { volume, rate: 0.94 + Math.random() * 0.12, reverb: { metal: 0.3, metal_grating: 0.35, tile: 0.45 }[surface] ?? 0.08 });
+    this.play(`step_${sound}_${v}`, { volume, rate: 0.94 + Math.random() * 0.12, reverb: { metal: 0.3, metal_grating: 0.35, tile: 0.45 }[surface] ?? 0.08 });
   }
 
   /** Howard coming down. `impact` is meters a second. */
@@ -244,13 +245,13 @@ export class AudioEngine {
     this.playAt(`murmur_${v}`, pos, { volume: 0.5, rate: (pitch / 110) * (0.92 + Math.random() * 0.2), ref: 2, rolloff: 1.6, reverb: 0.1 });
   }
 
-  update(dt, { indoors = false } = {}) {
+  update(dt, { indoors = false, wind = 0.22 } = {}) {
     if (!this.ready) return;
     this.occlusionTimer -= dt;
     if (this.occlusionTimer > 0) return;
     this.occlusionTimer = 0.2;
     const now = this.ctx.currentTime;
-    this.wind.gain.gain.setTargetAtTime(this.asleep ? 0.3 : indoors ? 0.05 : 0.22, now, this.asleep ? 1.4 : 0.4);
+    this.wind.gain.gain.setTargetAtTime(this.asleep ? 0.3 : indoors ? wind * 0.23 : wind, now, this.asleep ? 1.4 : 0.4);
     this.reverbGain.gain.setTargetAtTime(indoors ? 0.7 : 0.35, now, 0.3);
     for (const { handle, filter, pos } of this.loops) {
       if (handle.stopped) continue;

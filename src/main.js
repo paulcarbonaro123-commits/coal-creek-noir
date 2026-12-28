@@ -97,7 +97,7 @@ export function boot(doc) {
       menu.hide();
       walkOn();
     },
-    weather: () => turnWeather(),
+    weather: (id) => game?.previewWeather(id),
     fullscreen: async () => {
       if (doc.fullscreenElement) {
         doc.exitFullscreen();
@@ -117,7 +117,7 @@ export function boot(doc) {
     input.active = false;
     input.down.clear();
     game.audio.setPaused(true);
-    menu.weather(game.level.env.weather.name);
+    menu.weather(game.weatherPreview);
     menu.show(RESUME);
   };
   let ejected = -Infinity;
@@ -164,7 +164,7 @@ export function boot(doc) {
     };
     // Console access for playtesting: npm run dev, or ?debug on a built page.
     if (import.meta.env?.DEV || new URLSearchParams(win.location.search).has('debug')) win.coal = { game, input, settings, renderer };
-    menu.weather(game.level.env.weather.name);
+    menu.weather(game.weatherPreview);
     menu.show(START);
     win.requestAnimationFrame(frame);
   });

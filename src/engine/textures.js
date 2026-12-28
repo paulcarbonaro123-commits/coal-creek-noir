@@ -38,9 +38,20 @@ const METALNESS = {
 // Height of the relief, in meters.
 const RELIEF = {
   brick_red: 0.05, brick_dark: 0.05, brick_tan: 0.05, gravel: 0.08, snow: 0.06, dirt: 0.06, corrugated: 0.08, shingle: 0.05,
-  clapboard: 0.05, asphalt: 0.035, tile_floor: 0.03, tile_wall: 0.03, coal: 0.08, parka: 0.05,
+  slush: 0.07, tire_rut: 0.08, clapboard: 0.05, asphalt: 0.035, tile_floor: 0.03, tile_wall: 0.03, coal: 0.08, parka: 0.05,
 };
 const CUTOUT = new Set(['grate', 'chainlink']);
+
+/** Which bits of snow go first. Compared against alphaTest, so a thaw is one number and never a new shader. */
+let melt = null;
+function meltMap() {
+  if (melt) return melt;
+  const n = fbm(1803, 5, 5, 4);
+  const data = new Uint8Array(n.length * 4);
+  n.forEach((v, i) => data.fill(20 + v * 235, i * 4, i * 4 + 4));
+  melt = dataTexture(data, TEX_SIZE, THREE.RGBAFormat, THREE.NoColorSpace);
+  return melt;
+}
 
 const materials = new Map();
 const shared = (key, make) => {
@@ -58,6 +69,7 @@ export function material(name, opts = {}) {
     const m = new THREE.MeshStandardMaterial({
       ...surfaceMaps(name), roughness: 1, metalness: METALNESS[name] ?? 0, bumpScale: RELIEF[name] ?? 0.03, ...opts,
     });
+    if (name === 'snow') Object.assign(m, { alphaMap: meltMap(), alphaTest: 0.02 });
     if (CUTOUT.has(name)) Object.assign(m, { transparent: true, depthWrite: name !== 'chainlink', alphaTest: name === 'grate' ? 0.35 : 0.04, side: THREE.DoubleSide });
     return m;
   });

@@ -148,6 +148,28 @@ const FOOTSTEPS = {
     add(out, clang(0.3, 610 + (seed % 3) * 50, seed + 8, 26), 0.02, 0.4);
     return add(out, clang(0.2, 890, seed + 9, 30), 0.09, 0.22);
   },
+  // The same boots in other weather. Which one plays is up to stepSound() in weatherSystem.js.
+  dry_snow(seed) {
+    const r = rng(seed);
+    const out = shape(filter(noise(0.28, seed), 'low', 420), decay(22, 0.006));
+    for (let i = 0; i < 34; i++) add(out, shape(filter(noise(0.02, seed * 41 + i), 'band', 2300 + r() * 3000, 2.4), decay(190, 0.0005)), 0.008 + r() ** 1.3 * 0.2, 0.7 + r() * 1.5);
+    return out;
+  },
+  slush(seed) {
+    const r = rng(seed);
+    const out = shape(filter(noise(0.34, seed), 'band', 620, 0.8), (t) => Math.sin(Math.min(1, t / 0.3) * Math.PI) ** 1.4 * Math.exp(-t * 4));
+    add(out, shape(filter(noise(0.2, seed + 1), 'high', 2600), decay(24, 0.012)), 0.03, 0.5);
+    for (let i = 0; i < 6; i++) {
+      const f = 420 + r() * 900;
+      add(out, render(0.05, (t) => Math.sin(TAU * (f + 6000 * t) * t) * Math.exp(-t * 80)), 0.06 + r() * 0.2, 0.3 + r() * 0.4);
+    }
+    return out;
+  },
+  mud(seed) {
+    const out = shape(filter(noise(0.3, seed), 'low', 340), decay(16, 0.012));
+    const pull = 210 + (seed % 5) * 22;
+    return add(out, render(0.09, (t) => Math.sin(TAU * (pull + 2600 * t) * t) * Math.sin((t / 0.09) * Math.PI)), 0.17, 0.5);
+  },
 };
 export const FOOTSTEP_VARIANTS = 4;
 
@@ -163,6 +185,21 @@ function chime(notes, step, length, seed) {
     add(out, note, i * step, 0.8);
   });
   return filter(out, 'low', 5200 + seed, 0.7);
+}
+
+/** A whistled note that slides: `pitch(t)` in Hz. */
+function whistle(seconds, pitch, tremble = 0) {
+  let phase = 0;
+  return render(seconds, (t) => {
+    phase += (TAU * pitch(t / seconds)) / SAMPLE_RATE;
+    return (Math.sin(phase) + 0.12 * Math.sin(phase * 2)) * Math.sin((t / seconds) * Math.PI) ** 0.6 * (1 - tremble * (0.5 + 0.5 * Math.sin(TAU * 95 * t)));
+  });
+}
+/** Notes in a row: [start, seconds, from Hz, to Hz, loudness, tremble]. */
+function song(length, notes) {
+  const out = new Float32Array(Math.floor(length * SAMPLE_RATE));
+  for (const [when, seconds, a, b, gain = 1, tremble = 0] of notes) add(out, whistle(seconds, (k) => a + (b - a) * k ** 0.7, tremble), when, gain);
+  return out;
 }
 
 const saw = (f, t) => ((f * t) % 1) * 2 - 1;
@@ -313,6 +350,41 @@ const RECIPES = {
     return loopable(out);
   },
   whiteout_loop: () => loopable(shape(add(filter(noise(5.2, 475), 'band', 420, 1.1), filter(noise(5.2, 476), 'band', 900, 3), 0, 0.7), (t) => 0.6 + 0.4 * Math.sin((TAU * t) / 4.95))),
+  slush_loop() {
+    // A gutter running, and a town's worth of roofs letting go.
+    const r = rng(480);
+    const out = shape(filter(noise(4.2, 481), 'band', 1500, 0.5), (t) => 0.3 + 0.08 * Math.sin((TAU * t) / 1.97));
+    for (let i = 0; i < 90; i++) {
+      const f = 380 + r() * 1100;
+      add(out, render(0.07, (t) => Math.sin(TAU * (f + 3800 * t) * t) * Math.exp(-t * 52)), r() * 4.05, 0.12 + r() * 0.4);
+    }
+    return loopable(out);
+  },
+  spring_loop() {
+    const r = rng(482);
+    const out = shape(filter(noise(5.2, 483), 'low', 620), (t) => 0.5 + 0.3 * Math.sin((TAU * t) / 4.95));
+    for (let i = 0; i < 46; i++) {
+      const f = 700 + r() * 1300;
+      add(out, render(0.06, (t) => Math.sin(TAU * (f + 5200 * t) * t) * Math.exp(-t * 60)), r() * 5, 0.05 + r() * 0.14);
+    }
+    return loopable(out);
+  },
+  eave_drip: () => add(render(0.14, (t) => Math.sin(TAU * (880 + 6200 * t) * t) * Math.exp(-t * 46)), shape(filter(noise(0.05, 484), 'high', 3000), decay(110)), 0, 0.35),
+  tin_drip: () => add(clang(0.35, 940, 485, 22), render(0.05, (t) => Math.sin(TAU * (1500 + 4000 * t) * t) * Math.exp(-t * 90)), 0, 0.8),
+  // Water hammer: somebody down there with a sledge, and then the pipe thinking about it.
+  steam_knock() {
+    const out = new Float32Array(Math.floor(2.2 * SAMPLE_RATE));
+    for (const [when, gain, base] of [[0, 1, 132], [0.21, 0.75, 128], [0.39, 0.9, 136], [0.86, 0.5, 126]]) {
+      add(out, clang(0.8, base, 486, 11), when, gain);
+      add(out, render(0.16, (t) => Math.sin(TAU * (92 - 180 * t) * t) * Math.exp(-t * 24)), when, 1.6 * gain);
+    }
+    return add(out, shape(filter(noise(1.1, 487), 'high', 2700), (t) => Math.min(1, t / 0.08) * Math.exp(-t * 3)), 1, 0.35);
+  },
+  // Cheer, cheer, cheer, then birdie-birdie-birdie.
+  bird_cardinal: () => song(2.3, [...[0, 0.36, 0.72].map((s) => [s, 0.3, 4300, 2150]), ...[1.14, 1.3, 1.46, 1.62, 1.78, 1.94].map((s, i) => [s, 0.12, 2300, 3500, 0.85 - i * 0.06])]),
+  // Fee-bee, and its own name.
+  bird_chickadee: () => song(1.9, [[0, 0.36, 3950, 3900], [0.43, 0.42, 3420, 3380], ...[1.1, 1.29, 1.48, 1.67].map((s) => [s, 0.15, 3700, 3500, 0.55, 0.9])]),
+  bird_robin: () => song(2.2, [[0, 0.14, 2300, 2900], [0.16, 0.16, 3000, 2400], [0.35, 0.15, 2500, 3100], [0.72, 0.15, 2750, 2200], [0.9, 0.13, 2300, 2950], [1.06, 0.18, 3200, 2500], [1.5, 0.14, 2200, 2800], [1.67, 0.15, 2900, 3300], [1.85, 0.2, 2700, 2150]]),
   barrels_break: () => add(shape(filter(noise(0.4, 93), 'band', 1500, 2), decay(45)), clang(0.4, 480, 93, 18), 0.05, 0.6),
   barrels_close: () => add(shape(filter(noise(0.3, 94), 'band', 1100, 1.6), decay(38)), clang(0.35, 360, 94, 20), 0, 0.8),
   body_hit: () => add(shape(filter(noise(0.18, 95), 'low', 900), decay(30)), render(0.16, (t) => Math.sin(TAU * (130 - 300 * t) * t) * Math.exp(-t * 22)), 0, 1.4),
@@ -614,7 +686,7 @@ function murmur(index) {
   return filter(shape(out, (t) => Math.sin((t / dur) * Math.PI) ** 0.7), 'low', 1300);
 }
 
-export const LOOPS = new Set(['fire_loop', 'fire_rumble', 'tape_whir', 'mains_hum', 'neon_buzz', 'wind_loop', 'fluoro_hum', 'generator_loop', 'lift_loop', 'crusher_loop', 'fight_loop', 'tape_hiss', 'vcr_hum', 'steam_loop', 'fog_loop', 'sleet_loop', 'thaw_loop', 'whiteout_loop']);
+export const LOOPS = new Set(['fire_loop', 'fire_rumble', 'tape_whir', 'mains_hum', 'neon_buzz', 'wind_loop', 'fluoro_hum', 'generator_loop', 'lift_loop', 'crusher_loop', 'fight_loop', 'tape_hiss', 'vcr_hum', 'steam_loop', 'fog_loop', 'sleet_loop', 'thaw_loop', 'whiteout_loop', 'slush_loop', 'spring_loop']);
 
 export function soundNames() {
   const names = Object.keys(RECIPES);

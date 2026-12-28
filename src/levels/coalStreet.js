@@ -1,8 +1,8 @@
 // Level 1: the block, the alley, the back lot and the cellar under the bank.
 import * as THREE from 'three';
-import { ARGUMENT, DEVIN_ASIDES, DEVIN_BRIEFING, GUNSHOT_REACTION, LUTHER_ASIDES, LUTHER_BRIEFING, MAEVE_DOOR, PHONE_CALL, VOICES } from '../../data/dialogue.js';
+import { ARGUMENT, DEVIN_ASIDES, DEVIN_BRIEFING, GUNSHOT_REACTION, LUTHER_ASIDES, LUTHER_BRIEFING, MAEVE_DOOR, PHONE_CALL, VOICES } from '../data/dialogue.js';
 import { BUILDING_PARTS, BUILDINGS, BUS_STOP, CABLE_FEED, CABLE_LOAD, CARS, DEVIN, DRUM, DUMPSTER_SPOT, HATCH, PROPS, PUB, REXALL, STREET_LADDERS, STREETLIGHTS } from '../../data/map.js';
-import { JESS_NOTE, MILES_NOTE } from '../../data/notepad.js';
+import { JESS_NOTE, MILES_NOTE } from '../data/notepad.js';
 import { PALETTE } from '../../data/rituals.js';
 import { rayBox } from '../engine/collision.js';
 import { rng } from '../engine/random.js';

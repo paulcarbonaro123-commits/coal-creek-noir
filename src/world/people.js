@@ -1,5 +1,5 @@
 // People who talk: looping arguments, one-time briefings with asides, and the liquor store's steady trade.
-import { VOICES } from '../../data/dialogue.js';
+import { VOICES } from '../data/dialogue.js';
 import { PRIORITY } from '../audio/voiceSystem.js';
 import { castMember, poseClutch, poseIdle, poseLean, poseLook, poseTalk, poseWalk, poseWarmHands } from './humanoid.js';
 

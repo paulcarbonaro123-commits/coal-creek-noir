@@ -1,6 +1,6 @@
 // What the tapes buy, and what Howard keeps in his coat. No stats: each thing does one thing.
 
-import { TAPES } from '../src/data/loreData.js';
+import { TAPES } from '../src/data/cassettes.js';
 
 export const TAPE_TOTAL = TAPES.length;
 export const TAPES_PER_LEVEL = 6;

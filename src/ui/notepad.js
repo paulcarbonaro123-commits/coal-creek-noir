@@ -2,10 +2,10 @@
 // Three pages: the case (Tab), the suspects (K), and the tapes and coat pockets (J).
 import { dueMilestones, KEEPSAKES, MILESTONES, MOVES, reelCount, TAPE_TOTAL, tapeProgress } from '../../data/gear.js';
 import { levelById, LEVELS } from '../../data/levels.js';
-import { FOOTAGE } from '../../data/footage.js';
-import { LEADS, NO_SUSPECTS, PHONE_LATE, PHONE_LOG } from '../../data/notepad.js';
-import { STAGE_ORDER, STAGES } from '../../data/suspects.js';
-import { TAPE_ZERO, TAPES } from '../data/loreData.js';
+import { FOOTAGE } from '../data/vhsTapes.js';
+import { LEADS, NO_SUSPECTS, PHONE_LATE, PHONE_LOG } from '../data/notepad.js';
+import { STAGE_ORDER, STAGES } from '../data/suspects.js';
+import { TAPE_ZERO, TAPES } from '../data/cassettes.js';
 import { cassetteIcon, emptySlot, keepsakeIcon } from './icons.js';
 
 const GUNS = { 1: 'the .38', 2: 'the .357', 3: 'the .357 with the quiet cylinder' };

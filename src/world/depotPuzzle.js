@@ -98,7 +98,7 @@ export class DepotPuzzle {
     return [this.hasManifest ? 'level_exit' : 'road_early'];
   }
 
-  /** Key into LEADS in data/notepad.js. */
+  /** Key into LEADS in src/data/notepad.js. */
   get lead() {
     if (this.hasManifest) return 'depot_road';
     if (this.lamp >= 2) return 'depot_cipher';

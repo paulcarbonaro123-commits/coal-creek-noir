@@ -1,8 +1,8 @@
 // Level 3: the Mayor's Renewal Tow-Yard, the crusher barn, and "Big" Sal Vance.
 import * as THREE from 'three';
-import { JESS_COVER, MILES_ASIDES, MILES_BRIEFING, SAL_BARKS, SAL_CUTSCENE, TOW_ARGUMENT, TOW_GUNSHOT, VOICES } from '../../data/dialogue.js';
+import { JESS_COVER, MILES_ASIDES, MILES_BRIEFING, SAL_BARKS, SAL_CUTSCENE, TOW_ARGUMENT, TOW_GUNSHOT, VOICES } from '../data/dialogue.js';
 import { STAGGER } from '../../data/gear.js';
-import { NOTES } from '../../data/notepad.js';
+import { NOTES } from '../data/notepad.js';
 import { PALETTE } from '../../data/rituals.js';
 import { BARN_STACKS, COUPE, CRIB, ESCROW, SAL_NAV, STACKS, YARD, YARD_BUS } from '../../data/towyard.js';
 import { rng } from '../engine/random.js';

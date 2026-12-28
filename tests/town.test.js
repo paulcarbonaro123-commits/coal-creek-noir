@@ -6,29 +6,29 @@ import { ANNEX } from '../data/depot.js';
 import { LEVELS } from '../data/levels.js';
 import { nextWeather, WEATHER, WEATHER_ORDER } from '../data/weather.js';
 import { steer } from '../src/engine/physics.js';
-import { Weather } from '../src/engine/weather.js';
 import { SteamPipe } from '../src/world/steampipe.js';
+import { Weather } from '../src/world/weatherSystem.js';
 import { Bot } from './harness.js';
 
 const at = (b, x, y, z) => b.game.player.place({ x, y, z, yaw: 0 });
 
 test('each level has its own weather, and W goes round all four', () => {
-  assert.deepEqual(LEVELS.map((l) => l.weather), ['anthracite_fog', 'sleet_needle', 'ridge_whiteout']);
+  assert.deepEqual(LEVELS.map((l) => l.weather), ['ch1_hard_freeze', 'sleet_needle', 'ch3_ridge_blizzard']);
   assert.equal(WEATHER_ORDER.length, 4);
   const b = new Bot('street');
   const seen = new Set();
   for (let i = 0; i < 4; i++) seen.add(b.game.cycleWeather());
-  assert.deepEqual([...seen].sort(), Object.values(WEATHER).map((w) => w.name).sort());
-  assert.equal(b.level.env.weather.id, 'anthracite_fog', 'and back to where it started');
+  assert.deepEqual([...seen].sort(), [...WEATHER_ORDER].sort());
+  assert.equal(b.level.env.weather.id, 'ch1_hard_freeze', 'and back to where it started');
   assert.equal(nextWeather('sleet_needle') in WEATHER, true);
 });
 
 test('weather slides from one kind to the next, and black ice is slower to stop on', () => {
   const w = new Weather('sleet_needle');
   const before = w.fog;
-  w.set('ridge_whiteout', 10);
+  w.set('ch3_ridge_blizzard', 10);
   w.update(5);
-  const { fog } = new Weather('ridge_whiteout');
+  const { fog } = new Weather('ch3_ridge_blizzard');
   assert.ok(w.fog > Math.min(before, fog) && w.fog < Math.max(before, fog));
   w.update(6);
   assert.equal(w.fog, fog);

@@ -1,4 +1,4 @@
-// Who sounds like what. Plain data: src/audio/voiceSystem.js turns a preset into a browser voice,
+// Who sounds like what. Data bridge, plain data: src/audio/voiceSystem.js turns a preset into a browser voice,
 // and one day somebody with a microphone turns it into a recording.
 //   pitch, rate   for speechSynthesis (1 is the voice as it ships)
 //   slot          which of the installed voices of that gender, so two men in one scene are two men

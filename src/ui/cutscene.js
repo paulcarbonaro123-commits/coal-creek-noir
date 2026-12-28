@@ -1,5 +1,5 @@
 // In-engine dialogue scenes and the chapter ending. Both skip on Space or Enter.
-import { CHAPTER_END, COLLECTOR_LETTER, VOICES } from '../../data/dialogue.js';
+import { CHAPTER_END, COLLECTOR_LETTER, VOICES } from '../data/dialogue.js';
 import { SKIP_PROMPT } from '../../data/weapons.js';
 
 const lineSeconds = (text) => 1.3 + text.length * 0.052;

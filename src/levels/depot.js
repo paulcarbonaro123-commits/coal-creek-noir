@@ -1,8 +1,8 @@
 // Level 2: Coal Creek Bus Depot & Railyard.
 import * as THREE from 'three';
 import { ANNEX, CONDUIT, CRUISER, DEPOT, FILM_CLUB, FLEET_ROUTE, HALVORSEN } from '../../data/depot.js';
-import { BUS_ARGUMENT, HALVORSEN_LINES, HARLAN_EXIT, JESS_ASIDES, JESS_BRIEFING, MERCER_ASIDES, MERCER_BRIEFING, PLATFORM_GUNSHOT } from '../../data/dialogue.js';
-import { NOTES } from '../../data/notepad.js';
+import { BUS_ARGUMENT, HALVORSEN_LINES, HARLAN_EXIT, JESS_ASIDES, JESS_BRIEFING, MERCER_ASIDES, MERCER_BRIEFING, PLATFORM_GUNSHOT } from '../data/dialogue.js';
+import { NOTES } from '../data/notepad.js';
 import { PALETTE } from '../../data/rituals.js';
 import { rng } from '../engine/random.js';
 import { art, Display, glowText, signMaterial } from '../engine/signage.js';
@@ -839,7 +839,7 @@ export class Depot extends Level {
     if (this.thawIn > 0) {
       this.thawIn -= dt;
       if (this.thawIn <= 0) {
-        this.env.weather.set('black_ice_thaw', 12);
+        this.game.turnWeather('black_ice_thaw', 12);
         this.say('weather_thaw');
       }
     }

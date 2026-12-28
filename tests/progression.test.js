@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { dueMilestones, KEEPSAKES, MILESTONES, reelCount, swapPocket, tapeProgress } from '../data/gear.js';
 import { LEVELS } from '../data/levels.js';
-import { TAPE_ZERO, TAPES } from '../src/data/loreData.js';
+import { TAPE_ZERO, TAPES } from '../src/data/cassettes.js';
 import { Bot, seedRandom } from './harness.js';
 
 const ids = (n) => TAPES.slice(0, n).map((t) => t.id);

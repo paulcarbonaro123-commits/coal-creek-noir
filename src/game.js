@@ -1,17 +1,17 @@
 // The shared machinery: Howard, his tools, the camera and the clock. Levels plug into it.
 import * as THREE from 'three';
-import { HOWARD } from '../data/dialogue.js';
-import { FOOTAGE } from '../data/footage.js';
+import { HOWARD } from './data/dialogue.js';
+import { FOOTAGE } from './data/vhsTapes.js';
 import { BREATH, dueMilestones, KEEPSAKES, MEDAL_LEAVES, movesFor, swapPocket, tapeProgress } from '../data/gear.js';
 import { levelById, loadout } from '../data/levels.js';
-import { LEADS } from '../data/notepad.js';
-import { nextWeather } from '../data/weather.js';
+import { LEADS } from './data/notepad.js';
+import { nextWeather, WEATHER } from '../data/weather.js';
 import { COACHMAN, DAMAGE, MELEE, PULSE } from '../data/weapons.js';
 import { AudioEngine } from './audio/engine.js';
 import { VoiceSystem } from './audio/voiceSystem.js';
-import { TAPE_ZERO, tapeById, TAPES } from './data/loreData.js';
+import { TAPE_ZERO, tapeById, TAPES } from './data/cassettes.js';
 import { rayBox } from './engine/collision.js';
-import { DayNight } from './engine/daynight.js';
+import { blendSky, DayNight, SPRING } from './engine/daynight.js';
 import { pickTarget } from './engine/interaction.js';
 import { Player } from './engine/player.js';
 import { pixelRatio, Settings } from './engine/settings.js';
@@ -32,10 +32,13 @@ import { inReach, MeleeClock, MoveView } from './weapons/moves.js';
 import { Revolver } from './weapons/revolver.js';
 import { footstepRadius, NOISE } from './world/noise.js';
 import { SuspectBoard } from './world/suspects.js';
+import { stepCarries, stepSound } from './world/weatherSystem.js';
 
 const LEVEL_CLASSES = { street: CoalStreet, depot: Depot, towyard: TowYard };
 const SEE_THROUGH = new Set(['chainlink', 'bars', 'gate', 'rail', 'grate', 'maggate']);
 const MAX_HEALTH = 100;
+/** What U steps through, in the order Howard would come by them. */
+const PREVIEWS = ['revolver', 'lamp', 'gloves', 'kick', 'hook', 'coachman', 'revolver3'];
 const PIPE_TEXT = {
   slick: 'Rusted Standpipe \u2014 Too Slick Without Grip Gloves', bottom: 'Hold [E] Climb Pipe', top: 'Hold [E] Slide Down Pipe',
 };
@@ -49,6 +52,8 @@ export class Game {
     this.time = 0;
     this.tapes = new Set(); // cassette ids
     this.onTitle = () => {};
+    this.weatherPreview = null; // a season picked in Settings or with W, over the level's own
+    this.previewed = 0;
 
     this.camera = new THREE.PerspectiveCamera(74, 1, 0.05, 160);
     this.audio = new AudioEngine(this.camera);
@@ -134,6 +139,9 @@ export class Game {
     this.lamp.on = false;
 
     this.level = new LEVEL_CLASSES[id](this, def, gear);
+    this.ownWeather = def.weather;
+    if (this.weatherPreview) this.level.env.weather.set(this.weatherPreview);
+    this.sky = this.#skyNow(0);
     this.audio.attach(this.level.scene, this.level.world);
     this.player = new Player(this.level.world, def.start, def.ladders.map((l) => ({ ...l })), def.pipes);
     this.#wearGloves();
@@ -141,6 +149,7 @@ export class Game {
     this.level.build();
     this.#placeCamera();
     this.level.env.settle(this.sky, this.camera);
+    this.level.seasons.update(0);
     this.renderer.compile?.(this.level.scene, this.camera);
   }
 
@@ -148,12 +157,12 @@ export class Game {
     const at = (h) => [this.player.pos.x, this.player.pos.y + h, this.player.pos.z];
     this.player.events = {
       step: (surface, gait) => {
-        this.audio.footstep(surface, gait);
-        const { env } = this.level;
-        this.emitNoise(footstepRadius(surface, gait) * (1 - env.weather.muffle * (1 - env.indoors)), at(0.3));
+        const { env, seasons } = this.level;
+        this.audio.footstep(surface, gait, stepSound(surface, env.weather));
+        this.emitNoise(stepCarries(footstepRadius(surface, gait), env.weather, { indoors: env.indoors, cover: seasons.cover(this.player.pos) }), at(0.3));
       },
       land: (impact, surface) => {
-        this.audio.footstep(surface, impact > 3 ? 'sprint' : 'walk');
+        this.audio.footstep(surface, impact > 3 ? 'sprint' : 'walk', stepSound(surface, this.level.env.weather));
         if (impact > 3) this.audio.landing(surface, impact);
         const soft = surface === 'fresh_snow' || surface === 'dirt' ? 0.5 : 1;
         this.emitNoise(NOISE.land_hard * soft * Math.min(1.5, impact / 7.9), at(0.3));
@@ -242,12 +251,42 @@ export class Game {
     this.hud.think(HOWARD[this.level.opening], 6);
   }
 
-  /** Playtest: the next kind of weather, now. Returns its name. */
+  /** The hour, leaning toward morning if the season has brought one. */
+  #skyNow(dt) {
+    return blendSky(this.daynight.update(dt), SPRING, this.level.env.weather.dawn);
+  }
+
+  /** The level's own weather turns. A preview stays up over it. */
+  turnWeather(id, seconds) {
+    this.ownWeather = id;
+    if (!this.weatherPreview) this.level.env.weather.set(id, seconds);
+  }
+
+  /** Playtest: put a season over whatever the level has, on every level, until told otherwise. null gives it back. */
+  previewWeather(id) {
+    const { env, seasons } = this.level;
+    this.weatherPreview = id;
+    env.weather.set(id ?? this.ownWeather, this.mode === 'play' ? 1.5 : 0);
+    if (this.mode === 'play') this.hud.card(WEATHER[env.weather.id].when, env.weather.name, '', 3);
+    else {
+      // Nothing moves behind the menu, so show it there and then.
+      this.sky = this.#skyNow(0);
+      env.settle(this.sky, this.camera);
+      seasons.update(0);
+    }
+  }
+
+  /** Playtest: the next season along. Returns its id. */
   cycleWeather() {
-    const { weather } = this.level.env;
-    weather.set(nextWeather(weather.id), this.mode === 'play' ? 1.5 : 0);
-    if (this.mode === 'play') this.hud.card('Weather', weather.name, '', 3);
-    return weather.name;
+    this.previewWeather(nextWeather(this.level.env.weather.id));
+    return this.weatherPreview;
+  }
+
+  /** Playtest: watch the next evolution. It plays like the real one and changes nothing he owns. */
+  previewEvolution() {
+    if (this.evolving || this.leaving || this.mode !== 'play') return;
+    this.evolve(PREVIEWS[this.previewed % PREVIEWS.length], () => {}, 0.45, true);
+    this.previewed += 1;
   }
 
   toTitle() {
@@ -268,24 +307,26 @@ export class Game {
     return this.level.hearNoise({ radius, pos, linger });
   }
 
-  /** Queue a V1 -> V2 cutscene. `apply` runs when it ends or is skipped. */
-  evolve(kind, apply, delay = 0.45) {
+  /** Queue a V1 -> V2 cutscene. `apply` runs when it ends or is skipped. `preview` leaves his gear alone. */
+  evolve(kind, apply, delay = 0.45, preview = false) {
     if (this.evolving || this.mode !== 'play') return;
-    this.evolving = { kind, apply, left: delay };
+    this.evolving = { kind, apply, left: delay, preview };
   }
 
   #startEvolution() {
-    const { kind, apply } = this.evolving;
+    const { kind, apply, preview } = this.evolving;
     this.evolving = null;
     this.mode = 'evolve';
     this.hud.show(false);
     this.hud.fade(0);
     this.hud.fadeLevel = 0;
+    const lit = this.lamp.on;
     this.#putAway();
     this.skipPrompt.classList.add('on');
     this.evolution.start(kind, () => {
       this.skipPrompt.classList.remove('on');
-      if (kind === 'revolver') this.gun.setVersion(Math.max(2, this.gun.version));
+      if (preview) this.lamp.on = lit;
+      else if (kind === 'revolver') this.gun.setVersion(Math.max(2, this.gun.version));
       else if (kind === 'revolver3') this.gun.setVersion(3);
       else if (kind === 'lamp') {
         this.lamp.setVersion(2);
@@ -588,7 +629,7 @@ export class Game {
       level.puff(at, { color: 0x9a948a, size: 0.6, life: 0.4 });
       if (outcome === 'down' && level.def.id === 'street') this.hud.think(HOWARD.lookout_down);
     }
-    this.emitNoise(COACHMAN.noiseRadius, eye);
+    this.emitNoise(COACHMAN.noiseRadius * level.env.shotCarries, eye);
     level.hearGunshot(eye);
   }
 
@@ -652,7 +693,7 @@ export class Game {
         if (outcome === 'down' && level.def.id === 'street') this.hud.think(HOWARD.lookout_down);
       }
     } else if (!level.onShot(eye, dir, reach) && wall) this.#impact(eye, dir, wall);
-    this.emitNoise(this.gun.spec.noiseRadius, eye);
+    this.emitNoise(this.gun.spec.noiseRadius * level.env.shotCarries, eye);
     if (!this.gun.spec.quiet) level.hearGunshot(eye);
   }
 
@@ -814,7 +855,7 @@ export class Game {
       return;
     }
     this.time += dt;
-    this.sky = this.daynight.update(dt);
+    this.sky = this.#skyNow(dt);
     if (this.mode === 'play') this.#play(dt);
     else if (this.mode === 'evolve') {
       if (this.input.hit(...SKIP_KEYS)) this.evolution.finish();
@@ -835,7 +876,7 @@ export class Game {
     this.hud.update(dt);
     this.voice.update(dt);
     this.level.update(dt);
-    this.audio.update(dt, { indoors: this.level.env.indoors > 0.5 });
+    this.audio.update(dt, { indoors: this.level.env.indoors > 0.5, wind: this.level.env.weather.wind });
   }
 
   #play(dt) {
@@ -860,6 +901,7 @@ export class Game {
 
     if (this.lessons.length && !this.evolving && player.mode === 'walk' && !player.hiding) this.#teach();
     if (input.hit('KeyN')) this.daynight.advance();
+    if (input.hit('KeyU')) this.previewEvolution();
     if (input.hit('Tab')) this.toggleNotepad();
     if (input.hit('KeyJ')) this.toggleNotepad('tapes');
     if (input.hit('KeyK')) this.toggleNotepad('suspects');

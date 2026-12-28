@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { MOVES, movesBefore, movesFor, TAPES_PER_LEVEL } from '../data/gear.js';
 import { LEVELS } from '../data/levels.js';
 import { COACHMAN, MELEE } from '../data/weapons.js';
-import { TAPES } from '../src/data/loreData.js';
+import { TAPES } from '../src/data/cassettes.js';
 import { MeleeClock } from '../src/weapons/moves.js';
 import { Bot, seedRandom } from './harness.js';
 

@@ -1,11 +1,11 @@
-// npm run lore: rebuilds src/data/loreData.js from the Obsidian vault.
+// npm run lore: rebuilds src/data/cassettes.js from the Obsidian vault.
 // The vault note is the source. The tests use the same parser to prove the two still agree.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const at = (path) => fileURLToPath(new URL(`../${path}`, import.meta.url));
 export const TAPE_NOTE = at('vault/03_Cassettes_and_Episodes/Chapter_1_Tapes.md');
-const MODULE = at('src/data/loreData.js');
+const MODULE = at('src/data/cassettes.js');
 
 const LEVELS = { 'Coal Street': 'street', 'Coal Creek Bus Depot': 'depot', 'Renewal Tow-Yard': 'towyard' };
 
@@ -57,5 +57,5 @@ export const tapeById = (id) => (id === TAPE_ZERO.id ? TAPE_ZERO : TAPES.find((t
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const tapes = parseTapes(readFileSync(TAPE_NOTE, 'utf8'));
   writeFileSync(MODULE, source(tapes));
-  console.log(`${tapes.length} tapes written to src/data/loreData.js`);
+  console.log(`${tapes.length} tapes written to src/data/cassettes.js`);
 }

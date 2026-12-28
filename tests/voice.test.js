@@ -1,10 +1,10 @@
 // Who says what, in whose voice, and what happens when there is a recording.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { VOICE_PRESETS } from '../data/voices.js';
+import { VOICE_PRESETS } from '../src/data/voices.js';
 import { castVoice, genderOf, recordedLines, VoiceSystem } from '../src/audio/voiceSystem.js';
 import { DIALOGUE, findLine, lineById } from '../src/data/dialogueRegistry.js';
-import { TAPES } from '../src/data/loreData.js';
+import { TAPES } from '../src/data/cassettes.js';
 
 const VOICES = ['Microsoft David - English (United States)', 'Microsoft Mark - English (United States)', 'Microsoft Zira - English (United States)', 'Google UK English Female', 'Google UK English Male']
   .map((name) => ({ name, lang: 'en-US' }));

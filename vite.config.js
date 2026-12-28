@@ -5,7 +5,9 @@ export default defineConfig({
   base: './',
   build: {
     target: 'es2022',
-    // Three.js alone is over the default 500 kB warning threshold; 261 kB gzipped in all.
-    chunkSizeWarningLimit: 1000,
+    // Three.js is its own file, so a change to the game does not make anyone download it again.
+    rolldownOptions: { output: { codeSplitting: { groups: [{ name: 'three', test: /node_modules[\\/]three/ }] } } },
+    // That file is over the default 500 kB threshold by itself.
+    chunkSizeWarningLimit: 800,
   },
 });

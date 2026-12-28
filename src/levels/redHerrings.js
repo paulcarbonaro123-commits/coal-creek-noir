@@ -2,7 +2,7 @@
 // Look at the thing, talk to the person, read the paper: vault/05_Red_Herrings/Red_Herring_Web.md
 import * as THREE from 'three';
 import { ANNEX, FILM_CLUB, LOCKERS, WALT } from '../../data/depot.js';
-import { HUTCH_ASIDES, HUTCH_DOOR, MERCER_CONFRONT, WALT_ASIDES, WALT_CONFRONT, WALT_GREETING } from '../../data/dialogue.js';
+import { HUTCH_ASIDES, HUTCH_DOOR, MERCER_CONFRONT, WALT_ASIDES, WALT_CONFRONT, WALT_GREETING } from '../data/dialogue.js';
 import { PALETTE } from '../../data/rituals.js';
 import { art, Display, glowText, signMaterial } from '../engine/signage.js';
 import { material, plain } from '../engine/textures.js';

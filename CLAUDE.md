@@ -7,6 +7,18 @@ sound is generated in code.
 Read `GAME_SPEC.md` for story and design. Read `HANDOFF.md` for current status before starting work.
 `vault/` is the lore, as an Obsidian vault. If the game and the vault disagree about a fact, the vault wins.
 
+## 0. Folder lanes
+
+Two sessions work on this repository. Stay in your lane.
+
+- **Engine lane: `src/`, `data/`, `public/`, `tests/`, `scripts/`, `.github/`.** Owned by Claude Code. (`public/` does not exist yet.)
+- **Narrative vault lane: `vault/`.** Owned by the Narrative Studio session. Read-only reference here. Do not write, reword or
+  regenerate `vault/*.md` unless the user pastes a Story Studio drop and asks for it to be imported.
+- **The bridge: `src/data/`.** Every spoken line, tape, suspect, notepad page, chapter and level title. Plain data with clear ids, so a
+  story drop is swapped in here without touching Three.js code. The schema is in `HANDOFF.md`.
+- Story text never goes in `src/levels/`, `src/world/` or `src/ui/`: put it in the bridge and import it. Maps, gear, weapon and weather
+  numbers are engine tuning, and stay in `data/`.
+
 ## 1. Visual target: Source-lite grit, 2004
 
 - Surfaces are procedural, weathered and `256x256`, painted in `src/engine/surface.js` and turned into
@@ -53,11 +65,11 @@ Read `GAME_SPEC.md` for story and design. Read `HANDOFF.md` for current status b
   (`src/engine/pipes.js`), and only once he owns the gloves. No main objective may need the gloves.
 - Every level hides six tapes. All six teach one move for good: `V` Boot-Kick (Level 1), `Q` Collar-Hook
   (Level 2), slot `3` Coachman (Level 3). See `MOVES` in `data/gear.js`. No main objective and no tape may need one.
-- Suspects are not stats either. `data/suspects.js` lists clues, and a name only moves forward: active suspect, cleared, new lead.
+- Suspects are not stats either. `src/data/suspects.js` lists clues, and a name only moves forward: active suspect, cleared, new lead.
   A red herring is always optional, and each one ends by pointing at something true.
 - Tapes also pay out at the trunk of Howard's car at 3, 9 and 18 (`MILESTONES` in `data/gear.js`).
 
-- Found footage (`data/footage.js`, `src/ui/vhsPlayer.js`) counts as a cutscene, and `Esc` stops it too. The title's cold open skips on any key.
+- Found footage (`src/data/vhsTapes.js`, `src/ui/vhsPlayer.js`) counts as a cutscene, and `Esc` stops it too. The title's cold open skips on any key.
 
 ## 4. Quality gate
 
@@ -72,21 +84,23 @@ Then update `HANDOFF.md`. Do not claim a feature works unless you have run it.
 
 ## Architecture rules
 
-- `data/` holds plain data: maps, levels, dialogue, weapons, notepad text. No Three.js, no DOM.
+- `data/` (maps, gear, weather) and `src/data/` (story) hold plain data. No Three.js, no DOM.
 - Tape text lives in `vault/03_Cassettes_and_Episodes/Chapter_1_Tapes.md`. Edit it there and run `npm run lore`, which
-  rewrites `src/data/loreData.js`. Never edit that file by hand: the tests compare the two.
+  rewrites `src/data/cassettes.js`. Never edit that file by hand: the tests compare the two.
 - Game logic that can be pure must be pure (`physics`, `pipes`, `collision`, `daynight`, `noise`, `perception`, `settings`,
-  `synth`, `surface`, `weather`, `voiceSystem`, the four puzzle files, `GuardBrain`, `SalBrain`), so `npm test` can run it in Node with no browser.
+  `synth`, `surface`, `voiceSystem`, the `Weather` class and rules in `weatherSystem`, the four puzzle files, `GuardBrain`, `SalBrain`), so `npm test` can run it in Node with no browser.
 - No module may touch `window`, `document` or `AudioContext` at import time. Only
   `src/main.js` boots the game, and only when `document` exists. The tests import every module.
 - Social-media finds start as a copy of `vault/04_Social_Scrapbook/Scrapbook_Inbox_Template.md`. Red herrings live in `vault/05_Red_Herrings/`.
   The tests hold the scripts in both folders to the game's dialogue, word for word.
-- A level is an entry in `data/levels.js`, a map file in `data/` and a script in `src/levels/`. Visuals
+- A level is an entry in `src/data/episodes.js` (title, chapter, weather) and `data/levels.js` (geometry, guards, gear), a map file in `data/` and a script in `src/levels/`. Visuals
   and collision are both built from the map file. Never hand-place a wall that has no entry there.
 - Every level must be finishable by the bot in `tests/campaign.test.js`, using real input.
 - Every spoken line has an entry in `src/data/dialogueRegistry.js` (`lineId`, `speaker`, `gender`, `voicePreset`).
   A recording dropped in at `audio/vo/<lineId>.ogg` replaces the prototype voice, with no code change.
-- Weather is data (`data/weather.js`). It changes fog, light, grip and how far footsteps carry, never the route.
+- Weather is data (`data/weather.js`). It changes fog, light, grip and how far footsteps and gunshots carry, never the route.
+  Four seasons run the campaign: `ch1_hard_freeze`, `ch2_dirty_slush_thaw`, `ch3_ridge_blizzard`, `epilogue_spring_thaw`.
+  `src/world/weatherSystem.js` dresses a level for them. A new level needs its eaves, boilers, ruts and nails in `SEASON_SPOTS`.
 - Every noise the player can make goes through `game.emitNoise()`, so the AI hears what the player hears.
 
 ## Content guardrails

@@ -171,12 +171,12 @@ export function gableRoof(b, { x0, x1, z0, z1, y, rise, axis = 'x', wall, roof =
 
 /** Wire hanging between two points under its own weight. */
 export function catenary(b, from, to, sag = 0.6, radius = 0.016) {
-  const points = [];
-  for (let i = 0; i <= 10; i++) {
-    const t = i / 10;
+  const at = (t) => {
     const droop = (Math.cosh((t - 0.5) * 3) - Math.cosh(1.5)) / (Math.cosh(1.5) - 1);
-    points.push(new THREE.Vector3(from[0] + (to[0] - from[0]) * t, from[1] + (to[1] - from[1]) * t + droop * sag, from[2] + (to[2] - from[2]) * t));
-  }
+    return [from[0] + (to[0] - from[0]) * t, from[1] + (to[1] - from[1]) * t + droop * sag, from[2] + (to[2] - from[2]) * t];
+  };
+  const points = Array.from({ length: 11 }, (_, i) => new THREE.Vector3(...at(i / 10)));
+  (b.wires ??= []).push({ from, to, at }); // somewhere to sit, come spring
   b.add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points), 12, radius, 4), plain(0x101114, { roughness: 0.6 }));
 }
 

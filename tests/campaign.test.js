@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { DEPOT, FLEET_ROUTE } from '../data/depot.js';
-import { HOWARD } from '../data/dialogue.js';
+import { HOWARD } from '../src/data/dialogue.js';
 import { PROPS } from '../data/map.js';
 import { YARD } from '../data/towyard.js';
 import { Bot, seedRandom } from './harness.js';

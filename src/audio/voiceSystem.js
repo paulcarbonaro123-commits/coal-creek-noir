@@ -1,7 +1,7 @@
 // Voices. Any line on screen can be spoken: by a recording if one exists in audio/vo/, otherwise, while
 // Prototype Voice Readout is on, by whatever voices the browser came with. Drop audio/vo/<lineId>.ogg into
 // the project and that line is recorded from then on. No list to keep, and no request for a file that isn't there.
-import { VOICE_PRESETS } from '../../data/voices.js';
+import { VOICE_PRESETS } from '../data/voices.js';
 import { findLine } from '../data/dialogueRegistry.js';
 
 // Vite swaps this for a table of the files that exist. Under Node there is no Vite and there are no recordings.

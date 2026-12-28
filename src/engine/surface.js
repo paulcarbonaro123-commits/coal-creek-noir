@@ -666,6 +666,31 @@ export const RECIPES = {
   skin(s) {
     s.fill([196, 148, 122], 0.62).tone(s.field(8, 8, 4), 0.14).relief(s.field(60, 60, 2), 0.2);
   },
+  /** What a plow leaves in March: gray, granular, wet, with the road in it. */
+  slush(s) {
+    s.fill([128, 124, 117], 0.5).tone(s.field(6, 6, 5), 0.5).relief(s.field(14, 14, 4), 0.5);
+    s.pebbles(900, 0.6, 1.8, (r) => { const k = 34 + r() * 60; return [k, k * 0.95, k * 0.88]; }, 0.2);
+    s.stain(s.field(4, 4, 5), 0.5, 0.85, [66, 60, 52], 0.75, 0.3); // sand and exhaust
+    s.stain(s.field(7, 7, 4), 0.72, 0.95, [188, 190, 192], 0.6, 0.22); // where it is still snow
+    s.grain(0.22, 0.12);
+  },
+  /** One tire, pressed into mud: chevrons down the middle, a lip either side, standing water in the low places. */
+  tire_rut(s) {
+    s.fill([58, 45, 34], 0.6, 0.5).tone(s.field(8, 8, 4), 0.35);
+    const wander = s.field(3, 12, 3);
+    for (let y = 0; y < S; y++) {
+      for (let x = 0; x < S; x++) {
+        const i = y * S + x;
+        const u = Math.abs(x / S - 0.5) * 2 + (wander[i] - 0.5) * 0.16;
+        const tread = ((y + Math.abs(x - 128) * 0.55) % 32) < 17;
+        const inside = smooth(0.8, 0.68, u);
+        s.height[i] = 0.5 + 0.34 * smooth(0.66, 0.8, u) * smooth(1, 0.84, u) - inside * (tread ? 0.42 : 0.2);
+        s.scale(i, 1 - inside * (tread ? 0.42 : 0.12));
+        s.alpha[i] = 235 * smooth(1, 0.84, u);
+      }
+    }
+    s.stain(s.field(2, 5, 3), 0.62, 0.8, [40, 38, 38], 0.6, 0.12, -0.1).grain(0.16, 0.08);
+  },
   hair(s) {
     s.fill([150, 150, 150], 0.6).tone(s.field(64, 3, 3), 0.9).relief(s.field(64, 3, 3), 0.8);
   },

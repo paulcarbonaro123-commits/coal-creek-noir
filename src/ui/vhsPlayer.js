@@ -1,6 +1,6 @@
-// Found footage on a tube television: a 4:3 camcorder picture, worn tape and all. One player, any tape in data/footage.js.
+// Found footage on a tube television: a 4:3 camcorder picture, worn tape and all. One player, any tape in src/data/vhsTapes.js.
 // footageAt() is pure: what the tape shows at a given second. VhsPlayer owns the picture, the sound and the way out.
-import { VOICES } from '../../data/dialogue.js';
+import { VOICES } from '../data/dialogue.js';
 import { SKIP_PROMPT } from '../../data/weapons.js';
 import { rng } from '../engine/random.js';
 import { paintEvelyn, paintLights, paintRoom, paintTable, paintWarmth, ROOM } from './diningRoom.js';

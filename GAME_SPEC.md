@@ -153,7 +153,12 @@ Each level hides six tapes, and the set teaches Howard something he used to know
 
 They open shortcuts and small rooms, never the way forward and never another tape.
 
-### Weather
+### Seasons
+The case runs eighteen days, from a hard freeze in late February to the first morning of spring:
+Anthracite Freezing Fog (Chapter 1), Dirty Slush Thaw (Chapter 2), Ridge Whiteout (Chapter 3), and a clear gold
+morning with birds on the wires once the case is closed. Dates and titles are in `src/data/episodes.js`.
+
+### Weather in Chapter 1
 Level 1 is Anthracite Freezing Fog. Level 2 is a Sleet-Needle Squall that turns to Black-Ice Thaw once the
 generator has run a while. Level 3 is a Ridge Whiteout. Weather changes how far anyone sees, how far a footstep
 carries and how well shoes hold.

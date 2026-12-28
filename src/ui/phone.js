@@ -1,5 +1,5 @@
 // Howard's cell phone. It rings, he answers with C or lets it go, and he can walk and talk.
-import { VOICES } from '../../data/dialogue.js';
+import { VOICES } from '../data/dialogue.js';
 
 const RINGS_FOR = 17; // seconds
 const RING_EVERY = 2.5;

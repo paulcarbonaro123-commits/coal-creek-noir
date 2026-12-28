@@ -1,6 +1,6 @@
 // Who looks guilty, and who has stopped. Pure: a stage is worked out from the clues found, so the clues are all
 // there is to carry from level to level.
-import { CLUES, SUSPECTS } from '../../data/suspects.js';
+import { CLUES, SUSPECTS } from '../data/suspects.js';
 
 export class SuspectBoard {
   constructor(found = []) {

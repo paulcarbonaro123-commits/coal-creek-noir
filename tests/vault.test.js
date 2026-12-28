@@ -4,11 +4,11 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { basename, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import * as D from '../data/dialogue.js';
+import * as D from '../src/data/dialogue.js';
 import { LEVELS } from '../data/levels.js';
 import { RITUALS } from '../data/rituals.js';
 import { parseTapes, TAPE_NOTE } from '../scripts/lore.mjs';
-import { TAPE_ZERO, tapeById, TAPES } from '../src/data/loreData.js';
+import { TAPE_ZERO, tapeById, TAPES } from '../src/data/cassettes.js';
 
 const vault = fileURLToPath(new URL('../vault', import.meta.url));
 const notes = readdirSync(vault, { recursive: true, withFileTypes: true })
@@ -113,7 +113,7 @@ test('the Obsidian graph colors characters, rituals, locations and cassettes', (
   for (const folder of ['01_Characters', '02_Lore_and_Rituals', '03_Cassettes', '04_Locations']) assert.ok(colorGroups.some((g) => g.query.includes(folder)), folder);
 });
 
-test('loreData.js holds the eighteen tapes, word for word from the vault', () => {
+test('cassettes.js holds the eighteen tapes, word for word from the vault', () => {
   const parsed = parseTapes(readFileSync(TAPE_NOTE, 'utf8'));
   assert.deepEqual(parsed.filter((t) => t.number > 0), TAPES, 'run `npm run lore`');
   assert.deepEqual(parsed.find((t) => t.number === 0), TAPE_ZERO, 'run `npm run lore`');

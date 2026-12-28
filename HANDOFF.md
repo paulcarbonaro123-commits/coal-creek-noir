@@ -1,6 +1,6 @@
 # Handoff
 
-## Status: Milestone v0.5. A snowfall cold open, a found-footage tape, Devin, and three red herrings on a suspect board
+## Status: Milestone v0.6. Four seasons, a data bridge for the story, and folder lanes
 
 Chapters 2 and 3 are written in `GAME_SPEC.md` but not built.
 
@@ -9,8 +9,16 @@ npm install
 npm run dev      # play at the printed URL
 npm test         # under 20 seconds
 npm run build    # writes dist/
-npm run lore     # after editing the tape note in vault/, rewrites src/data/loreData.js
+npm run lore     # after editing the tape note in vault/, rewrites src/data/cassettes.js
 ```
+
+## Folder lanes
+
+| Lane | Folders | Who edits |
+| --- | --- | --- |
+| Engine | `src/`, `data/`, `public/` (not created yet), `tests/`, `scripts/`, `.github/` | Claude Code |
+| Narrative vault | `vault/` | The Narrative Studio session. Read-only here, unless the user pastes a drop to import |
+| Data bridge | `src/data/` | Story drops land here, in the shapes under "Data bridge" below |
 
 ## Controls
 
@@ -35,16 +43,27 @@ npm run lore     # after editing the tape note in vault/, rewrites src/data/lore
 | `M` | Compass marker on/off |
 | `N` | Time-lapse to the next phase: night, morning, dusk |
 | `P` | Retro 0.5x pixels on/off |
-| `W` on the pause screen, `Alt`+`W` in play | Playtest: next weather |
 | `Esc` | Pause: settings and level select. Over found footage: stop the tape |
+
+### Debug and playtest keys
+
+| Key or setting | What it does |
+| --- | --- |
+| `W` on the pause screen, `Alt`+`W` in play | Next season: hard freeze, slush thaw, blizzard, spring |
+| `U` in play | Watch the next evolution: .357, arc lamp, gloves, boot, hook, Coachman, subsonic cylinder. `Space` skips. It changes nothing he owns |
+| `N` in play | Time-lapse: night, morning, dusk |
+| `Esc` > Settings > Playtest: season | Pick a season, or "The level's own" to give the weather back. A pick stays up across levels until then |
+| `Esc` > Settings > Playtest: grant 6/6 moves | Kick, hook and shotgun, anywhere |
+| `Esc` > Settings > Debug: climbing gloves on | Pipe climbing, anywhere |
+| `Esc` > Settings > Prototype voice readout | Browser speech for lines with no recording. On by default |
+| `Esc` > Playtest Episode Select | Jump to any level |
 
 **Title:** black, snow, then the lamp and menu at 3.2 s. Any key or click skips to the menu.
 
 **Menu (start and pause):** mouse sensitivity 0.15 to 2.50, volume, render scale, invert Y, and a button for
 each level. Settings persist in `localStorage`. Jumping to a level grants the tools the story would have
 given by then: Level 2 has the .357, Level 3 has the .357 and the arc lamp, both have the climbing gloves, and
-each has the moves of the levels before it. "Debug: climbing gloves on" and "Grant 6/6 Moves" hand those over
-anywhere. "Prototype Voice Readout" is on by default.
+each has the moves of the levels before it. The playtest settings above hand those over anywhere.
 
 `W` alone could not cycle the weather in play, because it walks. That is why it takes `Alt` there.
 
@@ -119,34 +138,86 @@ Pipes: front of the garage (roof), east wall of the barn (hoist platform with a 
 3 tapes: Lineman's Pipe-Grip Gloves. 9: Jess's Shaved Brass Die. 18: Tape 00 and the Ported Subsonic Cylinder (revolver V3).
 Tapes and gear carry between levels and survive level select, but not a page reload.
 
+## Seasons
+
+Numbers are in `data/weather.js`. `src/world/weatherSystem.js` blends them and dresses the level.
+
+| Id | When | What it does |
+| --- | --- | --- |
+| `ch1_hard_freeze` | Late February. Level 1 | Freezing fog, long icicles, dry snow crunch, water hammer and steam from the boilers |
+| `ch2_dirty_slush_thaw` | Early March. Chapter 2, preview only for now | Gray slushbanks, wet ground, poor grip, mud with tire ruts and brass survey nails. Eaves drip where you hear them, and hide up to 30% of a footstep's reach within 4.5 m |
+| `ch3_ridge_blizzard` | Mid-March. Level 3 now, Chapter 3 later | Whiteout and loud wind. Gunshots carry 45% as far outdoors, footsteps 65%. Outdoor lamps reach less, in tight cones |
+| `epilogue_spring_thaw` | The morning after the case closes, preview only for now | Clear gold sun, no fog, short dripping icicles, cardinals, chickadees and robins singing from the wires. A gunshot scares them off |
+
+Level 2 keeps its own two from the vault: `sleet_needle`, which turns to `black_ice_thaw`. `W` does not stop on them.
+`CHAPTERS` in `src/data/episodes.js` already names the season for each chapter. The spring morning starts by itself only when a level
+with that `weather` exists, because the case is not solved in Chapter 1.
+
+## Data bridge: what a Narrative Studio drop should look like
+
+Everything is in `src/data/`, and is plain JavaScript data. `npm test` checks the parts marked "tested".
+
+| File | Export | Shape |
+| --- | --- | --- |
+| `episodes.js` | `CHAPTERS` | `{ id, number, title, season, days: [first, last], weather, built }`. Days run 1 to 18 with no gaps (tested) |
+| | `EPISODES` | `{ id, chapter, number, name, card, sub, boss, lead, weather, next }`. `lead` is a key of `LEADS` (tested) |
+| `dialogue.js` | `VOICES` | `speaker: { name, color, pitch, gesture }`. The speaker keys used everywhere else |
+| | scenes, e.g. `DEVIN_BRIEFING` | `[{ who: 'devin', text: '...' }]`, in speaking order |
+| | `*_ASIDES` | `['...']`, one speaker |
+| | `HOWARD`, `BARKS` | Thoughts by key, and guard shouts by voice and mood |
+| `cassettes.js` | `TAPES`, `TAPE_ZERO` | `{ number, id, ledger, title, ribbon, level, hint, lines: [{ who, text }] }`. Generated: change the vault note, then `npm run lore` |
+| `vhsTapes.js` | `FOOTAGE` | `id: { id, number, label, title, room, speaker, name, osd, seconds, lines: [{ at, text }], sounds, glitches, shots }`. `at` is in seconds. A new `room` needs a painter from the engine lane |
+| `suspects.js` | `SUSPECTS` | `id: { name, who }` |
+| | `CLUES` | `id: { suspect, to: 'active' or 'cleared' or 'lead', text }` |
+| `notepad.js` | `LEADS`, `NOTES`, `PHONE_LOG` | Howard's pages, by id |
+| `voices.js` | `VOICE_PRESETS`, `CAST_VOICES` | Male and female presets, and which speaker uses which |
+| `dialogueRegistry.js` | `DIALOGUE` | Built, not written: `{ lineId, speaker, gender, voicePreset, text, audio, scene }` |
+
+**Rules for a drop**
+- Rewording a line, title, clue or note is a text swap. No engine code changes.
+- Two sentences and 125 characters at most for a spoken line.
+- Line ids come from the script name, position and speaker (`devin_briefing.03.devin`), and name the recording:
+  `audio/vo/devin_briefing.03.devin.ogg`. Add lines at the end of a scene. One in the middle renumbers the rest.
+- Scenes that are also in the vault must match it word for word (tested), so send both.
+- A new speaker needs entries in `VOICES` and `CAST_VOICES`. A new scene also needs its name in the list in `dialogueRegistry.js`.
+- A new tape, clue or scene needs the engine lane to place it in a level.
+
+**Files that moved in v0.6.** Two vault notes (`Chapter_1_Tapes`, `Scrapbook_Inbox_Template`) still use the old names, and are the Narrative Studio's to update:
+`data/dialogue.js`, `data/voices.js`, `data/suspects.js` and `data/notepad.js` are now in `src/data/`. `data/footage.js` is now `src/data/vhsTapes.js`.
+`src/data/loreData.js` is now `src/data/cassettes.js`.
+
 ## Architecture
 
 | Path | What lives there |
 | --- | --- |
 | `vault/` | The lore, as an Obsidian vault. Open the folder in Obsidian for the graph |
-| `data/` | `levels` (the campaign list), `map`, `depot`, `towyard`, `build` (helpers), `rituals` (wards, marks, color pools), `gear` (milestones, moves, keepsakes), `weather`, `voices` (presets), `suspects` (names and clues), `footage` (tapes with a picture), dialogue, weapons, notepad. Plain data. |
-| `src/data/loreData.js` | The tapes. Generated from the vault by `scripts/lore.mjs` |
-| `src/data/dialogueRegistry.js` | Every spoken line with its id, speaker, gender and voice preset |
+| `data/` | `levels` (geometry, guards and gear per level), `map`, `depot`, `towyard`, `build` (helpers), `rituals` (wards, marks, color pools), `gear` (milestones, moves, keepsakes), `weather` (seasons, and where they show), weapons. Plain data. |
+| `src/data/` | The story. See "Data bridge" |
 | `src/game.js` | Modes (title, play, paused, evolve, cutscene, footage, ending), level changes, damage, `tick` and `render` |
 | `src/levels/` | `level` (shared: guards, tapes, pickups, ink, lights), `coalStreet`, `depot`, `towyard`, `props`, `redHerrings` (lockers, A.V. closet, darkroom, Walt's corner) |
-| `src/engine/` | `surface` (paints color, height, roughness), `textures` (materials), `signage` (canvas art, live displays), `settings`, `physics` (acceleration, friction, wall slide, step-up), `pipes` (climb state), `collision`, `player`, `input`, `interaction`, `daynight`, `weather` |
-| `src/world/` | `architecture` (trim kit), `symbols` (wards, stencils, hook boards, billboards), `environment` (lights, sky, fog), `humanoid`, `guard`, `boss`, `people` (and `Rival`), `suspects` (the board), `vehicles`, puzzles (`steampipe` is the new one), `perception`, `noise` |
+| `src/engine/` | `surface` (paints color, height, roughness), `textures` (materials), `signage` (canvas art, live displays), `settings`, `physics` (acceleration, friction, wall slide, step-up), `pipes` (climb state), `collision`, `player`, `input`, `interaction`, `daynight` |
+| `src/world/` | `architecture` (trim kit), `symbols` (wards, stencils, hook boards, billboards), `environment` (lights, sky, fog), `weatherSystem` (seasons, icicles, eaves, slush, ruts, birds), `humanoid`, `guard`, `boss`, `people` (and `Rival`), `suspects` (the board), `vehicles`, puzzles (`steampipe` is the new one), `perception`, `noise` |
 | `src/weapons/` | `revolver`, `lamp`, `coachman`, `moves` (kick and hook): models shared by the viewmodel and the evolution cutscene |
 | `src/audio/` | `synth` (every sound as sample math), `engine` (Web Audio, positional, muffling, reverb), `voiceSystem` (recorded line, else browser speech) |
 | `src/ui/` | `coldOpen` (title snow and timing), `vhsPlayer` (the tube, the tape, the captions), `diningRoom` (what is on V-01), `menu`, `hud`, `phone`, `notepad`, `deck` (tape playback), `icons`, `evolution`, `cutscene` (scenes and the ending) |
-| `tests/` | `campaign` (a bot plays every level through real input), `map-*` (one per level, so they run side by side), `movement` (physics and pipes), `progression` (tapes, trunk, pockets), `vault` (dossiers, links, tape text), `moves`, `town` (weather, pipe, phone, cast), `redherrings` (cold open, tape, scripts, suspect board, the three trails), `voice`, `world`, `systems`, `modules`, `build`, `harness` |
+| `tests/` | `campaign` (a bot plays every level through real input), `map-*` (one per level, so they run side by side), `movement` (physics and pipes), `progression` (tapes, trunk, pockets), `vault` (dossiers, links, tape text), `moves`, `town` (weather, pipe, phone, cast), `seasons` (weather, `W`, `U`, the bridge), `redherrings` (cold open, tape, scripts, suspect board, the three trails), `voice`, `world`, `systems`, `modules`, `build`, `harness` |
 
 ## Verification
 
-- `npm test`: 156 of 156 pass. New in v0.5: the scrapbook and red herring notes, black to snow to title and the skip, the tape's
+- `npm test`: 168 of 168 pass. New in v0.6: each season in each level (what shows, and that no light is added), eave cover, gunshots in the
+  blizzard, boots by season, knocks, drips and birdsong heard in the world, birds leaving and coming back, a preview following Howard between
+  levels, `U` leaving his gear alone, and the eighteen days.
+- `npm run build`: no errors or warnings. Three.js is now its own file: 605 kB, plus 522 kB for the game (343 kB gzipped together).
+- v0.6 by eye in a Chromium browser, no console errors: all four seasons on Coal Street, three in the tow-yard and two at the depot, each bird up
+  close, ruts, a survey nail, icicles, the .357 cutscene, `U`, `Space`, `Esc`, `W` and the season setting.
+- From v0.5, still covered: the scrapbook and red herring notes, black to snow to title and the skip, the tape's
   picture, captions and sounds with nothing left running after `Space`, `Enter`, `Esc` or the end, all new scripts matching the vault, Devin's
   male voice preset, and suspects moving forward only. The bot walks to Devin, the drum and all three school trails, to NEW LEAD.
 - From v0.4, still covered: every dossier with its IQ and ritual, 18 tapes (six per level) matching
   the vault word for word, each move locked at 5/6 and learned at 6/6, level select handing over earlier moves, doors
-  and crates breaking, shove and disarm, the shotgun and its padlocks, all four weathers, the steam pipe, the phone,
+  and crates breaking, shove and disarm, the shotgun and its padlocks, the weathers, the steam pipe, the phone,
   Harlan leaving, every line in the registry, and a recorded file winning over browser speech. The bot still finishes
   all three levels without any of the new moves.
-- `npm run build`: no errors. 1,109 kB of JS (336 kB gzipped), most of it Three.js. Vite warns that this passed 1,000 kB.
 - Checked by eye in a Chromium browser with scripted input, no console errors: the new fronts, bus, annex, boiler
   room, hidden room, cruiser, escrow boxes and crib, the weather of all three levels, the phone card, kick, hook and
   shotgun in hand, all three unlock cutscenes and the tape shelves. The New Jersey call was run live: Howard and
@@ -157,6 +228,8 @@ Tapes and gear carry between levels and survive level select, but not a page rel
   measured from each level's start point.
 
 **Not yet checked:**
+- The new season sounds by ear: birdsong, steam knock, drips, slush and mud underfoot.
+- Frame rate in the blizzard, which now draws up to 4,000 flakes (2,600 before).
 - Frame rate with the new rooms and lights, and the title's timing at full speed. The test browser was in the background, which slows it down.
 - Evelyn's voice and the tape's sounds by ear. "Slightly too quiet" is a number (0.5) until somebody listens.
 - The vault in Obsidian itself. Its files and links are tested, but nobody has opened the graph.
@@ -170,6 +243,8 @@ Tapes and gear carry between levels and survive level select, but not a page rel
 - Firefox and Safari, and the deploy workflow, which has never run on GitHub.
 
 ## First deploy
+
+There is no GitHub remote yet, so nothing has been pushed. The workflow needs a branch called `main`.
 
 In the GitHub repo, set **Settings > Pages > Source** to **GitHub Actions**. A push to `main` then tests,
 builds and deploys. Pull requests run the same checks without deploying.
@@ -186,5 +261,5 @@ builds and deploys. Pull requests run the same checks without deploying.
 
 ## Next milestones
 
-1. **v0.6 Playtest pass:** saves, difficulty and movement tuning from real play, a sound mix by ear.
-2. **v0.7 Chapter 2, "Bad Odds & Burn Barrels":** the courthouse square and the records annex.
+1. **v0.7 Playtest pass:** saves, difficulty and movement tuning from real play, a sound mix by ear.
+2. **v0.8 Chapter 2, "Bad Odds & Burn Barrels":** set in the slush thaw, the courthouse square and the records annex.

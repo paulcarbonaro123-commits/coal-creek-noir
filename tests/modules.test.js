@@ -18,7 +18,7 @@ test('every module imports without a browser', async () => {
 });
 
 test('data modules stay plain data', () => {
-  for (const file of files.filter((f) => relative(root, f).startsWith('data'))) {
+  for (const file of files.filter((f) => /^(src[\\/])?data[\\/]/.test(relative(root, f)))) {
     assert.doesNotMatch(readFileSync(file, 'utf8'), /^import .*three|document\.|window\./m, relative(root, file));
   }
 });
@@ -104,8 +104,8 @@ test('the day/night cycle runs dusk, night, morning', async () => {
 });
 
 test('everyone who speaks has a voice, and every lead has a page', async () => {
-  const D = await import('../data/dialogue.js');
-  const { LEADS } = await import('../data/notepad.js');
+  const D = await import('../src/data/dialogue.js');
+  const { LEADS } = await import('../src/data/notepad.js');
   const { DepotPuzzle } = await import('../src/world/depotPuzzle.js');
   const { YardPuzzle } = await import('../src/world/yardPuzzle.js');
   const scripts = [D.ARGUMENT, D.BUS_ARGUMENT, D.TOW_ARGUMENT, D.JESS_BRIEFING, D.MILES_BRIEFING, D.SAL_CUTSCENE];

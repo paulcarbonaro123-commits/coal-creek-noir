@@ -88,7 +88,7 @@ export class CellarPuzzle {
     return ['hatch_free'];
   }
 
-  /** Key into LEADS in data/notepad.js. */
+  /** Key into LEADS in src/data/notepad.js. */
   get lead() {
     if (this.hasFile) return 'done';
     if (this.cage === 'broken') return 'file';

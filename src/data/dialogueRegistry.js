@@ -1,11 +1,11 @@
-// Every spoken line in the game, tagged for a voice: scripts from data/dialogue.js, tapes from loreData.js,
-// found footage from data/footage.js.
+// Every spoken line in the game, tagged for a voice: scripts from dialogue.js, microcassettes from cassettes.js,
+// found footage from vhsTapes.js. To change words, change them there: this file only gives them ids.
 // Nothing is typed twice. A line's id comes from where it lives, so it is also the name of its recording:
 //   { lineId, speaker, gender, voicePreset, text, audio: 'audio/vo/<lineId>.ogg', scene }
-import * as D from '../../data/dialogue.js';
-import { FOOTAGE } from '../../data/footage.js';
-import { CAST_VOICES, VOICE_PRESETS } from '../../data/voices.js';
-import { TAPE_ZERO, TAPES } from './loreData.js';
+import * as D from './dialogue.js';
+import { FOOTAGE } from './vhsTapes.js';
+import { CAST_VOICES, VOICE_PRESETS } from './voices.js';
+import { TAPE_ZERO, TAPES } from './cassettes.js';
 
 const two = (n) => String(n).padStart(2, '0');
 

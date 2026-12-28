@@ -2,11 +2,12 @@
 // Any number of lamps can exist; the few that matter most to the camera borrow real lights.
 import * as THREE from 'three';
 import { rng } from '../engine/random.js';
-import { Weather } from '../engine/weather.js';
 import { glowMaterial, material, spriteTexture } from '../engine/textures.js';
 import { lightShaft } from './geometry.js';
+import { shotCarries, Weather } from './weatherSystem.js';
 
 const POOL = 7;
+const CLEAR_BLUE = new THREE.Color(0x3f78b0);
 const inside = (b, x, y, z) => x > b.x0 && x < b.x1 && y > b.y0 && y < b.y1 && z > b.z0 && z < b.z1;
 
 /**
@@ -51,19 +52,19 @@ export class Fixture {
   }
 }
 
-/** Brightness at a point, 0..1, from fixtures only. Pure enough to test. */
-export function lightAt(fixtures, x, y, z) {
+/** Brightness at a point, 0..1, from fixtures only. `reach` is how far outdoor lamps get tonight. Pure enough to test. */
+export function lightAt(fixtures, x, y, z, reach = 1) {
   let sum = 0;
   for (const f of fixtures) {
     if (!f.lit || !f.stealth) continue;
     const d = Math.hypot(f.pos[0] - x, (f.pos[1] - y - 1) * 0.6, f.pos[2] - z);
-    sum += Math.max(0, 1 - d / f.stealth) * f.level;
+    sum += Math.max(0, 1 - d / (f.stealth * (f.zone ? 1 : reach))) * f.level;
   }
   return Math.min(1, sum);
 }
 
 export class Environment {
-  constructor(scene, { interiors = [], fogScale = 1, quality = 1, weather = 'anthracite_fog' } = {}) {
+  constructor(scene, { interiors = [], fogScale = 1, quality = 1, weather = 'ch1_hard_freeze' } = {}) {
     this.weather = new Weather(weather);
     this.scene = scene;
     this.interiors = interiors;
@@ -74,7 +75,7 @@ export class Environment {
     this.root = new THREE.Group();
     scene.add(this.root);
     this.#sky();
-    this.#snowfall(Math.round(2600 * quality));
+    this.#snowfall(Math.round(4000 * quality));
 
     this.slots = Array.from({ length: POOL }, () => {
       const light = new THREE.PointLight(0xffffff, 0, 10, 1.4);
@@ -138,22 +139,24 @@ export class Environment {
     this.sun = new THREE.DirectionalLight(0xffffff, 1);
     this.root.add(this.hemi, this.sun);
     this.scene.fog = new THREE.FogExp2(0x000000, 0.03);
-    this.skyUniforms = { horizon: { value: new THREE.Color() }, zenith: { value: new THREE.Color() }, time: { value: 0 }, noise: { value: material('snow').map } };
+    this.skyUniforms = { horizon: { value: new THREE.Color() }, zenith: { value: new THREE.Color() }, time: { value: 0 }, clear: { value: 0 }, murk: { value: 0 }, noise: { value: material('snow').map } };
     this.dome = new THREE.Mesh(
       new THREE.SphereGeometry(100, 32, 16),
       new THREE.ShaderMaterial({
         uniforms: this.skyUniforms,
         vertexShader: 'varying vec3 vDir; void main() { vDir = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-        fragmentShader: `uniform vec3 horizon; uniform vec3 zenith; uniform float time; uniform sampler2D noise; varying vec3 vDir;
+        fragmentShader: `uniform vec3 horizon; uniform vec3 zenith; uniform float time; uniform float clear; uniform float murk; uniform sampler2D noise; varying vec3 vDir;
           void main() {
             float h = clamp(vDir.y, 0.0, 1.0);
             vec2 p = vDir.xz / (h + 0.22);
             float c = texture2D(noise, p * 0.05 + time * 0.0012).r * 0.6 + texture2D(noise, p * 0.13 - time * 0.002).r * 0.4;
             float cloud = smoothstep(0.35, 0.85, c) * smoothstep(0.0, 0.25, h);
             vec3 col = mix(horizon, zenith, pow(h, 0.55));
-            gl_FragColor = vec4(mix(col, horizon * 1.25, cloud * 0.55), 1.0);
+            gl_FragColor = vec4(mix(col, horizon * 1.25, cloud * 0.55 * (1.0 - 0.72 * clear)), 1.0);
             #include <tonemapping_fragment>
             #include <colorspace_fragment>
+            // Fog is not tone-mapped. In thick weather the sky has to be the fog, or roofs stand out against it.
+            gl_FragColor.rgb = mix(gl_FragColor.rgb, sRGBTransferOETF(vec4(horizon, 1.0)).rgb, murk);
           }`,
         side: THREE.BackSide, depthWrite: false, fog: false,
       }),
@@ -171,6 +174,11 @@ export class Environment {
     this.snow = new THREE.Points(g, new THREE.PointsMaterial({ map: spriteTexture('blob'), color: 0xe4ebf6, size: 0.075, sizeAttenuation: true, transparent: true, opacity: 0.7, depthWrite: false }));
     this.snow.frustumCulled = false;
     this.root.add(this.snow);
+  }
+
+  /** How much of a gunshot gets anywhere tonight. */
+  get shotCarries() {
+    return shotCarries(this.weather, this.indoors);
   }
 
   isIndoors(x, y, z) {
@@ -197,7 +205,9 @@ export class Environment {
     // Low cloud over a town holds some of its sodium light.
     this.skyUniforms.horizon.value.r += 0.012 * sky.streetlight;
     this.skyUniforms.horizon.value.g += 0.005 * sky.streetlight;
-    this.skyUniforms.zenith.value.copy(fog.color).multiplyScalar(0.34 + 0.5 * weather.mix);
+    this.skyUniforms.zenith.value.copy(fog.color).multiplyScalar(0.34 + 0.5 * weather.mix).lerp(CLEAR_BLUE, weather.dawn);
+    this.skyUniforms.clear.value = weather.dawn;
+    this.skyUniforms.murk.value = Math.min(1, Math.max(0, (weather.mix - 0.6) / 0.22));
     this.skyUniforms.time.value = this.time;
     fog.color.multiplyScalar(0.3 + 0.7 * outside);
     fog.density = sky.fogDensity * this.fogScale * (0.55 * (1 - outside) + outside * weather.fog);
@@ -236,11 +246,14 @@ export class Environment {
     }
     if (f.cone) {
       const { mesh, opacity, radius } = f.cone;
+      // Driven snow holds a beam in: narrower, and brighter for it.
+      const reach = f.zone ? 1 : this.weather.reach;
+      mesh.scale.set(reach, 1, reach);
       const d = Math.hypot(camera.position.x - mesh.position.x, camera.position.z - mesh.position.z);
       // Fade the shaft as the camera walks into it, or its edge cuts across the view.
       const near = Math.min(1, Math.max(0, (d - radius * 0.9) / 3));
       const strength = mesh.material.uniforms.opacity;
-      strength.value = opacity * near * f.level * (f.sky ? sky.cone : 1) * Math.exp(-((d * this.scene.fog.density * 0.8) ** 2));
+      strength.value = opacity * (1 + (1 - reach) * 1.6) * near * f.level * (f.sky ? sky.cone : 1) * Math.exp(-((d * this.scene.fog.density * 0.8) ** 2));
       mesh.visible = strength.value > 0.006;
     }
   }
@@ -265,10 +278,11 @@ export class Environment {
         }
       }
       const f = s.fixture;
-      s.light.intensity = f ? f.intensity * f.level * s.gain : 0;
+      // A lamp left on in the morning is only a lamp left on.
+      s.light.intensity = f ? f.intensity * f.level * s.gain * (f.zone ? 1 : 1 - 0.82 * this.weather.dawn) : 0;
       if (!f) continue;
       s.light.color.copy(f.color);
-      s.light.distance = f.range;
+      s.light.distance = f.range * (f.zone ? 1 : 0.35 + 0.65 * this.weather.reach);
       s.light.decay = f.decay;
       s.light.position.set(...f.pos);
     }

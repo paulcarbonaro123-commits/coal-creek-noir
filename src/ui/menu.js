@@ -1,11 +1,12 @@
 // Start and pause screen: play, playtest level select, settings.
 import { LEVELS } from '../../data/levels.js';
+import { WEATHER, WEATHER_ORDER } from '../../data/weather.js';
 import { RENDER_SCALES, SENSITIVITY } from '../engine/settings.js';
 
 export const levelLabel = (l) => `Level ${l.number}: ${l.name}${l.boss ? ' [Boss]' : ''}`;
 
 export class Menu {
-  /** on: { play(), level(id), weather(), fullscreen() } */
+  /** on: { play(), level(id), weather(id or null), fullscreen() } */
   constructor(doc, settings, on) {
     const $ = (id) => doc.getElementById(id);
     this.root = $('title');
@@ -41,7 +42,14 @@ export class Menu {
       box.addEventListener('change', () => settings.set(key, box.checked));
       settings.subscribe((changed, value) => { if (changed === key) box.checked = value; });
     }
-    $('weather').addEventListener('click', () => on.weather());
+    this.weatherPick = $('weather');
+    for (const id of ['', ...WEATHER_ORDER]) {
+      const o = doc.createElement('option');
+      o.value = id;
+      o.textContent = id ? `${WEATHER[id].name} (${WEATHER[id].when})` : "The level's own";
+      this.weatherPick.append(o);
+    }
+    this.weatherPick.addEventListener('change', () => on.weather(this.weatherPick.value || null));
     const scale = $('render-scale');
     for (const [value, label] of Object.entries(RENDER_SCALES)) {
       const o = doc.createElement('option');
@@ -73,9 +81,9 @@ export class Menu {
     }
   }
 
-  /** The name of tonight's weather, on its button. */
-  weather(name) {
-    this.root.ownerDocument.getElementById('weather').textContent = `Weather (W): ${name}`;
+  /** Which season is being previewed, or null for the level's own weather. */
+  weather(id) {
+    this.weatherPick.value = id ?? '';
   }
 
   show(label) {
