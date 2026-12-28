@@ -29,6 +29,8 @@ export class Menu {
     volume.addEventListener('input', () => settings.set('volume', volume.value));
     const invert = $('invert');
     invert.addEventListener('change', () => settings.set('invertY', invert.checked));
+    const gloves = $('debug-gloves');
+    gloves.addEventListener('change', () => settings.set('debugGloves', gloves.checked));
     const scale = $('render-scale');
     for (const [value, label] of Object.entries(RENDER_SCALES)) {
       const o = doc.createElement('option');
@@ -46,6 +48,7 @@ export class Menu {
         volume.value = value;
         $('volume-value').textContent = `${Math.round(value * 100)}%`;
       } else if (key === 'invertY') invert.checked = value;
+      else if (key === 'debugGloves') gloves.checked = value;
       else if (key === 'renderScale') scale.value = value;
     });
   }

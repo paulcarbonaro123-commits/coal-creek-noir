@@ -3,10 +3,11 @@ import * as THREE from 'three';
 import { CONDUIT, DEPOT, FLEET_ROUTE } from '../../data/depot.js';
 import { BUS_ARGUMENT, JESS_ASIDES, JESS_BRIEFING, PLATFORM_GUNSHOT } from '../../data/dialogue.js';
 import { NOTES } from '../../data/notepad.js';
+import { PALETTE } from '../../data/rituals.js';
 import { rng } from '../engine/random.js';
 import { art, Display, glowText, signMaterial } from '../engine/signage.js';
 import { material, plain } from '../engine/textures.js';
-import { bars, Facade, powerLine } from '../world/architecture.js';
+import { bars, Facade, handrail, powerLine } from '../world/architecture.js';
 import { DepotPuzzle } from '../world/depotPuzzle.js';
 import { assembly } from '../world/geometry.js';
 import { NOISE } from '../world/noise.js';
@@ -71,15 +72,14 @@ export class Depot extends Level {
     b.span(material('tar'), [-13.7, top, -7.7], [13.7, top + 0.08, 7.7]);
     b.span(material('snow'), [-13.4, top + 0.08, -7.4], [13.4, top + 0.16, 7.4], { scale: 3 });
     f.pilasters([-13.7, -9.6, -5.4, -1.9, 1.9, 5.4, 9.6, 13.7], 0.6, H - 0.4, brick, 0.42);
-    const frosted = material('glass_frosted', { emissive: 0x9fb4a8, emissiveIntensity: 0.18 });
+    const frosted = material('glass_frosted', { emissive: 0xff9a3c, emissiveIntensity: 0.62 });
     for (const x of [-11.65, -7.5, -3.65, 3.65, 7.5, 11.65]) f.window(x, 2.3, 2.3, 2, { cols: 3, rows: 2, glass: frosted, boarded: Math.abs(x) > 11 ? 3 : 0, random, lintel: false });
-    f.drainpipe(-13.1, F, 4.4);
     f.drainpipe(13.1, F, 4.4);
     // Front canopy and the sign that will not quite die.
-    f.box(material('painted_steel', { color: 0x41525a }), 0, 3.15, 1.1, [8, 0.22, 2.2]);
+    f.box(material('painted_steel', { color: PALETTE.verdigris, emissive: PALETTE.verdigris, emissiveIntensity: 0.16 }), 0, 3.15, 1.1, [8, 0.22, 2.2]);
     f.box(material('snow'), 0, 3.3, 1.1, [7.8, 0.1, 2.05]);
     for (const x of [-3.6, 3.6]) f.box(material('rust'), x, 3.9, 1, [0.04, 0.04, 2.3], { tilt: 0.65 });
-    this.sign = this.env.add({ pos: [0, 4.4, 9.3], color: 0xbfe2ff, intensity: 26, range: 14, stealth: 5, flicker: 0.6, breakable: true, glow: 0 });
+    this.sign = this.env.add({ pos: [0, 4.4, 9.3], color: 0xa9e8d2, intensity: 26, range: 14, stealth: 5, flicker: 0.6, breakable: true, glow: 0 });
     const mat = signMaterial(['COAL CREEK BUS DEPOT'], 'blue', 9, { glow: true }).clone();
     this.sign.faces.push({ material: mat, on: new THREE.Color(1.25, 1.3, 1.35), off: new THREE.Color(0.16, 0.17, 0.2) });
     this.put(new THREE.Mesh(new THREE.PlaneGeometry(8.6, 0.95), mat), 0, 4.32, 8.42);
@@ -296,7 +296,7 @@ export class Depot extends Level {
 
   #platform() {
     const b = this.batch;
-    const steel = material('painted_steel', { color: 0x4b5a58 });
+    const steel = material('painted_steel', { color: PALETTE.verdigris });
     b.span(steel, [-20, 3.6, -13.4], [20, 3.72, -8.02], { scale: 2 });
     b.span(material('snow'), [-19.8, 3.72, -13.2], [19.8, 3.84, -8.1], { scale: 3 });
     b.span(steel, [-20.05, 3.42, -13.5], [20.05, 3.8, -13.38]);
@@ -341,6 +341,7 @@ export class Depot extends Level {
     const { random } = this;
     sedan(b, { ...DEPOT.sedan, color: 0x2f3a45, lit: true });
     this.env.add({ pos: [DEPOT.sedan.x, 1.15, DEPOT.sedan.z], color: 0xffd9a0, intensity: 7, range: 6, stealth: 1.5, glow: 0.5 });
+    this.env.add({ pos: [DEPOT.sedan.x - 2.8, 0.7, DEPOT.sedan.z], color: PALETTE.crimson, intensity: 9, range: 7, stealth: 1 });
     van(b, { x: 11, z: 16.1 });
     van(b, { x: 19, z: 16.5, yaw: Math.PI });
     coach(b, { x: -27.7, z: -3.5, yaw: Math.PI / 2 });
@@ -351,17 +352,18 @@ export class Depot extends Level {
     powerLine(b, [[-34, 25.4], [-12, 25.4], [10, 25.4], [33, 25.4]]);
     treeline(b, random, 16, -34, 36, 28, 37);
     b.box(material('snow'), [0, -0.25, 32], [84, 0.4, 15]);
-    // A billboard for a thing that is not happening.
-    for (const x of [22.8, 28.2]) b.cylinder(material('wood_dark'), [x, 2.2, 22.6], 0.09, 0.11, 4.4, 10);
-    b.box(plain(0x202226), [25.5, 3.4, 22.6], [6.6, 3.1, 0.14]);
-    b.box(art('renewal'), [25.5, 3.4, 22.51], [6.3, 2.85, 0.03], { fit: true });
-    b.box(material('snow'), [25.5, 5, 22.6], [6.6, 0.1, 0.22]);
     // Warehouse that closes the west side.
     const w = new Facade(b, { axis: 'z', plane: -32, out: 1 });
     w.plinth(-36, 24, 0.7);
     w.cornice(-36, 24, 7, { dentils: true, mat: material('brick_red') });
     for (let z = -32; z < 23; z += 6) w.window(z, 3.6, 2.4, 2, { cols: 4, rows: 3, boarded: random() < 0.3 ? 3 : 0, random, lit: random() < 0.1 });
     for (const z of [-18, 6]) w.drainpipe(z - 3, 0, 6.2);
+    // The fire escape nobody ever escaped by.
+    const E = DEPOT.balcony;
+    handrail(b, E.x1 - 0.03, E.z0, E.x1 - 0.03, E.z1, E.y);
+    handrail(b, E.x0, E.z1 - 0.03, E.x1, E.z1 - 0.03, E.y);
+    for (const z of [E.z0 + 0.3, (E.z0 + E.z1) / 2, E.z1 - 0.3]) b.box(material('rust'), [-31.3, E.y - 0.6, z], [1.7, 0.07, 0.07], { rot: [0, 0, 0.75] });
+    b.box(material('snow'), [-30.9, E.y + 0.02, 10], [0.5, 0.05, 1.6]);
     trashBag(b, -30.8, 0, 14, 0.4);
     trashBag(b, -30.4, 0, 14.8, 0.34);
     tireStack(b, 24.4, 0, 6.6, 3);
@@ -379,9 +381,9 @@ export class Depot extends Level {
     const b = this.batch;
     const { random } = this;
     for (const [z, x1] of [[-17, 32], [-22, 32], [-30, 13]]) track(b, z, -32, x1);
-    boxcar(b, { x: -14, z: -22, color: 0x5b3a30 });
+    boxcar(b, { x: -14, z: -22, color: 0x3f7566 });
     boxcar(b, { x: DEPOT.boxcar.x, z: DEPOT.boxcar.z, color: 0x6a3428, open: 1 });
-    boxcar(b, { x: -22, z: -30, color: 0x3d4a52 });
+    boxcar(b, { x: -22, z: -30, color: 0x4a8272 });
     boxcar(b, { x: -8, z: -30, color: 0x57503a });
     for (const c of this.def.colliders) {
       if (c.kind === 'ties') {
@@ -595,7 +597,7 @@ export class Depot extends Level {
       case 'locker_lamp':
         audio.play('pickup', { volume: 0.6 });
         audio.playAt('hatch_creak', [12.6, 1.2, 6], { volume: 0.2, rate: 1.9 });
-        game.lamp.setVersion(1);
+        game.lamp.setVersion(Math.max(1, game.lamp.version));
         game.lamp.on = true;
         this.checkpoint = { x: 8.4, y: F, z: 3, yaw: Math.PI / 2 };
         break;

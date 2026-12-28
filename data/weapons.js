@@ -20,6 +20,17 @@ export const REVOLVER = {
     shattersPadlocks: true,
     sound: 'shot_357',
   },
+  3: {
+    name: 'Ported Subsonic .357',
+    rounds: 6,
+    fireDelay: 0.5,
+    reloadTime: 1.9,
+    recoil: 0.06,
+    noiseRadius: 13,
+    shattersPadlocks: true,
+    quiet: true, // nobody across the street looks up
+    sound: 'shot_subsonic',
+  },
 };
 
 /** Damage is in guard-sized helpings: most guards take two. */
@@ -32,7 +43,7 @@ export const LAMP = {
 };
 export const PULSE = { range: 15, cooldown: 2.6, dazzle: 6 };
 
-export const MAX_VERSION = 2;
+export const MAX_VERSION = 3;
 export const RESERVE_ROUNDS = 24;
 
 // Seconds from the start of the evolution sequence.
@@ -49,6 +60,8 @@ export const EVOLUTION_TIMELINE = {
 
 export const EVOLUTION_CARDS = {
   revolver: { heading: 'EVOLVED: Coal-Town .357 Custom (V2)', detail: 'Shatters Heavy Padlocks' },
+  revolver3: { heading: 'EVOLVED: Ported Subsonic Cylinder (V3)', detail: 'Says It Quietly' },
+  gloves: { heading: "UNLOCKED: Lineman's Pipe-Grip Gloves", detail: 'Climbs Standpipes (Hold E)' },
   lamp: { heading: 'EVOLVED: Overclocked Arc-Lamp (V2)', detail: 'Reads Hidden Ink. Blows Out Lights (F)' },
 };
 export const SKIP_PROMPT = '[SPACE] Skip Cutscene';

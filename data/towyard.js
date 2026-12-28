@@ -1,6 +1,6 @@
 // Level 3: the Mayor's Renewal Tow-Yard and its crusher barn. Meters: +x east, +z south, +y up.
 // Dirt road to the south, fence at z=14, side garage straddling it, yard, then the barn.
-import { snowPatches, solids } from './build.js';
+import { parkSedan, snowPatches, solids, standpipe } from './build.js';
 
 const PIT = -1.3;
 const LOFT = 4.6; // catwalk height
@@ -61,8 +61,18 @@ export const YARD = {
   safe: { x: 14.1, y: 0.02, z: -15 },
   crusher: { x0: -5, x1: 1, z0: -33.2, z1: -29.9, h: 3.4 },
   salStart: { x: 1.6, z: -25.4 },
+  garageRoof: 4.2,
+  hoist: { x0: 15, x1: 16.5, z0: -24.4, z1: -20.2, y: 4.6 }, // landing on the barn's east wall
   barnTrigger: { x0: -14.7, x1: 14.7, z0: -35.7, z1: -14.3 },
 };
+
+export const YARD_CAR = { x: -28.6, y: 0, z: 23.4, yaw: Math.PI };
+
+export const YARD_PIPES = [
+  standpipe('garage_pipe', { at: [12.72, 0.02, 14.3], n: [0, 1], height: 4.75, ledge: [12.95, 4.2, 13.4] }),
+  // Somebody bent this one round a beam that isn't there any more.
+  standpipe('hoist_pipe', { at: [15, 0, -18.9], n: [1, 0], height: 5.1, ledge: [15.8, 4.6, -20.8], jog: [2.4, -0.6] }),
+];
 
 const { list, add, fence, stairs } = solids();
 const G = YARD;
@@ -103,6 +113,14 @@ wall('garage_wall_s1', 12, 0, 14, 15, 4, 14.3);
 wall('garage_wall_s2', 18.4, 0, 14, 26, 4, 14.3);
 wall('garage_wall_s3', 15, 2.9, 14, 18.4, 4, 14.3);
 add('garage_roof', 12, 4, 3, 26, 4.2, 14.3, { kind: 'roof' });
+// Up here is not a way in. The wire goes all the way round, and past the corners.
+const wire = { kind: 'chainlink', opaque: false, surface: 'metal', barbed: true };
+add('garage_parapet', 12, 4.2, 14, 26, 4.7, 14.3, { kind: 'invisible' });
+add('roof_wire_n', 12, 4.2, 3.05, 26, 6.3, 3.15, wire);
+add('roof_wire_w', 12, 3.2, 3.05, 12.1, 6.3, 15.4, wire);
+add('roof_wire_e', 25.9, 3.2, 3.05, 26, 6.3, 15.4, wire);
+add('roof_unit', 20.6, 4.2, 5.2, 22.4, 5, 6.4, { kind: 'steelwall', surface: 'metal' });
+parkSedan(add, YARD_CAR);
 add('workbench', 23.4, 0, 3.3, 25.7, 0.95, 4.1, { kind: 'counter' });
 add('tool_chest', 12.3, 0, 4.4, 13, 1.2, 6, { kind: 'locker', surface: 'metal', color: 0x8a2c24 });
 add('tires', 13, 0, 12.4, 14, 0.9, 13.4, { kind: 'tires' });
@@ -156,6 +174,10 @@ const grate = { kind: 'grate', opaque: false, surface: 'metal_grating' };
 add('landing', -16.5, LOFT - 0.1, -23.5, B.x0, LOFT, -20.5, grate);
 add('landing_rail_w', -16.5, LOFT, -23.5, -16.44, LOFT + 1, -20.5, { kind: 'rail', opaque: false, surface: 'metal' });
 add('landing_rail_s', -16.5, LOFT, -20.56, B.x0, LOFT + 1, -20.5, { kind: 'rail', opaque: false, surface: 'metal' });
+const J = G.hoist;
+add('hoist', J.x0, J.y - 0.1, J.z0, J.x1, J.y, J.z1, grate);
+add('hoist_rail_e', J.x1 - 0.06, J.y, J.z0, J.x1, J.y + 1, J.z1, { kind: 'rail', opaque: false, surface: 'metal' });
+add('hoist_rail_n', J.x0, J.y, J.z0, J.x1, J.y + 1, J.z0 + 0.06, { kind: 'rail', opaque: false, surface: 'metal' });
 add('loft_w', B.x0, LOFT - 0.1, B.z0 + 0.3, -12.7, LOFT, B.z1 - 0.3, grate);
 add('loft_n', -12.7, LOFT - 0.1, B.z0 + 0.3, 6.7, LOFT, -33.7, grate);
 for (let i = 0; i < 15; i++) {
@@ -232,13 +254,14 @@ export const SAL_NAV = {
 };
 
 export const YARD_CASSETTES = [
-  { id: 'tape_garage', x: 24.4, y: 0.95, z: 3.7, label: 'LEDGER 22' },
+  { id: 'tape_garage', x: 21.2, y: 5, z: 5.8, label: 'LEDGER 22' },
   { id: 'tape_corner', x: -32.3, y: 0.6, z: -34.5, label: 'LEDGER 27' },
   { id: 'tape_loft', x: -13.9, y: LOFT, z: -15, label: 'LEDGER 31' },
 ];
 
 export const YARD_PICKUPS = [
   { id: 'ammo_bench', kind: 'ammo', x: 25.2, y: 0.95, z: 3.7 },
+  { id: 'ammo_hoist', kind: 'ammo', x: 15.9, y: YARD.hoist.y, z: -23.7 },
   { id: 'coffee_bench', kind: 'coffee', x: 23.8, y: 0.95, z: 3.6 },
   { id: 'ammo_corner', kind: 'ammo', x: -20.2, y: 0, z: -34.6 },
   { id: 'ammo_loft', kind: 'ammo', x: -13.4, y: LOFT, z: -19.4 },
@@ -249,9 +272,11 @@ export const YARD_PICKUPS = [
 ];
 
 export const YARD_CIPHERS = [
-  { id: 'soda_words', kind: 'HE WATCHES|THE LIGHT', pos: [13.5, 2.2, 14.32], n: [0, 0, 1], size: 1.7 },
+  { id: 'soda_words', kind: 'HE WATCHES|THE LIGHT', pos: [13.95, 2.2, 14.32], n: [0, 0, 1], size: 1.5 },
   { id: 'garage_arrow', kind: 'arrow', pos: [22.6, 2, 14.32], n: [0, 0, 1], size: 1, turn: 0 },
   { id: 'pit_mark', kind: 'arrow', pos: [19.62, -0.62, 8.4], n: [1, 0, 0], size: 0.8, turn: 0 },
+  { id: 'pit_lamp', kind: 'lamp', pos: [21.78, -0.6, 6.2], n: [-1, 0, 0], size: 0.7 },
+  { id: 'hoist_words', kind: 'ONE STILL|ON THE HOOK', pos: [15.02, 6.2, -23.6], n: [1, 0, 0], size: 1.2 },
   { id: 'barn_words', kind: 'NOT|THIS DOOR', pos: [6.4, 2.2, -13.97], n: [0, 0, 1], size: 1.8 },
   { id: 'barn_arrow', kind: 'arrow', pos: [-7, 2, -13.97], n: [0, 0, 1], size: 1.2, turn: Math.PI },
   { id: 'ladder_mark', kind: 'mark', pos: [-15.03, 2.4, -22.4], n: [-1, 0, 0], size: 0.9 },

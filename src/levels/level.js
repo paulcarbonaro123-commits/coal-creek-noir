@@ -2,7 +2,10 @@
 // A level subclass adds its own look in construct() and its own puzzle on top.
 import * as THREE from 'three';
 import { BARKS, HOWARD, VOICES } from '../../data/dialogue.js';
+import { STAGGER } from '../../data/gear.js';
+import { PALETTE, RITUALS } from '../../data/rituals.js';
 import { CollisionWorld, rayBox } from '../engine/collision.js';
+import { CLIMB, pipePoint } from '../engine/pipes.js';
 import { art, cipherTexture } from '../engine/signage.js';
 import { FIRE_FRAMES, glowMaterial, material, plain, spriteTexture } from '../engine/textures.js';
 import { buildSolids } from '../world/architecture.js';
@@ -10,6 +13,9 @@ import { Environment, lightAt } from '../world/environment.js';
 import { assembly, boxMesh, StaticBatch } from '../world/geometry.js';
 import { GuardBody, GuardBrain } from '../world/guard.js';
 import { playerVisibility } from '../world/perception.js';
+import { billboard, ribbon, saltLine, stencil, tagBoard } from '../world/symbols.js';
+import { sedan } from '../world/vehicles.js';
+import { buildClimbingHand } from '../weapons/gloves.js';
 
 export const box = (x, y, z, w, h, d) => ({ min: [x - w / 2, y - h / 2, z - d / 2], max: [x + w / 2, y + h / 2, z + d / 2] });
 export const ease = (v, target, dt, rate) => v + (target - v) * Math.min(1, dt * rate);
@@ -18,6 +24,8 @@ const GROUND = {
   asphalt: ['asphalt', 4], dirt: ['dirt', 4], gravel: ['gravel', 3], concrete: ['sidewalk', 3], tile: ['tile_floor', 2.4],
 };
 const TAPE_HUM_RADIUS = 5;
+const WHISTLE_EVERY = 260; // seconds between blasts, after the first
+const WHISTLE_REMARK = 4.5;
 
 export class Level {
   constructor(game, def, gear) {
@@ -37,15 +45,25 @@ export class Level {
     this.guards = [];
     this.talkers = [];
     this.puffs = [];
+    this.tracers = [];
+    this.pools = [];
+    this.rituals = RITUALS[def.id];
+    this.whistle = this.rituals.whistle;
+    this.whistled = 0; // counts up from the first blast until Howard says something
     this.checkpoint = def.respawn;
   }
 
   build() {
     this.#ground();
     buildSolids(this.batch, this.def.colliders);
+    for (const p of this.def.pipes) this.#standpipe(p);
+    this.#howardsCar(this.def.car);
     this.construct();
+    this.#rituals();
     this.batch.build(this.scene);
-    for (const c of this.def.cassettes) this.#tape(c);
+    this.hands = [-1, 1].map((s) => this.put(buildClimbingHand(s), 0, 0, 0));
+    // A tape he already has is not here twice.
+    for (const c of this.def.cassettes) if (!this.game.tapes.has(c.id)) this.#tape(c);
     for (const p of this.def.pickups) this.#pickup(p);
     for (const c of this.def.ciphers) this.#cipher(c);
     for (const g of this.def.guards) this.#guard(g);
@@ -86,6 +104,32 @@ export class Level {
     for (const s of this.def.snow) b.drift(material('snow'), s.center, s.points, s.y, 0.07, 3);
   }
 
+  /** What the town ties up and the other side paints: see data/rituals.js. */
+  #rituals() {
+    const { batch: b, rituals: r } = this;
+    for (const k of r.ribbons) ribbon(b, k);
+    for (const k of r.salt) saltLine(b, k);
+    for (const k of r.stencils) stencil(b, k);
+    for (const k of r.billboards) billboard(b, k);
+    for (const k of r.boards) {
+      tagBoard(b, k);
+      this.bulb(...k.bulb, { zone: k.zone ?? null, intensity: 7, range: 7, wire: 0.25, stealth: 2, color: 0xffb35c, flicker: 0.2 });
+    }
+    for (const { at: [x, z], size, color, opacity, y } of r.pools) {
+      const far = (f) => Math.hypot(f.pos[0] - x, f.pos[2] - z);
+      const lamp = this.env.fixtures.filter((f) => far(f) < 6 && f.pos[1] < 6).sort((p, q) => far(p) - far(q))[0];
+      this.pool(x, z, size, PALETTE[color], opacity, { y, lamp });
+    }
+  }
+
+  /** Light lying on wet ground. It dims with its lamp and thins out in the fog. */
+  pool(x, z, [w, d], color, opacity, { y = 0.03, lamp = null } = {}) {
+    const mesh = this.put(new THREE.Mesh(new THREE.PlaneGeometry(w, d), glowMaterial(color, opacity)), x, y, z);
+    mesh.rotation.x = -Math.PI / 2;
+    this.pools.push({ mesh, opacity, lamp });
+    return mesh;
+  }
+
   /** A small lit surface that follows a fixture's level. */
   glowBox(fixture, pos, size, on, off = 0x15161a) {
     const mat = new THREE.MeshBasicMaterial({ color: on });
@@ -107,6 +151,7 @@ export class Level {
     const f = this.env.add({ pos: [x + dx * arm, y + h - 0.45, z + dz * arm], color, intensity, range, decay: 1.35, stealth: 6.5, breakable: true, flicker, sky, circuit, restrike, glow: 1.5 });
     this.glowBox(f, [x + dx * arm, y + h - 0.14, z + dz * arm], dx ? [0.54, 0.05, 0.22] : [0.22, 0.05, 0.54], 0xffb35c, 0x2a1d10);
     this.env.cone(f, { radius: 2.8, height: h - 0.5, opacity: 0.15 });
+    this.pool(x + dx * arm * 1.3, z + dz * arm * 1.3, [6, 6], PALETTE.amber, 0.13, { lamp: f });
     return f;
   }
 
@@ -150,6 +195,75 @@ export class Level {
     this.fires.push({ x, z, fixture, flameMat, embers, sound, volume });
   }
 
+  /** Four-inch iron, strapped to the wall well enough to hold a man. */
+  #standpipe({ path, n }) {
+    const b = this.batch;
+    const iron = material('rust', { color: 0xa9a49a });
+    const worn = material('metal');
+    const joint = (p, r = 0.098) => b.add(new THREE.SphereGeometry(r, 14, 10).translate(...p), iron);
+    for (let i = 1; i < path.length; i++) {
+      const [p, q] = [path[i - 1], path[i]];
+      const d = q.map((v, k) => v - p[k]);
+      const len = Math.hypot(...d);
+      const rot = [Math.atan2(d[2], d[1]), 0, -Math.atan2(d[0], d[1])];
+      const mid = p.map((v, k) => v + d[k] / 2);
+      b.cylinder(iron, mid, 0.075, 0.075, len, 14, { rot });
+      if (i > 1) joint(p);
+      for (let s = 0.45; s < len; s += 1.15) {
+        const at = p.map((v, k) => v + (d[k] * s) / len);
+        b.cylinder(iron, at, 0.094, 0.094, 0.11, 14, { rot });
+        // Strap back to the wall, two bolts.
+        b.box(worn, [at[0] - n[0] * 0.07, at[1], at[2] - n[1] * 0.07], n[0] ? [0.13, 0.06, 0.3] : [0.3, 0.06, 0.13]);
+        for (const k of [-0.115, 0.115]) b.box(worn, [at[0] + n[0] * 0.002 + Math.abs(n[1]) * k, at[1], at[2] + n[1] * 0.002 + Math.abs(n[0]) * k], [0.035, 0.035, 0.035]);
+      }
+    }
+    // A shoe at the foot, a gooseneck back over the wall at the head.
+    const foot = path[0];
+    joint([foot[0], foot[1] + 0.12, foot[2]], 0.11);
+    b.box(iron, [foot[0] + n[0] * 0.13, foot[1] + 0.09, foot[2] + n[1] * 0.13], n[0] ? [0.26, 0.14, 0.15] : [0.15, 0.14, 0.26]);
+    const head = path.at(-1);
+    joint(head);
+    b.cylinder(iron, [head[0] - n[0] * 0.24, head[1], head[2] - n[1] * 0.24], 0.075, 0.075, 0.48, 14, { rot: n[0] ? [0, 0, Math.PI / 2] : [Math.PI / 2, 0, 0] });
+  }
+
+  /** Howard's sedan, and the trunk that takes tapes seriously. */
+  #howardsCar({ x, y, z, yaw }) {
+    sedan(this.batch, { x, y, z, yaw, color: 0x20242e, snow: false });
+    this.batch.at([x, y, z], yaw, (b) => {
+      b.box(plain(0x070709), [-1.79, 0.952, 0], [0.7, 0.012, 1.3]);
+      const olive = material('painted_steel', { color: 0x4a5240 });
+      b.box(olive, [-1.8, 0.965, 0.1], [0.4, 0.05, 0.62]);
+      for (const dz of [-0.09, 0.1, 0.29]) b.box(plain(0xb08a3a, { metalness: 0.7, roughness: 0.3 }), [-1.94, 0.992, dz], [0.05, 0.01, 0.1]);
+      b.box(material('cloth', { color: 0x5a1c1c }), [-1.7, 0.963, -0.42], [0.42, 0.03, 0.34]);
+    });
+    const body = this.put(new THREE.Group(), x, y, z);
+    body.rotation.y = yaw;
+    this.carLid = this.put(assembly((b) => {
+      const paint = material('car_paint', { color: 0x20242e });
+      b.box(paint, [-0.39, 0.03, 0], [0.8, 0.045, 1.6]);
+      b.box(plain(0x101014), [-0.39, 0.004, 0], [0.74, 0.012, 1.5]);
+      b.box(material('metal'), [-0.795, 0.02, 0], [0.02, 0.05, 0.3]);
+    }), -1.4, 0.965, 0, body);
+    this.carOpen = 0;
+    this.carTimer = 0;
+    // Parking lights. He never remembers.
+    const back = -Math.cos(yaw);
+    const red = this.env.add({ pos: [x + back * 2.7, 0.7, z], color: PALETTE.crimson, intensity: 7, range: 6, stealth: 1 });
+    for (const s of [-1, 1]) this.glowBox(red, [x + back * 2.262, 0.68, z + s * 0.62], [0.05, 0.13, 0.33], 0xff3528, 0x3a0a08);
+    this.pool(x + back * 3.6, z, [4.4, 3.6], PALETTE.crimson, 0.24, { lamp: red });
+    const tail = x - Math.cos(yaw) * 1.85;
+    this.items.push({
+      id: 'howard_trunk', kind: 'use', ...box(tail, 0.92, z + Math.sin(yaw) * 1.85, 1.05, 0.7, 1.6), through: ['howard_car'], reach: 2.4,
+      enabled: this.walking, use: () => this.game.openTrunk(),
+    });
+  }
+
+  openCar(seconds = 5) {
+    const { x, z } = this.def.car;
+    if (this.carTimer <= 0) this.audio.playAt('trunk_open', [x, 1, z], { volume: 0.7 });
+    this.carTimer = seconds;
+  }
+
   #tape(c) {
     const g = this.put(assembly((b) => {
       b.box(plain(0x24252a, { roughness: 0.5 }), [0, 0.035, 0], [0.24, 0.07, 0.16]);
@@ -170,8 +284,7 @@ export class Level {
         tape.taken = true;
         g.visible = false;
         tape.sound.stop();
-        this.audio.play('tape_click', { volume: 0.6 });
-        this.game.addTape();
+        this.game.addTape(c.id);
       },
     });
   }
@@ -275,7 +388,7 @@ export class Level {
   /** Things Howard is allowed to shoot: { bounds, headBounds, hit(damage, from) }. */
   targets() {
     return this.guards.filter((g) => g.brain.state !== 'down').map(({ brain }) => ({
-      bounds: brain.bounds, headBounds: brain.headBounds, hit: (damage, from) => brain.takeHit(damage, from),
+      bounds: brain.bounds, headBounds: brain.headBounds, hit: (damage, from) => brain.takeHit(damage, from), stagger: () => brain.dazzle(STAGGER.guard, { quiet: true }),
     }));
   }
 
@@ -303,8 +416,23 @@ export class Level {
 
   // --------------------------------------------------------------- frame ----
 
+  /** The nine o'clock whistle. On time in one level out of three. */
+  #whistle(dt) {
+    this.whistle -= dt;
+    if (this.whistle <= 0) {
+      this.whistle = WHISTLE_EVERY;
+      this.audio.play('curfew_whistle', { volume: 0.3, reverb: 1 });
+      if (!this.whistled) this.whistled = dt;
+    }
+    if (this.whistled > 0 && this.whistled < WHISTLE_REMARK) {
+      this.whistled += dt;
+      if (this.whistled >= WHISTLE_REMARK) this.say(`whistle_${this.def.id}`);
+    }
+  }
+
   /** Rules and AI. Only while the player is in control. */
   simulate(dt, light) {
+    this.#whistle(dt);
     const p = this.player;
     const overhead = p.pos.y > 2.5 && !this.env.isIndoors(p.pos.x, p.pos.y + 1, p.pos.z) ? 0.35 : 1; // people rarely look up
     const head = [p.pos.x, p.pos.y + p.eye, p.pos.z];
@@ -361,8 +489,28 @@ export class Level {
       for (const r of p.reels) r.rotation.y += dt * 5;
       p.led.color.setHex(t % 1.4 < 0.7 ? 0xd2281c : 0x4a100c);
     }
+    this.carTimer = Math.max(0, this.carTimer - dt);
+    this.carOpen = ease(this.carOpen, this.carTimer > 0 ? 1 : 0, dt, 5);
+    this.carLid.rotation.z = -1.15 * this.carOpen;
+    this.#climbing();
+    this.tracers = this.tracers.filter((t) => {
+      t.life -= dt;
+      t.mesh.material.opacity = Math.max(0, t.life / 0.16);
+      if (t.life <= 0) {
+        this.scene.remove(t.mesh);
+        t.mesh.geometry.dispose();
+        t.mesh.material.dispose();
+      }
+      return t.life > 0;
+    });
     const { lamp } = this.game;
     const eye = camera.position.toArray();
+    for (const { mesh, opacity, lamp: source } of this.pools) {
+      const d = Math.hypot(mesh.position.x - eye[0], mesh.position.y - eye[1], mesh.position.z - eye[2]);
+      const k = opacity * (source?.level ?? 1) * Math.exp(-((d * this.scene.fog.density) ** 2));
+      mesh.material.opacity = k;
+      mesh.visible = k > 0.004;
+    }
     const dir = this.player.forward();
     for (const c of this.ciphers) {
       const k = this.game.mode === 'play' ? lamp.reveals(eye, dir, c.pos, c.n) : 0;
@@ -385,6 +533,30 @@ export class Level {
       p.mesh.position.y += dt * p.rise;
       p.mesh.material.opacity = p.opacity * (1 - p.age);
     }
+  }
+
+  /** Two gloves on the pipe, one moving while the other holds. */
+  #climbing() {
+    const { player } = this;
+    const climb = player.mode === 'pipe' ? player.climb : null;
+    this.hands.forEach((hand, i) => {
+      hand.visible = Boolean(climb);
+      if (!climb) return;
+      const k = (climb.s / CLIMB.reach + i) / 2;
+      const f = Math.max(0, (k - Math.floor(k) - 0.5) * 2);
+      const s = (Math.floor(k) + f * f * (3 - 2 * f)) * 2 * CLIMB.reach - i * CLIMB.reach + 1.62;
+      const { n } = climb.pipe;
+      hand.position.set(...pipePoint(climb.pipe, Math.min(climb.length - 0.05, s)));
+      hand.rotation.y = Math.atan2(n[0], n[1]);
+    });
+  }
+
+  /** A streak of light from the muzzle to wherever it went. */
+  tracer(from, to, color = 0xffc65c) {
+    const d = to.map((v, i) => v - from[i]);
+    const mesh = this.put(new THREE.Mesh(new THREE.BoxGeometry(0.016, 0.016, Math.hypot(...d)), new THREE.MeshBasicMaterial({ color, transparent: true, depthWrite: false, fog: false, blending: THREE.AdditiveBlending })), ...from.map((v, i) => v + d[i] / 2));
+    mesh.lookAt(...to);
+    this.tracers.push({ mesh, life: 0.16 });
   }
 
   /** Short-lived sprite: bullet dust, sparks off a dead bulb, breath of smoke. */

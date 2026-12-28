@@ -1,11 +1,15 @@
-// V1 -> V2 evolution cutscene: a wireframe inspection chamber. Space or Enter skips it at any time.
+// Gear cutscene: a wireframe inspection chamber. Space or Enter skips it at any time.
 import * as THREE from 'three';
 import { EVOLUTION_CARDS, EVOLUTION_TIMELINE as T, SKIP_PROMPT } from '../../data/weapons.js';
 import { buildLamp, lampStages } from '../weapons/lamp.js';
-import { buildRevolver, revolverStages } from '../weapons/revolver.js';
+import { buildGloves, gloveStages } from '../weapons/gloves.js';
+import { buildRevolver, revolverStages, subsonicStages } from '../weapons/revolver.js';
 
 const GREEN = 0x3dffa0;
-const SUBJECTS = { revolver: () => revolverStages(buildRevolver()), lamp: () => lampStages(buildLamp()) };
+const SUBJECTS = {
+  revolver: () => revolverStages(buildRevolver()), lamp: () => lampStages(buildLamp()),
+  revolver3: () => subsonicStages(buildRevolver()), gloves: () => gloveStages(buildGloves()),
+};
 export const SKIP_KEYS = ['Space', 'Enter'];
 const clamp01 = (v) => Math.max(0, Math.min(1, v));
 /** Ease-out with a snap of overshoot. */

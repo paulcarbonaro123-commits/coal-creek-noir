@@ -118,7 +118,7 @@ export const LEADS = {
 export const PHONE_LOG = [
   { from: 'Alexandra Suarez (NJ)', time: '7:42 PM', kind: 'MISSED CALL', text: '' },
   { from: 'Alexandra Suarez (NJ)', time: '7:44 PM', kind: 'TEXT', text: 'Recital is Friday at 6. She asked if you were coming. I said I would ask.' },
-  { from: 'Alexandra Suarez (NJ)', time: '9:10 PM', kind: 'TEXT', text: 'I saw the news out there. Another girl. Call me, Howard. Any hour.' },
+  { from: 'Alexandra Suarez (NJ)', time: '8:31 PM', kind: 'TEXT', text: 'I saw the news out there. Another girl. Call me, Howard. Any hour.' },
 ];
 
 export const PHONE_LATE = {

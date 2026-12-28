@@ -1,6 +1,6 @@
 // Level 2: Coal Creek Bus Depot and the railyard behind it. Meters: +x east, +z south, +y up.
 // Forecourt to the south, terminal in the middle, platform on its north side, then tracks.
-import { snowPatches, solids } from './build.js';
+import { parkSedan, snowPatches, solids, standpipe } from './build.js';
 
 const FLOOR = 0.15;
 const H = 4.6;
@@ -65,7 +65,17 @@ export const DEPOT = {
   exit: { x: 31.8, z0: -11, z1: -7 },
   shed: { x0: 20, x1: 26, z0: -32, z1: -26, h: 2.8 },
   junction: { x: -5.86, y: 2.1, z: -12.45 },
+  roof: H + 0.3,
+  balcony: { x0: -32, x1: -30.5, z0: 7.9, z1: 13, y: 3.9 }, // fire escape on the warehouse
 };
+
+/** O'Connell had it brought round. */
+export const DEPOT_CAR = { x: -27.4, y: 0, z: 22.2, yaw: Math.PI };
+
+export const DEPOT_PIPES = [
+  standpipe('terminal_pipe', { at: [-13.1, FLOOR, 8], n: [0, 1], height: 5.4, ledge: [-13.1, H + 0.3, 7.1] }),
+  standpipe('warehouse_pipe', { at: [-32, 0, 7.2], n: [1, 0], height: 4.6, ledge: [-31.4, 3.9, 8.5] }),
+];
 
 const { list, add, fence } = solids();
 const P = DEPOT;
@@ -136,6 +146,20 @@ add('jess', P.jess.x - 0.25, 0, P.jess.z - 0.25, P.jess.x + 0.25, 1.75, P.jess.z
 add('van_a', 8.4, 0, 15.1, 13.6, 2.1, 17.1, { kind: 'car', surface: 'metal' });
 add('van_b', 16.4, 0, 15.5, 21.6, 2.1, 17.5, { kind: 'car', surface: 'metal' });
 add('crate_front', 28.2, 0, 13, 29.2, 0.6, 14, { kind: 'crate' });
+parkSedan(add, DEPOT_CAR);
+
+// Terminal roof: a parapet worth stepping over on purpose, and the fan housing.
+const roof = P.roof;
+for (const [id, x0, z0, x1, z1] of [['s', -14, 7.7, 14, 8], ['n', -14, -8, 14, -7.7], ['w', -14, -7.7, -13.7, 7.7], ['e', 13.7, -7.7, 14, 7.7]]) add(`parapet_${id}`, x0, roof, z0, x1, roof + 0.45, z1, { kind: 'invisible' });
+add('roof_unit', 7.6, roof, -4, 9.6, roof + 0.85, -2.6, { kind: 'steelwall', surface: 'metal' });
+add('roof_unit_b', -6.4, roof, 0.6, -5, roof + 1.2, 2, { kind: 'steelwall', surface: 'metal' });
+
+// Warehouse fire escape.
+const E = P.balcony;
+const iron = { opaque: false, surface: 'metal_grating' };
+add('balcony', E.x0, E.y - 0.1, E.z0, E.x1, E.y, E.z1, { kind: 'grate', ...iron });
+add('balcony_rail_e', E.x1 - 0.05, E.y, E.z0, E.x1, E.y + 1, E.z1, { kind: 'rail', ...iron });
+add('balcony_rail_n', E.x0, E.y, E.z1 - 0.05, E.x1, E.y + 1, E.z1, { kind: 'rail', ...iron });
 add('coach', -29, 0, -9, -26.4, 3.1, 2, { kind: 'car', surface: 'metal' });
 
 // Railyard.
@@ -221,13 +245,15 @@ export const DEPOT_GUARDS = [
 export const DEPOT_CASSETTES = [
   { id: 'tape_newsstand', x: -13, y: FLOOR + 1.05, z: 4.4, label: 'LEDGER 12' },
   { id: 'tape_boxcar', x: -29.1, y: 0.6, z: -33.9, label: 'LEDGER 15' },
-  { id: 'tape_vans', x: 28.7, y: 0.6, z: 13.5, label: 'LEDGER 19' },
+  { id: 'tape_vans', x: 8.2, y: P.roof + 0.85, z: -3.2, label: 'LEDGER 19' },
 ];
 
 export const DEPOT_PICKUPS = [
   { id: 'ammo_office', kind: 'ammo', x: 8.6, y: FLOOR + 0.8, z: 5.6 },
   { id: 'ammo_shed', kind: 'ammo', x: 25.2, y: 0.02, z: -31.2 },
   { id: 'ammo_ties', kind: 'ammo', x: 12.6, y: 0.95, z: -24.2 },
+  { id: 'ammo_vans', kind: 'ammo', x: 28.7, y: 0.6, z: 13.5 },
+  { id: 'ammo_balcony', kind: 'ammo', x: -31.4, y: P.balcony.y, z: 12.2 },
   { id: 'coffee_hall', kind: 'coffee', x: -12.9, y: FLOOR + 1.05, z: 5.7 },
   { id: 'coffee_platform', kind: 'coffee', x: -0.5, y: FLOOR + 1.1, z: -8.8 },
 ];
@@ -240,6 +266,8 @@ export const DEPOT_CIPHERS = [
   { id: 'door_arrow', kind: 'arrow', pos: [-5.4, 1.8, -7.68], n: [0, 0, 1], size: 1, turn: Math.PI },
   { id: 'platform_words', kind: 'NOW TURN|AROUND', pos: [-9.9, 1.9, -8.02], n: [0, 0, -1], size: 1.4 },
   { id: 'car_arrow', kind: 'arrow', pos: [-10.2, 2.1, -20.52], n: [0, 0, 1], size: 1.4, turn: 0 },
+  { id: 'office_lamp', kind: 'lamp', pos: [13.68, 2.1, 1.9], n: [-1, 0, 0], size: 0.9 },
+  { id: 'balcony_words', kind: 'THEY COUNT|AT TWO', pos: [-31.98, 5.5, 8.4], n: [1, 0, 0], size: 0.9 },
   { id: 'crate_mark', kind: 'mark', pos: [1.9, 2.75, -23.26], n: [0, 0, 1], size: 0.9 },
 ];
 

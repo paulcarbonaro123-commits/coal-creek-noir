@@ -32,6 +32,29 @@ export function solids() {
   return { list, add, fence, stairs };
 }
 
+/** Howard's sedan, parked along x. The trunk is at the tail: yaw 0 puts it on the west end, PI on the east. */
+export function parkSedan(add, { x, z }) {
+  return add('howard_car', x - 2.28, 0, z - 0.9, x + 2.28, 0.95, z + 0.9, { kind: 'car', surface: 'metal' });
+}
+
+/**
+ * A standpipe somebody could climb. `at` is its foot on the wall plane, `n` points away from the wall,
+ * `ledge` is where Howard ends up. `jog` is an optional sidestep partway up: [height, along the wall].
+ */
+export function standpipe(id, { at: [x, y, z], n, height, ledge, jog = null }) {
+  const [px, pz] = [x + n[0] * 0.13, z + n[1] * 0.13];
+  const path = [[px, y, pz]];
+  let [ex, ez] = [px, pz];
+  if (jog) {
+    path.push([px, jog[0], pz]);
+    ex += Math.abs(n[1]) * jog[1];
+    ez += Math.abs(n[0]) * jog[1];
+    path.push([ex, jog[0] + Math.abs(jog[1]), ez]);
+  }
+  path.push([ex, height, ez]);
+  return { id, path, n, top: { x: ledge[0], y: ledge[1], z: ledge[2] } };
+}
+
 /** Irregular snow patches clipped to the ground they lie on. seeds: { x, z, rx, rz, on }. */
 export function snowPatches(ground, seeds) {
   return seeds.map((seed, index) => {

@@ -7,7 +7,12 @@ export class Hud {
       hud: $('hud'), crosshair: $('crosshair'), thought: $('thought'), speech: $('speech'), ammo: $('ammo'),
       compass: $('compass'), marker: $('marker'), points: $('points'), fade: $('fade'),
       vignette: $('vignette'), hitmark: $('hitmark'), card: $('levelcard'),
+      pipe: $('pipe'), ring: $('pipe').querySelector('.ring'), pipeText: $('pipe').querySelector('span'),
+      toast: $('toast'), toastIcon: $('toast').querySelector('.icon'), toastSmall: $('toast').querySelector('small'),
+      toastTitle: $('toast').querySelector('strong'), toastLine: $('toast').querySelector('.words span'),
     };
+    this.toasts = [];
+    this.toastTime = 0;
     this.thoughtTime = 0;
     this.speechTime = 0;
     this.ammoTime = 0;
@@ -26,6 +31,7 @@ export class Hud {
   }
 
   show(on) {
+    this.shown = on;
     this.el.hud.classList.toggle('on', on);
   }
 
@@ -34,6 +40,35 @@ export class Hud {
     if (this.kind === kind) return;
     this.kind = kind;
     this.el.crosshair.className = kind;
+  }
+
+  /** A standpipe in reach: { text, able, grip: 0..1 }, or null. */
+  pipe(state) {
+    this.el.pipe.classList.toggle('on', Boolean(state));
+    if (!state) return;
+    this.el.pipe.classList.toggle('able', state.able);
+    if (this.el.pipeText.textContent !== state.text) this.el.pipeText.textContent = state.text;
+    this.el.ring.style.strokeDashoffset = String(1 - state.grip);
+  }
+
+  /** A card that slides in from the right. Several wait their turn. { icon, small, title, line, color } */
+  toast(card) {
+    this.toasts.push(card);
+  }
+
+  #nextToast(dt) {
+    if (!this.shown) return; // nobody reads one through a cutscene
+    this.toastTime -= dt;
+    if (this.toastTime <= 0.35) this.el.toast.classList.remove('on');
+    if (this.toastTime > 0 || !this.toasts.length) return;
+    const { icon, small, title, line, color } = this.toasts.shift();
+    this.el.toastIcon.innerHTML = icon;
+    this.el.toastSmall.textContent = small;
+    this.el.toastTitle.textContent = title;
+    this.el.toastLine.textContent = line;
+    this.el.toast.style.setProperty('--ribbon', color);
+    this.el.toast.classList.add('on');
+    this.toastTime = 5;
   }
 
   /** Howard, to himself. */
@@ -124,6 +159,7 @@ export class Hud {
     tick('speechTime', this.el.speech);
     tick('ammoTime', this.el.ammo);
     tick('cardTime', this.el.card);
+    this.#nextToast(dt);
     if (this.hitTime > 0) {
       this.hitTime -= dt;
       if (this.hitTime <= 0) this.el.hitmark.className = '';

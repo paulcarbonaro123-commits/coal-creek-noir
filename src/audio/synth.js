@@ -368,6 +368,101 @@ const RECIPES = {
   tape_click: () => add(shape(filter(noise(0.25, 28), 'band', 2000, 2), decay(70)), shape(filter(noise(0.06, 29), 'band', 1300, 2), decay(80)), 0.11, 1),
   door_bell: () => add(clang(1.4, 1480, 31, 3.4), clang(1.1, 1760, 32, 3.8), 0.16, 0.8),
   land: () => shape(filter(noise(0.22, 33), 'low', 300), decay(20)),
+  // ------------------------------------------- 90 kilos arriving, by surface ----
+  land_asphalt() {
+    const out = new Float32Array(Math.floor(0.42 * SAMPLE_RATE));
+    add(out, render(0.24, (t) => Math.sin(TAU * (96 - 150 * t) * t) * Math.exp(-t * 19)), 0, 1.8);
+    add(out, shape(filter(noise(0.08, 140), 'band', 1500, 0.8), decay(60)), 0, 1.6);
+    return add(out, shape(filter(noise(0.36, 141), 'band', 3300, 1.4), decay(15, 0.01)), 0.03, 0.9);
+  },
+  land_dirt() {
+    const out = new Float32Array(Math.floor(0.45 * SAMPLE_RATE));
+    add(out, shape(filter(noise(0.26, 142), 'low', 240, 1.1), decay(17)), 0, 4);
+    return add(out, FOOTSTEPS.dirt(143), 0.07, 0.35);
+  },
+  land_fresh_snow() {
+    const out = new Float32Array(Math.floor(0.6 * SAMPLE_RATE));
+    add(out, shape(filter(noise(0.3, 144), 'low', 480), decay(13, 0.012)), 0, 2.2);
+    add(out, FOOTSTEPS.fresh_snow(145), 0, 0.8);
+    return add(out, FOOTSTEPS.fresh_snow(146), 0.09, 0.45);
+  },
+  land_metal() {
+    const out = clang(1.1, 92, 147, 6);
+    add(out, clang(0.5, 430, 148, 17), 0.015, 0.4);
+    return add(out, shape(filter(noise(0.14, 149), 'low', 500), decay(28)), 0, 1.6);
+  },
+  // --------------------------------------------------------- tapes and trunk ----
+  // Case snaps shut on a cassette: slide, two-part latch, a little spring.
+  cassette_latch() {
+    const out = new Float32Array(Math.floor(0.62 * SAMPLE_RATE));
+    add(out, shape(filter(noise(0.16, 160), 'band', 2600, 1.4), (t) => Math.sin(Math.min(1, t / 0.16) * Math.PI)), 0, 0.5);
+    add(out, shape(filter(noise(0.05, 161), 'band', 1500, 2), decay(95, 0.0006)), 0.16, 3);
+    add(out, shape(filter(noise(0.06, 162), 'band', 2400, 2.5), decay(110, 0.0006)), 0.235, 3.4);
+    return add(out, clang(0.3, 1250, 163, 26), 0.235, 0.35);
+  },
+  tape_play() {
+    const out = new Float32Array(Math.floor(0.8 * SAMPLE_RATE));
+    add(out, shape(filter(noise(0.08, 164), 'band', 900, 1.6), decay(60, 0.001)), 0, 3);
+    add(out, shape(filter(noise(0.04, 165), 'band', 2700, 2.4), decay(130, 0.0006)), 0.07, 2);
+    // Motor coming up to speed.
+    return add(out, render(0.7, (t) => Math.sin(TAU * 310 * Math.min(t, 0.3 + t * 0.6) * Math.min(1, t * 3)) * 0.2 * Math.sin(Math.min(1, t / 0.7) * Math.PI)), 0.1, 1);
+  },
+  tape_stop: () => add(shape(filter(noise(0.16, 166), 'band', 1100, 1.6), decay(52, 0.001)), shape(filter(noise(0.04, 167), 'band', 3000, 2.4), decay(130, 0.0006)), 0.035, 1.6),
+  tape_hiss() {
+    const hiss = add(filter(noise(4.25, 168), 'band', 5200, 0.7), filter(noise(4.25, 169), 'low', 160), 0, 0.5);
+    const r = rng(170);
+    for (let i = 0; i < 14; i++) add(hiss, shape(filter(noise(0.02, 171 + i), 'band', 2200, 2), decay(210, 0.0005)), r() * 4.1, 0.9);
+    for (let i = 0; i < hiss.length; i++) hiss[i] *= 0.9 + 0.1 * Math.sin((TAU * 1.9 * i) / SAMPLE_RATE);
+    return loopable(hiss);
+  },
+  trunk_open() {
+    const out = new Float32Array(Math.floor(1.2 * SAMPLE_RATE));
+    add(out, clang(0.4, 330, 185, 22), 0, 0.8);
+    add(out, shape(filter(noise(0.12, 186), 'low', 900), decay(34)), 0, 2);
+    return add(out, filter(render(0.9, (t) => saw(150 + 90 * t + 12 * Math.sin(t * 30), t) * Math.sin((t / 0.9) * Math.PI) * (0.5 + 0.5 * Math.sin(TAU * 14 * t))), 'band', 900, 2), 0.14, 0.5);
+  },
+  // Silver doing the job it was blessed for.
+  medal_ting: () => add(clang(1.6, 1720, 187, 3), shape(filter(noise(0.1, 188), 'low', 1200), decay(50)), 0, 1.6),
+  // A door shut in another room, and the action working.
+  shot_subsonic() {
+    const out = new Float32Array(Math.floor(0.55 * SAMPLE_RATE));
+    add(out, shape(filter(noise(0.4, 189), 'low', 520), decay(17, 0.002)), 0, 2.6);
+    add(out, render(0.2, (t) => Math.sin(TAU * (104 - 190 * t) * t) * Math.exp(-t * 24)), 0, 1.5);
+    add(out, shape(filter(noise(0.3, 190), 'high', 3800), decay(15, 0.004)), 0.006, 0.35);
+    return add(out, clang(0.2, 1150, 191, 42), 0.05, 0.3);
+  },
+  // Steam, three pipes, a quarter mile of valley. It starts flat and climbs.
+  curfew_whistle() {
+    const len = 7.5;
+    const swell = (t) => Math.min(1, t / 1.6) ** 1.5 * Math.min(1, (len - t) / 2.4) ** 1.3;
+    const pipes = render(len, (t) => {
+      const bend = 1 - 0.09 * Math.exp(-t * 1.5) - 0.05 * Math.max(0, t - len + 2.2);
+      return [233, 294, 349].reduce((s, f, i) => {
+        const p = TAU * f * bend * t + 0.5 * Math.sin(TAU * 4.6 * t + i);
+        return s + Math.sin(p) + 0.32 * Math.sin(2 * p) + 0.12 * Math.sin(3 * p);
+      }, 0) * swell(t);
+    });
+    const steam = filter(noise(len, 192), 'band', 1300, 0.7);
+    for (let i = 0; i < steam.length; i++) steam[i] *= swell(i / SAMPLE_RATE);
+    add(pipes, steam, 0, 1.1);
+    // Off the far side of the valley and back.
+    const out = new Float32Array(Math.floor((len + 1.5) * SAMPLE_RATE));
+    add(out, pipes, 0, 1);
+    add(out, filter(pipes, 'low', 420), 0.9, 0.45);
+    return filter(out, 'low', 1100);
+  },
+  // -------------------------------------------------------------- drainpipe ----
+  pipe_grab: () => add(clang(0.7, 196, 150, 10), shape(filter(noise(0.16, 151), 'band', 1100, 0.8), decay(26, 0.004)), 0, 2),
+  // Old iron giving a little under a hand, then the leather biting.
+  pipe_creak() {
+    const out = filter(render(0.62, (t) => {
+      const f = 118 + 46 * Math.sin(t * 7) + 14 * Math.sin(t * 41);
+      return saw(f, t) * Math.sin((t / 0.62) * Math.PI) ** 1.5 * (0.45 + 0.55 * Math.sin(TAU * 21 * t));
+    }), 'band', 640, 1.8);
+    return add(out, clang(0.5, 262, 152, 14), 0.02, 0.22);
+  },
+  leather_grip: () => filter(render(0.24, (t) => (Math.sin(TAU * 240 * t) > 0.5 ? 1 : 0.35) * (saw(310 + 500 * t, t) * 0.4 + Math.sin(t * 91000) * 0.5) * Math.sin((t / 0.24) * Math.PI) ** 1.4), 'band', 1250, 1.1),
+  pipe_slip: () => shape(filter(add(noise(0.9, 153), render(0.9, (t) => saw(520 - 180 * t, t)), 0, 0.3), 'band', 1500, 1), (t) => Math.min(1, t / 0.08) * Math.min(1, (0.9 - t) / 0.4)),
   caught: () => filter(render(1.8, (t) => [55, 58.3, 82.4].reduce((s, f) => s + ((f * t) % 1) * 2 - 1, 0) * Math.exp(-t * 1.6)), 'low', 640),
   alert_sting: () => filter(render(1.1, (t) => [110, 116.5, 155.6].reduce((s, f) => s + ((f * t) % 1) * 2 - 1, 0) * Math.exp(-t * 3.2)), 'low', 1300),
   // Rising synth-noir figure (E minor, add 9) under the spin.
@@ -396,7 +491,7 @@ function murmur(index) {
   return filter(shape(out, (t) => Math.sin((t / dur) * Math.PI) ** 0.7), 'low', 1300);
 }
 
-export const LOOPS = new Set(['fire_loop', 'fire_rumble', 'tape_whir', 'mains_hum', 'neon_buzz', 'wind_loop', 'fluoro_hum', 'generator_loop', 'lift_loop', 'crusher_loop', 'fight_loop']);
+export const LOOPS = new Set(['fire_loop', 'fire_rumble', 'tape_whir', 'mains_hum', 'neon_buzz', 'wind_loop', 'fluoro_hum', 'generator_loop', 'lift_loop', 'crusher_loop', 'fight_loop', 'tape_hiss']);
 
 export function soundNames() {
   const names = Object.keys(RECIPES);

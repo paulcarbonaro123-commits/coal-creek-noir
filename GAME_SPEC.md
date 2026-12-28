@@ -63,7 +63,7 @@ Chapters are linear to semi-linear: a street block to read, a tactile puzzle int
 - **Interior:** the coal breaker, with conveyors, chutes and water-powered machinery.
 - **Turn:** Miles, pinned down and terrified, holds the door anyway.
 - **Boss:** the Mayor's fixer, who wrote the letters.
-- **Evolution:** .357 V2 -> V3.
+- **Evolution:** Arc-Lamp V2 -> V3.
 - **Ending:** Howard gets one surviving girl out and home. The ring is wounded, not finished. The ledger
   points south. Howard calls New Jersey, says less than he means to, and drives down South. Open-ended.
 
@@ -91,21 +91,36 @@ Each evolution changes the silhouette, gets a spinning wireframe cutscene, and a
 
 | Item | V1 | V2 | V3 |
 | --- | --- | --- | --- |
-| Revolver | Service .38 | Coal-Town .357 Custom: shatters heavy padlocks | Chapter 3: punches through thin cover |
+| Revolver | Service .38 | Coal-Town .357 Custom: shatters heavy padlocks | Ported Subsonic Cylinder: a shot the next street does not hear. Nine tapes |
 | Lamp | Forensic Pocket Lamp | Overclocked Arc-Lamp: reads hidden ink, blows out lights within 15 m | Chapter 3: breaker lamp |
 | Lockpick roll | Hairpin and hope | Tension set: quiet doors | Bypass kit: municipal locks |
 
 ### Pocket Keepsakes
 Two trench-coat pockets, two keepsakes. No stats screen: each changes one thing you can feel.
 
-- **Daughter's mitten:** hands stay steady after a sprint.
-- **Alexandra's old house key:** the notepad opens on the thing you most recently missed.
-- **Jess's poker chip:** one free mistake before a lookout is certain about you.
-- **Miles's spare batteries:** tape-reel hums carry a little farther.
+- **Maya's Turnpike Token** (from the start): he gets his breath back sooner.
+- **Chipped St. Christopher** (from the start): takes the one that would have put him down. Once a night.
+- **Jess's Shaved Brass Die** (six tapes): the last round in the cylinder staggers whoever it finds.
+
+### Climbing
+Howard is a tired man in a heavy coat. He jumps a curb, not a rooftop. Standpipes are the way up: too slick
+with bare hands, climbable with a lineman's gloves. Holding on climbs, letting go slides. Pipes lead to tapes
+and hook boards, never to a main objective.
+
+### The trunk
+His own sedan is parked at the edge of every level, with a lockbox in the trunk. Three tapes open the first
+drawer (the gloves), six the second (the die), nine the third (Tape 00 and the subsonic cylinder).
+
+### What the town hangs up
+Red cloth on a rail and rock salt on a sill are the town's: old mine wards, still kept. An upside-down miner's
+lamp with three brass nails is the ring's: a building marked for use. In a few hidden places there is a hook
+board from the No. 9 mine. A tag left on its hook used to mean a miner had not come up. The old
+shift whistle blows at nine again: the Mayor had it serviced and called it heritage. See `vault/02_Lore_and_Rituals`.
 
 ### Collectibles
 The Mayor's Ledger Microcassettes. Hidden, never marked. Each gives off a soft, positional tape-reel
-whir within five meters. Together they are the evidence that makes the ending stick.
+whir within five meters. Found tapes play back in the notepad (`J`). Together they are the evidence that makes
+the ending stick.
 
 ## Level notes: Chapter 1
 

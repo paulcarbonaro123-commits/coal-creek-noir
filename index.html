@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content="Coal Street: a first-person neo-noir detective game. Chapter 1, milestone v0.2." />
+    <meta name="description" content="Coal Street: a first-person neo-noir detective game. Chapter 1, milestone v0.3." />
     <title>Coal Street</title>
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="./src/ui/style.css" />
@@ -17,8 +17,14 @@
       <div id="hitmark"></div>
       <div id="compass"><div id="points"></div><div id="marker"></div></div>
       <div id="ammo"></div>
+      <div id="pipe">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><circle class="track" cx="24" cy="24" r="19" /><circle class="ring" cx="24" cy="24" r="19" pathLength="1" /></svg>
+        <span></span>
+      </div>
+      <div id="toast"><div class="icon"></div><div class="words"><small></small><strong></strong><span></span></div></div>
     </div>
     <div id="notepad" aria-hidden="true"></div>
+    <div id="cursor"></div>
     <div id="letterbox"><i></i><i></i></div>
     <div id="fade"></div>
     <div id="subtitles">
@@ -58,6 +64,9 @@
           <label for="invert">Invert Y-axis</label>
           <input id="invert" type="checkbox" />
           <span></span>
+          <label for="debug-gloves">Debug: climbing gloves on</label>
+          <input id="debug-gloves" type="checkbox" />
+          <span></span>
         </div>
         <button id="fullscreen" type="button" class="quiet">Full screen</button>
 
@@ -68,11 +77,12 @@
             <dt>Shift</dt><dd>Run</dd>
             <dt>C, or hold Ctrl</dt><dd>Crouch</dd>
             <dt>Space</dt><dd>Jump, let go, skip a cutscene</dd>
-            <dt>E</dt><dd>Hands</dd>
+            <dt>E</dt><dd>Hands. Hold it to climb a standpipe, once you have the gloves</dd>
             <dt>Mouse, R</dt><dd>Fire, reload</dd>
             <dt>F, or right mouse</dt><dd>Lamp. Once it's overclocked: arc flash</dd>
             <dt>L</dt><dd>Lamp beam on, off</dd>
             <dt>Tab</dt><dd>Case notepad</dd>
+            <dt>J</dt><dd>Tapes and coat pockets. 1 to 9 play, Z and X swap</dd>
             <dt>M</dt><dd>Compass</dd>
             <dt>N</dt><dd>Pass the hours</dd>
             <dt>Esc</dt><dd>Pause and settings</dd>

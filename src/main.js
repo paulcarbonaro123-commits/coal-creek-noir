@@ -60,7 +60,7 @@ export function boot(doc) {
       await painted();
       game.hud.hush();
       game.evolution.finish();
-      game.loadLevel(id);
+      game.jumpTo(id);
       await control;
       menu.hide();
       game.begin();

@@ -89,18 +89,45 @@ export function buildRevolver() {
   box(gripV2, steel, [0.034, 0.01, 0.05], [0, -0.112, 0.077], -0.38);
   root.add(gripV2);
 
-  const model = { root, frame, hammer, crane, cylinder, cartridges, barrelV1, gripV1, barrelV2, sightV2, gripV2 };
+  // V3: a gas-sealed sleeve on the cylinder, a ported shroud over the barrel, and a low sight on top of it.
+  const cylinderV3 = new THREE.Group();
+  const blued = plain(0x242a38, { metalness: 0.75, roughness: 0.32 });
+  tube(cylinderV3, blued, 0.0292, 0.0292, 0.04, 10, [0, 0, -0.004]);
+  for (const z of [-0.021, 0.013]) tube(cylinderV3, brass, 0.0301, 0.0301, 0.0036, 10, [0, 0, z]);
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * Math.PI * 2;
+    tube(cylinderV3, plain(0x08080a), 0.0042, 0.0042, 0.0412, 5, [Math.cos(a) * 0.0278, Math.sin(a) * 0.0278, -0.004]);
+  }
+  cylinder.add(cylinderV3);
+  const barrelV3 = new THREE.Group();
+  tube(barrelV3, blued, 0.0232, 0.0232, 0.236, 9, [0, 0.02, -0.21]);
+  tube(barrelV3, blued, 0.0205, 0.0232, 0.012, 9, [0, 0.02, -0.334]);
+  tube(barrelV3, plain(0x08080a), 0.0085, 0.0085, 0.004, 8, [0, 0.02, -0.3405]);
+  for (const z of [-0.1, -0.318]) tube(barrelV3, brass, 0.0241, 0.0241, 0.005, 9, [0, 0.02, z]);
+  for (let i = 0; i < 5; i++) for (const s of [-1, 1]) box(barrelV3, plain(0x08080a), [0.002, 0.0055, 0.019], [s * 0.0226, 0.026, -0.132 - i * 0.037]);
+  root.add(barrelV3);
+  const sightV3 = new THREE.Group();
+  box(sightV3, steel, [0.01, 0.007, 0.2], [0, 0.0455, -0.2]);
+  box(sightV3, plain(0x7a5cff, { emissive: 0x7a5cff, emissiveIntensity: 0.6 }), [0.005, 0.011, 0.014], [0, 0.053, -0.292]);
+  box(sightV3, steel, [0.022, 0.011, 0.008], [0, 0.05, 0.018]);
+  root.add(sightV3);
+
+  const model = { root, frame, hammer, crane, cylinder, cartridges, barrelV1, gripV1, barrelV2, sightV2, gripV2, cylinderV3, barrelV3, sightV3 };
   setRevolverVersion(model, 1);
   return model;
 }
 
 export function setRevolverVersion(model, version) {
   const v2 = version >= 2;
+  const v3 = version >= 3;
   model.barrelV1.visible = !v2;
   model.gripV1.visible = !v2;
   model.barrelV2.visible = v2;
-  model.sightV2.visible = v2;
+  model.sightV2.visible = v2 && !v3;
   model.gripV2.visible = v2;
+  model.cylinderV3.visible = v3;
+  model.barrelV3.visible = v3;
+  model.sightV3.visible = v3;
 }
 
 /** How the evolution cutscene takes V1 apart and puts V2 together. */
@@ -109,6 +136,16 @@ export function revolverStages(m) {
     root: m.root, offset: [0, 0.02, 0.05], zoom: 1, spinner: m.cylinder,
     out: [[m.barrelV1, 'barrel', [0, 0, -0.35]], [m.gripV1, 'grip', [0, -0.35, 0]]],
     in: [[m.barrelV2, 'barrel', [0, 0, -0.7]], [m.sightV2, 'sight', [0, 0.5, 0]], [m.gripV2, 'grip', [0, -0.5, 0.2]]],
+  };
+}
+
+/** V2 -> V3: the sight comes off, the sleeve goes on, the shroud slides down the barrel. */
+export function subsonicStages(m) {
+  setRevolverVersion(m, 2);
+  return {
+    root: m.root, offset: [0, 0.02, 0.1], zoom: 0.88, spinner: m.cylinder,
+    out: [[m.sightV2, 'barrel', [0, 0.5, 0]]],
+    in: [[m.cylinderV3, 'barrel', [0, 0, -0.6]], [m.barrelV3, 'sight', [0, 0, -0.8]], [m.sightV3, 'grip', [0, 0.5, 0]]],
   };
 }
 
@@ -266,9 +303,9 @@ export class Revolver {
 
     this.flash = Math.max(0, this.flash - dt);
     this.muzzle.visible = this.flash > 0;
-    this.muzzle.position.set(0, 0.022, this.version >= 2 ? -0.27 : -0.17);
+    this.muzzle.position.set(0, 0.022, [0, -0.17, -0.27, -0.36][this.version]);
     this.muzzle.rotation.z = this.rounds * 1.3;
-    this.muzzle.scale.setScalar(this.version >= 2 ? 1.7 : 1);
+    this.muzzle.scale.setScalar([0, 1, 1.7, 0.45][this.version]);
 
     this.hemi.color.copy(light.color);
     this.hemi.intensity = light.intensity;

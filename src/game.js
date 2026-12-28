@@ -1,10 +1,12 @@
 // The shared machinery: Howard, his tools, the camera and the clock. Levels plug into it.
 import * as THREE from 'three';
 import { HOWARD } from '../data/dialogue.js';
+import { BREATH, dueMilestones, KEEPSAKES, MEDAL_LEAVES, swapPocket, tapeProgress } from '../data/gear.js';
 import { levelById, loadout } from '../data/levels.js';
 import { LEADS } from '../data/notepad.js';
 import { DAMAGE, PULSE } from '../data/weapons.js';
 import { AudioEngine } from './audio/engine.js';
+import { TAPE_ZERO, tapeById, TAPES } from './data/loreData.js';
 import { rayBox } from './engine/collision.js';
 import { DayNight } from './engine/daynight.js';
 import { pickTarget } from './engine/interaction.js';
@@ -14,8 +16,10 @@ import { CoalStreet } from './levels/coalStreet.js';
 import { Depot } from './levels/depot.js';
 import { TowYard } from './levels/towyard.js';
 import { DialogueScene, Ending } from './ui/cutscene.js';
+import { TapeDeck } from './ui/deck.js';
 import { EvolutionSequence, SKIP_KEYS } from './ui/evolution.js';
 import { Hud } from './ui/hud.js';
+import { cassetteIcon, keepsakeIcon, RIBBON } from './ui/icons.js';
 import { Notepad } from './ui/notepad.js';
 import { Lamp } from './weapons/lamp.js';
 import { Revolver } from './weapons/revolver.js';
@@ -24,6 +28,9 @@ import { footstepRadius, NOISE } from './world/noise.js';
 const LEVEL_CLASSES = { street: CoalStreet, depot: Depot, towyard: TowYard };
 const SEE_THROUGH = new Set(['chainlink', 'bars', 'gate', 'rail', 'grate', 'maggate']);
 const MAX_HEALTH = 100;
+const PIPE_TEXT = {
+  slick: 'Rusted Standpipe \u2014 Too Slick Without Grip Gloves', bottom: 'Hold [E] Climb Pipe', top: 'Hold [E] Slide Down Pipe',
+};
 
 export class Game {
   constructor({ renderer, input, doc, settings = new Settings() }) {
@@ -32,7 +39,7 @@ export class Game {
     this.settings = settings;
     this.mode = 'title'; // title | play | paused | evolve | cutscene | ending
     this.time = 0;
-    this.tapesFound = 0;
+    this.tapes = new Set(); // cassette ids
     this.onTitle = () => {};
 
     this.camera = new THREE.PerspectiveCamera(74, 1, 0.05, 160);
@@ -40,7 +47,15 @@ export class Game {
     this.gun = new Revolver(this.audio);
     this.lamp = new Lamp(this.audio, this.gun.scene);
     this.hud = new Hud(doc);
-    this.notepad = new Notepad(doc.getElementById('notepad'));
+    this.notepad = new Notepad(doc.getElementById('notepad'), (action) => this.#act(action));
+    this.cursor = { el: doc.getElementById('cursor'), x: 0, y: 0 };
+    this.deck = new TapeDeck(this.audio, {
+      change: () => this.refreshNotepad(),
+      line: ({ who, text }, seconds) => {
+        if (!this.notepad.onTapes) this.hud.speak(who, text, RIBBON[this.deck.tape.ribbon], seconds);
+        this.emitNoise(NOISE.tape_deck, this.player.eyePosition());
+      },
+    });
     const evo = doc.getElementById('evolution');
     this.skipPrompt = doc.getElementById('skip');
     this.evolution = new EvolutionSequence(this.audio, {
@@ -54,16 +69,17 @@ export class Game {
       if (key === 'sensitivity' || key === 'invertY') input[key] = value;
       else if (key === 'volume') this.audio.setVolume(value);
       else if (key === 'renderScale') this.resize();
+      else if (key === 'debugGloves') this.#wearGloves();
     });
     this.loadLevel('street');
   }
 
   // -------------------------------------------------------------- levels ----
 
-  /** Build a level from scratch. `carried` is what Howard already has; the rest is granted. */
-  loadLevel(id, carried = {}) {
+  /** Build a level from scratch. `carried` is what Howard already has; the rest is granted. See loadout() for `jump`. */
+  loadLevel(id, carried = {}, jump = true) {
     const def = levelById(id);
-    const gear = loadout(def, carried);
+    const gear = loadout(def, carried, jump);
     this.level?.dispose();
     this.decals = [];
     this.daynight = new DayNight('night');
@@ -75,7 +91,11 @@ export class Game {
     this.health = MAX_HEALTH;
     this.sinceHurt = 99;
     this.hud.hurt(0);
-    this.tapesFound = gear.tapes;
+    this.tapes = new Set(gear.tapes);
+    this.gear = gear; // gloves, claimed, keepsakes, pockets: changed as Howard earns things
+    this.medalSpent = false;
+    this.deck.stop(true);
+    this.deck.tape = null;
     this.introduced = false;
 
     this.gun.setVersion(gear.revolver);
@@ -85,7 +105,8 @@ export class Game {
 
     this.level = new LEVEL_CLASSES[id](this, def, gear);
     this.audio.attach(this.level.scene, this.level.world);
-    this.player = new Player(this.level.world, def.start, def.ladders.map((l) => ({ ...l })));
+    this.player = new Player(this.level.world, def.start, def.ladders.map((l) => ({ ...l })), def.pipes);
+    this.#wearGloves();
     this.#bindPlayer();
     this.level.build();
     this.#placeCamera();
@@ -101,20 +122,49 @@ export class Game {
         this.emitNoise(footstepRadius(surface, gait), at(0.3));
       },
       land: (impact, surface) => {
-        this.audio.footstep(surface, 'sprint');
-        if (impact > 3) this.audio.play('land', { volume: Math.min(0.8, impact * 0.09) });
+        this.audio.footstep(surface, impact > 3 ? 'sprint' : 'walk');
+        if (impact > 3) this.audio.landing(surface, impact);
         const soft = surface === 'fresh_snow' || surface === 'dirt' ? 0.5 : 1;
-        this.emitNoise(NOISE.land_hard * soft * Math.min(1.5, impact / 6), at(0.3));
+        this.emitNoise(NOISE.land_hard * soft * Math.min(1.5, impact / 7.9), at(0.3));
       },
       rung: () => {
         this.audio.play(`step_metal_${Math.floor(Math.random() * 4)}`, { volume: 0.16, rate: 1.25, reverb: 0.2 });
         this.emitNoise(NOISE.ladder_rung, at(0.5));
       },
+      pipe: (kind) => {
+        const { audio } = this;
+        if (kind === 'grab') audio.play('pipe_grab', { volume: 0.4, reverb: 0.25 });
+        else if (kind === 'slip') audio.play('pipe_slip', { volume: 0.3, reverb: 0.15 });
+        else if (kind === 'ground') audio.landing(this.player.surface, 4);
+        if (kind !== 'grip' && kind !== 'top') this.emitNoise(kind === 'slip' ? NOISE.pipe_slip : NOISE.pipe_grip, at(0.6));
+        if (kind !== 'grip') return;
+        audio.play('leather_grip', { volume: 0.26, rate: 0.9 + Math.random() * 0.25 });
+        audio.play('pipe_creak', { volume: 0.2, rate: 0.85 + Math.random() * 0.35, reverb: 0.25 });
+        this.emitNoise(NOISE.pipe_grip, at(1));
+      },
     };
   }
 
   get carried() {
-    return { revolver: this.gun.version, lamp: this.lamp.version, tapes: this.tapesFound, reserve: this.gun.reserve };
+    const { gloves, claimed, keepsakes, pockets } = this.gear;
+    return { revolver: this.gun.version, lamp: this.lamp.version, reserve: this.gun.reserve, tapes: [...this.tapes], gloves, claimed, keepsakes, pockets };
+  }
+
+  get tapesFound() {
+    return this.tapes.size;
+  }
+
+  /**
+   * A level picked from the menu. The story starts over there, but tapes and what they bought are Howard's
+   * to keep, so a missed tape can be gone back for. So is the lamp, on the street where he first needed it.
+   */
+  jumpTo(id) {
+    const { tapes, claimed, keepsakes, pockets, lamp } = this.carried;
+    this.loadLevel(id, { tapes, claimed, keepsakes, pockets, revolver: claimed.includes('cylinder') ? 3 : 0, lamp: id === 'street' ? lamp : 0 });
+  }
+
+  #wearGloves() {
+    if (this.player) this.player.gloves = this.gear.gloves || this.settings.get('debugGloves');
   }
 
   /** Fade out, then on to the next level with everything Howard is carrying. */
@@ -167,12 +217,13 @@ export class Game {
     this.hud.show(false);
     this.hud.fade(0);
     this.hud.fadeLevel = 0;
-    if (this.notepad.open) this.toggleNotepad();
+    this.#putAway();
     this.skipPrompt.classList.add('on');
     this.evolution.start(kind, () => {
       this.skipPrompt.classList.remove('on');
-      if (kind === 'revolver') this.gun.setVersion(2);
-      else {
+      if (kind === 'revolver') this.gun.setVersion(Math.max(2, this.gun.version));
+      else if (kind === 'revolver3') this.gun.setVersion(3);
+      else if (kind === 'lamp') {
         this.lamp.setVersion(2);
         this.lamp.on = true;
       }
@@ -190,7 +241,7 @@ export class Game {
     this.mode = 'cutscene';
     this.hud.show(false);
     this.hud.hush();
-    if (this.notepad.open) this.toggleNotepad();
+    this.#putAway();
     this.scenePlayer.start(scene, () => {
       this.mode = 'play';
       this.hud.show(true);
@@ -200,15 +251,79 @@ export class Game {
 
   endChapter() {
     this.mode = 'ending';
+    this.#putAway();
     this.hud.show(false);
     this.audio.stopAll();
     this.ending.start(() => this.toTitle());
   }
 
-  addTape() {
+  /** Notepad down, tape off. */
+  #putAway() {
+    this.deck.stop(true);
+    if (this.notepad.open) this.toggleNotepad(this.notepad.page);
+  }
+
+  addTape(id) {
+    const tape = tapeById(id);
     this.hud.think(HOWARD.tape[this.tapesFound % HOWARD.tape.length]);
-    this.tapesFound += 1;
+    this.tapes.add(id);
+    this.audio.play('cassette_latch', { volume: 0.6 });
+    this.hud.toast({
+      icon: cassetteIcon(tape.ribbon, { spin: true, number: tape.ledger }), color: RIBBON[tape.ribbon],
+      small: `Mayor's Ledger ${tape.ledger}`, title: tape.title, line: tapeProgress(this.tapesFound, this.gear.claimed),
+    });
     this.refreshNotepad();
+  }
+
+  /** The lockbox in Howard's own car. It pays for tapes, three at a time. */
+  openTrunk() {
+    if (this.evolving) return;
+    const due = dueMilestones(this.tapesFound, this.gear.claimed);
+    this.level.openCar(due.length ? 9 : 4);
+    if (due.length) this.#pay(due);
+    else this.hud.think(HOWARD[this.gear.claimed.length === 3 ? 'car_done' : this.tapesFound ? 'car_waiting' : 'car_empty']);
+  }
+
+  /** One drawer at a time, so two cutscenes never talk over each other. */
+  #pay([prize, ...rest]) {
+    if (!prize) return;
+    const { gear } = this;
+    const done = (line) => {
+      gear.claimed.push(prize.id);
+      if (line) this.hud.think(HOWARD[line]);
+      this.refreshNotepad();
+      this.#pay(rest);
+    };
+    if (prize.id === 'gloves' && gear.gloves) {
+      // He was handed a pair already. Somebody thought of that.
+      this.gun.reserve += 12;
+      this.audio.play('pickup', { volume: 0.5 });
+      this.hud.ammo(this.gun.rounds, this.gun.reserve);
+      done('gloves_spare');
+    } else if (prize.id === 'gloves') {
+      this.evolve('gloves', () => {
+        gear.gloves = true;
+        this.#wearGloves();
+        done('gloves');
+      }, 1.3);
+    } else if (prize.id === 'die') {
+      gear.keepsakes.push('die');
+      this.audio.play('pickup', { volume: 0.5, rate: 1.4 });
+      this.hud.toast({ icon: keepsakeIcon('die'), color: '#c79a3c', small: 'Keepsake', title: KEEPSAKES.die.name, line: 'Put it in a pocket (J)' });
+      done('die');
+    } else {
+      this.evolve('revolver3', () => {
+        this.hud.toast({
+          icon: cassetteIcon(TAPE_ZERO.ribbon, { spin: true, number: '00' }), color: RIBBON[TAPE_ZERO.ribbon],
+          small: 'Tape 00', title: TAPE_ZERO.title, line: 'Tapes and pockets (J)',
+        });
+        done('cylinder');
+      }, 1.3);
+    }
+  }
+
+  has(keepsake) {
+    return this.gear.pockets.includes(keepsake);
   }
 
   /** Pickups. False when Howard has no use for one right now. */
@@ -234,6 +349,13 @@ export class Game {
     if (damage <= 0 || this.downTimer > 0 || this.mode !== 'play') return;
     this.health -= damage;
     this.sinceHurt = 0;
+    if (this.health <= 0 && this.has('medal') && !this.medalSpent) {
+      this.medalSpent = true;
+      this.health = MEDAL_LEAVES;
+      this.warned = true;
+      this.audio.play('medal_ting', { volume: 0.7, reverb: 0.4 });
+      this.hud.think(HOWARD.medal);
+    }
     this.audio.play('hurt', { volume: 0.7 });
     this.player.pitch = Math.min(1.5, this.player.pitch + damage * 0.0016);
     if (this.health <= 0) this.knockOut('shot_down');
@@ -291,11 +413,20 @@ export class Game {
         struck = t;
       }
     }
+    // The shaved die: the round that empties the gun is the one that matters.
+    const loaded = this.gun.rounds === 0 && this.has('die');
+    if (loaded) {
+      const end = eye.map((v, i) => v + dir[i] * reach);
+      level.tracer(eye.map((v, i) => v + dir[i] * 0.7 - (i === 1 ? 0.12 : 0)), end);
+      level.puff(end, { name: 'spark', color: 0xffc65c, size: 1.3, life: 0.28, rise: 0, opacity: 1 });
+      this.audio.play('medal_ting', { volume: 0.22, rate: 1.7 });
+    }
     if (struck) {
       const head = rayBox(eye, dir, struck.headBounds.min, struck.headBounds.max) < Infinity;
       const outcome = struck.hit((head ? DAMAGE.head : DAMAGE.body) * (this.gun.version >= 2 ? 1 : 0.75), eye);
       if (outcome) {
-        this.hud.hit(outcome === 'down');
+        if (loaded && outcome !== 'down') struck.stagger();
+        this.hud.hit(outcome === 'down' || loaded);
         const at = eye.map((v, i) => v + dir[i] * reach);
         this.audio.playAt('body_hit', at, { volume: 0.8, reverb: 0.1 });
         level.puff(at, { color: 0x9a948a, size: 0.35, life: 0.35 });
@@ -303,7 +434,7 @@ export class Game {
       }
     } else if (!level.onShot(eye, dir, reach) && wall) this.#impact(eye, dir, wall);
     this.emitNoise(this.gun.spec.noiseRadius, eye);
-    level.hearGunshot(eye);
+    if (!this.gun.spec.quiet) level.hearGunshot(eye);
   }
 
   #impact(eye, dir, { distance, collider }) {
@@ -359,8 +490,9 @@ export class Game {
 
   notes() {
     return {
-      level: this.level.def.id, lead: this.level.lead, tapes: this.tapesFound, gun: this.gun.version, lamp: this.lamp.version,
-      compassOn: this.hud.compassOn, ...this.level.notes(),
+      level: this.level.def.id, lead: this.level.lead, tapes: [...this.tapes], gun: this.gun.version, lamp: this.lamp.version,
+      gloves: this.player.gloves, claimed: this.gear.claimed, keepsakes: this.gear.keepsakes, pockets: this.gear.pockets,
+      deck: { selected: this.deck.tape, playing: this.deck.playing, shown: this.deck.shown }, compassOn: this.hud.compassOn, ...this.level.notes(),
     };
   }
 
@@ -368,9 +500,54 @@ export class Game {
     this.notepad.refresh(this.notes());
   }
 
-  toggleNotepad() {
+  toggleNotepad(page = 'case') {
     this.audio.play('paper_flip', { volume: 0.45 });
-    return this.notepad.toggle(this.notes());
+    const open = this.notepad.toggle(this.notes(), page);
+    const canvas = this.renderer.domElement;
+    Object.assign(this.cursor, { x: canvas.clientWidth * 0.42, y: canvas.clientHeight * 0.6 });
+    this.#moveCursor(0, 0);
+    return open;
+  }
+
+  /** Something on the tape page was pressed. */
+  #act(action) {
+    const [kind, n] = action.split(':');
+    if (kind === 'tape') {
+      const tape = n === '0' ? TAPE_ZERO : TAPES[n - 1];
+      if (n === '0' ? this.gear.claimed.includes('cylinder') : this.tapes.has(tape.id)) this.deck.toggle(tape);
+      else if (n !== '0') {
+        // An empty slot: only a note about where it might be.
+        this.deck.stop();
+        this.deck.tape = tape;
+        this.refreshNotepad();
+      }
+    } else {
+      this.gear.pockets = swapPocket(this.gear.keepsakes, this.gear.pockets, Number(n));
+      this.audio.play('cloth', { volume: 0.4 });
+      this.refreshNotepad();
+    }
+  }
+
+  #moveCursor(dx, dy) {
+    const { cursor: c, input } = this;
+    const canvas = this.renderer.domElement;
+    c.x = Math.min(canvas.clientWidth, Math.max(0, c.x + dx));
+    c.y = Math.min(canvas.clientHeight, Math.max(0, c.y + dy));
+    c.el.style.transform = `translate(${c.x}px, ${c.y}px)`;
+    // With no pointer lock the real cursor is on screen already.
+    c.el.classList.toggle('on', this.notepad.onTapes && input.active && !input.fallback);
+  }
+
+  /** The tape page has the keyboard and the mouse while it is up. */
+  #handleTapes() {
+    const { input } = this;
+    for (let i = 0; i <= 9; i++) if (input.hit(`Digit${i}`, `Numpad${i}`)) this.#act(`tape:${i}`);
+    if (input.hit('KeyZ')) this.#act('pocket:0');
+    if (input.hit('KeyX')) this.#act('pocket:1');
+    this.#moveCursor(input.dx, input.dy);
+    if (input.hit('Mouse0') && !input.fallback) this.notepad.pressAt(this.cursor.x, this.cursor.y);
+    input.dx = 0;
+    input.dy = 0;
   }
 
   resize() {
@@ -418,7 +595,7 @@ export class Game {
       return;
     }
     if (this.leaving && this.hud.fadeLevel > 0.99) {
-      this.loadLevel(this.leaving, this.carried);
+      this.loadLevel(this.leaving, this.carried, false);
       this.begin();
       return;
     }
@@ -433,6 +610,9 @@ export class Game {
 
     if (input.hit('KeyN')) this.daynight.advance();
     if (input.hit('Tab')) this.toggleNotepad();
+    if (input.hit('KeyJ')) this.toggleNotepad('tapes');
+    if (this.notepad.onTapes) this.#handleTapes();
+    this.deck.update(dt);
     if (input.hit('KeyM')) {
       this.hud.compassOn = !this.hud.compassOn;
       this.refreshNotepad();
@@ -446,12 +626,17 @@ export class Game {
     const eye = player.eyePosition();
     const dir = player.forward();
     this.target = this.notepad.open ? null : pickTarget(level.items, eye, dir, level.world);
+    const pipe = this.target || this.notepad.open ? null : player.pipeInReach;
     if (input.hit('KeyE')) {
       if (this.target) this.target.use();
+      else if (pipe && !player.gloves) this.hud.think(HOWARD.pipe_slick);
       else if (player.hiding) level.leaveHide();
       else if (player.mode === 'ladder') input.hits.add('Space');
     } else if (player.hiding && input.hit('Space')) level.leaveHide();
     if (this.mode !== 'play') return; // that was a cutscene
+    player.reachForPipe(dt, input, Boolean(pipe));
+    if (player.climb) this.hud.pipe({ text: PIPE_TEXT.bottom, able: true, grip: player.climb.progress });
+    else this.hud.pipe(pipe && (player.gloves ? { text: PIPE_TEXT[pipe.end], able: true, grip: player.gripping } : { text: PIPE_TEXT.slick, able: false, grip: 0 }));
 
     // Gun and lamp.
     const civilian = level.aimingAtCivilian(eye, dir);
@@ -479,7 +664,8 @@ export class Game {
 
     // Howard shakes off a graze. A real beating takes coffee.
     this.sinceHurt += dt;
-    if (this.sinceHurt > 5 && this.health < 60) this.health = Math.min(60, this.health + dt * 7);
+    const breath = BREATH[this.has('token') ? 'token' : 'plain'];
+    if (this.sinceHurt > breath.after && this.health < breath.upTo) this.health = Math.min(breath.upTo, this.health + dt * 7);
     this.hud.hurt(Math.min(1, Math.max(0, 1 - this.health / 85) + Math.max(0, 0.35 - this.sinceHurt)));
 
     level.simulate(dt, light);
@@ -488,7 +674,7 @@ export class Game {
 
   #placeCamera() {
     this.camera.position.set(...this.player.eyePosition());
-    this.camera.rotation.set(this.player.pitch, this.player.yaw, 0, 'YXZ');
+    this.camera.rotation.set(this.player.pitch, this.player.yaw, this.player.sway, 'YXZ');
   }
 
   render() {

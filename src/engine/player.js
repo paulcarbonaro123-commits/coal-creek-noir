@@ -1,27 +1,29 @@
-// Howard's body: GoldSrc-style ground friction and acceleration, ladders, crouching, hiding.
+// Howard's body: weight, friction, ladders, drainpipes, crouching, hiding.
 // Pure simulation: reads an input-like object, writes position and view angles.
+import { LandingDip, PHYSICS, projectOnWall, steer } from './physics.js';
+import { CLIMB, PipeClimb, pipeEnd } from './pipes.js';
 
 export const BODY = { radius: 0.35, stand: 1.75, crouch: 1.05, eyeStand: 1.62, eyeCrouch: 0.92 };
 const SPEED = { crouch: 1.7, walk: 3.6, sprint: 6 };
 const STRIDE = { crouch: 1.15, walk: 1.55, sprint: 2.1 };
-const GRAVITY = 15;
-const JUMP = 5.1;
 const SENSITIVITY = 0.0022;
 
 const LADDER_GAP = 0.48; // how far Howard hangs off the rungs
 
 /**
  * ladders: [{ x, z, y0, y1, n: [nx, nz], top: { x, y, z }, enabled }], n pointing away from the wall.
- * A hiding place is { in: { x, y, z }, out: { x, y, z } }.
+ * pipes: see pipes.js. A hiding place is { in: { x, y, z }, out: { x, y, z } }.
  */
 export class Player {
-  constructor(world, start, ladders = []) {
+  constructor(world, start, ladders = [], pipes = []) {
     this.world = world;
     this.ladders = ladders;
+    this.pipes = pipes;
+    this.gloves = false; // Lineman's Pipe-Grip Gloves: without them a pipe is just a pipe
     this.home = start;
     this.pos = { x: 0, y: 0, z: 0 };
     this.vel = { x: 0, y: 0, z: 0 };
-    this.events = { step() {}, land() {}, rung() {} };
+    this.events = { step() {}, land() {}, rung() {}, pipe() {} };
     this.place(start);
   }
 
@@ -30,8 +32,14 @@ export class Player {
     Object.assign(this.vel, { x: 0, y: 0, z: 0 });
     this.yaw = yaw;
     this.pitch = 0;
-    this.mode = 'walk'; // walk | ladder | hide | tween
+    this.mode = 'walk'; // walk | ladder | pipe | hide | tween
     this.ladder = null;
+    this.climb = null;
+    this.gripping = 0; // 0..1, hands closing on a pipe
+    this.letGo = true; // E has been up since the last climb
+    this.sinceGround = 0;
+    this.dip = new LandingDip();
+    this.sway = 0;
     this.touched = null;
     this.grounded = true;
     this.crouched = false;
@@ -61,7 +69,7 @@ export class Player {
   /** World-space eye position. */
   eyePosition() {
     const sway = this.grounded && this.mode === 'walk' ? Math.sin(this.bob * Math.PI * 2) * 0.028 : 0;
-    return [this.pos.x, this.viewY + this.eye + sway, this.pos.z];
+    return [this.pos.x, this.viewY + this.eye + sway + this.dip.offset, this.pos.z];
   }
 
   forward() {
@@ -83,6 +91,31 @@ export class Player {
     this.pos.y = Math.min(Math.max(this.pos.y, ladder.y0), ladder.y1 - 0.1);
     this.rungAt = this.pos.y;
     Object.assign(this.vel, { x: 0, y: 0, z: 0 });
+  }
+
+  /** The pipe in reach: { pipe, end } or null. From the ground he has to be facing it. */
+  get pipeInReach() {
+    if (this.mode !== 'walk' || !this.grounded) return null;
+    for (const pipe of this.pipes) {
+      const end = pipeEnd(pipe, this.pos);
+      if (!end) continue;
+      const dx = pipe.path[0][0] - this.pos.x;
+      const dz = pipe.path[0][2] - this.pos.z;
+      const away = Math.hypot(dx, dz);
+      if (end === 'top' || away < 0.45 || (-Math.sin(this.yaw) * dx - Math.cos(this.yaw) * dz) / away > 0.35) return { pipe, end };
+    }
+    return null;
+  }
+
+  grabPipe(pipe, end) {
+    this.climb = new PipeClimb(pipe, end);
+    this.gripping = 0;
+    this.letGo = false;
+    this.crouchToggle = false;
+    this.crouched = false;
+    this.#glide(this.climb.feet(), end === 'top' ? 0.45 : 0.22, 'pipe');
+    this.tween.climb = true;
+    this.events.pipe('grab');
   }
 
   enterHide(spot) {
@@ -108,7 +141,10 @@ export class Player {
 
     if (this.mode === 'tween') this.#updateTween(dt);
     else if (this.mode === 'ladder') this.#updateLadder(dt, input);
+    else if (this.mode === 'pipe') this.#updatePipe(dt, input);
     else if (this.mode === 'walk') this.#updateWalk(dt, input);
+    if (this.mode !== 'pipe') this.sway *= Math.exp(-dt * 8);
+    this.dip.update(dt);
 
     const k = 1 - Math.exp(-dt * 12);
     this.eye += ((this.crouched ? BODY.eyeCrouch : BODY.eyeStand) - this.eye) * k;
@@ -122,7 +158,7 @@ export class Player {
     const want = this.crouchToggle || input.held('ControlLeft', 'ControlRight');
     if (want) this.crouched = true;
     else if (this.crouched) {
-      const headroom = this.mode !== 'walk' || !this.world.blocked(this.pos.x, this.pos.y, this.pos.z, BODY.radius, BODY.stand);
+      const headroom = this.mode !== 'walk' || !this.world.blocked(this.pos.x, this.pos.y, this.pos.z, BODY.radius, BODY.stand, PHYSICS.step);
       if (headroom) this.crouched = false;
     }
   }
@@ -175,6 +211,36 @@ export class Player {
     }
   }
 
+  #updatePipe(dt, input) {
+    const { climb } = this;
+    for (const e of climb.update(dt, input.held('KeyE'))) this.events.pipe(e);
+    Object.assign(this.pos, climb.feet());
+    // Shoulders roll from hand to hand.
+    this.sway += (Math.sin(climb.phase * Math.PI) * 0.05 * (climb.state === 'climb' ? 1 : 0.3) - this.sway) * Math.min(1, dt * 10);
+    if (climb.state === 'top') {
+      this.climb = null;
+      this.#glide({ ...climb.pipe.top }, 0.5, 'walk');
+      this.tween.climb = true;
+    } else if (climb.state === 'ground') {
+      this.climb = null;
+      this.mode = 'walk';
+      this.dip.hit(4);
+    }
+  }
+
+  /** Hold E at a pipe and his hands close on it. `free` is false when E means something else. */
+  reachForPipe(dt, input, free) {
+    // Still holding on from the last climb does not start the next one.
+    if (!input.held('KeyE')) this.letGo = true;
+    const near = free && this.gloves && this.letGo ? this.pipeInReach : null;
+    if (!near || !input.held('KeyE')) {
+      this.gripping = 0;
+      return;
+    }
+    this.gripping = Math.min(1, this.gripping + dt / CLIMB.hold);
+    if (this.gripping >= 1) this.grabPipe(near.pipe, near.end);
+  }
+
   /** The ladder Howard is standing against, if any. */
   #ladderHere() {
     return this.ladders.find((L) => {
@@ -203,36 +269,33 @@ export class Player {
     }
 
     const max = wish.any ? SPEED[this.gait] : 0;
-    if (this.grounded) {
-      const drop = Math.exp(-dt * 7);
-      this.vel.x *= drop;
-      this.vel.z *= drop;
-    }
-    if (wish.any) {
-      const current = this.vel.x * wish.x + this.vel.z * wish.z;
-      const push = Math.min(max - current, (this.grounded ? 10 : 1.6) * max * dt);
-      if (push > 0) {
-        this.vel.x += wish.x * push;
-        this.vel.z += wish.z * push;
-      }
-    }
+    steer(this.vel, wish, max, this.grounded, dt);
 
     const beforeX = this.pos.x;
     const beforeZ = this.pos.z;
-    const hit = this.world.slide(this.pos, this.vel.x * dt, this.vel.z * dt, BODY.radius, this.height);
+    const hit = this.world.slide(this.pos, this.vel.x * dt, this.vel.z * dt, BODY.radius, this.height, PHYSICS.step);
     this.touched = hit.touched && wish.any ? { collider: hit.touched, x: wish.x, z: wish.z } : null;
-    if (hit.hitX) this.vel.x = 0;
-    if (hit.hitZ) this.vel.z = 0;
+    for (const n of hit.normals) projectOnWall(this.vel, n);
 
-    if (this.grounded && input.hit('Space') && !this.crouched) {
-      this.vel.y = JUMP;
+    this.sinceGround = this.grounded ? 0 : this.sinceGround + dt;
+    if (this.sinceGround < PHYSICS.coyote && input.hit('Space') && !this.crouched) {
+      this.vel.y = PHYSICS.jump;
       this.grounded = false;
+      this.sinceGround = PHYSICS.coyote; // one push per ledge
     }
 
-    const floor = this.world.support(this.pos.x, this.pos.z, this.pos.y);
+    const floor = this.world.support(this.pos.x, this.pos.z, this.pos.y, 0.25, PHYSICS.step);
     if (this.grounded) {
       // Stay glued to stairs and curbs; let go of real drops.
-      if (floor && this.pos.y - floor.y < 0.5) {
+      if (floor && this.pos.y - floor.y < PHYSICS.step + 0.05) {
+        if (floor.y > this.pos.y + 0.02 && this.world.blocked(this.pos.x, floor.y, this.pos.z, BODY.radius, this.height, PHYSICS.step)) {
+          // A step up with no headroom over it is a wall.
+          this.pos.x = beforeX;
+          this.pos.z = beforeZ;
+          this.vel.x = 0;
+          this.vel.z = 0;
+          return;
+        }
         this.pos.y = floor.y;
         this.surface = floor.surface;
       } else {
@@ -240,8 +303,9 @@ export class Player {
         this.vel.y = 0;
       }
     } else {
-      this.vel.y -= GRAVITY * dt;
-      let y = this.pos.y + this.vel.y * dt;
+      // Midpoint step: the same arc at any frame rate.
+      let y = this.pos.y + (this.vel.y - (PHYSICS.gravity * dt) / 2) * dt;
+      this.vel.y -= PHYSICS.gravity * dt;
       if (this.vel.y > 0) {
         const roof = this.world.ceiling(this.pos.x, this.pos.z, this.pos.y + this.height, BODY.radius);
         if (y + this.height > roof) {
@@ -255,6 +319,7 @@ export class Player {
         this.vel.y = 0;
         this.grounded = true;
         this.surface = floor.surface;
+        this.dip.hit(impact);
         this.events.land(impact, floor.surface);
       }
       this.pos.y = y;

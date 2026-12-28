@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { SAMPLE_RATE, FOOTSTEP_VARIANTS, MURMUR_VARIANTS, synthesize, soundNames, impulse, resample } from './synth.js';
 
 const OPEN_AIR_HZ = 18000;
+export const LANDS_LIKE = { asphalt: 'asphalt', concrete: 'asphalt', tile: 'asphalt', dirt: 'dirt', gravel: 'dirt', fresh_snow: 'fresh_snow', metal: 'metal', metal_grating: 'metal' };
 
 export class AudioEngine {
   constructor(camera) {
@@ -193,6 +194,11 @@ export class AudioEngine {
     this.lastStep = v;
     const volume = { crouch: 0.12, walk: 0.34, sprint: 0.52 }[gait];
     this.play(`step_${surface}_${v}`, { volume, rate: 0.94 + Math.random() * 0.12, reverb: { metal: 0.3, metal_grating: 0.35, tile: 0.45 }[surface] ?? 0.08 });
+  }
+
+  /** Howard coming down. `impact` is meters a second. */
+  landing(surface, impact) {
+    this.play(`land_${LANDS_LIKE[surface] ?? 'asphalt'}`, { volume: Math.min(0.85, 0.12 + impact * 0.06), rate: 0.95 + Math.random() * 0.1, reverb: LANDS_LIKE[surface] === 'metal' ? 0.35 : 0.1 });
   }
 
   /** One muffled syllable. `pitch` is in Hz. */

@@ -127,10 +127,10 @@ export class GuardBrain {
     return 'hit';
   }
 
-  /** The arc lamp's flash: no sight, no aim, no flashlight. */
-  dazzle(seconds) {
+  /** The arc lamp's flash: no sight, no aim, no flashlight. Being knocked silly works the same, quietly. */
+  dazzle(seconds, { quiet = false } = {}) {
     if (this.state === 'down') return;
-    if (this.dazzled <= 0) this.on.bark('dark');
+    if (this.dazzled <= 0 && !quiet) this.on.bark('dark');
     this.dazzled = Math.max(this.dazzled, seconds);
     this.aim = 0;
     if (this.state === 'combat' || this.state === 'chase') {

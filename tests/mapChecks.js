@@ -1,8 +1,9 @@
-// All three maps: sound geometry, sealed edges, walkable patrols, reachable collectibles.
+// One map: sound geometry, sealed edges, walkable patrols, reachable collectibles.
+// Each level has its own test file, so node checks the three side by side.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { SURFACES } from '../data/build.js';
-import { LEVELS, levelById } from '../data/levels.js';
+import { levelById } from '../data/levels.js';
 import { DUMPSTER_SPOT } from '../data/map.js';
 import { CollisionWorld } from '../src/engine/collision.js';
 import { pickTarget } from '../src/engine/interaction.js';
@@ -17,13 +18,8 @@ const makeWorld = (id) => {
 const DT = 1 / 30;
 const nobody = { pos: { x: -90, y: 0, z: 0 }, head: [-90, 1.6, 0], visibility: 0, hiding: false, speed: 0, crouched: false, light: 0 };
 
-test('three levels, in order, each leading to the next', () => {
-  assert.deepEqual(LEVELS.map((l) => l.id), ['street', 'depot', 'towyard']);
-  assert.deepEqual(LEVELS.map((l) => l.next), ['depot', 'towyard', null]);
-  assert.throws(() => levelById('casino'));
-});
-
-for (const level of LEVELS) {
+export function checkMap(id) {
+  const level = levelById(id);
   test(`${level.name}: geometry is valid and uniquely named`, () => {
     assert.equal(new Set(level.colliders.map((c) => c.id)).size, level.colliders.length);
     for (const c of level.colliders) {
@@ -81,6 +77,8 @@ for (const level of LEVELS) {
     assert.equal(level.cassettes.length, 3);
     for (const a of level.cassettes) for (const b of level.cassettes) if (a !== b) assert.ok(Math.hypot(a.x - b.x, a.z - b.z) > 6, `${a.id} ${b.id}`);
   });
+
+  checkReach(level);
 }
 
 /** Everywhere Howard can stand once the level's doors are open: walk, jump 1.2 m up, drop any height. */
@@ -101,6 +99,7 @@ function standing(level) {
   };
   visit(level.start.x, level.start.z, w.support(level.start.x, level.start.z, 0.4).y);
   for (const l of level.ladders) visit(l.top.x, l.top.z, l.top.y);
+  for (const { top } of level.pipes) visit(top.x, top.z, top.y);
   if (level.id === 'street') visit(DUMPSTER_SPOT.in.x, DUMPSTER_SPOT.in.z, DUMPSTER_SPOT.in.y);
   while (queue.length) {
     const [x, y, z] = queue.pop();
@@ -117,7 +116,7 @@ function standing(level) {
   return { w, places: [...seen.values()] };
 }
 
-for (const level of LEVELS) {
+function checkReach(level) {
   test(`${level.name}: every cassette and pickup can be reached`, () => {
     const { w, places } = standing(level);
     assert.ok(places.length > 2000, `only ${places.length} places to stand`);

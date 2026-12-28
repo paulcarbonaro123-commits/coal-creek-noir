@@ -77,9 +77,9 @@ export class SalBrain {
   }
 
   /** Lights popping in his face, or the lamp itself. */
-  stun(seconds = SAL.blindFor) {
+  stun(seconds = SAL.blindFor, { quiet = false } = {}) {
     if (this.state === 'down' || this.state === 'idle') return false;
-    if (this.state !== 'blind') this.on.bark('blind');
+    if (this.state !== 'blind' && !quiet) this.on.bark('blind');
     this.blind = Math.max(this.blind, seconds);
     this.state = 'blind';
     this.locked = null;

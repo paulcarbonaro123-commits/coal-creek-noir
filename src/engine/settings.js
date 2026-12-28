@@ -3,7 +3,7 @@
 export const SENSITIVITY = { min: 0.15, max: 2.5, step: 0.05, default: 1 };
 export const RENDER_SCALES = { native: 'Native', soft: 'Performance (0.7x)', retro: 'Retro 1998 (0.5x)' };
 export const STORAGE_KEY = 'coal-street.settings';
-const DEFAULTS = { sensitivity: SENSITIVITY.default, invertY: false, renderScale: 'native', volume: 0.8 };
+const DEFAULTS = { sensitivity: SENSITIVITY.default, invertY: false, renderScale: 'native', volume: 0.8, debugGloves: false };
 
 const within = (v, lo, hi, otherwise) => (v !== null && Number.isFinite(Number(v)) ? Math.min(hi, Math.max(lo, Number(v))) : otherwise);
 const CHECK = {
@@ -11,6 +11,7 @@ const CHECK = {
   invertY: (v) => v === true,
   renderScale: (v) => (Object.hasOwn(RENDER_SCALES, v) ? v : DEFAULTS.renderScale),
   volume: (v) => within(v, 0, 1, DEFAULTS.volume),
+  debugGloves: (v) => v === true,
 };
 
 export class Settings {

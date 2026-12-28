@@ -184,7 +184,7 @@ test('Level 2, loud: valve, starter, the number on the board, keypad', (t) => {
 test('Level 2, quiet: push the cart, climb the transom, open the gate from inside', (t) => {
   seedRandom(t);
   const b = new Bot('depot');
-  b.path([[-20, 13.4], [-0.7, 13], [-0.7, 1.6], [-6, 1.6], [-6, -4.7]]);
+  b.path([[-20, 13.4], [-0.7, 13], [-0.7, 1.6], [-7.6, 1.6], [-7.6, -4.7], [-6, -4.7]]);
   const cart = b.level.world.get('cart');
   const start = cart.min[0];
   assert.throws(() => b.walk(6, -4.7, { limit: 7 }), /stuck/, 'the wall stops the cart');
@@ -219,7 +219,12 @@ test('guards shoot back, and can be put down', (t) => {
   b.wait(0.5); // Howard raises the gun
   b.shoot(brain.pos.x, brain.pos.y + 1.2, brain.pos.z);
   assert.equal(brain.state, 'combat');
-  b.until('a bullet to land', () => b.game.health < 100, 25);
+  // Two misses and he loses Howard in the dark. A shot into the ballast brings him back.
+  for (let i = 0; i < 6 && b.game.health === 100; i++) {
+    if (brain.state !== 'combat') b.shoot(b.pos.x + 2, 0, b.pos.z);
+    for (let t = 0; t < 8 && b.game.health === 100; t += 0.1) b.wait(0.1);
+  }
+  assert.ok(b.game.health < 100, 'a bullet lands');
   for (let i = 0; i < 12 && brain.state !== 'down'; i++) {
     b.shoot(brain.pos.x, brain.pos.y + 1.2, brain.pos.z);
     b.wait(0.6);
@@ -256,7 +261,7 @@ function reachBarn(b) {
   assert.equal(b.level.floodlight.lit, false, 'the floodlight dies with its box');
   let nearest = Infinity;
   b.until('the guard to walk out', () => (nearest = Math.min(nearest, Math.hypot(garage.pos.x - J.x, garage.pos.z - 16.3))) < 1.5, 25);
-  b.path([[16.7, 17], [16.7, 13.4], [20.7, 13.4]]);
+  b.path([[19.4, 22.4], [19.4, 17], [16.7, 17], [16.7, 13.4], [20.7, 13.4]]);
   assert.throws(() => b.walk(20.7, 8, { limit: 3 }), /stuck/, 'the parked sedan is a lid');
   b.path([[18.2, 13.4], [18.2, 4.4]]);
   b.use('lift_switch');
@@ -362,6 +367,9 @@ test('losing to Sal costs the round, not the level', (t) => {
   b.until('him to finish talking', () => b.game.mode === 'play', 90);
   const { sal } = b.level;
   sal.takeHit(3);
+  b.game.hurt(200);
+  assert.equal(b.game.downTimer, 0, 'St. Christopher takes the first one');
+  b.wait(1);
   b.game.hurt(200);
   b.until('Howard to come round', () => b.game.downTimer <= 0, 4);
   assert.ok(b.game.health > 0);

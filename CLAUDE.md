@@ -5,6 +5,7 @@ Three.js + Vite, vanilla JS ES modules, no framework, no binary assets: every te
 sound is generated in code.
 
 Read `GAME_SPEC.md` for story and design. Read `HANDOFF.md` for current status before starting work.
+`vault/` is the lore, as an Obsidian vault. If the game and the vault disagree about a fact, the vault wins.
 
 ## 1. Visual target: Source-lite grit, 2004
 
@@ -18,7 +19,10 @@ Read `GAME_SPEC.md` for story and design. Read `HANDOFF.md` for current status b
   recessed windows, gabled roofs, drainpipes, AC units, chain-link and sagging power lines.
 - People come from `createHumanoidCharacter()` in `src/world/humanoid.js`: elbows, knees, layered coats,
   sculpted heads. No box people. Their motion comes from the pose functions there.
-- Distance fog is always on. Night lighting is sodium-vapor orange against cold blue ambient.
+- Distance fog is always on. Night lighting is sodium-vapor orange against cold blue ambient, with pools of
+  the four colors in `PALETTE` (`data/rituals.js`): crimson, verdigris, amber, and violet for hidden ink only.
+- The town's wards and the ring's marks (red cloth, salt, inverted lamps, hook boards, billboards) are placed
+  in `data/rituals.js` and drawn by `src/world/symbols.js`.
 - No shadow maps, bloom, SSAO or other post-processing: use blob shadows, additive light shafts, painted
   glow. Never add or hide a light at run time (it recompiles every shader); set its intensity to 0.
 - Render scale is native by default, `devicePixelRatio` capped at 2. Lower scales, including the old
@@ -27,6 +31,8 @@ Read `GAME_SPEC.md` for story and design. Read `HANDOFF.md` for current status b
 ## 2. Interaction: no hand-holding UI
 
 - NO floating "[Press E]" popups. NO yellow tutorial paint. NO outlines or glows on usable props.
+- Two exceptions, and no more: the small standpipe line and grip ring (`Hold [E] Climb Pipe`), and the card
+  that slides in when a tape or keepsake is collected.
 - The only affordance is the center crosshair dot, which shifts color/shape slightly, and only
   within physical reach of a prop, hiding spot or climbable ladder.
 - Hints live in the world: a sound, a cable you can follow, a line of Howard's inner monologue.
@@ -43,6 +49,9 @@ Read `GAME_SPEC.md` for story and design. Read `HANDOFF.md` for current status b
 - Every cutscene shows one quiet corner prompt, `[SPACE] Skip Cutscene`. `Space` or `Enter` ends it at
   once, stops its sound, and leaves the game exactly as if it had played through.
 - The only loadout is two Trench-Coat Pocket slots for Keepsakes.
+- Howard has weight. No double jump, no dash. He gets higher by climbing a standpipe with both hands
+  (`src/engine/pipes.js`), and only once he owns the gloves. No main objective may need the gloves.
+- Tapes pay out at the trunk of Howard's car at 3, 6 and 9 (`MILESTONES` in `data/gear.js`).
 
 ## 4. Quality gate
 
@@ -58,7 +67,9 @@ Then update `HANDOFF.md`. Do not claim a feature works unless you have run it.
 ## Architecture rules
 
 - `data/` holds plain data: maps, levels, dialogue, weapons, notepad text. No Three.js, no DOM.
-- Game logic that can be pure must be pure (`collision`, `daynight`, `noise`, `perception`, `settings`,
+- Tape text lives in `vault/03_Cassettes/Chapter_1_Tapes.md`. Edit it there and run `npm run lore`, which
+  rewrites `src/data/loreData.js`. Never edit that file by hand: the tests compare the two.
+- Game logic that can be pure must be pure (`physics`, `pipes`, `collision`, `daynight`, `noise`, `perception`, `settings`,
   `synth`, `surface`, the three puzzle files, `GuardBrain`, `SalBrain`), so `npm test` can run it in Node with no browser.
 - No module may touch `window`, `document` or `AudioContext` at import time. Only
   `src/main.js` boots the game, and only when `document` exists. The tests import every module.
@@ -73,3 +84,4 @@ Then update `HANDOFF.md`. Do not claim a feature works unless you have run it.
   posters and the people left behind. Never depict or describe abuse, and never sexualize anyone.
 - No drug-making detail. Violence is brief and not gory.
 - All names, businesses and towns are fictional.
+- Spoken lines are one or two sentences. Backstory goes in props, the notepad or the vault.

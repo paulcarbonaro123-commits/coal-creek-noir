@@ -21,10 +21,18 @@ const nobody = { pos: { x: -90, y: 0, z: 0 }, head: [-90, 1.6, 0], visibility: 0
 
 // ------------------------------------------------------------------ maps ----
 
+test('three levels, in order, each leading to the next', () => {
+  assert.deepEqual(LEVELS.map((l) => l.id), ['street', 'depot', 'towyard']);
+  assert.deepEqual(LEVELS.map((l) => l.next), ['depot', 'towyard', null]);
+  assert.throws(() => levelById('casino'));
+});
+
 test('level select grants what the story would have given by then', () => {
   assert.deepEqual(LEVELS.map((l) => loadout(l)).map((k) => [k.revolver, k.lamp]), [[1, 0], [2, 0], [2, 2]]);
   assert.equal(loadout(levelById('street'), { revolver: 2 }).revolver, 2, 'and never takes anything away');
-  assert.equal(loadout(levelById('depot'), { tapes: 3 }).tapes, 3);
+  assert.deepEqual(loadout(levelById('depot'), { tapes: ['tape_landing'] }).tapes, ['tape_landing']);
+  assert.deepEqual(LEVELS.map((l) => loadout(l).gloves), [false, true, true], 'the menu hands out the climbing gloves');
+  assert.equal(loadout(levelById('depot'), {}, false).gloves, false, 'walking there does not');
   assert.equal(levelById('depot').guards.length, 3);
   assert.ok(levelById('depot').guards.every((g) => g.armed));
 });

@@ -3,10 +3,11 @@ import * as THREE from 'three';
 import { ARGUMENT, GUNSHOT_REACTION } from '../../data/dialogue.js';
 import { BUILDINGS, CABLE_FEED, CABLE_LOAD, CARS, DUMPSTER_SPOT, HATCH, PROPS, STREET_LADDERS, STREETLIGHTS } from '../../data/map.js';
 import { JESS_NOTE, MILES_NOTE } from '../../data/notepad.js';
+import { PALETTE } from '../../data/rituals.js';
 import { rayBox } from '../engine/collision.js';
 import { rng } from '../engine/random.js';
 import { art, muralMaterial, neonMaterial, signMaterial } from '../engine/signage.js';
-import { glowMaterial, material, plain } from '../engine/textures.js';
+import { material, plain } from '../engine/textures.js';
 import { bars, catenary, Facade, gableRoof, handrail, ladder, utilityPole } from '../world/architecture.js';
 import { assembly } from '../world/geometry.js';
 import { NOISE } from '../world/noise.js';
@@ -39,6 +40,7 @@ export class CoalStreet extends Level {
     this.#fireEscape();
     this.#scenery();
     this.#neon();
+    this.#unionHall();
     this.#dumpster();
     this.#hatch();
     this.#breaker();
@@ -70,7 +72,8 @@ export class CoalStreet extends Level {
       if (s.gable) gableRoof(b, { ...s, y: s.h, rise: s.gable[1], axis: s.gable[0], wall });
       else {
         b.span(material('tar'), [s.x0 + 0.1, s.h, s.z0 + 0.1], [s.x1 - 0.1, s.h + 0.06, s.z1 - 0.1]);
-        b.box(material('metal'), [cx + w * 0.2, s.h + 0.5, (s.z0 + s.z1) / 2], [1.4, 0.9, 1.1]);
+        // The union hall has a hut up there instead of a fan.
+        if (s.id !== 'union') b.box(material('metal'), [cx + w * 0.2, s.h + 0.5, (s.z0 + s.z1) / 2], [1.4, 0.9, 1.1]);
         b.cylinder(material('rust'), [cx - w * 0.25, s.h + 0.6, (s.z0 + s.z1) / 2 + 1], 0.14, 0.14, 1.2, 12);
       }
 
@@ -89,10 +92,11 @@ export class CoalStreet extends Level {
       else {
         const cols = Math.max(2, Math.round(winW / 1.5));
         for (const x of at) {
-          f.window(x, 1.78, winW - 0.3, 2.1, { cols, rows: 1, glass: s.front === 'soaped' ? material('glass_frosted') : null, boarded: s.front === 'boarded' ? 4 : 0, random, lintel: false });
+          const glass = { soaped: () => material('glass_frosted'), tavern: () => art('stained', { glow: true, color: 0xd9c4a4 }) }[s.front]?.() ?? null;
+          f.window(x, 1.78, winW - 0.3, 2.1, { cols, rows: 1, glass, boarded: s.front === 'boarded' ? 4 : 0, random, lintel: false });
         }
         f.door(cx, CURB, { boarded: s.front === 'boarded', transom: false });
-        if (random() < 0.7) f.leaseCard(at[random() < 0.5 ? 0 : 1], 1.5);
+        if (random() < 0.7 && s.front !== 'tavern') f.leaseCard(at[random() < 0.5 ? 0 : 1], 1.5);
       }
       if (s.sign) {
         const [sw, sh] = s.sign.length === 1 ? [6, 1.15] : [4.8, 1.6];
@@ -131,6 +135,9 @@ export class CoalStreet extends Level {
     rear.window(-13.6, 5.8, 1.1, 1.3, { boarded: 2, random });
     rear.vent(-15.4, 2.4, 0.9, 0.6);
     rear.cornice(0, 14, 8.5, { dentils: false });
+    // Copper flashing on the bank and the movie house, green since before the money left.
+    const copper = material('painted_steel', { color: PALETTE.verdigris });
+    for (const [x0, x1, y] of [[0, 14, 8.62], [-17, -5, 10.12]]) new Facade(b, { axis: 'x', plane: -8, out: 1 }).band(x0, x1, y, 0.14, 0.5, copper);
     const sideW = new Facade(b, { axis: 'z', plane: 19.5, out: 1 });
     sideW.plinth(8, 20, 0.4);
     sideW.window(12, 5.4, 1, 1.3, { lit: true });
@@ -140,7 +147,6 @@ export class CoalStreet extends Level {
     sideW.vent(9.6, 2.7);
     const sideE = new Facade(b, { axis: 'z', plane: 27, out: -1 });
     sideE.plinth(8, 20, 0.4);
-    sideE.drainpipe(8.5, 0, 7.6);
     sideE.window(18.2, 5.2, 1, 1.3, { boarded: 2, random });
     sideE.box(muralMaterial(), 12.8, 3.7, 0.02, [6, 5.4, 0.01], { fit: true });
     b.box(art('welcome'), [-39.93, 3.5, 0], [0.12, 4.2, 4.2], { fit: true });
@@ -169,10 +175,10 @@ export class CoalStreet extends Level {
 
   #marquee(f, cx, lines) {
     const y = 6.3;
-    const steel = material('painted_steel', { color: 0x6e1f1b });
+    const steel = material('painted_steel', { color: PALETTE.oxblood });
     f.box(steel, cx, y, 0.85, [6.6, 1.7, 1.7]);
     f.box(signMaterial(lines, 'marquee', 4), cx, y, 1.71, [6.1, 1.4, 0.03], { fit: true });
-    for (const h of [-0.82, 0.82]) f.box(material('rust'), cx, y + h, 0.88, [6.8, 0.1, 1.82]);
+    for (const h of [-0.82, 0.82]) f.box(material('painted_steel', { color: PALETTE.verdigris }), cx, y + h, 0.88, [6.8, 0.1, 1.82]);
     f.box(material('snow'), cx, y + 0.92, 0.85, [6.7, 0.11, 1.7]);
     for (const dx of [-2.6, 2.6]) f.box(material('rust'), cx + dx, y + 1.5, 0.8, [0.04, 0.04, 2], { tilt: 0.75 });
     for (let i = 0; i < 12; i++) f.box(plain(0x6a6252, { roughness: 0.3 }), cx - 3 + i * 0.545, y - 0.88, 1.5, [0.07, 0.07, 0.07]);
@@ -232,11 +238,16 @@ export class CoalStreet extends Level {
     b.box(material('brick_dark'), [-39.96, 1.4, 0], [0.1, 2.7, 7.4], { scale: 2 });
     for (const z of [-3.9, 3.9]) b.box(material('concrete'), [-39.85, 1.6, z], [0.4, 3.2, 0.6]);
     b.box(material('concrete'), [-39.85, 6.1, 0], [0.5, 0.35, 16]);
+    // The bridge itself: riveted copper-green girder over the bricked-up mouth.
+    const girder = material('painted_steel', { color: PALETTE.verdigris });
+    b.box(girder, [-39.7, 5.3, 0], [0.5, 1.1, 15.6], { scale: 1.6 });
+    for (const y of [4.72, 5.88]) b.box(girder, [-39.55, y, 0], [0.7, 0.1, 15.6]);
+    for (let z = -7.2; z <= 7.2; z += 1.2) b.box(girder, [-39.42, 5.3, z], [0.1, 1.06, 0.1]);
     b.box(snow, [-39.85, 6.32, 0], [0.5, 0.1, 16]);
     // Coal hoppers parked across the east end.
     b.box(dark, [41.5, 0.5, 0], [2, 0.3, 17]);
     for (const z of [-4.2, 4.2]) {
-      b.box(material('corrugated', { color: 0x4c2e26 }), [41.5, 2.2, z], [2.7, 2.9, 7.6]);
+      b.box(material('corrugated', { color: z < 0 ? 0x4c2e26 : 0x3f7063 }), [41.5, 2.2, z], [2.7, 2.9, 7.6]);
       for (let k = -3; k <= 3; k += 1.5) b.box(metal, [40.1, 2.2, z + k], [0.12, 2.9, 0.12]);
       b.cylinder(material('coal'), [41.5, 3.8, z], 0.6, 2, 0.7, 14);
       b.cylinder(snow, [41.5, 4.12, z], 0.5, 1, 0.14, 14);
@@ -283,10 +294,28 @@ export class CoalStreet extends Level {
     }
     this.env.add({ pos: [cx, 1.9, s.z0 - 1.1], color: 0xffcf86, intensity: 14, range: 10, stealth: 4 });
     this.audio.loopAt('neon_buzz', [cx, 4.4, 7.4], { volume: 0.12, ref: 2.2, rolloff: 1.8 });
-    // The road is wet enough to hold the sign.
-    const wet = this.put(new THREE.Mesh(new THREE.PlaneGeometry(9, 6), glowMaterial(0xff2844, 0.16)), cx, 0.03, 1.6);
-    wet.rotation.x = -Math.PI / 2;
-    sign.faces.push({ material: wet.material, on: new THREE.Color(0xff2844), off: new THREE.Color(0x100204) });
+  }
+
+  /** Local 214: a bar downstairs that still leaves its windows lit, and a hut on the roof. */
+  #unionHall() {
+    const b = this.batch;
+    for (const x of [30.05, 36.95]) this.env.add({ pos: [x, 1.9, 6.7], color: PALETTE.amber, intensity: 15, range: 9, stealth: 3 });
+    for (const x of PROPS.stoops) for (const s of [-1, 1]) handrail(b, x + s * 1.05, -8, x + s * 1.05, -7.1, CURB);
+
+    const U = PROPS.hut;
+    const snow = material('snow');
+    b.box(snow, [31, U.y + 0.05, 17.6], [7, 0.1, 3.4], { scale: 3 });
+    b.box(snow, [35.5, U.y + U.h + 0.14, 13.7], [4.1, 0.1, 4], { scale: 3 });
+    for (const [x0, z0, x1, z1] of [[39.68, 8, 40.02, 20], [27, 19.68, 39.7, 20.02]]) b.span(material('concrete'), [x0, U.y + 1.7, z0], [x1, U.y + 1.8, z1]);
+    // Door frame, a sill, and a stovepipe out of the hut roof.
+    const wood = material('wood_dark');
+    for (const z of [U.door0 + 0.03, U.door1 - 0.03]) b.box(wood, [U.x0 + 0.05, U.y + 1.05, z], [0.24, 2.1, 0.08]);
+    b.box(wood, [U.x0 + 0.05, U.y + 2.1, (U.door0 + U.door1) / 2], [0.24, 0.08, U.door1 - U.door0 + 0.1]);
+    b.cylinder(material('rust'), [36.7, U.y + U.h + 0.5, 12.6], 0.09, 0.09, 1, 14);
+    b.cylinder(material('rust'), [36.7, U.y + U.h + 1.03, 12.6], 0.03, 0.17, 0.12, 14);
+    b.box(material('sack'), [36.9, U.y + 0.16, 15.1], [0.6, 0.32, 0.5]);
+    for (let i = 0; i < 5; i++) b.cylinder(plain(0x2a2a2c, { roughness: 0.5 }), [34 + i * 0.32, U.y + 2.02, 15.5], 0.085, 0.11, 0.13, 14); // hard hats on a shelf
+    b.box(wood, [34.65, U.y + 1.93, 15.5], [1.8, 0.04, 0.3]);
   }
 
   #dumpster() {

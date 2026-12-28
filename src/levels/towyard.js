@@ -1,7 +1,9 @@
 // Level 3: the Mayor's Renewal Tow-Yard, the crusher barn, and "Big" Sal Vance.
 import * as THREE from 'three';
 import { MILES_ASIDES, MILES_BRIEFING, SAL_BARKS, SAL_CUTSCENE, TOW_ARGUMENT, TOW_GUNSHOT, VOICES } from '../../data/dialogue.js';
+import { STAGGER } from '../../data/gear.js';
 import { NOTES } from '../../data/notepad.js';
+import { PALETTE } from '../../data/rituals.js';
 import { BARN_STACKS, SAL_NAV, STACKS, YARD } from '../../data/towyard.js';
 import { rng } from '../engine/random.js';
 import { art, signMaterial } from '../engine/signage.js';
@@ -112,13 +114,13 @@ export class TowYard extends Level {
     f.plinth(12, 14.9, 0.6);
     f.plinth(18.5, 26, 0.6);
     f.cornice(12, 26, 4.7, { mat: red });
+    f.band(12, 26, 4.78, 0.1, 0.46, material('painted_steel', { color: PALETTE.verdigris }));
     b.span(red, [12, 4.2, 14], [26, 4.7, 14.3], { scale: 2 });
     b.span(red, [12, 4.2, 3], [26, 4.6, 3.3], { scale: 2 });
     for (const x of [12, 25.7]) b.span(red, [x, 4.2, 3.3], [x + 0.3, 4.6, 14], { scale: 2 });
     b.span(material('snow'), [12.4, 4.2, 3.4], [25.6, 4.32, 13.9], { scale: 3 });
     f.window(23.4, 2.3, 2, 1.5, { cols: 3, glass: material('glass_frosted', { emissive: 0xffb45e, emissiveIntensity: 0.3 }), random });
     f.sign(signMaterial(['SERVICE'], 'cream', 5), 16.7, 3.45, 3, 0.55);
-    f.drainpipe(12.5, 0, 4);
     f.drainpipe(25.4, 0, 4);
     // Roller door, stuck two-thirds up since the spring let go.
     for (const x of [14.94, 18.46]) b.box(steel, [x, 1.45, 14.15], [0.12, 2.9, 0.4]);
@@ -222,7 +224,7 @@ export class TowYard extends Level {
     const B = YARD.barn;
     const steel = material('metal');
     const wall = material('corrugated', { color: 0x74706a });
-    gableRoof(b, { x0: B.x0, x1: B.x1, z0: B.z0, z1: B.z1, y: B.h, rise: B.rise, axis: 'z', wall, roof: material('corrugated', { color: 0x5c5a58 }), over: 0.5 });
+    gableRoof(b, { x0: B.x0, x1: B.x1, z0: B.z0, z1: B.z1, y: B.h, rise: B.rise, axis: 'z', wall, roof: material('corrugated', { color: 0x4f7a6c }), over: 0.5 });
     const s = new Facade(b, { axis: 'x', plane: B.z1, out: 1 });
     const w = new Facade(b, { axis: 'z', plane: B.x0, out: -1 });
     const e = new Facade(b, { axis: 'z', plane: B.x1, out: 1 });
@@ -236,11 +238,20 @@ export class TowYard extends Level {
     }
     s.pilasters([-14.8, -9.4, -3.8, 3.8, 9.4, 14.8], 0, B.h, steel, 0.24);
     s.band(-15, 15, B.h - 0.05, 0.22, 0.16, steel);
-    const lit = material('glass_frosted', { emissive: 0xffb45e, emissiveIntensity: 0.6 });
+    const lit = material('glass_frosted', { emissive: PALETTE.amber, emissiveIntensity: 0.95 });
     for (const x of [-11.6, -6.6, 6.6, 11.6]) s.window(x, 6.3, 3, 1.1, { cols: 4, rows: 1, glass: lit, lintel: false, random });
     for (const z of [-33, -28.3, -16.4]) w.window(z, 6.6, 2.4, 1, { cols: 3, rows: 1, glass: lit, lintel: false, random });
     s.sign(signMaterial(['CRUSHER BARN'], 'yellow', 6), 0, 7, 5.6, 0.9);
     for (const x of [-10, 10]) s.drainpipe(x + 4.4, 0, B.h - 0.4);
+    // Hoist landing on the east wall: the rail, its braces, and a beam with nothing on it.
+    const J = YARD.hoist;
+    handrail(b, J.x1 - 0.03, J.z0, J.x1 - 0.03, J.z1, J.y);
+    handrail(b, J.x0, J.z0 + 0.03, J.x1, J.z0 + 0.03, J.y);
+    for (const z of [J.z0 + 0.3, J.z1 - 0.3]) b.box(steel, [15.75, J.y - 0.75, z], [0.08, 1.9, 0.08], { rot: [0, 0, -0.85] });
+    b.box(material('rust'), [15.9, 7.5, -22.9], [1.8, 0.2, 0.14]);
+    b.cylinder(steel, [16.5, 7.1, -22.9], 0.014, 0.014, 0.7, 8);
+    b.add(new THREE.TorusGeometry(0.08, 0.018, 8, 16, Math.PI * 1.5).translate(16.5, 6.7, -22.9), steel);
+    b.box(material('snow'), [16.1, J.y + 0.02, -21], [0.6, 0.05, 1.1]);
     // The doors: braced, and a chain through the handles on the wrong side.
     for (const k of [-1, 1]) {
       const at = k * 1.75;
@@ -573,7 +584,7 @@ export class TowYard extends Level {
 
   targets() {
     const list = super.targets();
-    if (this.puzzle.boss === 'fight') list.push({ bounds: this.sal.bounds, headBounds: this.sal.headBounds, hit: (damage) => this.sal.takeHit(damage) });
+    if (this.puzzle.boss === 'fight') list.push({ bounds: this.sal.bounds, headBounds: this.sal.headBounds, hit: (damage) => this.sal.takeHit(damage), stagger: () => this.sal.stun(STAGGER.sal, { quiet: true }) });
     return list;
   }
 
@@ -595,7 +606,7 @@ export class TowYard extends Level {
     const events = p.update(dt);
     if (events.length) this.handle(events);
     if (!p.inYard && x > 19.6 && x < 21.8 && y < -0.9 && z < 6.4) this.handle(p.enterYard());
-    if (!this.surfaced && p.inYard && z < -3.2 && y > -0.2) {
+    if (!this.surfaced && p.boss === 'waiting' && p.inYard && z < -3.2 && y > -0.2) {
       this.surfaced = true;
       this.checkpoint = { x: 20.7, y: 0, z: -4.2, yaw: 0.9 };
     }

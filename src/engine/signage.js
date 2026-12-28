@@ -73,9 +73,11 @@ export function artTexture(key, w, h, draw, { grime = 0.7, swatch = [128, 120, 1
 }
 
 const materials = new Map();
-function artMaterial(key, texture, { glow = false, ...opts } = {}) {
-  const id = key + glow + JSON.stringify(opts);
+/** glow: unlit, always full strength. lit: 0..1, how much of the print shows in the dark. */
+function artMaterial(key, texture, { glow = false, lit = 0, ...opts } = {}) {
+  const id = key + glow + lit + JSON.stringify(opts);
   if (!materials.has(id)) {
+    if (lit) Object.assign(opts, { emissive: 0xffffff, emissiveMap: texture, emissiveIntensity: lit });
     const m = glow ? new THREE.MeshBasicMaterial({ map: texture, ...opts }) : new THREE.MeshStandardMaterial({ map: texture, roughness: 0.7, ...opts });
     m.userData.shared = true;
     materials.set(id, m);
@@ -161,6 +163,39 @@ function portrait(g, x, y, w, h) {
   g.fillStyle = 'rgb(60 50 46 / 0.55)';
   for (const s of [-1, 1]) g.fillRect(x + w / 2 + s * w * 0.075 - w * 0.03, y + h * 0.44, w * 0.06, h * 0.03);
   g.fillRect(x + w * 0.45, y + h * 0.6, w * 0.1, h * 0.018);
+  g.restore();
+}
+
+/** A flame safety lamp in a 256 square, standing up. Hook, bonnet, gauze, glass, base. */
+function minersLamp(g, color) {
+  g.fillStyle = color;
+  g.strokeStyle = color;
+  g.lineCap = 'butt';
+  g.lineWidth = 9;
+  g.beginPath();
+  g.arc(128, 34, 16, 0, 7);
+  g.stroke();
+  g.fillRect(100, 52, 56, 12);
+  g.fillRect(88, 66, 80, 10);
+  for (let x = 96; x <= 160; x += 13) g.fillRect(x - 2.5, 78, 5, 56);
+  for (const y of [90, 106, 122]) g.fillRect(94, y, 68, 5);
+  g.fillRect(86, 134, 84, 11);
+  for (const x of [90, 158]) g.fillRect(x, 146, 8, 48);
+  g.beginPath(); // the flame
+  g.moveTo(128, 148);
+  g.quadraticCurveTo(146, 176, 128, 190);
+  g.quadraticCurveTo(110, 176, 128, 148);
+  g.fill();
+  g.fillRect(84, 194, 88, 12);
+  g.fillRect(92, 208, 72, 26);
+}
+
+/** The same lamp, hung the wrong way up. */
+function invertedLamp(g, color) {
+  g.save();
+  g.translate(256, 256);
+  g.rotate(Math.PI);
+  minersLamp(g, color);
   g.restore();
 }
 
@@ -326,6 +361,70 @@ const ART = {
     letter(g, 'A NEW ROUTE FOR EVERY FAMILY', w / 2, 184, 27, w - 40, SERIF, '#d9cfae');
     letter(g, 'COMPLETION: SPRING', w / 2, 266, 40, w - 40, HEAVY, '#c99a3a');
   }],
+  charter: [512, 256, (g, w, h, random) => {
+    g.fillStyle = '#3d7466';
+    g.fillRect(0, 0, w, h);
+    g.fillStyle = '#e0d3a8';
+    g.fillRect(0, 176, w, 6);
+    letter(g, 'APPALACHIAN', w / 2, 40, 34, w - 60, SERIF, '#e0d3a8', 'italic');
+    letter(g, 'RENEWAL CHARTER', w / 2, 104, 86, w - 40, HEAVY, '#f0e4bc');
+    letter(g, 'A LIGHT LEFT ON FOR EVERY FAMILY', w / 2, 155, 22, w - 40, SERIF, '#e0d3a8');
+    letter(g, 'HON. ELIAS VANCE, MAYOR', w / 2, 212, 34, w - 60, HEAVY, '#e6a63c');
+    letter(g, 'CHARTER 4417', w / 2, 241, 14, w - 60, SERIF, '#e0d3a8');
+    // Rust from every bolt, running down.
+    for (let i = 0; i < 46; i++) {
+      const x = random() * w;
+      const y = random() < 0.6 ? 0 : random() * h;
+      const len = 30 + random() * 150;
+      const run = g.createLinearGradient(0, y, 0, y + len);
+      run.addColorStop(0, `rgb(112 52 24 / ${0.35 + random() * 0.5})`);
+      run.addColorStop(1, 'rgb(112 52 24 / 0)');
+      g.fillStyle = run;
+      g.fillRect(x, y, 2 + random() * 9, len);
+    }
+  }],
+  stained: [512, 256, (g, w, h, random) => {
+    // Barroom glass: amber, with a miner's lamp in the middle the right way up.
+    const amber = ['#ffb648', '#f79a2c', '#ffc968', '#e88420', '#ffd98c'];
+    const [cols, rows] = [16, 6];
+    for (let j = 0; j < rows; j++) {
+      for (let i = 0; i < cols; i++) {
+        const edge = j === 0 || j === rows - 1;
+        g.fillStyle = edge ? (i % 2 ? '#8e1f22' : '#3f8572') : amber[Math.floor(random() * amber.length)];
+        g.fillRect((i * w) / cols, (j * h) / rows, w / cols + 1, h / rows + 1);
+      }
+    }
+    g.strokeStyle = '#1b1510';
+    g.lineWidth = 4;
+    for (let i = 0; i <= cols; i++) {
+      for (const s of [-1, 1]) {
+        g.beginPath();
+        g.moveTo((i * w) / cols, h / rows);
+        g.lineTo(((i + s * 2) * w) / cols, h - h / rows);
+        g.stroke();
+      }
+    }
+    for (const y of [2, h / rows, h - h / rows, h - 2]) g.fillRect(0, y - 2, w, 4);
+    g.fillStyle = '#1b1510';
+    for (const y of [0, h / rows - 2, h - h / rows - 2, h - 5]) g.fillRect(0, y, w, 5);
+    for (const x of [w * 0.25, w * 0.75]) {
+      g.fillStyle = '#ffe9b0';
+      g.beginPath();
+      g.ellipse(x, h / 2, 42, 62, 0, 0, 7);
+      g.fill();
+      g.stroke();
+      g.save();
+      g.translate(x - 48, h / 2 - 48);
+      g.scale(0.375, 0.375);
+      minersLamp(g, '#5a2412');
+      g.restore();
+    }
+    const glow = g.createRadialGradient(w / 2, h * 0.6, 20, w / 2, h * 0.6, w * 0.6);
+    glow.addColorStop(0, 'rgb(255 220 150 / 0.25)');
+    glow.addColorStop(1, 'rgb(40 14 4 / 0.55)');
+    g.fillStyle = glow;
+    g.fillRect(0, 0, w, h);
+  }],
   impound: [512, 256, (g, w, h) => {
     g.fillStyle = '#b8a94a';
     g.fillRect(0, 0, w, h);
@@ -383,17 +482,37 @@ export function muralMaterial() {
   return artMaterial('mural', t, { transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
 }
 
-/** Ink that only the V2 lamp can see. Opacity is driven by the lamp. */
+/** Spray paint through a cut card: an upside-down lamp, with the overspray that gives it away. */
+export function stencilMaterial() {
+  const t = artTexture('stencil', 256, 256, (g, w, h, random) => {
+    g.clearRect(0, 0, w, h);
+    const haze = g.createRadialGradient(128, 128, 30, 128, 128, 126);
+    haze.addColorStop(0, 'rgb(222 208 170 / 0.2)');
+    haze.addColorStop(1, 'rgb(222 208 170 / 0)');
+    g.fillStyle = haze;
+    g.fillRect(0, 0, w, h);
+    invertedLamp(g, '#e2d5ae');
+    g.fillStyle = 'rgb(226 213 174 / 0.6)';
+    for (let i = 0; i < 9; i++) g.fillRect(90 + random() * 76, 190 + random() * 20, 2.5, 14 + random() * 34);
+  }, { grime: 0.9, swatch: [226, 213, 174] });
+  return artMaterial('stencil', t, { transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
+}
+
+/** Violet ink that only the V2 lamp can see. Opacity is driven by the lamp. */
 export function cipherTexture(kind) {
   return artTexture(`uv:${kind}`, 256, 256, (g, w, h) => {
     g.clearRect(0, 0, w, h);
-    g.strokeStyle = '#d4ffe0';
-    g.fillStyle = '#d4ffe0';
-    g.shadowColor = '#2fff9c';
-    g.shadowBlur = 16;
+    const ink = '#efe2ff';
+    g.strokeStyle = ink;
+    g.fillStyle = ink;
+    g.shadowColor = '#8f3dff';
+    g.shadowBlur = 20;
     g.lineWidth = 13;
     g.lineCap = 'round';
-    if (kind === 'arrow') {
+    if (kind === 'lamp') {
+      invertedLamp(g, ink);
+      invertedLamp(g, ink); // twice: the second pass builds up the glow
+    } else if (kind === 'arrow') {
       g.beginPath();
       g.moveTo(28, 134);
       g.bezierCurveTo(80, 118, 140, 142, 218, 126);
@@ -409,8 +528,8 @@ export function cipherTexture(kind) {
       g.moveTo(20, 128);
       g.lineTo(236, 128);
       g.stroke();
-    } else lines(g, kind.split('|'), w / 2, 128 - (kind.split('|').length - 1) * 26, 52, 46, w - 24, '"Segoe Print", "Comic Sans MS", cursive', '#d4ffe0');
-  }, { grime: 0, swatch: [200, 255, 220] });
+    } else lines(g, kind.split('|'), w / 2, 128 - (kind.split('|').length - 1) * 26, 52, 46, w - 24, '"Segoe Print", "Comic Sans MS", cursive', ink);
+  }, { grime: 0, swatch: [226, 206, 255] });
 }
 
 /** A screen the game redraws while it runs. */

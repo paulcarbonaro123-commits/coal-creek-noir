@@ -1,4 +1,5 @@
 // Axis-aligned collision world. Pure: no Three.js, no DOM.
+import { projectOnWall } from './physics.js';
 
 export function pointInPolygon(x, z, points) {
   let inside = false;
@@ -28,6 +29,25 @@ export function rayBox(o, d, min, max) {
   }
   if (far < 0) return Infinity;
   return Math.max(near, 0);
+}
+
+/** Is a circle of `radius` at x, z over this collider? Round, so nobody snags on a corner. */
+function overlaps(c, x, z, radius) {
+  const dx = x - Math.max(c.min[0], Math.min(c.max[0], x));
+  const dz = z - Math.max(c.min[2], Math.min(c.max[2], z));
+  return dx * dx + dz * dz < radius * radius;
+}
+
+/** Shortest way out of a collider: { nx, nz, depth }. */
+function pushOut(c, x, z, radius) {
+  const dx = x - Math.max(c.min[0], Math.min(c.max[0], x));
+  const dz = z - Math.max(c.min[2], Math.min(c.max[2], z));
+  const d = Math.hypot(dx, dz);
+  if (d > 1e-6) return { nx: dx / d, nz: dz / d, depth: radius - d };
+  // Center inside the box: leave by the nearest face.
+  const faces = [[-1, 0, x - c.min[0]], [1, 0, c.max[0] - x], [0, -1, z - c.min[2]], [0, 1, c.max[2] - z]];
+  const [nx, nz, gap] = faces.sort((a, b) => a[2] - b[2])[0];
+  return { nx, nz, depth: gap + radius };
 }
 
 export class CollisionWorld {
@@ -100,9 +120,7 @@ export class CollisionWorld {
   blocked(x, feet, z, radius, height, step = 0.45) {
     for (const c of this.active()) {
       if (c.max[1] <= feet + step || c.min[1] >= feet + height) continue;
-      if (x + radius <= c.min[0] || x - radius >= c.max[0]) continue;
-      if (z + radius <= c.min[2] || z - radius >= c.max[2]) continue;
-      return c;
+      if (overlaps(c, x, z, radius)) return c;
     }
     return null;
   }
@@ -119,24 +137,35 @@ export class CollisionWorld {
     return lowest;
   }
 
-  /** Move with per-axis sliding, sub-stepped so nothing tunnels. Mutates and returns `pos`. */
+  /**
+   * Move by dx, dz, gliding along whatever is in the way. Mutates `pos`.
+   * Each contact removes only the part of the motion that points into it, so a diagonal walk
+   * along a wall keeps its full speed along that wall. Sub-stepped so nothing tunnels.
+   * Returns { normals: [[nx, nz], ...], touched }: the surfaces met, for the caller's velocity.
+   */
   slide(pos, dx, dz, radius, height, step = 0.45) {
     const steps = Math.max(1, Math.ceil(Math.hypot(dx, dz) / 0.08));
-    let hitX = false;
-    let hitZ = false;
+    const move = { x: dx / steps, z: dz / steps };
+    const normals = [];
     let touched = null;
-    const free = (x, z) => {
-      const c = this.blocked(x, pos.y, z, radius, height, step);
-      if (c) touched = c;
-      return !c;
-    };
     for (let i = 0; i < steps; i++) {
-      if (free(pos.x + dx / steps, pos.z)) pos.x += dx / steps;
-      else hitX = true;
-      if (free(pos.x, pos.z + dz / steps)) pos.z += dz / steps;
-      else hitZ = true;
+      let x = pos.x + move.x;
+      let z = pos.z + move.z;
+      let c = this.blocked(x, pos.y, z, radius, height, step);
+      for (let k = 0; c && k < 4; k++) {
+        touched = c;
+        const { nx, nz, depth } = pushOut(c, x, z, radius);
+        x += nx * (depth + 1e-5);
+        z += nz * (depth + 1e-5);
+        if (!normals.some((n) => n[0] * nx + n[1] * nz > 0.999)) normals.push([nx, nz]);
+        projectOnWall(move, [nx, nz]);
+        c = this.blocked(x, pos.y, z, radius, height, step);
+      }
+      if (c) break; // wedged in a corner: stay put
+      pos.x = x;
+      pos.z = z;
     }
-    return { hitX, hitZ, touched };
+    return { normals, touched };
   }
 
   /** Nearest hit along a unit ray: { distance, collider } or null. */

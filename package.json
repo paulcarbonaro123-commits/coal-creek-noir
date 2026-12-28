@@ -1,8 +1,8 @@
 {
   "name": "coal-street",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
-  "description": "A first-person neo-noir detective game with Source-era grit. Milestone v0.2: Chapter 1, three levels and a boss.",
+  "description": "A first-person neo-noir detective game with Source-era grit. Milestone v0.3: Chapter 1 with a lore vault, drainpipes, nine ledger tapes and what they buy.",
   "type": "module",
   "engines": {
     "node": ">=22"
@@ -11,6 +11,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
+    "lore": "node scripts/lore.mjs",
     "test": "node --test \"tests/*.test.js\""
   },
   "dependencies": {

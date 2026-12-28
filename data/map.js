@@ -1,7 +1,7 @@
 // Coal Street Night Block. Units are meters: +x east, +z south, +y up.
 // This file is the single source of truth for both the visuals and the collision world.
 
-import { SURFACES, snowPatches, solids } from './build.js';
+import { parkSedan, snowPatches, solids, standpipe, SURFACES } from './build.js';
 
 export { SURFACES };
 const CURB = 0.15;
@@ -71,7 +71,7 @@ export const BUILDINGS = [
   { id: 'diner', x0: -26, x1: -12, z0: 8, z1: 20, h: 6.8, gable: ['x', 2.6], face: 'n', wall: 'stucco', sign: ['DOTTIES', 'DINER'], signColor: 'red', front: 'soaped' },
   { id: 'liquor', x0: -12, x1: 2, z0: 8, z1: 20, h: 6, face: 'n', wall: 'brick_red', front: 'liquor' },
   { id: 'drug', x0: 2, x1: 19.5, z0: 8, z1: 20, h: 7.8, gable: ['x', 2.8], face: 'n', wall: 'clapboard', sign: ['VALLEY', 'DRUG'], signColor: 'green', front: 'boarded' },
-  { id: 'union', x0: 27, x1: 40, z0: 8, z1: 20, h: 8.2, face: 'n', wall: 'brick_red', sign: ['UNION HALL', 'LOCAL 214'], signColor: 'cream', front: 'boarded' },
+  { id: 'union', x0: 27, x1: 40, z0: 8, z1: 20, h: 8.2, face: 'n', wall: 'brick_red', sign: ['UNION HALL', 'LOCAL 214'], signColor: 'cream', front: 'tavern' },
 ];
 
 // ----------------------------------------------------------- prop anchors ----
@@ -97,6 +97,8 @@ export const PROPS = {
   poster: { x: -13.2, y: 1.75, z: -7.88 },
   truck: { x: 24.9, z: 26.5 },
   tires: { x: 20.6, z: 31.2 },
+  hut: { x0: 33.4, x1: 37.6, z0: 11.6, z1: 15.8, y: 8.2, h: 2.5, door0: 13, door1: 14.3 },
+  stoops: [-34, 33.5], // tenement doors with a rail either side
   poles: [[-36, 5.6], [-12.6, 5.6], [10.6, 5.6], [32, 5.6]],
 };
 
@@ -113,6 +115,29 @@ export const CARS = [
   { x: 9, z: 3.8, len: 4.4, wid: 1.8, color: 0x3d4a57, axis: 'x' },
   { x: -17, z: 3.8, len: 4.4, wid: 1.8, color: 0x5b3a33, axis: 'x' },
   { x: 27, z: -3.7, len: 4.4, wid: 1.8, color: 0x4d4f45, axis: 'x', wreck: true },
+];
+
+/** Howard's own car, at the west end of the block. Everything he can't carry is in the trunk. */
+export const HOWARD_CAR = { x: -31.8, y: 0, z: 3.6, yaw: Math.PI };
+
+export const STREET_PIPES = [
+  // Up the side of the union hall, to the roof where Local 214 kept its board.
+  standpipe('union_pipe', { at: [27, 0, 8.9], n: [-1, 0], height: 8.5, ledge: [28, 8.2, 8.9] }),
+  // Inside the breaker cage, back up to the catwalk.
+  standpipe('cage_pipe', { at: [-9.75, 0, -20], n: [0, -1], height: 4.6, ledge: [-8.5, 4, -20.7] }),
+];
+
+/** Things worth the climb. */
+export const STREET_PICKUPS = [
+  { id: 'ammo_hut', kind: 'ammo', x: 36.6, y: 8.2 + 0.8, z: 12.2 },
+  { id: 'coffee_hut', kind: 'coffee', x: 35.9, y: 8.2 + 0.8, z: 12.2 },
+];
+
+/** Ink from after the trouble started. Nobody can read it until they come back with the right lamp. */
+export const STREET_CIPHERS = [
+  { id: 'cellar_lamp', kind: 'lamp', pos: [8.98, -1.5, -14.9], n: [-1, 0, 0], size: 0.9 },
+  { id: 'alley_arrow', kind: 'arrow', pos: [-0.02, 1.7, -16.4], n: [-1, 0, 0], size: 0.9, turn: 0 },
+  { id: 'hut_words', kind: 'SEVEN UP|SIX DOWN', pos: [35.4, 9.6, 15.62], n: [0, 0, -1], size: 1.2 },
 ];
 
 // Hidden Mayor's Ledger Microcassettes.
@@ -153,7 +178,10 @@ export const STREET_LADDERS = [
   { id: 'fire_escape', x: PROPS.ladder.x, z: PROPS.ladder.z, y0: 0, y1: PROPS.ladder.y1, n: [1, 0], top: { x: PROPS.ladder.x + 0.48, y: PROPS.ladder.y1, z: PROPS.landing.z1 - 0.55 } },
 ];
 export const DUMPSTER_SPOT = { in: { x: -1.05, y: 0.25, z: -14.3 }, out: { x: -2.55, y: 0, z: -14.3 } };
-export const STREET_INTERIORS = [{ id: 'cellar', x0: 0.7, x1: 9.3, y0: -3.4, y1: -0.05, z0: -19.4, z1: -10.6, ambient: 0.32 }];
+export const STREET_INTERIORS = [
+  { id: 'cellar', x0: 0.7, x1: 9.3, y0: -3.4, y1: -0.05, z0: -19.4, z1: -10.6, ambient: 0.32 },
+  { id: 'hut', x0: PROPS.hut.x0, x1: PROPS.hut.x1, y0: 8.1, y1: 8.2 + PROPS.hut.h, z0: PROPS.hut.z0, z1: PROPS.hut.z1, ambient: 0.4 },
+];
 
 // ------------------------------------------------------------- colliders ----
 const { list: colliders, add: solid } = solids();
@@ -230,6 +258,24 @@ for (const [i, s] of STREETLIGHTS.entries()) {
 for (const [i, c] of CARS.entries()) {
   solid(`car_${i}`, c.x - c.len / 2, 0, c.z - c.wid / 2, c.x + c.len / 2, 0.95, c.z + c.wid / 2, { kind: 'car', surface: 'metal' });
 }
+parkSedan(solid, HOWARD_CAR);
+for (const [i, x] of PROPS.stoops.entries()) for (const s of [-1, 1]) solid(`stoop_${i}${s < 0 ? 'w' : 'e'}`, x + s * 1.05 - 0.03, CURB, -8, x + s * 1.05 + 0.03, CURB + 1, -7.1, { kind: 'rail', opaque: false, surface: 'metal' });
+
+// The union hall roof: brick on the sides that face nothing, and the tag hut.
+const U = PROPS.hut;
+const roof = U.y;
+solid('union_parapet_e', 39.7, roof, 8, 40, roof + 1.7, 20, { kind: 'lotwall' });
+solid('union_parapet_s', 27, roof, 19.7, 39.7, roof + 1.7, 20, { kind: 'lotwall' });
+const tin = { kind: 'corrugated', surface: 'metal' };
+solid('hut_n', U.x0, roof, U.z0, U.x1, roof + U.h, U.z0 + 0.15, tin);
+solid('hut_s', U.x0, roof, U.z1 - 0.15, U.x1, roof + U.h, U.z1, tin);
+solid('hut_e', U.x1 - 0.15, roof, U.z0, U.x1, roof + U.h, U.z1, tin);
+solid('hut_w1', U.x0, roof, U.z0, U.x0 + 0.15, roof + U.h, U.door0, tin);
+solid('hut_w2', U.x0, roof, U.door1, U.x0 + 0.15, roof + U.h, U.z1, tin);
+solid('hut_w3', U.x0, roof + 2.1, U.door0, U.x0 + 0.15, roof + U.h, U.door1, tin);
+solid('hut_roof', U.x0 - 0.15, roof + U.h, U.z0 - 0.15, U.x1 + 0.15, roof + U.h + 0.1, U.z1 + 0.15, { kind: 'roof' });
+solid('hut_bench', 35.5, roof, U.z0 + 0.15, 37.2, roof + 0.8, U.z0 + 0.75, { kind: 'counter' });
+solid('union_stack', 30, roof, 14.6, 30.5, roof + 1.2, 15.1, { kind: 'invisible' });
 solid('utility_pole', -5.52, 0, -7.72, -5.28, 7.3, -7.48, { kind: 'utility', opaque: false });
 for (const [i, [x, z]] of PROPS.poles.entries()) solid(`line_pole_${i}`, x - 0.15, 0, z - 0.15, x + 0.15, 8, z + 0.15, { kind: 'utility', opaque: false });
 const T = PROPS.truck;
