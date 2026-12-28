@@ -28,11 +28,34 @@ const note = (name) => notes.find((n) => n.name === name) ?? notes.find((n) => n
 const words = (s) => s.split(/\s+/).filter(Boolean).length;
 const sentences = (s) => s.replace(/\b(St|Mr|Mrs|Det|No)\./g, '$1').replace(/\.\.\./g, '').split(/[.!?]+['"]?(?=\s|$)/).filter((k) => /\w/.test(k)).length;
 
+const DOSSIERS = {
+  '01_Characters/Task_Force_and_Family': ['Howard Roarke', 'Maya Roarke', 'Alexandra Suarez', "Jess O'Connell", "Declan O'Connell", "Claire O'Connell", 'Miles Novak', 'Babcia Halina Novak', 'Danny Novak', 'Harlan Cross'],
+  '01_Characters/Schools_and_Missing_Students': ['Blackridge Valley High School', 'Coal Creek Junior High', 'The Keystone Horizon Cognitive Battery', 'Hannah Kowalski', 'Nora Delgado', 'Tessa Pritchard', 'Julian Mercer', 'Arthur Pendelton', 'Walt Kowalczyk', 'Ricky Halvorsen'],
+  '02_Town_Ecosystem_and_Weather': ['Coal Creek Weather Patterns', 'The Leaky Copper Steam Pipe', 'The Damp Lamp Pub', 'Maeve Callahan', 'Route 17 Bus Driver Luther Gaines', 'First Anthracite Savings and Trust', 'Victor Hale', 'Gables Rexall Pharmacy', 'Dr Emmett Gable'],
+  '03_Cassettes_and_Episodes': ['Chapter_1_Tapes', 'Chapter_1_Episodes'],
+};
+const IQ = {
+  'Howard Roarke': 134, 'Alexandra Suarez': 138, "Jess O'Connell": 126, 'Miles Novak': 146, 'Harlan Cross': 136, 'Hannah Kowalski': 139, 'Nora Delgado': 134, 'Tessa Pritchard': 131,
+  'Julian Mercer': 133, 'Arthur Pendelton': 114, 'Walt Kowalczyk': 119, 'Ricky Halvorsen': 98, 'Route 17 Bus Driver Luther Gaines': 118, 'Victor Hale': 131, 'Dr Emmett Gable': 137,
+};
+
+test('every dossier is in its folder, with all six fields filled in and the IQ the brief gave', () => {
+  for (const [folder, names] of Object.entries(DOSSIERS)) {
+    for (const name of names) {
+      const n = notes.find((k) => k.path === `${folder}/${name}.md`);
+      assert.ok(n, `${folder}/${name}.md`);
+      if (folder.startsWith('03')) continue;
+      for (const field of ['role', 'iq', 'testing_profile', 'ritual', 'faction', 'voice_profile']) assert.match(n.front, new RegExp(`^${field}: \\S`, 'm'), `${name}: ${field}`);
+    }
+  }
+  for (const [name, iq] of Object.entries(IQ)) assert.match(note(name).front, new RegExp(`^iq: ${iq}$`, 'm'), name);
+});
+
 test('the vault has every note the brief asks for', () => {
   const paths = notes.map((n) => n.path);
   assert.ok(paths.includes('00_Index/Coal_Creek_Master_Bible.md'));
-  assert.ok(paths.includes('03_Cassettes/Chapter_1_Tapes.md'));
-  for (const who of ['Howard Roarke', 'Alexandra Suarez', "Jess O'Connell", 'Miles Novak', 'Mayor Elias Vance', 'The Collector']) assert.ok(paths.includes(`01_Characters/${who}.md`), who);
+  assert.ok(paths.includes('03_Cassettes_and_Episodes/Chapter_1_Tapes.md'));
+  for (const who of ['Mayor Elias Vance', 'The Collector']) assert.ok(paths.includes(`01_Characters/${who}.md`), who);
   for (const what of ['The Pit Charter and Brass Check-Tags', "The Nine O'Clock Curfew Whistle", 'Red Cloth and Rock Salt Wards']) assert.ok(paths.includes(`02_Lore_and_Rituals/${what}.md`), what);
 });
 
@@ -76,11 +99,11 @@ test('the Obsidian graph colors characters, rituals, locations and cassettes', (
   for (const folder of ['01_Characters', '02_Lore_and_Rituals', '03_Cassettes', '04_Locations']) assert.ok(colorGroups.some((g) => g.query.includes(folder)), folder);
 });
 
-test('loreData.js holds the nine tapes, word for word from the vault', () => {
+test('loreData.js holds the eighteen tapes, word for word from the vault', () => {
   const parsed = parseTapes(readFileSync(TAPE_NOTE, 'utf8'));
   assert.deepEqual(parsed.filter((t) => t.number > 0), TAPES, 'run `npm run lore`');
   assert.deepEqual(parsed.find((t) => t.number === 0), TAPE_ZERO, 'run `npm run lore`');
-  assert.deepEqual(TAPES.map((t) => t.number), [1, 2, 3, 4, 5, 6, 7, 8, 9]);
+  assert.deepEqual(TAPES.map((t) => t.number), Array.from({ length: 18 }, (_, i) => i + 1));
   for (const t of TAPES) {
     assert.ok(['crimson', 'amber', 'verdigris'].includes(t.ribbon), t.id);
     assert.ok(t.lines.length >= 2 && t.lines.length <= 3, `${t.id} has ${t.lines.length} lines`);
@@ -99,8 +122,8 @@ test('every tape in the lore is lying in the level the lore says', () => {
 test('Howard, Jess and Miles never say more than two sentences at a time', () => {
   const said = [
     ...Object.entries(D.HOWARD).flatMap(([key, v]) => [v].flat().map((text) => [key, text])),
-    ...[D.JESS_BRIEFING, D.MILES_BRIEFING, D.SAL_CUTSCENE].flat().map(({ who, text }) => [who, text]),
-    ...[...D.JESS_ASIDES, ...D.MILES_ASIDES, ...D.CHAPTER_END.monologue].map((text) => ['aside', text]),
+    ...[D.JESS_BRIEFING, D.MILES_BRIEFING, D.SAL_CUTSCENE, D.PHONE_CALL, D.LUTHER_BRIEFING, D.HARLAN_EXIT, D.MERCER_BRIEFING, D.JESS_COVER].flat().map(({ who, text }) => [who, text]),
+    ...[...D.JESS_ASIDES, ...D.MILES_ASIDES, ...D.LUTHER_ASIDES, ...D.MERCER_ASIDES, ...D.MAEVE_DOOR, ...D.HALVORSEN_LINES, ...D.CHAPTER_END.monologue].map((text) => ['aside', text]),
   ];
   for (const [who, text] of said) {
     assert.ok(sentences(text) <= 2, `${who}: ${text}`);

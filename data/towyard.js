@@ -28,7 +28,7 @@ export const YARD_SNOW = snowPatches(YARD_GROUND, [
   { x: -26, z: 23, rx: 7, rz: 2.2, on: 'road' },
   { x: -8, z: 23.6, rx: 8, rz: 1.8, on: 'road' },
   { x: 13, z: 23.8, rx: 7, rz: 1.7, on: 'road' },
-  { x: 29, z: 21, rx: 4, rz: 3.4, on: 'road' },
+  { x: 31, z: 17.4, rx: 2.4, rz: 1.8, on: 'road' },
   { x: -20, z: 16.2, rx: 6, rz: 1.4, on: 'road' },
   { x: -28, z: 11, rx: 5, rz: 2.4, on: 'yard_w' },
   { x: -14, z: 3.6, rx: 7, rz: 1.4, on: 'yard_w' },
@@ -65,6 +65,14 @@ export const YARD = {
   hoist: { x0: 15, x1: 16.5, z0: -24.4, z1: -20.2, y: 4.6 }, // landing on the barn's east wall
   barnTrigger: { x0: -14.7, x1: 14.7, z0: -35.7, z1: -14.3 },
 };
+
+/** Bus 17, parked nose north against the barn, under the hoist, waiting its turn at the press. */
+export const YARD_BUS = { x: 18.5, z: -22, yaw: Math.PI / 2, door: { x: 19.75, z: -25.2 }, camera: [18.9, 2.05, -26.2] };
+/** Three boxes of other people's houses, by the fence where Novak can see them. */
+export const ESCROW = { x0: -10.4, x1: -7.9, z0: 11.7, z1: 12.8, h: 0.62 };
+/** Where a narrow car stood long enough to melt its own shape in the snow. */
+export const COUPE = { x: 30.2, z: 22.6 };
+export const CRIB = { x0: 30.6, x1: 33.8, z0: -13.5, z1: -10.3, h: 2.5, door: [31.6, 32.7] };
 
 export const YARD_CAR = { x: -28.6, y: 0, z: 23.4, yaw: Math.PI };
 
@@ -199,6 +207,22 @@ add('office_door', O.x0 + 0.03, 0, G.officeDoor.z0, O.x0 + 0.12, 2.2, G.officeDo
 add('office_desk', 11.6, 0, -19.3, 13.6, 0.8, -18.2, { kind: 'desk' });
 add('safe', G.safe.x - 0.45, 0, G.safe.z - 0.5, G.safe.x + 0.55, 1.15, G.safe.z + 0.5, { kind: 'safe', surface: 'metal' });
 
+// The bus, the boxes, and the tool crib somebody boarded over.
+const N = YARD_BUS;
+add('bus17', N.x - 1.2, 0, N.z - 4.9, N.x + 1.2, 2.95, N.z + 4.9, { kind: 'bus', surface: 'metal' });
+const M = ESCROW;
+add('escrow', M.x0, 0, M.z0, M.x1, M.h, M.z1, { kind: 'escrow' });
+const K = CRIB;
+add('crib_n', K.x0, 0, K.z0, K.x1, K.h, K.z0 + 0.12, steel);
+add('crib_e', K.x1 - 0.12, 0, K.z0, K.x1, K.h, K.z1, steel);
+add('crib_w', K.x0, 0, K.z0, K.x0 + 0.12, K.h, K.z1, steel);
+add('crib_s1', K.x0, 0, K.z1 - 0.12, K.door[0], K.h, K.z1, steel);
+add('crib_s2', K.door[1], 0, K.z1 - 0.12, K.x1, K.h, K.z1, steel);
+add('crib_s3', K.door[0], 2.1, K.z1 - 0.12, K.door[1], K.h, K.z1, steel);
+add('crib_roof', K.x0 - 0.1, K.h, K.z0 - 0.1, K.x1 + 0.1, K.h + 0.1, K.z1 + 0.1, { kind: 'roof' });
+add('crib_bench', K.x0 + 0.12, 0, K.z0 + 0.12, K.x1 - 0.12, 0.85, K.z0 + 0.72, { kind: 'counter' });
+add('yard_shed', K.door[0], 0, K.z1 - 0.11, K.door[1], 2.1, K.z1 - 0.01, { kind: 'planked', breakable: 'door' });
+
 export const YARD_COLLIDERS = list;
 
 export const YARD_LADDERS = [
@@ -255,6 +279,9 @@ export const SAL_NAV = {
 
 export const YARD_CASSETTES = [
   { id: 'tape_garage', x: 21.2, y: 5, z: 5.8, label: 'LEDGER 22' },
+  { id: 'tape_dashcam', x: YARD_BUS.door.x + 0.35, y: 0.02, z: YARD_BUS.door.z, label: 'LEDGER 24' },
+  { id: 'tape_escrow', x: -8.4, y: ESCROW.h, z: 12.2, label: 'LEDGER 28' },
+  { id: 'tape_gate', x: 31.9, y: 0.02, z: 23.3, label: 'LEDGER 30' },
   { id: 'tape_corner', x: -32.3, y: 0.6, z: -34.5, label: 'LEDGER 27' },
   { id: 'tape_loft', x: -13.9, y: LOFT, z: -15, label: 'LEDGER 31' },
 ];
@@ -262,6 +289,9 @@ export const YARD_CASSETTES = [
 export const YARD_PICKUPS = [
   { id: 'ammo_bench', kind: 'ammo', x: 25.2, y: 0.95, z: 3.7 },
   { id: 'ammo_hoist', kind: 'ammo', x: 15.9, y: YARD.hoist.y, z: -23.7 },
+  // Behind the boards on the tool crib.
+  { id: 'ammo_crib', kind: 'ammo', x: 31.4, y: 0.85, z: -13.1 },
+  { id: 'ammo_crib_b', kind: 'ammo', x: 33, y: 0.85, z: -13.05 },
   { id: 'coffee_bench', kind: 'coffee', x: 23.8, y: 0.95, z: 3.6 },
   { id: 'ammo_corner', kind: 'ammo', x: -20.2, y: 0, z: -34.6 },
   { id: 'ammo_loft', kind: 'ammo', x: -13.4, y: LOFT, z: -19.4 },
@@ -283,6 +313,7 @@ export const YARD_CIPHERS = [
 ];
 
 export const YARD_INTERIORS = [
+  { id: 'crib', x0: CRIB.x0, x1: CRIB.x1, y0: -1, y1: CRIB.h, z0: CRIB.z0, z1: CRIB.z1 - 0.1, ambient: 0.4 },
   { id: 'garage', x0: 12, x1: 26, y0: -2, y1: 4.1, z0: 3, z1: 14.3, ambient: 0.4 },
   { id: 'barn', x0: B.x0, x1: B.x1, y0: -1, y1: 11.2, z0: B.z0, z1: B.z1, ambient: 0.3 },
 ];

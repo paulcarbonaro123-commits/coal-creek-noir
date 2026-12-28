@@ -1,6 +1,11 @@
 ---
 type: character
 role: Mayor of Marrow Creek
+iq: 129
+testing_profile: "Quotes his own score at dinners. It goes up a point a year."
+ritual: "Dictates the day into a microcassette recorder before he locks the door"
+faction: "Appalachian Renewal Charter"
+voice_profile: vance_civic_male
 status: alive
 first_appearance: "Heard only. [[Chapter_1_Tapes|The ledger tapes]]"
 aliases:

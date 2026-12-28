@@ -20,6 +20,7 @@ export const GROUND = [
   { id: 'lot_west', x0: -17, x1: HATCH.x0, z0: -34, z1: -20, y: 0, surface: 'dirt' },
   { id: 'lot_mid', x0: HATCH.x0, x1: HATCH.x1, z0: -34, z1: HATCH.z0, y: 0, surface: 'dirt' },
   { id: 'lot_east', x0: HATCH.x1, x1: 14, z0: -34, z1: -20, y: 0, surface: 'dirt' },
+  { id: 'rexall_floor', x0: 7.6, x1: 14.4, z0: 8, z1: 14.8, y: CURB, surface: 'tile' },
   { id: 'cellar_floor', x0: 1, x1: 9, z0: -19.3, z1: -11, y: -3, surface: 'concrete' },
 ];
 
@@ -61,18 +62,29 @@ export const SNOW = snowPatches(GROUND, SNOW_SEEDS);
 // -------------------------------------------------------------- buildings ----
 // `face` is the side that looks at the main street.
 export const BUILDINGS = [
-  { id: 'shoes', x0: -40, x1: -28, z0: -20, z1: -8, h: 7.5, face: 's', wall: 'brick_red', sign: ['HARLAN', 'SHOES'], signColor: 'cream', front: 'boarded' },
+  { id: 'shoes', x0: -40, x1: -28, z0: -20, z1: -8, h: 7.5, face: 's', wall: 'brick_red', sign: ['HOLLIS', 'SHOES'], signColor: 'cream', front: 'boarded' },
   { id: 'hardware', x0: -28, x1: -17, z0: -20, z1: -8, h: 6.5, gable: ['z', 2.8], face: 's', wall: 'clapboard', sign: ['KESSLER', 'HARDWARE'], signColor: 'green', front: 'soaped' },
   { id: 'majestic', x0: -17, x1: -5, z0: -20, z1: -8, h: 10, face: 's', wall: 'brick_dark', sign: ['MAJESTIC'], signColor: 'red', front: 'boarded', marquee: ['THANK YOU', 'GOODNIGHT'] },
-  { id: 'savings', x0: 0, x1: 14, z0: -20, z1: -8, h: 8.5, face: 's', wall: 'stucco', sign: ['VALLEY', 'SAVINGS'], signColor: 'blue', front: 'boarded' },
+  { id: 'savings', x0: 0, x1: 14, z0: -20, z1: -8, h: 8.5, face: 's', wall: 'stucco', sign: ['FIRST ANTHRACITE', 'SAVINGS & TRUST'], signColor: 'blue', front: 'boarded' },
   { id: 'fiveten', x0: 14, x1: 27, z0: -20, z1: -8, h: 6.5, face: 's', wall: 'brick_red', sign: ['MILLERS', '5 AND 10'], signColor: 'red', front: 'soaped' },
   { id: 'bakery', x0: 27, x1: 40, z0: -20, z1: -8, h: 7.2, gable: ['x', 2.4], face: 's', wall: 'brick_dark', sign: ['COAL ST', 'BAKERY'], signColor: 'cream', front: 'boarded' },
   { id: 'skate', x0: -40, x1: -26, z0: 8, z1: 20, h: 6.2, face: 'n', wall: 'brick_dark', sign: ['SKATELAND'], signColor: 'blue', front: 'boarded' },
   { id: 'diner', x0: -26, x1: -12, z0: 8, z1: 20, h: 6.8, gable: ['x', 2.6], face: 'n', wall: 'stucco', sign: ['DOTTIES', 'DINER'], signColor: 'red', front: 'soaped' },
   { id: 'liquor', x0: -12, x1: 2, z0: 8, z1: 20, h: 6, face: 'n', wall: 'brick_red', front: 'liquor' },
-  { id: 'drug', x0: 2, x1: 19.5, z0: 8, z1: 20, h: 7.8, gable: ['x', 2.8], face: 'n', wall: 'clapboard', sign: ['VALLEY', 'DRUG'], signColor: 'green', front: 'boarded' },
+  { id: 'drug', x0: 2, x1: 19.5, z0: 8, z1: 20, h: 7.8, gable: ['x', 2.8], face: 'n', wall: 'clapboard', sign: ["GABLE'S", 'REXALL'], signColor: 'green', front: 'rexall' },
   { id: 'union', x0: 27, x1: 40, z0: 8, z1: 20, h: 8.2, face: 'n', wall: 'brick_red', sign: ['UNION HALL', 'LOCAL 214'], signColor: 'cream', front: 'tavern' },
 ];
+
+// ---------------------------------------------------------- Gable's Rexall ----
+/** The one shop on the block with a floor. Shop in front, stockroom behind a door somebody nailed shut. */
+export const REXALL = {
+  x0: 7.6, x1: 14.4, z0: 8, z1: 14.8, h: 3.2, wall: 12, door: [10.5, 11.5], doorTop: 2.35, stock: [12.6, 13.6], stockTop: 2.3,
+  counter: { x0: 8.1, x1: 11.4, z0: 10.5, z1: 11.1, y: 1.1 }, selectric: { x: 9.75, y: 1.1, z: 10.78 }, card: [11.38, 1.28, 7.98], pipe: [14.22, 8.55],
+};
+/** Bus 17, its stop, and the man who drove it. */
+export const BUS_STOP = { bus: { x: 16, z: -3.62 }, shelter: { x0: 12.2, x1: 15.2, z0: -7.85, z1: -6.35 }, bench: { x0: 12.5, x1: 14.6, z0: -7.72, z1: -7.28, y: 0.6 }, luther: { x: 16.7, z: -6.1 } };
+/** The Damp Lamp has the ground floor of the union hall. */
+export const PUB = { ledge: { x0: 28, x1: 32.1, z0: 7.7, z1: 8, y: 0.74 }, door: 33.5, lamp: [33.5, 3.05, 6.95] };
 
 // ----------------------------------------------------------- prop anchors ----
 export const PROPS = {
@@ -131,6 +143,8 @@ export const STREET_PIPES = [
 export const STREET_PICKUPS = [
   { id: 'ammo_hut', kind: 'ammo', x: 36.6, y: 8.2 + 0.8, z: 12.2 },
   { id: 'coffee_hut', kind: 'coffee', x: 35.9, y: 8.2 + 0.8, z: 12.2 },
+  // Behind Gable's nailed-up stockroom door.
+  { id: 'ammo_stock', kind: 'ammo', x: 9.3, y: 1.15, z: 14.1 },
 ];
 
 /** Ink from after the trouble started. Nobody can read it until they come back with the right lamp. */
@@ -144,6 +158,9 @@ export const STREET_CIPHERS = [
 export const CASSETTES = [
   { id: 'tape_landing', x: -8.4, y: 4.06, z: -20.3, label: 'LEDGER 3' },
   { id: 'tape_dumpster', x: -0.55, y: 0.5, z: -12.9, label: 'LEDGER 7', hidden: true, through: ['dumpster'] },
+  { id: 'tape_rexall', x: 8.75, y: 1.16, z: 10.8, label: 'LEDGER 4' },
+  { id: 'tape_lamp', x: 29.1, y: 0.8, z: 7.84, label: 'LEDGER 8' },
+  { id: 'tape_bus', x: 12.85, y: 0.66, z: -7.5, label: 'LEDGER 10' },
   { id: 'tape_sideroad', x: 20.6, y: 0.62, z: 31.2, label: 'LEDGER 11' },
 ];
 export const CASSETTE_HUM_RADIUS = 5;
@@ -179,6 +196,7 @@ export const STREET_LADDERS = [
 ];
 export const DUMPSTER_SPOT = { in: { x: -1.05, y: 0.25, z: -14.3 }, out: { x: -2.55, y: 0, z: -14.3 } };
 export const STREET_INTERIORS = [
+  { id: 'rexall', x0: REXALL.x0, x1: REXALL.x1, y0: 0, y1: REXALL.h, z0: REXALL.z0 + 0.1, z1: REXALL.z1, ambient: 0.42 },
   { id: 'cellar', x0: 0.7, x1: 9.3, y0: -3.4, y1: -0.05, z0: -19.4, z1: -10.6, ambient: 0.32 },
   { id: 'hut', x0: PROPS.hut.x0, x1: PROPS.hut.x1, y0: 8.1, y1: 8.2 + PROPS.hut.h, z0: PROPS.hut.z0, z1: PROPS.hut.z1, ambient: 0.4 },
 ];
@@ -186,7 +204,7 @@ export const STREET_INTERIORS = [
 // ------------------------------------------------------------- colliders ----
 const { list: colliders, add: solid } = solids();
 
-for (const b of BUILDINGS) solid(`bldg_${b.id}`, b.x0, 0, b.z0, b.x1, b.h, b.z1, { kind: 'building' });
+for (const b of BUILDINGS) if (b.front !== 'rexall') solid(`bldg_${b.id}`, b.x0, 0, b.z0, b.x1, b.h, b.z1, { kind: 'building' });
 
 // Edges of the block: a bricked-up railroad underpass to the west, coal hoppers to the east.
 solid('end_west', -42, 0, -8, -40, 7, 8, { kind: 'underpass' });
@@ -196,6 +214,35 @@ solid('end_east', 40, 0, -8, 43, 4.2, 8, { kind: 'hoppers', surface: 'metal' });
 solid('road_fence_w', 19.4, 0, 20, 19.5, 2.4, 36, { kind: 'chainlink', opaque: false, surface: 'metal' });
 solid('road_fence_e', 27, 0, 20, 27.1, 2.4, 36, { kind: 'chainlink', opaque: false, surface: 'metal' });
 solid('road_end', 19.4, 0, 36, 27.1, 2.4, 36.1, { kind: 'chainlink', opaque: false, surface: 'metal' });
+
+// Gable's: a building with a room in it. BUILDING_PARTS is also what the walls are drawn from.
+const X = REXALL;
+const drug = BUILDINGS.find((b) => b.id === 'drug');
+export const BUILDING_PARTS = [
+  ['drug_w', drug.x0, 0, 8, X.x0, drug.h, 20], ['drug_e', X.x1, 0, 8, drug.x1, drug.h, 20], ['drug_s', X.x0, 0, X.z1, X.x1, drug.h, 20], ['drug_top', X.x0, X.h, 8, X.x1, drug.h, X.z1],
+  ['rex_front_w', X.x0, 0, 8, X.door[0], X.h, 8.2], ['rex_front_e', X.door[1], 0, 8, X.x1, X.h, 8.2], ['rex_front_top', X.door[0], X.doorTop, 8, X.door[1], X.h, 8.2],
+];
+for (const [id, ...at] of BUILDING_PARTS) solid(id, ...at, { kind: 'building' });
+solid('rex_door', X.door[0], CURB, 8.05, X.door[1], X.doorTop, 8.13, { kind: 'rexdoor' });
+solid('rex_wall_w', X.x0, CURB, X.wall, X.stock[0], X.h, X.wall + 0.15, { kind: 'plaster' });
+solid('rex_wall_e', X.stock[1], CURB, X.wall, X.x1, X.h, X.wall + 0.15, { kind: 'plaster' });
+solid('rex_wall_top', X.stock[0], X.stockTop, X.wall, X.stock[1], X.h, X.wall + 0.15, { kind: 'plaster' });
+solid('stockroom_door', X.stock[0], CURB, X.wall + 0.02, X.stock[1], X.stockTop, X.wall + 0.13, { kind: 'planked', breakable: 'door' });
+solid('rex_counter', X.counter.x0, CURB, X.counter.z0, X.counter.x1, X.counter.y, X.counter.z1, { kind: 'counter' });
+solid('rex_shelf_back', X.x0 + 0.1, CURB, X.wall - 0.26, X.stock[0] - 0.3, 2.35, X.wall, { kind: 'rexshelf' });
+solid('rex_shelf_w', X.x0, CURB, 8.6, X.x0 + 0.3, 2.35, 10.2, { kind: 'rexshelf' });
+solid('stock_crate_a', 8.7, CURB, 13.7, 9.9, 1.0, 14.6, { kind: 'crate' });
+solid('stock_crate_b', 7.7, CURB, 13.5, 8.6, 1.65, 14.6, { kind: 'crate' });
+solid('stock_boxes', 11.2, CURB, 14.1, 12.3, 0.95, 14.7, { kind: 'crate' });
+
+// Bus 17 at its stop, a shelter with one dry end, and Luther Gaines.
+const S = BUS_STOP;
+solid('bus17', S.bus.x - 4.9, 0, S.bus.z - 1.2, S.bus.x + 4.9, 2.95, S.bus.z + 1.2, { kind: 'bus', surface: 'metal' });
+solid('stop_back', S.shelter.x0, CURB, S.shelter.z0 - 0.05, S.shelter.x1, 2.35, S.shelter.z0 + 0.02, { kind: 'shelter', opaque: false, surface: 'metal' });
+solid('stop_side', S.shelter.x0, CURB, S.shelter.z0, S.shelter.x0 + 0.06, 2.35, S.shelter.z1, { kind: 'shelter', opaque: false, surface: 'metal' });
+solid('stop_bench', S.bench.x0, CURB, S.bench.z0, S.bench.x1, S.bench.y, S.bench.z1, { kind: 'shelter' });
+solid('luther', S.luther.x - 0.27, 0, S.luther.z - 0.27, S.luther.x + 0.27, 1.95, S.luther.z + 0.27, { kind: 'npc', opaque: false });
+solid('pub_ledge', PUB.ledge.x0, PUB.ledge.y - 0.09, PUB.ledge.z0, PUB.ledge.x1, PUB.ledge.y, PUB.ledge.z1, { kind: 'ledge' });
 
 // Back lot.
 solid('lot_wall_n', -17.3, 0, -34.3, 14.3, 3.4, -34, { kind: 'lotwall' });

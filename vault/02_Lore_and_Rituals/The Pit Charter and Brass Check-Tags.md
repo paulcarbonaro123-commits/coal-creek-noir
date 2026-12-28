@@ -1,5 +1,11 @@
 ---
 type: ritual
+role: "How the ring keeps count"
+iq: n/a
+testing_profile: n/a
+ritual: "Tag up, tag down"
+faction: "The Collector"
+voice_profile: none
 origin: The Coal Creek Company, number nine shaft, 1911
 status: corrupted
 aliases:

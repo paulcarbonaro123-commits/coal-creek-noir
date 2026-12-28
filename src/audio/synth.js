@@ -239,6 +239,80 @@ const RECIPES = {
     }
     return add(out, render(0.7, (t) => Math.sin(TAU * (74 - 60 * t) * t) * Math.exp(-t * 7)), 0, 2.4);
   },
+  // Two barrels that were longer once: a crack, a slab of low end and the street handing it back.
+  coachman_shot() {
+    const out = new Float32Array(Math.floor(2.2 * SAMPLE_RATE));
+    add(out, shape(noise(0.35, 401), decay(17, 0.0003)), 0, 2);
+    add(out, shape(filter(noise(2.1, 402), 'low', 330), decay(2.7, 0.001)), 0, 3.6);
+    add(out, render(0.8, (t) => Math.sin(TAU * (62 - 34 * t) * t) * Math.exp(-t * 6)), 0, 3);
+    return add(out, shape(filter(noise(1.2, 403), 'band', 900, 0.8), decay(4, 0.02)), 0.11, 0.9);
+  },
+  coachman_break: () => add(shape(filter(noise(0.4, 404), 'band', 1200, 2), decay(42)), clang(0.4, 390, 404, 17), 0.04, 0.7),
+  shell_drop() {
+    const out = new Float32Array(Math.floor(0.8 * SAMPLE_RATE));
+    for (const [at, g] of [[0.02, 1], [0.09, 0.8], [0.2, 0.5], [0.27, 0.4], [0.36, 0.2]]) add(out, clang(0.2, 1250 + at * 900, 405 + at * 100, 30), at, g);
+    return out;
+  },
+  shell_load: () => add(shape(filter(noise(0.16, 406), 'band', 700, 1.6), decay(40, 0.01)), clang(0.12, 820, 406, 45), 0.08, 0.6),
+  // -------------------------------------------------- boots and knuckles ----
+  boot_swing: () => shape(filter(noise(0.3, 410), 'band', 480, 0.9), (t) => Math.sin(Math.min(1, t / 0.26) * Math.PI) ** 2),
+  boot_kick() {
+    const out = new Float32Array(Math.floor(0.7 * SAMPLE_RATE));
+    add(out, render(0.6, (t) => Math.sin(TAU * (84 - 90 * t) * t) * Math.exp(-t * 11)), 0, 3);
+    add(out, shape(filter(noise(0.3, 411), 'low', 700), decay(26, 0.0008)), 0, 2.4);
+    return add(out, shape(filter(noise(0.05, 412), 'band', 2200, 1.4), decay(90)), 0, 0.7);
+  },
+  wood_break() {
+    const r = rng(413);
+    const out = new Float32Array(Math.floor(1.3 * SAMPLE_RATE));
+    add(out, render(0.4, (t) => Math.sin(TAU * (96 - 110 * t) * t) * Math.exp(-t * 12)), 0, 2.4);
+    for (let i = 0; i < 22; i++) {
+      const at = i < 7 ? r() * 0.05 : 0.05 + r() * 0.75;
+      add(out, shape(filter(noise(0.09, 414 + i), 'band', 500 + r() * 1900, 5), decay(46, 0.0006)), at, (i < 7 ? 3 : 1.3) * (0.5 + r()));
+    }
+    return out;
+  },
+  punch: () => add(add(shape(filter(noise(0.14, 440), 'low', 1300), decay(36, 0.0008)), render(0.14, (t) => Math.sin(TAU * (150 - 420 * t) * t) * Math.exp(-t * 24)), 0, 1.6), shape(filter(noise(0.03, 441), 'high', 1900), decay(130)), 0, 0.35),
+  disarm_clatter() {
+    const out = new Float32Array(Math.floor(0.9 * SAMPLE_RATE));
+    add(out, shape(filter(noise(0.16, 442), 'band', 900, 1.2), decay(22, 0.02)), 0, 0.8);
+    for (const [at, g] of [[0.24, 1], [0.33, 0.6], [0.45, 0.35], [0.52, 0.2]]) add(out, clang(0.24, 520 + at * 260, 443 + at * 10, 22), at, g);
+    return out;
+  },
+  // --------------------------------------------------------------- phone ----
+  phone_ring() {
+    const out = new Float32Array(Math.floor(1.5 * SAMPLE_RATE));
+    for (const at of [0, 0.42]) add(out, render(0.34, (t) => (Math.sin(TAU * 1180 * t) + 0.6 * Math.sin(TAU * 1480 * t)) * (Math.sin(TAU * 22 * t) > 0 ? 1 : 0.15) * Math.min(1, t / 0.01) * Math.min(1, (0.34 - t) / 0.02)), at, 0.6);
+    return filter(out, 'band', 1700, 0.7);
+  },
+  phone_click: () => add(shape(filter(noise(0.06, 450), 'band', 2400, 2.5), decay(120)), shape(filter(noise(0.04, 451), 'band', 1500, 2.5), decay(130)), 0.05, 0.7),
+  // -------------------------------------------------------------- the pipe ----
+  pipe_plink: () => add(clang(1.3, 1320, 460, 5.5), render(0.12, (t) => Math.sin(TAU * (900 + 2600 * t) * t) * Math.exp(-t * 34)), 0, 0.8),
+  pipe_hiss: () => shape(filter(noise(1.5, 461), 'high', 3100), (t) => Math.min(1, t / 0.05) * Math.exp(-t * 2.4)),
+  wrench_tap: () => add(clang(1.1, 610, 462, 7), shape(filter(noise(0.05, 463), 'band', 2600, 1.5), decay(100)), 0, 1),
+  steam_burst: () => shape(filter(noise(1.9, 464), 'band', 2600, 0.5), (t) => Math.min(1, t / 0.02) * Math.exp(-t * 1.6)),
+  panel_release: () => add(add(shape(filter(noise(1.2, 465), 'low', 500), decay(4, 0.05)), clang(1, 170, 465, 6), 0.05, 1.2), clang(0.7, 240, 466, 9), 0.7, 0.9),
+  steam_loop: () => loopable(shape(filter(noise(2.4, 467), 'band', 3300, 0.6), (t) => 0.75 + 0.25 * Math.sin(TAU * 1.25 * t))),
+  // ------------------------------------------------------------- weather ----
+  fog_loop: () => loopable(filter(noise(4.2, 470), 'low', 210)),
+  sleet_loop() {
+    const r = rng(471);
+    const out = filter(noise(3.2, 472), 'high', 2600);
+    for (let i = 0; i < out.length; i++) out[i] *= 0.4;
+    for (let i = 0; i < 260; i++) add(out, shape(filter(noise(0.012, 480 + i), 'band', 3000 + r() * 4200, 4), decay(420, 0.0004)), r() * 3.15, 0.8 + r() * 2);
+    return loopable(out);
+  },
+  thaw_loop() {
+    const r = rng(473);
+    const out = filter(noise(3.6, 474), 'band', 2300, 0.4);
+    for (let i = 0; i < out.length; i++) out[i] *= 0.35;
+    for (let i = 0; i < 40; i++) {
+      const f = 700 + r() * 1500;
+      add(out, render(0.05, (t) => Math.sin(TAU * (f + 9000 * t) * t) * Math.exp(-t * 70)), r() * 3.5, 0.3 + r() * 0.7);
+    }
+    return loopable(out);
+  },
+  whiteout_loop: () => loopable(shape(add(filter(noise(5.2, 475), 'band', 420, 1.1), filter(noise(5.2, 476), 'band', 900, 3), 0, 0.7), (t) => 0.6 + 0.4 * Math.sin((TAU * t) / 4.95))),
   barrels_break: () => add(shape(filter(noise(0.4, 93), 'band', 1500, 2), decay(45)), clang(0.4, 480, 93, 18), 0.05, 0.6),
   barrels_close: () => add(shape(filter(noise(0.3, 94), 'band', 1100, 1.6), decay(38)), clang(0.35, 360, 94, 20), 0, 0.8),
   body_hit: () => add(shape(filter(noise(0.18, 95), 'low', 900), decay(30)), render(0.16, (t) => Math.sin(TAU * (130 - 300 * t) * t) * Math.exp(-t * 22)), 0, 1.4),
@@ -491,7 +565,7 @@ function murmur(index) {
   return filter(shape(out, (t) => Math.sin((t / dur) * Math.PI) ** 0.7), 'low', 1300);
 }
 
-export const LOOPS = new Set(['fire_loop', 'fire_rumble', 'tape_whir', 'mains_hum', 'neon_buzz', 'wind_loop', 'fluoro_hum', 'generator_loop', 'lift_loop', 'crusher_loop', 'fight_loop', 'tape_hiss']);
+export const LOOPS = new Set(['fire_loop', 'fire_rumble', 'tape_whir', 'mains_hum', 'neon_buzz', 'wind_loop', 'fluoro_hum', 'generator_loop', 'lift_loop', 'crusher_loop', 'fight_loop', 'tape_hiss', 'steam_loop', 'fog_loop', 'sleet_loop', 'thaw_loop', 'whiteout_loop']);
 
 export function soundNames() {
   const names = Object.keys(RECIPES);

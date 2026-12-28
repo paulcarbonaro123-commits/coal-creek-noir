@@ -10,8 +10,9 @@ import { art, cipherTexture } from '../engine/signage.js';
 import { FIRE_FRAMES, glowMaterial, material, plain, spriteTexture } from '../engine/textures.js';
 import { buildSolids } from '../world/architecture.js';
 import { Environment, lightAt } from '../world/environment.js';
-import { assembly, boxMesh, StaticBatch } from '../world/geometry.js';
+import { boxGeometry, boxMesh, StaticBatch, assembly } from '../world/geometry.js';
 import { GuardBody, GuardBrain } from '../world/guard.js';
+import { NOISE } from '../world/noise.js';
 import { playerVisibility } from '../world/perception.js';
 import { billboard, ribbon, saltLine, stencil, tagBoard } from '../world/symbols.js';
 import { sedan } from '../world/vehicles.js';
@@ -34,7 +35,7 @@ export class Level {
     this.gear = gear;
     this.scene = new THREE.Scene();
     this.world = new CollisionWorld(def.colliders, def.ground, def.snow);
-    this.env = new Environment(this.scene, { interiors: def.interiors, fogScale: def.fogScale });
+    this.env = new Environment(this.scene, { interiors: def.interiors, fogScale: def.fogScale, weather: def.weather });
     this.batch = new StaticBatch();
     this.time = 0;
     this.items = [];
@@ -47,6 +48,9 @@ export class Level {
     this.puffs = [];
     this.tracers = [];
     this.pools = [];
+    this.debris = [];
+    this.leaks = [];
+    this.breakables = new Map(); // collider id -> the thing Howard can put a boot through
     this.rituals = RITUALS[def.id];
     this.whistle = this.rituals.whistle;
     this.whistled = 0; // counts up from the first blast until Howard says something
@@ -58,6 +62,7 @@ export class Level {
     buildSolids(this.batch, this.def.colliders);
     for (const p of this.def.pipes) this.#standpipe(p);
     this.#howardsCar(this.def.car);
+    for (const c of this.def.colliders) if (c.breakable) this.#breakable(c);
     this.construct();
     this.#rituals();
     this.batch.build(this.scene);
@@ -91,6 +96,113 @@ export class Level {
     object.position.set(x, y, z);
     parent.add(object);
     return object;
+  }
+
+  // ------------------------------------------------------------ breakables ----
+
+  /** The pipe under the town: plink, plink, hiss, from three places in turn. Returns the leak, to hush or follow. */
+  leak(spots, { volume = 1, every = 5.2 } = {}) {
+    const leak = { spots, volume, every, wait: 1 + Math.random() * 3, step: 0, quiet: false, onStep() {} };
+    this.leaks.push(leak);
+    return leak;
+  }
+
+  #drip(dt) {
+    for (const k of this.leaks) {
+      if (k.quiet) continue;
+      k.wait -= dt;
+      if (k.wait > 0) continue;
+      const at = k.spots[k.step];
+      const last = k.step === k.spots.length - 1;
+      this.audio.playAt(last ? 'pipe_hiss' : 'pipe_plink', at, { volume: (last ? 0.5 : 0.7) * k.volume, rate: last ? 1 : 1 - k.step * 0.16, ref: 1.6, rolloff: 1.5 });
+      if (Math.hypot(...at.map((v, i) => v - this.game.camera.position.toArray()[i])) < 14) {
+        this.puff(at, last ? { color: 0xd6dde2, size: 1.1, life: 1.3, rise: 0.5, opacity: 0.4 } : { color: 0xa8c4cc, size: 0.32, life: 0.4, rise: -0.6, opacity: 0.6 });
+      }
+      k.onStep(k.step);
+      k.step = last ? 0 : k.step + 1;
+      k.wait = last ? k.every : 0.85;
+    }
+  }
+
+  /** A nailed-up door or a wall of crates. Drawn in loose pieces, so it can come apart into them. */
+  #breakable(c) {
+    const size = c.max.map((v, i) => v - c.min[i]);
+    const mid = c.max.map((v, i) => (v + c.min[i]) / 2);
+    const along = size[0] > size[2] ? 0 : 2; // the axis its width runs on
+    const root = this.put(new THREE.Group(), mid[0], c.min[1], mid[2]);
+    const pieces = [];
+    const piece = (mat, w, h, d, a, y, out = 0, tilt = 0) => {
+      const geometry = along === 0 ? boxGeometry(w, h, d, { scale: 1 }) : boxGeometry(d, h, w, { scale: 1 });
+      const m = new THREE.Mesh(geometry, mat);
+      m.position.set(along === 0 ? a : out, y, along === 0 ? out : a);
+      m.rotation[along === 0 ? 'z' : 'x'] = tilt;
+      m.userData = { stands: h > d * 3 && h > 0.5, rest: h > d * 3 && h > 0.5 ? d / 2 : h / 2 };
+      root.add(m);
+      pieces.push(m);
+    };
+    const [width, high, deep] = [size[along], size[1], size[along === 0 ? 2 : 0]];
+    if (c.breakable === 'crates') {
+      const cols = Math.max(1, Math.round(width / 0.85));
+      const rows = Math.max(1, Math.round(high / 0.8));
+      for (let i = 0; i < cols; i++) {
+        for (let j = 0; j < rows; j++) {
+          const shift = ((i * 7 + j * 5) % 3 - 1) * 0.03;
+          piece(material('crate'), width / cols - 0.03, high / rows - 0.02, deep - 0.06 - Math.abs(shift), (i + 0.5) * (width / cols) - width / 2, (j + 0.5) * (high / rows), shift);
+        }
+      }
+    } else {
+      const planks = Math.max(3, Math.round(width / 0.2));
+      for (let i = 0; i < planks; i++) piece(material('wood_dark'), width / planks - 0.012, high - 0.03, deep * 0.45, (i + 0.5) * (width / planks) - width / 2, high / 2);
+      for (const s of [-1, 1]) for (const [y, tilt] of [[high * 0.24, 0.05], [high * 0.55, -0.09], [high * 0.8, 0.04]]) piece(material('crate'), width + 0.12, 0.13, 0.03, 0, y, s * (deep * 0.24 + 0.014), tilt * s);
+    }
+    this.breakables.set(c.id, { collider: c, root, pieces });
+  }
+
+  /** Put a boot, or a barrel, through it. `dir` is which way the pieces go. False if there is nothing to break. */
+  breakOpen(id, dir) {
+    const b = this.breakables.get(id);
+    if (!b) return false;
+    this.breakables.delete(id);
+    this.world.setEnabled(id, false);
+    const { min, max } = b.collider;
+    const mid = min.map((v, i) => (v + max[i]) / 2);
+    b.pieces.forEach((mesh, i) => {
+      const r = (k) => ((Math.sin(i * 12.9898 + k * 78.233) * 43758.5453) % 1 + 1) % 1;
+      const speed = 2.2 + r(1) * 3.4;
+      this.debris.push({
+        mesh, floor: mesh.userData.rest + 0.01 + (i % 3) * 0.012, still: false,
+        v: [dir[0] * speed + (r(2) - 0.5) * 1.6, 1 + r(3) * 2.6, dir[2] * speed + (r(4) - 0.5) * 1.6],
+        w: [(r(5) - 0.5) * 9, (r(6) - 0.5) * 5, (r(7) - 0.5) * 9],
+      });
+    });
+    for (let i = 0; i < 5; i++) this.puff([mid[0] + (i - 2) * 0.22, min[1] + 0.4 + i * 0.3, mid[2]], { color: 0x9a8468, size: 1.2, life: 0.8, rise: 0.4, opacity: 0.55 });
+    this.audio.playAt('wood_break', mid, { volume: 1, ref: 4, reverb: 0.5 });
+    this.game.emitNoise(NOISE.boot_door, mid);
+    this.onBreak(id);
+    return true;
+  }
+
+  onBreak() {}
+
+  /** Planks and crates find the floor and stay there. */
+  #settle(dt) {
+    for (const d of this.debris) {
+      if (d.still) continue;
+      d.v[1] -= 9.8 * dt;
+      const { position: p, rotation: r } = d.mesh;
+      p.set(p.x + d.v[0] * dt, p.y + d.v[1] * dt, p.z + d.v[2] * dt);
+      r.set(r.x + d.w[0] * dt, r.y + d.w[1] * dt, r.z + d.w[2] * dt);
+      if (p.y > d.floor || d.v[1] > 0) continue;
+      p.y = d.floor;
+      d.v[1] *= -0.25;
+      for (const k of [0, 2]) d.v[k] *= 0.45;
+      d.w = d.w.map((v) => v * 0.4);
+      if (Math.abs(d.v[1]) > 0.5) continue;
+      d.still = true;
+      // Flat, whichever way it was heading.
+      r.x = Math.round(r.x / Math.PI) * Math.PI + (d.mesh.userData.stands ? Math.PI / 2 : 0);
+      r.z = Math.round(r.z / Math.PI) * Math.PI;
+    }
   }
 
   // -------------------------------------------------------------- pieces ----
@@ -329,6 +441,14 @@ export class Level {
     const brain = new GuardBrain(this.world, this.def.nav, config, {
       bark: (kind) => this.#bark(brain, voice, kind),
       caught: () => this.game.knockOut('caught'),
+      slam: (p, push) => {
+        const at = [p.x + push.x * 0.4, p.y + 1, p.z + push.z * 0.4];
+        const wall = this.world.raycast([p.x, p.y + 0.8, p.z], [push.x, 0, push.z], 1.2)?.collider;
+        const metal = wall?.surface?.startsWith('metal');
+        this.audio.playAt(metal ? 'dumpster_clang' : 'body_hit', at, { volume: 1, ref: 3, reverb: 0.4 });
+        this.puff(at, { color: 0x9a948a, size: 0.8, life: 0.5 });
+        this.game.emitNoise(NOISE.slam, at);
+      },
       alert: () => this.audio.play('alert_sting', { volume: 0.4, reverb: 0.4 }),
       step: (surface, p) => this.audio.playAt(`step_${surface}_${Math.floor(Math.random() * 4)}`, [p.x, p.y + 0.1, p.z], { volume: 0.5, ref: 1.6, rolloff: 1.5 }),
       shoot: ({ hit, damage }) => {
@@ -389,6 +509,8 @@ export class Level {
   targets() {
     return this.guards.filter((g) => g.brain.state !== 'down').map(({ brain }) => ({
       bounds: brain.bounds, headBounds: brain.headBounds, hit: (damage, from) => brain.takeHit(damage, from), stagger: () => brain.dazzle(STAGGER.guard, { quiet: true }),
+      shove: (dir, speed, seconds) => brain.shove(dir, speed, seconds),
+      disarm: (dir, speed, seconds) => brain.disarm(dir, speed, seconds),
     }));
   }
 
@@ -449,11 +571,30 @@ export class Level {
     }
   }
 
+  /** The sound of it, crossfaded when it turns, and mostly on the far side of a wall when he is indoors. */
+  #weather() {
+    if (!this.audio.ready) return;
+    const { weather } = this.env;
+    if (this.weatherLoop !== weather.loop) {
+      this.weatherSound?.stop(1.5);
+      this.weatherLoop = weather.loop;
+      this.weatherSound = this.audio.play(weather.loop, { volume: 0.01, loop: true });
+    }
+    this.weatherSound.setVolume(weather.volume * (1 - 0.8 * this.env.indoors) * (this.game.mode === 'title' ? 0.5 : 1));
+  }
+
+  /** How well his shoes hold: worse on hard ground in a freeze, fine indoors and in snow. */
+  grip() {
+    const { surface } = this.player;
+    return this.env.indoors > 0.5 || surface === 'fresh_snow' || this.player.mode !== 'walk' ? 1 : this.env.weather.grip;
+  }
+
   /** Everything that moves whether or not Howard does. */
   update(dt) {
     this.time += dt;
     const { camera, sky } = this.game;
     this.env.update(dt, sky, camera);
+    this.#weather();
     this.#animate(dt, camera);
 
     const eye = camera.position.toArray();
@@ -476,6 +617,8 @@ export class Level {
   }
 
   #animate(dt, camera) {
+    this.#settle(dt);
+    this.#drip(dt);
     const t = this.time;
     for (const f of this.fires) {
       const k = 0.95 + Math.sin(t * 11.3 + f.x) * 0.09 + Math.sin(t * 23.7) * 0.07 + Math.sin(t * 5.1 + f.x) * 0.08;

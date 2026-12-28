@@ -1,5 +1,11 @@
 ---
 type: location
+role: "The town"
+iq: n/a
+testing_profile: n/a
+ritual: "Porch lights on in daylight"
+faction: "Marrow Creek"
+voice_profile: none
 kind: town
 population: "4,100, according to the sign"
 aliases:
@@ -19,6 +25,8 @@ It is some winter near the end of the nineties. Nobody here is sure it matters w
 The meth came in after the money went out. The Mayor came in after the meth. The snow is always last week's.
 
 **Streets and places:** [[Coal Street]], [[Coal Creek Bus Depot]], [[Renewal Tow-Yard]].
+**Schools:** [[Blackridge Valley High School]], [[Coal Creek Junior High]].
+**What it is doing outside:** [[Coal Creek Weather Patterns]].
 **What people do about it:** [[Red Cloth and Rock Salt Wards]].
 **What it listens for:** [[The Nine O'Clock Curfew Whistle]].
 **Who owns it now:** [[Lackawan Holdings]].

@@ -2,6 +2,8 @@
 import * as THREE from 'three';
 import { EVOLUTION_CARDS, EVOLUTION_TIMELINE as T, SKIP_PROMPT } from '../../data/weapons.js';
 import { buildLamp, lampStages } from '../weapons/lamp.js';
+import { buildCoachman, coachmanStages } from '../weapons/coachman.js';
+import { bootStages, buildBoot, hookStages } from '../weapons/moves.js';
 import { buildGloves, gloveStages } from '../weapons/gloves.js';
 import { buildRevolver, revolverStages, subsonicStages } from '../weapons/revolver.js';
 
@@ -9,6 +11,7 @@ const GREEN = 0x3dffa0;
 const SUBJECTS = {
   revolver: () => revolverStages(buildRevolver()), lamp: () => lampStages(buildLamp()),
   revolver3: () => subsonicStages(buildRevolver()), gloves: () => gloveStages(buildGloves()),
+  kick: () => bootStages(buildBoot()), hook: () => hookStages(), coachman: () => coachmanStages(buildCoachman()),
 };
 export const SKIP_KEYS = ['Space', 'Enter'];
 const clamp01 = (v) => Math.max(0, Math.min(1, v));

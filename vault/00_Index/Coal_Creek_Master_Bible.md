@@ -15,26 +15,48 @@ them know.
 **Coal Creek** is the valley, the old mining company and the bus line. **[[Marrow Creek]]** is the town in
 it. People who live there say "the Creek" for both.
 
-## The story in five lines
+## The story in six lines
 
 1. Girls are going missing from a town that has stopped counting things.
 2. The letters look like one madman. They are bookkeeping.
 3. The [[Appalachian Renewal Charter]] buys dead storefronts for a dollar through [[Lackawan Holdings]].
 4. The storefronts sit on mine tunnels. The vans run at two.
-5. Seven tags went up. Six came down. One was set aside, and aside is a place.
+5. A school test picked the names. A bank picked the families. See [[The Keystone Horizon Cognitive Battery]].
+6. Seven tags went up. Six came down. One was set aside, and aside is a place.
 
 ## People
 
 | Who | What they want | What they won't say |
 | --- | --- | --- |
 | [[Howard Roarke]] | To have something to say when he calls | Whose age the girls are |
-| [[Alexandra Suarez]] | Friday at six to go as planned | That she still checks the news |
-| [[Maya Roarke]] | For him to come | That she stopped expecting it |
+| [[Alexandra Suarez]] | Friday at six to go as planned | That she looks forward to the phone |
+| [[Maya Roarke]] | One more capital city | That she knows he misses them on purpose |
 | [[Jess O'Connell]] | Better odds | That she knew the hooks |
 | [[Miles Novak]] | For the maps to agree | That he is staying |
+| [[Harlan Cross]] | To be first | That he has a second client |
 | [[Big Sal Vance]] | To be left alone with the machine | Whose cars they were |
 | [[Mayor Elias Vance]] | To go on being thanked | The noun |
 | [[The Collector]] | A book that balances | Everything |
+
+**Families.** [[Declan O'Connell]] and [[Claire O'Connell]]. [[Babcia Halina Novak]] and [[Danny Novak]].
+
+## The schools
+
+- [[Blackridge Valley High School]], home of the Fighting Canaries
+- [[Coal Creek Junior High]], home of the Pit Ponies
+- [[The Keystone Horizon Cognitive Battery]]
+- **Staff.** [[Julian Mercer]], [[Arthur Pendelton]], [[Walt Kowalczyk]], [[Ricky Halvorsen]]
+
+**Missing.** [[Hannah Kowalski]]. [[Nora Delgado]]. [[Tessa Pritchard]]. Three of seven that have a name so far.
+
+## The town
+
+- [[Coal Creek Weather Patterns]]
+- [[The Leaky Copper Steam Pipe]]
+- [[The Damp Lamp Pub]] and [[Maeve Callahan]]
+- [[Route 17 Bus Driver Luther Gaines]]
+- [[First Anthracite Savings and Trust]] and [[Victor Hale]]
+- [[Gables Rexall Pharmacy]] and [[Dr Emmett Gable]]
 
 ## Rituals and paper
 
@@ -52,7 +74,8 @@ it. People who live there say "the Creek" for both.
 
 ## Evidence
 
-- [[Chapter_1_Tapes|The nine ledger tapes]], and the one that is not on the list
+- [[Chapter_1_Tapes|The eighteen ledger tapes]], and the one that is not on the list
+- [[Chapter_1_Episodes|The episode guide]]: leads, weather, Harlan, and what six tapes buy
 
 ## House rules
 

@@ -1,5 +1,11 @@
 ---
 type: faction
+role: "A company with an address and no phone"
+iq: n/a
+testing_profile: n/a
+ritual: "One dollar, one stamp, three signatures"
+faction: "Appalachian Renewal Charter"
+voice_profile: none
 status: active
 aliases:
   - Lackawan
@@ -11,7 +17,7 @@ tags:
 
 # Lackawan Holdings, Inc.
 
-A company with an address and no phone. It owns the savings bank on [[Coal Street]], the
+A company with an address and no phone. It owns the building of [[First Anthracite Savings and Trust]] on [[Coal Street]], the
 [[Renewal Tow-Yard]] and eleven other buildings, each bought for one dollar. It is owned by a company that
 is owned by a mailbox.
 

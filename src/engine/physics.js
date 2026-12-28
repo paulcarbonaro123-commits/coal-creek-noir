@@ -13,14 +13,14 @@ export const PHYSICS = {
 };
 
 /** Shed ground speed. `braking` is true when no direction is held, and digs the heels in. */
-export function applyFriction(vel, dt, braking) {
+export function applyFriction(vel, dt, braking, grip = 1) {
   const speed = Math.hypot(vel.x, vel.z);
   if (speed < 1e-4) {
     vel.x = 0;
     vel.z = 0;
     return vel;
   }
-  const drop = (braking ? Math.max(speed, PHYSICS.stopSpeed) : speed) * PHYSICS.friction * dt;
+  const drop = (braking ? Math.max(speed, PHYSICS.stopSpeed) : speed) * PHYSICS.friction * grip * dt;
   const keep = Math.max(0, speed - drop) / speed;
   vel.x *= keep;
   vel.z *= keep;
@@ -39,14 +39,14 @@ export function accelerate(vel, wish, max, accel, dt) {
 }
 
 /** One frame of horizontal intent, on the ground or in the air. `max` is 0 with no keys held. */
-export function steer(vel, wish, max, grounded, dt) {
-  if (grounded) applyFriction(vel, dt, max === 0);
+export function steer(vel, wish, max, grounded, dt, grip = 1) {
+  if (grounded) applyFriction(vel, dt, max === 0, grip);
   else {
     const k = Math.exp(-PHYSICS.airDrag * dt);
     vel.x *= k;
     vel.z *= k;
   }
-  if (max > 0) accelerate(vel, wish, max, grounded ? PHYSICS.accel : PHYSICS.airAccel, dt);
+  if (max > 0) accelerate(vel, wish, max, grounded ? PHYSICS.accel * grip : PHYSICS.airAccel, dt);
   return vel;
 }
 

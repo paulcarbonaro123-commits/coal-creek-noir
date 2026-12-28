@@ -439,6 +439,19 @@ export function createHumanoidCharacter(options = {}) {
   // Hand props. Facing +z, the right hand is on the -x side: index 0.
   const right = arms[0].hand;
   const left = arms[1].hand;
+  // Things that can be knocked out of a hand hang on their own group, so they can be let go of.
+  const held = [];
+  const hold = (hand, ...parts) => {
+    const g = new THREE.Group();
+    for (const [mat, geometry, at, turn] of parts) {
+      const m = new THREE.Mesh(geometry, mat);
+      m.position.set(...at);
+      m.rotation.x = turn;
+      g.add(m);
+    }
+    hand.add(g);
+    held.push(g);
+  };
   if (has('bettingSlip')) {
     const slip = new THREE.PlaneGeometry(0.075, 0.14, 5, 7);
     const p = slip.attributes.position;
@@ -452,14 +465,12 @@ export function createHumanoidCharacter(options = {}) {
     put(left, plain(0x9a9ca0, { metalness: 0.7, roughness: 0.3 }), new THREE.BoxGeometry(0.09, 0.024, 0.022), -0.09, 0.08, 0.126, [0.35, 0, -0.1]);
   }
   if (has('flashlight')) {
-    const tube = new THREE.CylinderGeometry(0.02, 0.02, 0.2, 10);
-    put(left, plain(0x1b1c20, { metalness: 0.5, roughness: 0.4 }), tube, 0, -0.06, 0.07, [Math.PI / 2, 0, 0]);
-    put(left, plain(0x1b1c20, { metalness: 0.5, roughness: 0.4 }), new THREE.CylinderGeometry(0.034, 0.022, 0.05, 12), 0, -0.06, 0.18, [Math.PI / 2, 0, 0]);
+    const black = plain(0x1b1c20, { metalness: 0.5, roughness: 0.4 });
+    hold(left, [black, new THREE.CylinderGeometry(0.02, 0.02, 0.2, 10), [0, -0.06, 0.07], Math.PI / 2], [black, new THREE.CylinderGeometry(0.034, 0.022, 0.05, 12), [0, -0.06, 0.18], Math.PI / 2]);
   }
   if (has('pistol')) {
     const steel = plain(0x1c1d22, { metalness: 0.6, roughness: 0.35 });
-    put(right, steel, new THREE.BoxGeometry(0.026, 0.17, 0.032), 0, -0.13, 0.05);
-    put(right, steel, new THREE.BoxGeometry(0.026, 0.045, 0.09), 0, -0.05, 0.02, [0.2, 0, 0]);
+    hold(right, [steel, new THREE.BoxGeometry(0.026, 0.17, 0.032), [0, -0.13, 0.05], 0], [steel, new THREE.BoxGeometry(0.026, 0.045, 0.09), [0, -0.05, 0.02], 0.2]);
   }
   if (has('shotgun')) {
     const steel = plain(0x24262b, { metalness: 0.65, roughness: 0.32 });
@@ -499,7 +510,7 @@ export function createHumanoidCharacter(options = {}) {
   root.add(shadow);
 
   return {
-    root, hips, chest, hem, neck, head, arms, legs, shadow, options: o,
+    root, hips, chest, hem, neck, head, arms, legs, shadow, held, options: o,
     phase: 0, swing: 0, time: Math.random() * 20, look: { yaw: 0, pitch: 0 }, flinch: 0, fall: 0,
     base: { lean: 0, hunch: 0, hips: 0 },
   };
@@ -518,6 +529,10 @@ export const CAST = {
   gus: { outfit: 'flannel', coat: 0x9a3a30, shirt: 0xb6ae9c, pants: 0x3c4454, hat: 'beanie', hatColor: 0x2f3b34, skin: [150, 104, 78], brow: [40, 32, 28], age: 0.8, stubble: 0.5 },
   dale: { outfit: 'workcoat', coat: 0xb07424, pants: 0x34363c, hat: 'cap', hatColor: 0x20242a, build: 1.24, beard: 0.7, hairColor: 0x5a3820, brow: [92, 58, 36], age: 0.6, stubble: 0.6 },
   ronnie: { outfit: 'hoodie', coat: 0x46525c, pants: 0x2c3038, hat: 'beanie', hatColor: 0xb0812c, build: 0.94, age: 0.45, stubble: 0.7 },
+  luther: { outfit: 'workcoat', coat: 0x2f3f58, pants: 0x23262e, hat: 'cap', hatColor: 0x1f2b40, build: 1.12, hairColor: 0xb8b2a8, skin: [118, 80, 60], brow: [150, 144, 136], beard: 0.35, age: 0.85, stubble: 0.3, extras: ['clipboard'] },
+  mercer: { outfit: 'flannel', coat: 0x6a5232, shirt: 0xc2b89c, pants: 0x3a3630, pantsFabric: 'cloth', build: 0.96, height: 1.02, hair: 'short', hairColor: 0x3a281c, brow: [58, 42, 30], age: 0.35, stubble: 0.45, extras: ['glasses'] },
+  halvorsen: { outfit: 'parka', coat: 0x26304a, pants: 0x1c2030, hat: 'cap', hatColor: 0x1a2136, build: 1.14, hairColor: 0xb08a50, brow: [168, 132, 84], age: 0.25, stubble: 0.35, extras: ['holster'] },
+  harlan: { outfit: 'trench', coat: 0x6b1f2c, shirt: 0xe4dcc6, pants: 0x241c20, pantsFabric: 'cloth', gloves: 0xe6dcc0, build: 0.98, height: 1.05, jaw: 0.95, hair: 'short', hairColor: 0x1c1816, brow: [44, 36, 32], age: 0.6, stubble: 0 },
   transit: { outfit: 'parka', coat: 0x2c3440, pants: 0x20232a, hat: 'beanie', hatColor: 0x16181d, build: 1.08, extras: ['flashlight', 'pistol'], stubble: 0.7, age: 0.5 },
   yardguard: { outfit: 'hoodie', coat: 0x5a3f2a, pants: 0x2c2c30, hat: 'hood', hatColor: 0x1d1a18, build: 1.12, extras: ['flashlight', 'pistol'], stubble: 0.9, age: 0.6 },
   sal: { outfit: 'trench', coat: 0x4c3a2a, shirt: 0xa39a86, pants: 0x25242a, pantsFabric: 'cloth', build: 1.44, height: 1.09, jaw: 1.3, hair: 'short', hairColor: 0x55504c, brow: [66, 58, 54], age: 1, stubble: 0.9, scar: true, extras: ['shotgun'] },

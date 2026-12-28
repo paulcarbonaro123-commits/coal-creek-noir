@@ -31,8 +31,8 @@ Read `GAME_SPEC.md` for story and design. Read `HANDOFF.md` for current status b
 ## 2. Interaction: no hand-holding UI
 
 - NO floating "[Press E]" popups. NO yellow tutorial paint. NO outlines or glows on usable props.
-- Two exceptions, and no more: the small standpipe line and grip ring (`Hold [E] Climb Pipe`), and the card
-  that slides in when a tape or keepsake is collected.
+- Three exceptions, and no more: the small standpipe line and grip ring (`Hold [E] Climb Pipe`), the card
+  that slides in when a tape or keepsake is collected, and the card of a ringing phone (`[C] Answer`).
 - The only affordance is the center crosshair dot, which shifts color/shape slightly, and only
   within physical reach of a prop, hiding spot or climbable ladder.
 - Hints live in the world: a sound, a cable you can follow, a line of Howard's inner monologue.
@@ -51,7 +51,9 @@ Read `GAME_SPEC.md` for story and design. Read `HANDOFF.md` for current status b
 - The only loadout is two Trench-Coat Pocket slots for Keepsakes.
 - Howard has weight. No double jump, no dash. He gets higher by climbing a standpipe with both hands
   (`src/engine/pipes.js`), and only once he owns the gloves. No main objective may need the gloves.
-- Tapes pay out at the trunk of Howard's car at 3, 6 and 9 (`MILESTONES` in `data/gear.js`).
+- Every level hides six tapes. All six teach one move for good: `V` Boot-Kick (Level 1), `Q` Collar-Hook
+  (Level 2), slot `3` Coachman (Level 3). See `MOVES` in `data/gear.js`. No main objective and no tape may need one.
+- Tapes also pay out at the trunk of Howard's car at 3, 9 and 18 (`MILESTONES` in `data/gear.js`).
 
 ## 4. Quality gate
 
@@ -67,15 +69,18 @@ Then update `HANDOFF.md`. Do not claim a feature works unless you have run it.
 ## Architecture rules
 
 - `data/` holds plain data: maps, levels, dialogue, weapons, notepad text. No Three.js, no DOM.
-- Tape text lives in `vault/03_Cassettes/Chapter_1_Tapes.md`. Edit it there and run `npm run lore`, which
+- Tape text lives in `vault/03_Cassettes_and_Episodes/Chapter_1_Tapes.md`. Edit it there and run `npm run lore`, which
   rewrites `src/data/loreData.js`. Never edit that file by hand: the tests compare the two.
 - Game logic that can be pure must be pure (`physics`, `pipes`, `collision`, `daynight`, `noise`, `perception`, `settings`,
-  `synth`, `surface`, the three puzzle files, `GuardBrain`, `SalBrain`), so `npm test` can run it in Node with no browser.
+  `synth`, `surface`, `weather`, `voiceSystem`, the four puzzle files, `GuardBrain`, `SalBrain`), so `npm test` can run it in Node with no browser.
 - No module may touch `window`, `document` or `AudioContext` at import time. Only
   `src/main.js` boots the game, and only when `document` exists. The tests import every module.
 - A level is an entry in `data/levels.js`, a map file in `data/` and a script in `src/levels/`. Visuals
   and collision are both built from the map file. Never hand-place a wall that has no entry there.
 - Every level must be finishable by the bot in `tests/campaign.test.js`, using real input.
+- Every spoken line has an entry in `src/data/dialogueRegistry.js` (`lineId`, `speaker`, `gender`, `voicePreset`).
+  A recording dropped in at `audio/vo/<lineId>.ogg` replaces the prototype voice, with no code change.
+- Weather is data (`data/weather.js`). It changes fog, light, grip and how far footsteps carry, never the route.
 - Every noise the player can make goes through `game.emitNoise()`, so the AI hears what the player hears.
 
 ## Content guardrails

@@ -1,6 +1,11 @@
 ---
 type: character
 role: Bookkeeper to the Charter
+iq: unscored
+testing_profile: "Wrote the scoring key for the [[The Keystone Horizon Cognitive Battery]]. Did not sit it."
+ritual: "Rules a line in pencil, writes on it in ink, rubs the pencil out"
+faction: "Nobody. That is the trouble"
+voice_profile: collector_paper_male
 status: unknown
 first_appearance: "A letter in Sal's safe, [[Renewal Tow-Yard]]"
 aliases:

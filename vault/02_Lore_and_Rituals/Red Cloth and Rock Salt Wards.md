@@ -1,5 +1,11 @@
 ---
 type: ritual
+role: "What people do instead of calling the police"
+iq: n/a
+testing_profile: n/a
+ritual: "Red cloth on the rail, salt on the step"
+faction: "Marrow Creek"
+voice_profile: none
 origin: Slovak, Irish and Welsh kitchens, about 1890
 status: alive
 aliases:

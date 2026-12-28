@@ -1,7 +1,7 @@
 // Level 1: the block, the alley, the back lot and the cellar under the bank.
 import * as THREE from 'three';
-import { ARGUMENT, GUNSHOT_REACTION } from '../../data/dialogue.js';
-import { BUILDINGS, CABLE_FEED, CABLE_LOAD, CARS, DUMPSTER_SPOT, HATCH, PROPS, STREET_LADDERS, STREETLIGHTS } from '../../data/map.js';
+import { ARGUMENT, GUNSHOT_REACTION, LUTHER_ASIDES, LUTHER_BRIEFING, MAEVE_DOOR, PHONE_CALL, VOICES } from '../../data/dialogue.js';
+import { BUILDING_PARTS, BUILDINGS, BUS_STOP, CABLE_FEED, CABLE_LOAD, CARS, DUMPSTER_SPOT, HATCH, PROPS, PUB, REXALL, STREET_LADDERS, STREETLIGHTS } from '../../data/map.js';
 import { JESS_NOTE, MILES_NOTE } from '../../data/notepad.js';
 import { PALETTE } from '../../data/rituals.js';
 import { rayBox } from '../engine/collision.js';
@@ -9,17 +9,18 @@ import { rng } from '../engine/random.js';
 import { art, muralMaterial, neonMaterial, signMaterial } from '../engine/signage.js';
 import { material, plain } from '../engine/textures.js';
 import { bars, catenary, Facade, gableRoof, handrail, ladder, utilityPole } from '../world/architecture.js';
-import { assembly } from '../world/geometry.js';
+import { assembly, boxMesh } from '../world/geometry.js';
 import { NOISE } from '../world/noise.js';
-import { Conversation, Customer } from '../world/people.js';
+import { Contact, Conversation, Customer } from '../world/people.js';
 import { CellarPuzzle } from '../world/puzzle.js';
-import { pickup, sedan } from '../world/vehicles.js';
+import { pickup, sedan, townBus } from '../world/vehicles.js';
 import { box, ease, Level } from './level.js';
 import { tireStack, trashBag, treeline } from './props.js';
 
 const HATCH_NOISE_POS = [4.1, 1, -23.4];
 const LOCK = { x: PROPS.cage.gate0 + 0.08, y: -1.85, z: PROPS.cage.z0 - 0.12 };
 const CURB = 0.15;
+const CALL_AFTER = 16; // seconds on the street before New Jersey rings
 
 export class CoalStreet extends Level {
   opening = 'start';
@@ -42,6 +43,8 @@ export class CoalStreet extends Level {
     this.#neon();
     this.#unionHall();
     this.#dumpster();
+    this.#rexall();
+    this.#busStop();
     this.#hatch();
     this.#breaker();
     this.#cellar();
@@ -68,7 +71,8 @@ export class CoalStreet extends Level {
       const wall = material(s.wall);
       const w = s.x1 - s.x0;
       const cx = (s.x0 + s.x1) / 2;
-      b.span(wall, [s.x0, 0, s.z0], [s.x1, s.h, s.z1], { scale: 2.4 });
+      if (s.front === 'rexall') for (const [, x0, y0, z0, x1, y1, z1] of BUILDING_PARTS) b.span(wall, [x0, y0, z0], [x1, y1, z1], { scale: 2.4 });
+      else b.span(wall, [s.x0, 0, s.z0], [s.x1, s.h, s.z1], { scale: 2.4 });
       if (s.gable) gableRoof(b, { ...s, y: s.h, rise: s.gable[1], axis: s.gable[0], wall });
       else {
         b.span(material('tar'), [s.x0 + 0.1, s.h, s.z0 + 0.1], [s.x1 - 0.1, s.h + 0.06, s.z1 - 0.1]);
@@ -80,7 +84,8 @@ export class CoalStreet extends Level {
       const front = s.face === 's';
       const f = new Facade(b, { axis: 'x', plane: front ? s.z1 : s.z0, out: front ? 1 : -1 });
       const masonry = s.wall.startsWith('brick') ? wall : material('concrete');
-      f.plinth(s.x0, s.x1, 0.55);
+      if (s.front === 'rexall') for (const [x0, x1] of [[s.x0, REXALL.door[0]], [REXALL.door[1], s.x1]]) f.plinth(x0, x1, 0.55);
+      else f.plinth(s.x0, s.x1, 0.55);
       f.pilasters([s.x0 + 0.24, s.x1 - 0.24], 0.5, s.h - 0.7, masonry);
       f.cornice(s.x0, s.x1, s.h, { mat: masonry, dentils: s.wall.startsWith('brick') });
       f.band(s.x0, s.x1, 3.2);
@@ -89,6 +94,7 @@ export class CoalStreet extends Level {
       const winW = w / 2 - 1.9;
       const at = [s.x0 + 0.75 + winW / 2, s.x1 - 0.75 - winW / 2];
       if (s.front === 'liquor') this.#liquorFront(f, s, at, winW);
+      else if (s.front === 'rexall') this.#rexallFront(f);
       else {
         const cols = Math.max(2, Math.round(winW / 1.5));
         for (const x of at) {
@@ -171,6 +177,90 @@ export class CoalStreet extends Level {
     f.box(material('snow'), cx, 3.17, 0.55, [s.x1 - s.x0 - 0.9, 0.05, 1.05], { tilt: 0.24 });
     f.box(plain(0x151216, { roughness: 0.8 }), cx, 4.5, 0.1, [10.6, 2, 0.2]);
     for (const x of [-4.8, 0, 4.8]) f.box(material('rust'), cx + x, 5.62, 0.1, [0.08, 0.4, 0.08]);
+  }
+
+  /** Two green windows with show globes in them, and a doorway. */
+  #rexallFront(f) {
+    const glass = art('apothecary', { glow: true, color: 0xb8c8b0 });
+    const trim = material('painted_steel', { color: PALETTE.verdigris });
+    for (const x of [6.1, 15.9]) f.window(x, 1.78, 5.6, 2.1, { cols: 3, rows: 1, glass, lintel: false });
+    for (const x of [REXALL.door[0] - 0.06, REXALL.door[1] + 0.06]) f.box(trim, x, 1.2, 0.06, [0.12, 2.3, 0.18]);
+    f.box(trim, 11, 2.42, 0.06, [1.24, 0.14, 0.2]);
+    // Striped awning, with last week on top of it.
+    f.box(material('cloth', { color: 0x2f5a44 }), 11, 3.02, 0.5, [11.4, 0.05, 1.1], { tilt: 0.24 });
+    f.box(material('snow'), 11, 3.07, 0.5, [11.1, 0.05, 0.95], { tilt: 0.24 });
+  }
+
+  /** Inside Gable's: a counter, a warm typewriter, shelves in order, a leak in the wall and a door nailed shut. */
+  #rexall() {
+    const b = this.batch;
+    const X = REXALL;
+    const plaster = material('plaster', { color: 0xa9b8a4 });
+    for (const [min, max] of [
+      [[X.x0, CURB, 8.2], [X.x0 + 0.03, X.h, X.z1]], [[X.x1 - 0.03, CURB, 8.2], [X.x1, X.h, X.z1]], [[X.x0, CURB, X.z1 - 0.03], [X.x1, X.h, X.z1]],
+      [[X.x0, CURB, 8.2], [X.door[0], X.h, 8.23]], [[X.door[1], CURB, 8.2], [X.x1, X.h, 8.23]], [[X.door[0], X.doorTop, 8.2], [X.door[1], X.h, 8.23]],
+    ]) b.span(plaster, min, max, { scale: 2.4 });
+    b.span(material('ceiling_tile'), [X.x0, X.h - 0.04, 8.2], [X.x1, X.h, X.z1], { scale: 2.4 });
+    const oak = material('wood_dark');
+    const wares = art('apothecary', { glow: true, color: 0x8f9a86 });
+    const C = X.counter;
+    b.span(material('wood'), [C.x0 - 0.06, C.y - 0.06, C.z0 - 0.06], [C.x1 + 0.06, C.y, C.z1 + 0.04], { scale: 1.5 });
+    b.span(material('painted_steel', { color: PALETTE.verdigris }), [C.x0, 0.7, C.z0 - 0.02], [C.x1, 0.78, C.z0], { scale: 1 });
+    // Shelves: a carcass, and rows of bottles that are somebody's whole career.
+    b.span(oak, [X.x0 + 0.1, CURB, X.wall - 0.26], [X.stock[0] - 0.3, 2.35, X.wall - 0.02], { scale: 1.6 });
+    b.box(wares, [(X.x0 + X.stock[0] - 0.2) / 2, 1.42, X.wall - 0.27], [4.4, 1.6, 0.02], { fit: true });
+    b.span(oak, [X.x0 + 0.03, CURB, 8.6], [X.x0 + 0.3, 2.35, 10.2], { scale: 1.6 });
+    b.box(wares, [X.x0 + 0.31, 1.42, 9.4], [0.02, 1.6, 1.5], { fit: true });
+    // The Selectric, its ledger, and the ball that never got to cool.
+    const S = X.selectric;
+    const shell = plain(0x3c4a44, { roughness: 0.55 });
+    b.profile(shell, [S.x, S.y, S.z], [[-0.2, 0], [0.2, 0], [0.2, 0.06], [0.06, 0.15], [-0.17, 0.16], [-0.2, 0.12]], 0.44, { bevel: 0.015, rot: [0, Math.PI / 2, 0] });
+    b.box(plain(0x16181a, { roughness: 0.7 }), [S.x, S.y + 0.105, S.z - 0.11], [0.36, 0.012, 0.13], { rot: [0.55, 0, 0] });
+    for (let r = 0; r < 4; r++) for (let k = 0; k < 11; k++) b.box(plain(0xcfc8b2, { roughness: 0.5 }), [S.x - 0.15 + k * 0.03 + r * 0.005, S.y + 0.096 + r * 0.014, S.z - 0.16 + r * 0.026], [0.02, 0.008, 0.018], { rot: [0.5, 0, 0] });
+    b.box(art('seat_ledger'), [S.x, S.y + 0.24, S.z + 0.12], [0.24, 0.3, 0.006], { fit: true, rot: [0.2, Math.PI, 0] });
+    b.box(art('seat_ledger'), [S.x + 0.62, S.y + 0.012, S.z], [0.34, 0.02, 0.42], { fit: true });
+    b.cylinder(plain(0x2a2c2e, { metalness: 0.4 }), [C.x1 - 0.3, C.y + 0.1, C.z0 + 0.2], 0.06, 0.09, 0.2, 14);
+    // Copper pipe up the corner. It sweats, and it keeps time.
+    const copper = material('painted_steel', { color: 0x9a5a34 });
+    const [px, pz] = X.pipe;
+    b.cylinder(copper, [px - 0.05, X.h / 2, pz], 0.045, 0.045, X.h - CURB, 14);
+    for (const y of [0.7, 1.7, 2.6]) b.cylinder(material('rust'), [px - 0.05, y, pz], 0.062, 0.062, 0.08, 14);
+    this.leak([[px - 0.1, 2.6, pz], [px - 0.1, 1.7, pz], [px - 0.1, 0.7, pz]]);
+    for (const x of [11.75]) b.box(art('foreclosure'), [x, 1.13, 14.4], [0.24, 0.32, 0.02], { fit: true, rot: [-Math.PI / 2, 0, 0.2] });
+    this.bulb(9.6, 2.75, 10.2, { zone: 'rexall', color: 0x9fe0b0, intensity: 15, range: 9, wire: 0.4, stealth: 3, flicker: 0.12 });
+    this.bulb(10.6, 2.75, 13.4, { zone: 'rexall', color: 0xffc27a, intensity: 7, range: 6, wire: 0.4, stealth: 2 });
+    for (const x of [6.1, 15.9]) this.env.add({ pos: [x, 1.9, 6.8], color: 0x6fd08c, intensity: 13, range: 9, stealth: 3 });
+
+    // The front door, picked, with a card left in the lock.
+    this.rexDoor = this.put(assembly((d) => {
+      d.box(material('wood_dark', { color: 0x4f7a62 }), [-0.5, 1.1, 0], [0.98, 2.18, 0.05], { scale: 1.2 });
+      d.box(wares, [-0.5, 1.5, -0.03], [0.62, 0.9, 0.015], { fit: true });
+      d.box(plain(0xb08a3a, { metalness: 0.7, roughness: 0.3 }), [-0.9, 1.05, -0.05], [0.06, 0.2, 0.06]);
+    }), X.door[1], CURB, 8.09);
+    this.card = this.put(boxMesh(art('cross_card'), [0.1, 0.058, 0.004], { fit: true }), X.door[0] + 0.12, CURB + 1.16, 8);
+    this.card.rotation.set(0.1, Math.PI, 0.22);
+    this.smoke = 0;
+  }
+
+  /** Bus 17, a shelter and the only man in town who counts. */
+  #busStop() {
+    const b = this.batch;
+    const { bus, shelter: s, bench, luther } = BUS_STOP;
+    townBus(b, { x: bus.x, z: bus.z, yaw: Math.PI });
+    const steel = material('painted_steel', { color: PALETTE.verdigris });
+    for (const x of [s.x0 + 0.04, s.x1 - 0.04]) for (const z of [s.z0, s.z1]) b.box(steel, [x, 1.3, z], [0.07, 2.3, 0.07]);
+    b.box(steel, [(s.x0 + s.x1) / 2, 2.44, (s.z0 + s.z1) / 2], [s.x1 - s.x0 + 0.3, 0.08, s.z1 - s.z0 + 0.4]);
+    b.box(material('snow'), [(s.x0 + s.x1) / 2, 2.52, (s.z0 + s.z1) / 2], [s.x1 - s.x0 + 0.2, 0.09, s.z1 - s.z0 + 0.3]);
+    b.box(material('glass_frosted'), [(s.x0 + s.x1) / 2, 1.4, s.z0], [s.x1 - s.x0 - 0.1, 1.7, 0.03], { fit: true });
+    b.box(material('glass_frosted'), [s.x0 + 0.03, 1.4, (s.z0 + s.z1) / 2], [0.03, 1.7, s.z1 - s.z0 - 0.1], { fit: true });
+    b.box(signMaterial(['ROUTE 17', 'LATE BUS'], 'green', 2), [s.x1 - 0.55, 1.75, s.z0 + 0.04], [0.8, 0.4, 0.02], { fit: true });
+    for (const k of [0, 1, 2]) b.box(material('wood'), [(bench.x0 + bench.x1) / 2, bench.y - 0.02, bench.z0 + 0.07 + k * 0.15], [bench.x1 - bench.x0, 0.04, 0.12]);
+    for (const x of [bench.x0 + 0.2, bench.x1 - 0.2]) b.box(material('metal'), [x, 0.36, (bench.z0 + bench.z1) / 2], [0.06, 0.42, 0.36]);
+    this.driver = new Contact(this.scene, {
+      person: { ...luther, y: CURB, yaw: -Math.PI / 2, pose: 'clutch' }, who: 'luther', briefing: LUTHER_BRIEFING, asides: LUTHER_ASIDES,
+      onBriefed: () => this.game.refreshNotepad(),
+    });
+    this.talkers.push(this.driver);
   }
 
   #marquee(f, cx, lines) {
@@ -300,6 +390,23 @@ export class CoalStreet extends Level {
   #unionHall() {
     const b = this.batch;
     for (const x of [30.05, 36.95]) this.env.add({ pos: [x, 1.9, 6.7], color: PALETTE.amber, intensity: 15, range: 9, stealth: 3 });
+    // The Damp Lamp: a miner's lamp over the door that has been leaking since they hung it.
+    const L = PUB.ledge;
+    b.span(material('concrete'), [L.x0, L.y - 0.09, L.z0], [L.x1, L.y, L.z1], { scale: 1.5 });
+    const [lx, ly, lz] = PUB.lamp;
+    const brass = plain(0xa87c34, { metalness: 0.7, roughness: 0.35 });
+    b.box(material('rust'), [lx, ly + 0.42, lz + 0.52], [0.06, 0.06, 1.05]);
+    b.cylinder(brass, [lx, ly + 0.27, lz], 0.05, 0.15, 0.14, 16);
+    b.cylinder(brass, [lx, ly - 0.21, lz], 0.15, 0.13, 0.09, 16);
+    for (let i = 0; i < 4; i++) b.cylinder(brass, [lx + Math.cos(i * 1.571 + 0.78) * 0.13, ly + 0.02, lz + Math.sin(i * 1.571 + 0.78) * 0.13], 0.009, 0.009, 0.4, 8);
+    const flame = this.env.add({ pos: [lx, ly, lz], color: PALETTE.amber, intensity: 20, range: 11, stealth: 4, flicker: 0.25, glow: 0.9 });
+    this.glowBox(flame, [lx, ly + 0.02, lz], [0.15, 0.3, 0.15], 0xffb45a, 0x3a2410);
+    const pub = neonMaterial('THE DAMP LAMP', [255, 168, 70]);
+    const tube = this.put(new THREE.Mesh(new THREE.PlaneGeometry(5.2, 1.3), pub), 30.05, 2.98, 7.62);
+    tube.rotation.y = Math.PI;
+    flame.faces.push({ material: pub, on: new THREE.Color(1.4, 1.4, 1.4), off: new THREE.Color(0.25, 0.22, 0.2) });
+    b.box(plain(0x0c0a0a), [30.05, 2.98, 7.7], [4.9, 0.62, 0.05]);
+    this.leak([[31.6, 0.3, 8.6], [31.2, 0.3, 9.2], [30.6, 0.3, 9.8]], { volume: 0.7 });
     for (const x of PROPS.stoops) for (const s of [-1, 1]) handrail(b, x + s * 1.05, -8, x + s * 1.05, -7.1, CURB);
 
     const U = PROPS.hut;
@@ -533,8 +640,50 @@ export class CoalStreet extends Level {
         },
       },
     );
+    const X = REXALL;
+    let rounds = 0;
+    this.items.push(
+      {
+        id: 'rexall_door', kind: 'use', ...box(11, 1.25, 8.02, 0.95, 2.1, 0.24), through: ['rex_door'],
+        enabled: () => walking() && !this.rexOpen,
+        use: () => {
+          this.rexOpen = true;
+          this.world.setEnabled('rex_door', false);
+          this.card.visible = false;
+          this.say('cross_card');
+          audio.playAt('hatch_creak', [11, 1.2, 8], { volume: 0.35, rate: 1.7 });
+          audio.playAt('door_bell', [11, 2.2, 8.2], { volume: 0.35, ref: 2 });
+          this.game.emitNoise(NOISE.latch_rattle * 0.5, [11, 1.2, 8]);
+          this.game.refreshNotepad();
+        },
+      },
+      {
+        id: 'pub_door', kind: 'use', ...box(PUB.door, 1.25, 7.9, 1.1, 2.1, 0.3), enabled: walking,
+        use: () => {
+          if (rounds === 0) this.say('pub_door');
+          audio.playAt('wrench_tap', [PUB.door, 1.3, 7.9], { volume: 0.2, rate: 0.5 });
+          const { name, color, pitch } = VOICES.maeve;
+          this.speakAt([PUB.door, 1.5, 8.3], name, MAEVE_DOOR[rounds % MAEVE_DOOR.length], color, pitch);
+          rounds += 1;
+        },
+      },
+      { id: 'luther', kind: 'use', ...box(BUS_STOP.luther.x, 1.2, BUS_STOP.luther.z, 0.7, 1.6, 0.7), through: ['luther'], enabled: walking, use: () => this.driver.talk() },
+    );
+    look('selectric', box(X.selectric.x, X.selectric.y + 0.18, X.selectric.z, 0.9, 0.45, 0.5), 'selectric');
+    look('rexall_shelf', box(10.1, 1.5, X.wall - 0.3, 3.8, 1.4, 0.2), 'rexall_shelf', { through: ['rex_shelf_back'] });
+    look('pipe_street', box(X.pipe[0], 1.5, X.pipe[1], 0.4, 1.8, 0.4), 'pipe_street');
+    look('stockroom', box((X.stock[0] + X.stock[1]) / 2, 1.2, X.wall, 1, 2, 0.3), 'stockroom', { through: ['stockroom_door'], enabled: () => walking() && this.breakables.has('stockroom_door') });
+    look('stock_boxes', box(11.75, 1.05, 14.4, 1.1, 0.4, 0.6), 'stockroom_box', { through: ['stock_boxes'] });
+    look('rexall_window', box(6.1, 1.7, 7.95, 5, 1.8, 0.2), 'rexall_window');
+    look('damp_lamp', box(30.05, 1.75, 7.95, 4, 1.9, 0.2), 'damp_lamp', { reach: 2.4 });
+    look('bus17', box(BUS_STOP.bus.x, 1.4, BUS_STOP.bus.z, 9.8, 2, 2.44), 'bus17', { through: ['bus17'] });
+    look('bus_stop', box(14.7, 1.75, BUS_STOP.shelter.z0 + 0.06, 0.8, 0.5, 0.2), 'bus_stop');
     look('liquor', box(-5, 1.35, 7.95, 1.4, 2.3, 0.2), 'liquor');
-    look('payphone', box(PROPS.payphone.x, 1.55, PROPS.payphone.z + 0.1, 0.5, 0.7, 0.4), 'payphone', { through: ['payphone'] });
+    look('payphone', box(PROPS.payphone.x, 1.55, PROPS.payphone.z + 0.1, 0.5, 0.7, 0.4), 'payphone', {
+      through: ['payphone'],
+      // If he let it ring, this is where he calls back.
+      use: () => (this.game.phone.state === 'missed' ? this.game.phone.answer() : this.say('payphone')),
+    });
     look('poster', box(PROPS.poster.x, PROPS.poster.y, -7.75, 0.8, 0.95, 0.4), 'poster');
   }
 
@@ -610,10 +759,30 @@ export class CoalStreet extends Level {
     }
   }
 
+  onBreak(id) {
+    if (id === 'stockroom_door') this.say('stockroom_open');
+  }
+
+  /** The phone, once, when he has been out in the open a while and nobody is after him. */
+  #newJersey(dt) {
+    const { phone } = this.game;
+    if (phone.state !== 'idle' || this.driver.busy) return;
+    const { x, z, y } = this.player.pos;
+    if (y > -1 && z > -8 && z < 8 && Math.abs(x) < 40) this.callIn = (this.callIn ?? CALL_AFTER) - dt;
+    if (!(this.callIn <= 0)) return;
+    this.say('phone_ring');
+    phone.ring(PHONE_CALL, {
+      ring: () => this.game.emitNoise(NOISE.phone, this.player.eyePosition()),
+      missed: () => this.say('phone_missed'),
+      cut: () => this.say('phone_busy'),
+    });
+  }
+
   onShot(eye, dir, reach) {
     const lock = box(LOCK.x, LOCK.y + 0.03, LOCK.z, 0.3, 0.36, 0.2);
     if (this.puzzle.cage !== 'locked' || rayBox(eye, dir, lock.min, lock.max) >= reach) return false;
-    this.handle(this.puzzle.shootPadlock());
+    // Two barrels have never met a padlock they had to discuss it with.
+    this.handle(this.puzzle.shootPadlock(this.game.slot === 3 ? 2 : undefined));
     return true;
   }
 
@@ -626,6 +795,8 @@ export class CoalStreet extends Level {
     const carrying = [];
     if (this.puzzle.hasSalt) carrying.push('forty pounds of rock salt');
     if (this.puzzle.hasFile) carrying.push('the deed');
+    if (this.driver.briefed) carrying.push('four miles nobody drove');
+    if (this.rexOpen) carrying.push("Harlan Cross's card");
     return { carrying, slip: this.puzzle.weaponVersion > 1 ? MILES_NOTE : JESS_NOTE };
   }
 
@@ -633,6 +804,15 @@ export class CoalStreet extends Level {
     if (this.player.pos.y < -2 && !this.puzzle.enteredCellar) {
       this.puzzle.enteredCellar = true;
       this.game.refreshNotepad();
+    }
+    this.#newJersey(dt);
+    if (!this.smelled && this.rexOpen && this.env.room?.id === 'rexall') {
+      this.smelled = true;
+      this.smellIn = 4.5;
+    }
+    if (this.smellIn > 0) {
+      this.smellIn -= dt;
+      if (this.smellIn <= 0) this.say('cross_smoke');
     }
     const events = this.puzzle.update(dt);
     if (events.length) this.handle(events);
@@ -646,6 +826,14 @@ export class CoalStreet extends Level {
   update(dt) {
     super.update(dt);
     const { puzzle, player, game } = this;
+    this.rexSwing = ease(this.rexSwing ?? 0, this.rexOpen ? 1 : 0, dt, 4);
+    this.rexDoor.rotation.y = 1.9 * this.rexSwing;
+    // Cloves. It hangs around the doorway long after he has gone.
+    this.smoke -= dt;
+    if (this.smoke <= 0 && Math.hypot(player.pos.x - 11, player.pos.z - 8) < 16) {
+      this.smoke = 0.9;
+      this.puff([10.7 + Math.random() * 0.6, 1.5, 7.7 + (this.rexOpen ? Math.random() * 1.6 : 0)], { color: 0xc9a08c, size: 1.1, life: 2.8, rise: 0.22, opacity: 0.16 });
+    }
     this.customer.update(dt, game.mode === 'title' ? { x: 99, z: 99 } : player.pos, this.audio);
 
     // The lid props open around Howard's head and drops when he does.

@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { findPath, nearestNode, sightRate } from './perception.js';
 import { lightShaft } from './geometry.js';
 import { hear } from './noise.js';
+import { WALL_SLAM } from '../../data/weapons.js';
 import {
   castMember, poseAim, poseFlashlight, poseHurt, poseIdle, poseLook, poseWalk, poseWarmHands,
 } from './humanoid.js';
@@ -30,7 +31,7 @@ export class GuardBrain {
     this.nav = nav;
     this.config = config;
     this.random = random;
-    this.on = { bark() {}, caught() {}, alert() {}, step() {}, shoot() {}, ...callbacks };
+    this.on = { bark() {}, caught() {}, alert() {}, step() {}, shoot() {}, slam() {}, ...callbacks };
     this.reset();
   }
 
@@ -58,6 +59,67 @@ export class GuardBrain {
     this.kick = 0;
     this.seeing = false;
     this.wasHit = false;
+    this.stunned = 0; // seconds of seeing stars: no legs, no eyes, no trigger
+    this.push = null; // { x, z, speed } while somebody else is deciding where he goes
+    this.disarmed = false; // whatever he was holding is on the floor
+  }
+
+  get armed() {
+    return Boolean(this.config.armed) && !this.disarmed;
+  }
+
+  /** A boot in the chest: he goes that way until he hits something, and that is worse. `dir` is { x, z }. */
+  shove(dir, speed, seconds) {
+    this.push = { x: dir.x, z: dir.z, speed };
+    if (this.state === 'down') return;
+    this.stunned = Math.max(this.stunned, seconds);
+    this.knownBy = 'boot';
+  }
+
+  /** Hand on the collar, thumb on the wrist. Nobody hears it, and he wakes up not knowing who. */
+  disarm(dir, speed, seconds) {
+    if (this.state === 'down') return false;
+    this.disarmed = true;
+    this.push = { x: dir.x, z: dir.z, speed };
+    this.stunned = Math.max(this.stunned, seconds);
+    this.knownBy = this.state === 'combat' || this.state === 'chase' ? 'boot' : 'nobody';
+    this.path = [];
+    this.aim = 0;
+    return true;
+  }
+
+  /** Sliding backward. Something solid in the way costs him extra. */
+  #slide(dt) {
+    const { push } = this;
+    const step = push.speed * dt;
+    const { x, z } = this.pos;
+    this.world.slide(this.pos, push.x * step, push.z * step, 0.3, 1.75);
+    const floor = this.world.support(this.pos.x, this.pos.z, this.pos.y);
+    if (floor && this.pos.y - floor.y < 0.6) this.pos.y = floor.y;
+    else Object.assign(this.pos, { x, z });
+    const went = Math.hypot(this.pos.x - x, this.pos.z - z);
+    if (push.speed > 2.5 && went < step * 0.5) {
+      this.push = null;
+      if (this.state !== 'down') this.stunned += WALL_SLAM;
+      this.on.slam(this.pos, push);
+      return;
+    }
+    push.speed -= dt * 14;
+    if (push.speed <= 0) this.push = null;
+  }
+
+  /** On his feet again, with an opinion about it. */
+  #comeRound() {
+    this.path = [];
+    if (this.knownBy === 'boot' && this.lastSeen) {
+      this.awareness = 1;
+      this.#engage();
+      return;
+    }
+    this.state = 'search';
+    this.timer = 5;
+    this.searchYaw = this.yaw;
+    this.awareness = 0.3;
   }
 
   get eye() {
@@ -96,7 +158,7 @@ export class GuardBrain {
 
   /** Returns how loudly the noise arrived, 0..1. */
   hearNoise(noise) {
-    if (this.state === 'down') return 0;
+    if (this.state === 'down' || this.stunned > 0) return 0;
     const level = hear(this.world, noise, this.eye);
     if (level < 0.06 || this.state === 'chase' || this.state === 'combat') return level;
     if (this.state === 'patrol') this.on.bark('suspicious');
@@ -204,7 +266,7 @@ export class GuardBrain {
   }
 
   #engage() {
-    if (this.config.armed) {
+    if (this.armed) {
       this.state = 'combat';
       this.timer = 0;
       this.path = [];
@@ -217,8 +279,16 @@ export class GuardBrain {
     this.wasHit = false;
     this.kick = Math.max(0, this.kick - dt * 5);
     this.cooldown = Math.max(0, this.cooldown - dt);
+    if (this.push) this.#slide(dt);
     if (this.state === 'down') return;
     if (this.dazzled > 0) this.dazzled -= dt;
+    if (this.stunned > 0) {
+      this.stunned -= dt;
+      this.seeing = false;
+      this.aim = 0;
+      if (this.stunned <= 0) this.#comeRound();
+      return;
+    }
 
     const blind = this.dazzled > 0;
     const rate = blind ? 0 : sightRate({
@@ -406,21 +476,22 @@ export class GuardBody {
     rig.root.rotation.y = brain.yaw;
     const fire = this.fires.some((f) => Math.hypot(x - f.x, z - f.z) < 1.7);
     const warming = fire && brain.state === 'patrol' && brain.pause > 0;
-    const armed = brain.config.armed;
+    const { armed } = brain;
+    for (const h of rig.held) h.visible = !brain.disarmed;
     const fighting = brain.state === 'combat' && brain.dazzled <= 0;
 
     poseIdle(rig, dt);
     poseWalk(rig, brain.moved, dt);
     if (warming) poseWarmHands(rig);
-    else if (!down) poseFlashlight(rig, 1);
+    else if (!down && !brain.disarmed) poseFlashlight(rig, 1);
     this.raise += ((armed && fighting ? 1 : 0) - this.raise) * Math.min(1, dt * 8);
     const pitch = target ? Math.atan2(target[1] - y - 1.45, Math.hypot(target[0] - x, target[2] - z)) : 0;
     poseAim(rig, this.raise, { pitch, kick: brain.kick });
     const interested = brain.seeing || brain.state === 'wary' || fighting;
     poseLook(rig, interested && !down ? target : null, 1, dt);
-    poseHurt(rig, dt, { down, hit: brain.wasHit, stunned: down ? 0 : brain.dazzled - (armed ? 3 : 0) });
+    poseHurt(rig, dt, { down, hit: brain.wasHit, stunned: down ? 0 : Math.max(brain.stunned, brain.dazzled - (armed ? 3 : 0)) });
 
-    this.torchOn = !down && !warming && brain.dazzled <= 0;
+    this.torchOn = !down && !warming && !brain.disarmed && brain.dazzled <= 0;
     this.beam.visible = this.torchOn && darkness > 0.05;
     this.shaft.material.uniforms.opacity.value = 0.16 * darkness;
     const sx = Math.sin(brain.yaw);

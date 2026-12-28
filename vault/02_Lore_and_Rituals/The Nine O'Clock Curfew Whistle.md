@@ -1,5 +1,11 @@
 ---
 type: ritual
+role: "A shift whistle with no shift"
+iq: n/a
+testing_profile: n/a
+ritual: "It blows, and the curtains close"
+faction: "Appalachian Renewal Charter"
+voice_profile: none
 origin: The breaker's shift whistle
 status: revived
 aliases:

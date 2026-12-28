@@ -11,6 +11,8 @@ export class Hud {
       toast: $('toast'), toastIcon: $('toast').querySelector('.icon'), toastSmall: $('toast').querySelector('small'),
       toastTitle: $('toast').querySelector('strong'), toastLine: $('toast').querySelector('.words span'),
     };
+    this.voice = null; // a VoiceSystem, if anybody is listening
+    this.said = { speech: '', thought: '' };
     this.toasts = [];
     this.toastTime = 0;
     this.thoughtTime = 0;
@@ -73,12 +75,17 @@ export class Hud {
 
   /** Howard, to himself. */
   think(text, seconds = 1.8 + text.length * 0.055) {
+    this.said.thought = text;
+    this.voice?.say(text, { speaker: 'howard' });
     this.el.thought.textContent = text;
     this.el.thought.classList.add('on');
     this.thoughtTime = seconds;
   }
 
-  speak(name, text, color, seconds) {
+  /** `voice` is { volume, priority } for a line heard from across the street. */
+  speak(name, text, color, seconds, voice = {}) {
+    this.said.speech = text;
+    this.voice?.say(text, { speaker: name.toLowerCase(), ...voice });
     const who = this.el.speech.ownerDocument.createElement('b');
     who.textContent = `${name}: `;
     who.style.color = color;
@@ -89,6 +96,7 @@ export class Hud {
 
   /** Cut whoever is talking, Howard's own head included. */
   hush() {
+    this.voice?.stop();
     this.speechTime = 0;
     this.thoughtTime = 0;
     this.el.speech.classList.remove('on');
@@ -149,6 +157,8 @@ export class Hud {
   }
 
   update(dt) {
+    // A line stays up for as long as somebody is still saying it.
+    for (const k of ['speech', 'thought']) if (this[`${k}Time`] > 0 && this.voice?.saying(this.said[k])) this[`${k}Time`] = Math.max(this[`${k}Time`], 0.25);
     const tick = (key, el) => {
       if (this[key] > 0) {
         this[key] -= dt;

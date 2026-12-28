@@ -2,6 +2,7 @@
 // Any number of lamps can exist; the few that matter most to the camera borrow real lights.
 import * as THREE from 'three';
 import { rng } from '../engine/random.js';
+import { Weather } from '../engine/weather.js';
 import { glowMaterial, material, spriteTexture } from '../engine/textures.js';
 import { lightShaft } from './geometry.js';
 
@@ -62,7 +63,8 @@ export function lightAt(fixtures, x, y, z) {
 }
 
 export class Environment {
-  constructor(scene, { interiors = [], fogScale = 1, quality = 1 } = {}) {
+  constructor(scene, { interiors = [], fogScale = 1, quality = 1, weather = 'anthracite_fog' } = {}) {
+    this.weather = new Weather(weather);
     this.scene = scene;
     this.interiors = interiors;
     this.fogScale = fogScale;
@@ -72,7 +74,7 @@ export class Environment {
     this.root = new THREE.Group();
     scene.add(this.root);
     this.#sky();
-    this.#snowfall(Math.round(900 * quality));
+    this.#snowfall(Math.round(2600 * quality));
 
     this.slots = Array.from({ length: POOL }, () => {
       const light = new THREE.PointLight(0xffffff, 0, 10, 1.4);
@@ -185,20 +187,25 @@ export class Environment {
     const outside = 1 - this.indoors;
 
     const fog = this.scene.fog;
-    fog.color.setRGB(...sky.fog, THREE.SRGBColorSpace);
-    this.skyUniforms.horizon.value.copy(fog.color).multiplyScalar(1.5);
+    const { weather } = this;
+    weather.update(dt);
+    // By day the same weather is lighter, so the tint follows the sky up.
+    const lift = 1 + 1.6 * (1 - sky.streetlight);
+    fog.color.setRGB(...sky.fog.map((v, i) => v + (weather.tint[i] * lift - v) * weather.mix), THREE.SRGBColorSpace);
+    // The thicker the weather, the less sky there is to tell apart from it.
+    this.skyUniforms.horizon.value.copy(fog.color).multiplyScalar(1.5 - 0.5 * weather.mix);
     // Low cloud over a town holds some of its sodium light.
     this.skyUniforms.horizon.value.r += 0.012 * sky.streetlight;
     this.skyUniforms.horizon.value.g += 0.005 * sky.streetlight;
-    this.skyUniforms.zenith.value.copy(fog.color).multiplyScalar(0.34);
+    this.skyUniforms.zenith.value.copy(fog.color).multiplyScalar(0.34 + 0.5 * weather.mix);
     this.skyUniforms.time.value = this.time;
     fog.color.multiplyScalar(0.3 + 0.7 * outside);
-    fog.density = sky.fogDensity * this.fogScale * (0.55 + 0.45 * outside);
+    fog.density = sky.fogDensity * this.fogScale * (0.55 * (1 - outside) + outside * weather.fog);
     this.dome.position.copy(eye);
 
     this.hemi.color.setRGB(...sky.ambient, THREE.SRGBColorSpace);
     this.hemi.groundColor.setRGB(...sky.ground, THREE.SRGBColorSpace);
-    this.hemi.intensity = sky.ambientIntensity * 2 * ((room?.ambient ?? 0.4) * this.indoors + outside);
+    this.hemi.intensity = sky.ambientIntensity * 2 * ((room?.ambient ?? 0.4) * this.indoors + outside * weather.ambient);
     this.sun.color.setRGB(...sky.sun, THREE.SRGBColorSpace);
     this.sun.intensity = sky.sunIntensity * 2 * outside;
     this.sun.position.set(...sky.sunDir).multiplyScalar(50);
@@ -207,7 +214,15 @@ export class Environment {
     this.#assign(dt, eye);
     this.burst.intensity *= Math.exp(-dt * 24);
 
-    this.snow.material.opacity = 0.35 + 0.5 * sky.snowfall;
+    const flakes = this.snow.material;
+    flakes.opacity = weather.opacity * (0.75 + 0.25 * sky.snowfall);
+    flakes.size = weather.size * (weather.fall > 4 ? 6 : 1.35); // a needle is long, a flake is not
+    const kind = weather.fall > 4 ? 'needle' : 'blob';
+    if (this.flakeKind !== kind) {
+      this.flakeKind = kind;
+      flakes.map = spriteTexture(kind);
+    }
+    this.snow.geometry.setDrawRange(0, Math.round((this.flakes.length / 3) * Math.min(1, weather.amount)));
     this.#moveSnow(eye);
   }
 
@@ -268,12 +283,14 @@ export class Environment {
     const out = this.snow.geometry.attributes.position;
     const f = this.flakes;
     const t = this.time;
+    const [dx, dy, dz] = this.weather.drift;
+    const flutter = this.weather.fall > 4 ? 0 : 0.25;
     const near = this.interiors.filter((b) => eye.x > b.x0 - 16 && eye.x < b.x1 + 16 && eye.z > b.z0 - 16 && eye.z < b.z1 + 16);
     const wrap = (v, size) => ((v % size) + size) % size;
     for (let i = 0; i < f.length; i += 3) {
-      const x = wrap(f[i] + t * 0.5 + Math.sin(t + i) * 0.25 - eye.x, 30) - 15 + eye.x;
-      const y = wrap(f[i + 1] - t * 1.25 - eye.y, 12) - 5 + eye.y;
-      const z = wrap(f[i + 2] + t * 0.2 - eye.z, 30) - 15 + eye.z;
+      const x = wrap(f[i] + dx + Math.sin(t + i) * flutter - eye.x, 30) - 15 + eye.x;
+      const y = wrap(f[i + 1] - dy - eye.y, 12) - 5 + eye.y;
+      const z = wrap(f[i + 2] + dz - eye.z, 30) - 15 + eye.z;
       const close = (x - eye.x) ** 2 + (y - eye.y) ** 2 + (z - eye.z) ** 2 < 1.2;
       const roofed = y < 0 || near.some((b) => x > b.x0 && x < b.x1 && z > b.z0 && z < b.z1 && y < b.y1);
       out.setXYZ(i / 3, x, close || roofed ? -500 : y, z);

@@ -199,6 +199,7 @@ function invertedLamp(g, color) {
   g.restore();
 }
 
+const MONO = '"Courier New", monospace';
 const ART = {
   poster: [256, 320, (g, w, h) => {
     g.fillStyle = '#d8d1bd';
@@ -207,9 +208,178 @@ const ART = {
     g.fillRect(0, 0, w, 62);
     letter(g, 'MISSING', w / 2, 33, 54, w - 24, HEAVY, '#efe6d2');
     portrait(g, 66, 76, 124, 142);
-    letter(g, 'AGE 15', w / 2, 243, 30, w, HEAVY, '#2a2624');
+    letter(g, 'HANNAH K., AGE 15', w / 2, 243, 28, w - 16, HEAVY, '#2a2624');
     letter(g, 'LAST SEEN ON COAL STREET', w / 2, 272, 15, w - 20, SERIF, '#3a3532');
     letter(g, 'PLEASE CALL HOME', w / 2, 297, 19, w - 20, SERIF, '#8f1f1c', 'bold');
+  }],
+  // Gable's window: show globes, green glass, everything in a row but one.
+  apothecary: [512, 256, (g, w, h) => {
+    const back = g.createLinearGradient(0, 0, 0, h);
+    back.addColorStop(0, '#9fd8a8');
+    back.addColorStop(1, '#2f6a4c');
+    g.fillStyle = back;
+    g.fillRect(0, 0, w, h);
+    for (let s = 0; s < 3; s++) {
+      const y = 78 + s * 74;
+      g.fillStyle = 'rgb(20 34 26 / 0.85)';
+      g.fillRect(0, y, w, 8);
+      for (let i = 0; i < 17; i++) {
+        if (s === 1 && i === 11) continue;
+        const x = 10 + i * 29.5;
+        const tall = 30 + ((i * 7 + s * 5) % 4) * 7;
+        g.fillStyle = ['#5b3a1c', '#2b4d3a', '#7a5a2a', '#3a3f52'][(i + s) % 4];
+        g.fillRect(x, y - tall, 19, tall);
+        g.fillStyle = '#d8cfae';
+        g.fillRect(x + 2, y - tall * 0.62, 15, tall * 0.34);
+      }
+    }
+    for (const [x, c] of [[70, '#d23a2c'], [w - 70, '#35b56a']]) {
+      const glow = g.createRadialGradient(x - 8, 118, 4, x, 126, 46);
+      glow.addColorStop(0, '#fff6da');
+      glow.addColorStop(0.35, c);
+      glow.addColorStop(1, 'rgb(0 0 0 / 0)');
+      g.fillStyle = glow;
+      g.beginPath();
+      g.arc(x, 126, 46, 0, Math.PI * 2);
+      g.fill();
+    }
+  }],
+  cross_card: [256, 144, (g, w, h) => {
+    g.fillStyle = '#e9dfc4';
+    g.fillRect(0, 0, w, h);
+    g.strokeStyle = '#7a2434';
+    g.lineWidth = 2;
+    g.strokeRect(9, 9, w - 18, h - 18);
+    letter(g, 'CROSS & ASSOCIATES', w / 2, 58, 24, w - 40, SERIF, '#5a1826', 'bold');
+    letter(g, 'Private Inquiries', w / 2, 86, 16, w - 40, SERIF, '#3a322a', 'italic');
+    letter(g, 'After you, Howard.', w / 2, 118, 15, w - 40, SERIF, '#26314a', 'italic');
+  }],
+  seat_ledger: [256, 320, (g, w, h) => {
+    g.fillStyle = '#ddd5ba';
+    g.fillRect(0, 0, w, h);
+    letter(g, 'REFILLS', w / 2, 24, 20, w - 20, MONO, '#2a2624', 'bold');
+    for (let i = 0; i < 13; i++) {
+      const seat = String(100 + ((i * 37) % 90));
+      letter(g, `SEAT ${seat}   KH-6   PD`, w / 2, 54 + i * 20, 14, w - 30, MONO, i % 5 === 2 ? '#8f1f1c' : '#2a2624');
+    }
+  }],
+  canary_seal: [512, 512, (g, w, h) => {
+    g.fillStyle = '#1f3a2c';
+    g.fillRect(0, 0, w, h);
+    g.fillStyle = '#d8a92e';
+    g.beginPath();
+    g.arc(w / 2, h / 2, 220, 0, Math.PI * 2);
+    g.fill();
+    g.fillStyle = '#1f3a2c';
+    g.beginPath();
+    g.arc(w / 2, h / 2, 196, 0, Math.PI * 2);
+    g.fill();
+    // The bird: round body, boxing stance, bad temper.
+    g.fillStyle = '#e8bf3c';
+    g.beginPath();
+    g.ellipse(256, 268, 84, 96, 0, 0, Math.PI * 2);
+    g.fill();
+    g.beginPath();
+    g.arc(272, 168, 56, 0, Math.PI * 2);
+    g.fill();
+    g.fillStyle = '#c4722a';
+    g.beginPath();
+    g.moveTo(322, 158);
+    g.lineTo(368, 176);
+    g.lineTo(320, 190);
+    g.fill();
+    g.fillStyle = '#8f1f1c';
+    for (const [x, y] of [[352, 262], [330, 318]]) {
+      g.beginPath();
+      g.arc(x, y, 30, 0, Math.PI * 2);
+      g.fill();
+    }
+    g.fillStyle = '#14100c';
+    g.beginPath();
+    g.arc(290, 156, 9, 0, Math.PI * 2);
+    g.fill();
+    g.lineWidth = 7;
+    g.strokeStyle = '#14100c';
+    g.beginPath();
+    g.moveTo(270, 134);
+    g.lineTo(306, 146);
+    g.stroke();
+    letter(g, 'FIGHTING CANARIES', w / 2, 410, 40, 320, HEAVY, '#e9dfc4');
+    letter(g, '1928', w / 2, 86, 38, 200, HEAVY, '#e9dfc4');
+  }],
+  pony_mural: [512, 256, (g, w, h) => {
+    const sky = g.createLinearGradient(0, 0, 0, h);
+    sky.addColorStop(0, '#d9b25c');
+    sky.addColorStop(1, '#5c7a4a');
+    g.fillStyle = sky;
+    g.fillRect(0, 0, w, h);
+    g.fillStyle = '#2a211a';
+    g.fillRect(0, 0, 130, h);
+    g.fillStyle = '#6a4a30';
+    g.fillRect(228, 104, 120, 52);
+    for (const x of [234, 262, 312, 336]) g.fillRect(x, 150, 11, 54);
+    g.beginPath();
+    g.moveTo(336, 118);
+    g.lineTo(392, 58);
+    g.lineTo(424, 84);
+    g.lineTo(352, 140);
+    g.fill();
+    letter(g, 'ONE WEEK A YEAR', 320, 232, 24, 340, HEAVY, '#efe6d2');
+  }],
+  roster: [256, 320, (g, w, h) => {
+    g.fillStyle = '#e2dbc4';
+    g.fillRect(0, 0, w, h);
+    letter(g, 'KEYSTONE HORIZON', w / 2, 24, 20, w - 20, SERIF, '#1f4a3a', 'bold');
+    letter(g, 'Testing day. Section 6: tones', w / 2, 44, 12, w - 20, SERIF, '#3a3532', 'italic');
+    const rows = ['ALDER J.  31', 'BOYLE T.  28', 'DELGADO N.  58', 'EVANS P.  33', 'HALE R.  WITHDRAWN', 'KOWALSKI H.  60', 'LUTZ M.  29', 'MORROW D.  30', 'PRITCHARD T.  57', 'QUINN S.  34', 'REESE A.  27'];
+    rows.forEach((r, i) => {
+      letter(g, r, w / 2, 72 + i * 22, 15, w - 30, MONO, '#2a2624');
+      if ([2, 5, 8].includes(i)) {
+        g.fillStyle = '#4a4a4e';
+        g.fillRect(38, 81 + i * 22, w - 76, 2);
+      }
+    });
+  }],
+  tone_page: [256, 320, (g, w, h) => {
+    g.fillStyle = '#e6e0cc';
+    g.fillRect(0, 0, w, h);
+    letter(g, 'SECTION 6', w / 2, 26, 22, w - 20, SERIF, '#1f4a3a', 'bold');
+    letter(g, 'Mark which tone is falling.', w / 2, 50, 14, w - 20, SERIF, '#3a3532', 'italic');
+    g.lineWidth = 1.5;
+    for (let i = 0; i < 12; i++) {
+      for (const [k, x] of [[0, 90], [1, 160]]) {
+        const y = 78 + i * 19;
+        g.strokeStyle = '#3a3532';
+        g.beginPath();
+        g.arc(x, y, 6, 0, Math.PI * 2);
+        g.stroke();
+        if ((i * 5 + 1) % 3 % 2 === k) {
+          g.fillStyle = '#2a2a30';
+          g.fill();
+        }
+      }
+    }
+    letter(g, '60 / 60', w - 48, 304, 20, 80, SERIF, '#8f1f1c', 'bold');
+  }],
+  boiler_note: [256, 192, (g, w, h) => {
+    g.fillStyle = '#cdbf94';
+    g.fillRect(0, 0, w, h);
+    ['She plinks,', 'she plinks,', 'she hisses.', 'Answer her in order.', "It's just manners.", 'WALT'].forEach((t, i) => letter(g, t, w / 2, 28 + i * 28, 19, w - 30, '"Segoe Print", "Comic Sans MS", cursive', '#26314a'));
+  }],
+  foreclosure: [256, 320, (g, w, h) => {
+    g.fillStyle = '#e4dcc4';
+    g.fillRect(0, 0, w, h);
+    letter(g, 'FIRST ANTHRACITE', w / 2, 30, 22, w - 24, SERIF, '#26314a', 'bold');
+    letter(g, 'SAVINGS AND TRUST', w / 2, 52, 14, w - 24, SERIF, '#26314a');
+    letter(g, 'NOTICE: THIRTY DAYS', w / 2, 92, 19, w - 24, HEAVY, '#2a2624');
+    g.fillStyle = 'rgb(42 38 36 / 0.55)';
+    for (let i = 0; i < 9; i++) g.fillRect(28, 118 + i * 14, (w - 56) * (0.7 + ((i * 7) % 4) * 0.1), 4);
+    g.save();
+    g.translate(w / 2, 214);
+    g.rotate(-0.25);
+    letter(g, 'WITHDRAWN', 0, 0, 40, 230, HEAVY, '#8f1f1c');
+    g.restore();
+    letter(g, 'V. Hale', w * 0.7, 292, 22, 120, SERIF, '#26314a', 'italic');
   }],
   welcome: [512, 512, (g, w, h) => {
     g.fillStyle = '#33523f';

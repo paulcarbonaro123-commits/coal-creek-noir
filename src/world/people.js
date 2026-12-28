@@ -1,5 +1,6 @@
 // People who talk: looping arguments, one-time briefings with asides, and the liquor store's steady trade.
 import { VOICES } from '../../data/dialogue.js';
+import { PRIORITY } from '../audio/voiceSystem.js';
 import { castMember, poseClutch, poseIdle, poseLook, poseTalk, poseWalk, poseWarmHands } from './humanoid.js';
 
 const HEARING = 17;
@@ -75,7 +76,7 @@ export class Conversation {
       const partner = this.people.find((o) => o !== p && (this.speaker === o.who || !this.speaker));
       const target = near && !talking ? ear : partner ? [partner.home.x, partner.home.y + 1.6, partner.home.z] : near ? ear : null;
       poseLook(rig, target, near ? 0.9 : 0.6, dt);
-      poseWalk(rig, 0, dt);
+      poseWalk(rig, p.moved ?? 0, dt);
     }
   }
 
@@ -85,12 +86,16 @@ export class Conversation {
       return;
     }
     this.left -= dt;
-    if (this.left <= 0 && !this.#advance()) return;
+    const speaking = this.index >= 0 && this.left > -5 && audio.voice?.saying(this.script[this.index]?.text);
+    if (this.left <= 0 && !speaking && !this.#advance()) return;
     const line = this.script[this.index];
     const voice = VOICES[line.who];
     if (!this.announced && (distance < SUBTITLES || this.busy)) {
       this.announced = true;
-      if (distance < SUBTITLES * 1.6) hud.speak(voice.name, line.text, voice.color, this.left - 0.2);
+      if (distance < SUBTITLES * 1.6) {
+        const volume = Math.min(1, Math.max(0.1, 1.15 - distance / HEARING));
+        hud.speak(voice.name, line.text, voice.color, this.left - 0.2, this.looping ? { volume, priority: PRIORITY.overheard } : { volume });
+      }
     }
     this.talkFor -= dt;
     this.speaker = this.talkFor > 0 ? line.who : null;
@@ -148,7 +153,53 @@ export class Contact extends Conversation {
 
   update(dt, context) {
     super.update(dt, context);
-    if (!this.briefed && context.near !== false && this.distance(context.ear) < 3.4) this.talk();
+    if (!this.briefed && !this.hold && context.near !== false && this.distance(context.ear) < 3.4) this.talk();
+  }
+}
+
+/** Harlan Cross, on his way out. He says his piece, and then he is a door swinging. */
+export class Rival extends Conversation {
+  constructor(scene, { person, script, route, speed = 1.75 }) {
+    super(scene, { people: { harlan: person } });
+    Object.assign(this, { lines: script, route, speed, state: 'waiting', leg: 0 }); // waiting | here | leaving | gone
+  }
+
+  /** Howard has walked in on him. */
+  meet() {
+    if (this.state !== 'waiting') return;
+    this.state = 'here';
+    this.stay = 3.2;
+    this.say(this.lines);
+  }
+
+  update(dt, context) {
+    if (this.state === 'gone') return;
+    const [me] = this.people;
+    me.moved = 0;
+    if (this.state === 'here') {
+      this.stay -= dt;
+      if (this.stay <= 0) this.state = 'leaving';
+    } else if (this.state === 'leaving' && this.leg < this.route.length) {
+      const [tx, tz] = this.route[this.leg];
+      const { home, rig } = me;
+      const d = Math.hypot(tx - home.x, tz - home.z);
+      me.moved = Math.min(d, this.speed * dt);
+      if (d < 0.08) this.leg += 1;
+      else {
+        home.x += ((tx - home.x) / d) * me.moved;
+        home.z += ((tz - home.z) / d) * me.moved;
+        const turn = Math.atan2(tx - home.x, tz - home.z) - rig.root.rotation.y;
+        rig.root.rotation.y += Math.atan2(Math.sin(turn), Math.cos(turn)) * Math.min(1, dt * 7);
+        rig.root.position.set(home.x, home.y, home.z);
+        this.center = [home.x, home.y, home.z];
+      }
+    }
+    super.update(dt, context);
+  }
+
+  leave() {
+    this.state = 'gone';
+    this.people[0].rig.root.visible = false;
   }
 }
 

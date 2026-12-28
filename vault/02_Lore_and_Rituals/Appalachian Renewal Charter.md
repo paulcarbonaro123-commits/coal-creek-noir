@@ -1,5 +1,11 @@
 ---
 type: faction
+role: "The charity that buys the town"
+iq: n/a
+testing_profile: n/a
+ritual: "A ribbon is cut on the first Monday, whether or not anything has opened"
+faction: "Itself"
+voice_profile: none
 status: active
 aliases:
   - The Charter

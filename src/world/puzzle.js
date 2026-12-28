@@ -61,9 +61,9 @@ export class CellarPuzzle {
   }
 
   /** Shoot the cage padlock with the current revolver. */
-  shootPadlock() {
+  shootPadlock(version = this.weaponVersion) {
     if (this.cage === 'broken') return [];
-    if (this.weaponVersion < 2) return ['padlock_ping_v1'];
+    if (version < 2) return ['padlock_ping_v1'];
     this.cage = 'broken';
     return ['padlock_broken'];
   }

@@ -269,7 +269,7 @@ export class Player {
     }
 
     const max = wish.any ? SPEED[this.gait] : 0;
-    steer(this.vel, wish, max, this.grounded, dt);
+    steer(this.vel, wish, max, this.grounded, dt, this.grip ?? 1);
 
     const beforeX = this.pos.x;
     const beforeZ = this.pos.z;

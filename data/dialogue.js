@@ -1,8 +1,8 @@
-// Two locals outside the liquor store. The loop ends where it starts, forever.
+// Who is talking, and in what color. Voices and recordings are tagged in src/data/dialogueRegistry.js.
 // `gesture` is how each of them talks with their hands.
 export const VOICES = {
   howard: { name: 'HOWARD', color: '#d8d2c2', pitch: 88, gesture: 'small' },
-  walt: { name: 'WALT', color: '#d9b36c', pitch: 96, gesture: 'point' },
+  walt: { name: 'STAN', color: '#d9b36c', pitch: 96, gesture: 'point' },
   denny: { name: 'DENNY', color: '#8fb4c9', pitch: 138, gesture: 'shrug' },
   jess: { name: 'JESS', color: '#e0a08a', pitch: 178, gesture: 'small' },
   earl: { name: 'EARL', color: '#c9b98c', pitch: 90, gesture: 'point' },
@@ -11,7 +11,16 @@ export const VOICES = {
   dale: { name: 'DALE', color: '#e0a552', pitch: 84, gesture: 'shrug' },
   ronnie: { name: 'RONNIE', color: '#9fc0ae', pitch: 144, gesture: 'point' },
   sal: { name: 'SAL', color: '#d0604c', pitch: 66, gesture: 'point' },
+  luther: { name: 'LUTHER', color: '#b9a37a', pitch: 78, gesture: 'point' },
+  alexandra: { name: 'ALEXANDRA', color: '#e6b9c4', pitch: 196, gesture: 'small' },
+  maya: { name: 'MAYA', color: '#f0dca0', pitch: 268, gesture: 'small' },
+  maeve: { name: 'MAEVE', color: '#dfa765', pitch: 182, gesture: 'shrug' },
+  harlan: { name: 'HARLAN CROSS', color: '#c98a9c', pitch: 102, gesture: 'small' },
+  mercer: { name: 'MERCER', color: '#a9c3a0', pitch: 128, gesture: 'shrug' },
+  halvorsen: { name: 'HALVORSEN', color: '#9fb0c4', pitch: 92, gesture: 'small' },
 };
+
+// Two locals outside the liquor store. The loop ends where it starts, forever.
 
 export const ARGUMENT = [
   { who: 'walt', text: "You still have my snowblower." },
@@ -79,19 +88,39 @@ export const HOWARD = {
   trunk_done: "Nothing left but labels.",
   evidence: "One bank, one dollar, sold to a company with no phone. Novak's going to love this.",
   liquor: "Not tonight, I'm working. One of those is a promise.",
-  payphone: "I know the number in New Jersey. I know what time it is there, too.",
-  poster: "Fifteen years old. They always use the school picture.",
+  payphone: "I know the number in New Jersey. Tonight it knows mine, too.",
+  phone_ring: "New Jersey area code. Of all the freezing corners in all the world.",
+  phone_missed: "Missed her. I'll hear about that in complete sentences.",
+  phone_busy: "Later, Alex. I'm being shot at by a man in a hat.",
+  bus17: "Bus 17. Clean as a church, and somebody's scraped the number off the back.",
+  bus_stop: "Late bus, school nights only. The bench is dry on one end, like somebody still waits here.",
+  damp_lamp: "The Damp Lamp. Warm light, wet window, and a tab I'd rather not discuss.",
+  pub_door: "Bolted for the whistle. I can hear a radio in there, and a spoon in a glass.",
+  pipe_street: "Copper pipe in the wall: plink, plink, hiss. Somebody's plumbing has rhythm.",
+  cross_card: "Embossed: Cross and Associates. He opened my door for me, and he'd like a thank-you.",
+  cross_smoke: "Cloves. Sweet, expensive, and about ten minutes ahead of me.",
+  rexall_window: "Gable's Rexall. The green light's on, so the doctor's in, or he wants somebody to think so.",
+  selectric: "Typewriter's still warm. Seat numbers where the names ought to be.",
+  rexall_shelf: "Every bottle in alphabetical order, and one gap. That's not a shelf, that's a confession.",
+  stockroom: "Somebody nailed this shut from my side. Planks, and good boots standing on both ends of them.",
+  stockroom_open: "There goes the neighborhood.",
+  stockroom_box: "Consent forms, blank, four hundred of them. There's a sunrise on the letterhead.",
+  kick: "Twenty-two years of knocking first. I'm cured.",
+  hook: "Jersey handshake. You keep the hand.",
+  coachman: "Twelve-gauge, cut down to fit under a coat. It's a conversation with one side.",
+  empty_coachman: "Two shells, both spent. Brevity.",
+  poster: "Hannah Kowalski, fifteen. They always use the school picture.",
   tape: [
     "Microcassette. The Mayor's own voice, reading numbers like bedtime stories.",
     "Another one. A man who trusts nobody ends up talking to a machine.",
-    "That's three. Somebody wanted these found, just not by me.",
+    "Six of these to a neighborhood, if he's tidy. He sounds tidy.",
   ],
   pipe_slick: "Rust and ice. My hands slide right off it.",
   car_empty: "Lockbox in the trunk, three drawers, all shut. Novak wired it to open for tapes.",
-  car_waiting: "Lockbox wants tapes. Three at a time, like a slot machine with standards.",
+  car_waiting: "Lockbox wants tapes. It pays like a slot machine with standards.",
   car_done: "Three empty drawers and a jack.",
-  gloves: "Lineman's gloves. O'Connell's father wore these up a pole for thirty years.",
-  gloves_spare: "Same gloves I'm wearing, and a dozen rounds under them. O'Connell thinks ahead.",
+  gloves: "Lineman's gloves, with WALT inked on the cuff. Some janitor at the high school outgrew them.",
+  gloves_spare: "Same gloves I'm wearing, and a dozen rounds under them. Walt thinks ahead.",
   die: "O'Connell's brass die, shaved. She says it only cheats for people it likes.",
   cylinder: "A cylinder that whispers, and a tape with no number. Neither one is department issue.",
   whistle_street: "Nine o'clock. No mine, no shift, and it still tells the town to go inside.",
@@ -135,6 +164,27 @@ export const HOWARD = {
   vans: "Transit Renewal. The engine's warm, and the office closed at five.",
   phone_dead: "Dead. They cut the line before they cut the buses.",
 
+  // Blackridge Valley High, over the depot fence
+  school_in: "Home of the Fighting Canaries. The trophies stop in 1983, and so does the paint.",
+  cinder: "Cinder the Canary, one eye and no takers. The left shoe's still double-knotted.",
+  trophies: "Track, band, track, band. Then a lot of clean shelf.",
+  roster: "Seat numbers, scores, and three names underlined with a ruler. Who grades a kid with a ruler?",
+  harlan_gone: "Cloves again. Side door's still swinging, and he didn't take a thing.",
+  gym_door: "Padded doors, chained. It's quiet in there like a church is quiet.",
+  walt_note: "Walt's hand: 'She plinks, she plinks, she hisses. Answer in order, it's just manners.'",
+  gauge: "Sixty pounds, and the needle's shivering. It's losing steam to someplace that isn't drawn.",
+  pipe_listen: "Three risers, and they don't drip at once. They take turns.",
+  pipe_right: "Needle dropped. She liked that.",
+  pipe_wrong: "Wrong one. That hiss went the length of the tunnel, and so did my position.",
+  pipe_open: "No pressure behind it, no reason to hold. That panel was never part of the wall.",
+  pipe_done: "Quiet pipe. I don't trust it.",
+  evidence_room: "A room the school board says it hasn't got. A chair, a tape player, and a page of tones.",
+  horizon_page: "'Mark which tone is falling.' No name on it, sixty out of sixty.",
+  boiler_crates: "Desks and crates, piled up against a door. Nobody stacks furniture that carefully for storage.",
+  boiler_crates_open: "Detention's over.",
+  cruiser_log: "Police log on the dash: 'White van, 6:52, delivery.' He pressed hard on that last word.",
+  weather_thaw: "Sleet's quit. Now it's rain on frozen ground, and every step's a negotiation.",
+
   // Level 3
   yard_start: "End of the road. That's where they put it, too.",
   gate_yard: "Chain, three locks and a sign that says they're not responsible for anything. Honest sign.",
@@ -154,6 +204,13 @@ export const HOWARD = {
   safe: "A charm bracelet, child's size. A skate, a horse, a letter M.",
   soda: "Exact change. Nobody here has ever had it.",
   sign_impound: "Not responsible for anything. They should put that on City Hall.",
+  escrow: "Thirty days' notice, eleven of them withdrawn. Victor Hale's a forgiving man, for a price.",
+  yard_bus: "Seventeen. Gaines drove her nine years, and they've got her next in line for the press.",
+  dashcam: "There's a camera over the driver's seat, and the tape's still in it. Four miles of October.",
+  dashcam_done: "Got the tape. Sal can have the bus.",
+  coupe_tracks: "Narrow tires, fresh, and one cream glove button. He was here before the snow was.",
+  yard_shed: "Tool crib, boarded over. There's a draft coming out of it, and a smell of gun oil.",
+  yard_shed_open: "Knock, knock.",
   workbench: "Forty wrenches and a calendar that gave up in June.",
 };
 
@@ -245,6 +302,73 @@ export const TOW_GUNSHOT = [
   { who: 'dale', text: "I heard my shift end." },
 ];
 
+// ---------------------------------------------------------------- Coal Street, v0.4
+/** Howard's phone, on the worst corner in the valley. C answers it. It rings out if he lets it. */
+export const PHONE_CALL = [
+  { who: 'howard', text: "Roarke. If this is about the electric bill, I'm dead." },
+  { who: 'alexandra', text: "Then you're looking well, Howard. Tell me you're not outside in that coat." },
+  { who: 'howard', text: "You picked this coat." },
+  { who: 'alexandra', text: "I picked it for a restaurant. What was that noise?" },
+  { who: 'howard', text: "Ambience. How's Morristown?" },
+  { who: 'alexandra', text: "I dismantled a cannery today. You'd have liked it, nobody cried but the lawyers." },
+  { who: 'howard', text: "Say 'hostile takeover' again, slowly." },
+  { who: 'alexandra', text: "Behave. You're on speaker, and there's a person here with a globe." },
+  { who: 'maya', text: "Capital of Australia. No help from Mom." },
+  { who: 'howard', text: "Sydney. Final answer, and I've been there." },
+  { who: 'maya', text: "Wrong. It's Canberra, and you have not." },
+  { who: 'howard', text: "Robbed again. Same time tomorrow, sweetheart?" },
+  { who: 'maya', text: "You owe me a real one. Is it windy there?" },
+  { who: 'howard', text: "Not a breath, kid. Go to bed." },
+  { who: 'alexandra', text: "Friday at six, Howard. Wear the good tie, and bring all of yourself." },
+];
+
+export const LUTHER_BRIEFING = [
+  { who: 'luther', text: "You're the detective. You've got the coat, and you've got the look of a man who missed a bus." },
+  { who: 'howard', text: "I'm told they've stopped running." },
+  { who: 'luther', text: "Mine ran. Seventeen did twenty-two miles by midnight and twenty-six by dawn, and I was in bed." },
+  { who: 'howard', text: "You're sure of the number?" },
+  { who: 'luther', text: "Golf pencil. Ink freezes, and I don't get argued with." },
+  { who: 'howard', text: "Four miles. Two out, two back." },
+  { who: 'luther', text: "Bus depot's two miles, by the old coal tunnel. I waited six minutes for that Kowalski girl." },
+];
+export const LUTHER_ASIDES = [
+  "Bench is for passengers.",
+  "Man in cream gloves went by. Tipped his hat like he was charging me for it.",
+  "This fog's got coal in it. You can hear it land.",
+  "Four miles. I've done it in my head every night since.",
+];
+export const MAEVE_DOOR = [
+  "Whistle's gone, love. Door's shut till it stops meaning anything.",
+  "Your partner owes me for a sandwich. Tell her it's going on the odds.",
+  "Don't tap on that pipe. It has manners, and I don't like it.",
+];
+
+// ---------------------------------------------------------------- Blackridge Valley High
+export const HARLAN_EXIT = [
+  { who: 'harlan', text: "You're getting slower, Howard. I almost had time to worry." },
+  { who: 'howard', text: "Harlan. I thought I smelled somebody's retainer." },
+  { who: 'harlan', text: "The bird, the roster, the plumbing, in that order. Do keep up, old man." },
+];
+export const MERCER_BRIEFING = [
+  { who: 'mercer', text: "Julian Mercer, American history. You're the second detective tonight, but the first one who wiped his feet." },
+  { who: 'howard', text: "He's not a detective. He's a tailor's dummy with a license." },
+  { who: 'mercer', text: "Then this is for you. Testing day roster, out of the principal's recycling." },
+  { who: 'howard', text: "In a film can?" },
+  { who: 'mercer', text: "Pendelton has never opened a film can. Three names underlined, and I know what an underline means." },
+  { who: 'howard', text: "Top scores?" },
+  { who: 'mercer', text: "On one page only. A page of tones, and I still call all three names at roll." },
+];
+export const MERCER_ASIDES = [
+  "Walt's boiler room is through there. He says the pipe talks, and I've stopped arguing.",
+  "Hannah said that pipe plays in five. She was right, too.",
+  "Sleet or not, I'd rather be here. Home's got a phone in it.",
+];
+export const HALVORSEN_LINES = [
+  "I'm up. I was resting the one eye.",
+  "Track's clear. I check it every hour, on the hour, most hours.",
+  "There was a van. I wrote 'delivery,' and I'd like that word back.",
+];
+
 export const JESS_BRIEFING = [
   { who: 'jess', text: "You look like you came out of a drain, Roarke." },
   { who: 'howard', text: "Coal tunnel. Nicer class of drain." },
@@ -273,7 +397,9 @@ export const MILES_BRIEFING = [
   { who: 'howard', text: "What have you got?" },
   { who: 'miles', text: "Lackawan owns this yard, and a mailbox owns Lackawan. The mailbox is three of the Mayor's donors." },
   { who: 'howard', text: "Say it plain." },
-  { who: 'miles', text: "Every witness who took a bus instead of driving home, sir. Their cars came here first." },
+  { who: 'miles', text: "Hale at First Anthracite sent eleven foreclosures, then took them back. Three match my roster, sir." },
+  { who: 'howard', text: "Kids with good ears and parents with bad mortgages." },
+  { who: 'miles', text: "I sat that test at eleven. I got them all right." },
   { who: 'howard', text: "Who runs the crusher?" },
   { who: 'miles', text: "Salvatore Vance, twenty years in vice. He has a commendation, and the Mayor pinned it on." },
   { who: 'howard', text: "Stay low. If it gets loud, you were never here." },
@@ -284,6 +410,16 @@ export const MILES_ASIDES = [
   "Is that the new ballast in my lamp? Please don't look into it, sir.",
   "The barn's chained from inside. They hauled the side ladder up, too.",
   "I'm fine. How are you?",
+  "Bus 17's in there, sir. School buses have a camera, for spitballs.",
+];
+
+/** Jess, on the car radio, once Miles has said his piece. */
+export const JESS_COVER = [
+  { who: 'jess', text: "Roarke, I'm at the gate with a warm car and a cold warrant. I've got you at seven to two." },
+  { who: 'howard', text: "For or against?" },
+  { who: 'jess', text: "I don't bet against family. Sal's got Bus 17 on the press, so walk fast." },
+  { who: 'howard', text: "How fast?" },
+  { who: 'jess', text: "I'm chewing the toothpick, Howard. Work it out." },
 ];
 
 export const SAL_CUTSCENE = [
@@ -292,6 +428,8 @@ export const SAL_CUTSCENE = [
   { who: 'sal', text: "Took a position. Twenty years in vice gets you a plaque and a knee." },
   { who: 'howard', text: "Whose cars are these?" },
   { who: 'sal', text: "Nobody's. That's the service." },
+  { who: 'howard', text: "That's Bus 17 under your hoist. It has a camera in it." },
+  { who: 'sal', text: "Had. In two minutes it's a coffee table." },
   { who: 'howard', text: "There were girls on that bus, Sal. You've got a daughter." },
   { who: 'sal', text: "So do you. Go home and call her, Howard, while I'm still saying it nice." },
   { who: 'howard', text: "It's past her bedtime." },
@@ -323,8 +461,8 @@ export const CHAPTER_END = {
     "The bracelet weighs nothing. Somebody picked those charms out one at a time.",
     "The letter wants me to see a lunatic. But lunatics don't keep receipts.",
     "One of them wouldn't stop talking. Set aside, it says, not gone.",
-    "Two in the morning. In New Jersey a kid is asleep with a night-light she says she's too old for.",
-    "I owe her a phone call. I'd like to have something to say.",
+    "Two in the morning. In New Jersey a kid is asleep with a night-light she says is for the cat.",
+    "I owe her a capital city. I'd like to bring a real one.",
   ],
   heading: 'End of Chapter 1',
   next: 'Chapter 2: Bad Odds & Burn Barrels Ready Next',

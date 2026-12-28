@@ -1,6 +1,11 @@
 ---
 type: character
 role: Records and forensics
+iq: 146
+testing_profile: "Sat an early state form of the [[The Keystone Horizon Cognitive Battery]] at eleven. Nobody told him the score."
+ritual: "Cleans his glasses with an alcohol swab before he says something true"
+faction: "Coal Creek Task Force"
+voice_profile: miles_nerdy_tenor
 status: alive
 first_appearance: "[[Renewal Tow-Yard]]"
 aliases:
@@ -18,28 +23,30 @@ Twenty-six. Eight months on the job, all of them in a basement, which he liked.
 
 ## Backstory
 
-Miles had asthma bad enough that he missed most of fourth grade. His grandmother cleaned the county
-records annex at night and brought him along, because the air down there was filtered for the paper. He
+Miles had asthma bad enough that he missed most of fourth grade. His grandmother,
+[[Babcia Halina Novak]], cleaned the county records annex at night and brought him along, because the air down there was filtered for the paper. He
 did his spelling on the back of plat maps. By eleven he could tell you which streets in [[Marrow Creek]]
 had a mine under them, and he did, to anybody, until people stopped inviting him to things.
+
+His brother [[Danny Novak]] thought the maps were wrong and went to look. Miles still has his flashlight.
 
 The maps never agreed. The company's survey showed nine shafts and the state's showed eight. A
 flooded gallery in one drawing was a dry room in the next. Miles found that unbearable and wonderful.
 Somebody had sat at a desk and decided what was under everybody's feet.
 
-He took the forensics job because it had the word "records" in it. In April a deed crossed his desk with
+In April a deed crossed his desk with
 a notary stamp he had seen before. He pulled another. He pulled forty. The same three signatures, the
 same stamp, eleven boarded buildings, and every one of them sat on top of a tunnel that only the old
 company map admitted to. He threw up in a wastebasket, apologised to the wastebasket, and wrote it all
 down in alphabetical order.
 
-He is terrified nearly all the time. He has noticed that it does not seem to stop him, and he regards
-this as a clerical error that somebody will eventually correct.
+At eleven he took a state test in a warm room. The last page was all tones. He has found that same page in
+the files of three missing girls, and he has not slept properly since.
 
 ## Physical tells
 
 - Counts his breaths on his fingers against the spine of the binder.
-- Pushes his glasses up before he says something true.
+- Cleans his glasses with an alcohol swab before he says something true. One swab, both lenses, folded.
 - Apologises to furniture, fences and, once, a bicycle.
 - His handwriting gets neater as things get worse.
 
@@ -47,7 +54,7 @@ this as a clerical error that somebody will eventually correct.
 
 - A blue inhaler with a label maker label that says INHALER.
 - A 1911 mine map, folded to number nine, gone soft as cloth.
-- A forensic pocket lamp he signed for in March and would like back.
+- Alcohol swabs, individually wrapped, and a forensic pocket lamp he would like back.
 - Three brass survey nails in an evidence bag. He pulled them out of a door frame himself.
 
 ## Iceberg Dialogue Rules

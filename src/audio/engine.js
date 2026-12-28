@@ -12,6 +12,7 @@ export class AudioEngine {
     this.world = null;
     this.handles = new Set();
     this.volume = 1;
+    this.voice = null; // the VoiceSystem, which borrows this engine for recordings
     this.ready = false;
     this.buffers = new Map();
     this.loops = [];
@@ -29,6 +30,7 @@ export class AudioEngine {
   }
 
   stopAll() {
+    this.voice?.stop();
     for (const h of [...this.handles]) h.stop();
     this.handles.clear();
     this.loops.length = 0;
@@ -73,6 +75,14 @@ export class AudioEngine {
 
   setPaused(paused) {
     if (this.ready) paused ? this.ctx.suspend() : this.ctx.resume();
+    this.voice?.pause(paused);
+  }
+
+  /** A sound file, by address, as an AudioBuffer. Only voice recordings come this way. */
+  async decode(url) {
+    const file = await fetch(url);
+    if (!file.ok) throw new Error(`${url}: ${file.status}`);
+    return this.ctx.decodeAudioData(await file.arrayBuffer());
   }
 
   /** Non-positional loop. */
@@ -84,11 +94,15 @@ export class AudioEngine {
   }
 
   /** Howard's own sounds: hands, gun, boots. Returns a handle, so a skipped cutscene can hush. */
-  play(name, { volume = 0.6, rate = 1, reverb = 0, loop = false } = {}) {
-    const handle = { stopped: false, stop() {} };
+  play(name, options) {
+    return this.playBuffer(this.buffers.get(name), options);
+  }
+
+  playBuffer(buffer, { volume = 0.6, rate = 1, reverb = 0, loop = false } = {}) {
+    const handle = { stopped: false, stop() {}, setVolume() {} };
     if (!this.ready) return handle;
     const src = this.ctx.createBufferSource();
-    src.buffer = this.buffers.get(name);
+    src.buffer = buffer;
     src.playbackRate.value = rate;
     src.loop = loop;
     if (loop) this.handles.add(handle); // so a level change silences it
@@ -101,6 +115,7 @@ export class AudioEngine {
       gain.connect(send).connect(this.reverb);
     }
     src.start();
+    handle.setVolume = (v, over = 0.4) => gain.gain.setTargetAtTime(v, this.ctx.currentTime, over);
     handle.stop = (fade = 0.06) => {
       if (handle.stopped) return;
       handle.stopped = true;
@@ -203,6 +218,7 @@ export class AudioEngine {
 
   /** One muffled syllable. `pitch` is in Hz. */
   syllable(pos, pitch) {
+    if (this.voice?.speaking) return; // somebody is using real words
     const v = Math.floor(Math.random() * MURMUR_VARIANTS);
     this.playAt(`murmur_${v}`, pos, { volume: 0.5, rate: (pitch / 110) * (0.92 + Math.random() * 0.2), ref: 2, rolloff: 1.6, reverb: 0.1 });
   }

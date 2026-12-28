@@ -1,11 +1,13 @@
 // The shared machinery: Howard, his tools, the camera and the clock. Levels plug into it.
 import * as THREE from 'three';
 import { HOWARD } from '../data/dialogue.js';
-import { BREATH, dueMilestones, KEEPSAKES, MEDAL_LEAVES, swapPocket, tapeProgress } from '../data/gear.js';
+import { BREATH, dueMilestones, KEEPSAKES, MEDAL_LEAVES, movesFor, swapPocket, tapeProgress } from '../data/gear.js';
 import { levelById, loadout } from '../data/levels.js';
 import { LEADS } from '../data/notepad.js';
-import { DAMAGE, PULSE } from '../data/weapons.js';
+import { nextWeather } from '../data/weather.js';
+import { COACHMAN, DAMAGE, MELEE, PULSE } from '../data/weapons.js';
 import { AudioEngine } from './audio/engine.js';
+import { VoiceSystem } from './audio/voiceSystem.js';
 import { TAPE_ZERO, tapeById, TAPES } from './data/loreData.js';
 import { rayBox } from './engine/collision.js';
 import { DayNight } from './engine/daynight.js';
@@ -21,7 +23,10 @@ import { EvolutionSequence, SKIP_KEYS } from './ui/evolution.js';
 import { Hud } from './ui/hud.js';
 import { cassetteIcon, keepsakeIcon, RIBBON } from './ui/icons.js';
 import { Notepad } from './ui/notepad.js';
+import { PhoneCall } from './ui/phone.js';
+import { Coachman } from './weapons/coachman.js';
 import { Lamp } from './weapons/lamp.js';
+import { inReach, MeleeClock, MoveView } from './weapons/moves.js';
 import { Revolver } from './weapons/revolver.js';
 import { footstepRadius, NOISE } from './world/noise.js';
 
@@ -33,7 +38,7 @@ const PIPE_TEXT = {
 };
 
 export class Game {
-  constructor({ renderer, input, doc, settings = new Settings() }) {
+  constructor({ renderer, input, doc, settings = new Settings(), speech = {} }) {
     this.renderer = renderer;
     this.input = input;
     this.settings = settings;
@@ -46,7 +51,14 @@ export class Game {
     this.audio = new AudioEngine(this.camera);
     this.gun = new Revolver(this.audio);
     this.lamp = new Lamp(this.audio, this.gun.scene);
+    this.coachman = new Coachman(this.audio, this.gun.scene);
+    this.melee = new MeleeClock();
+    this.moveView = new MoveView(this.gun.scene);
+    this.slot = 1; // 1 the revolver, 3 the Coachman
     this.hud = new Hud(doc);
+    this.voice = new VoiceSystem(this.audio, speech);
+    this.audio.voice = this.voice;
+    this.hud.voice = this.voice;
     this.notepad = new Notepad(doc.getElementById('notepad'), (action) => this.#act(action));
     this.cursor = { el: doc.getElementById('cursor'), x: 0, y: 0 };
     this.deck = new TapeDeck(this.audio, {
@@ -61,13 +73,17 @@ export class Game {
     this.evolution = new EvolutionSequence(this.audio, {
       root: evo, flash: evo.querySelector('.flash'), heading: evo.querySelector('strong'), detail: evo.querySelector('span'), skip: this.skipPrompt,
     });
+    this.phone = new PhoneCall(doc.getElementById('phone'), doc.getElementById('phone-from'), this);
     this.scenePlayer = new DialogueScene(doc, this);
     this.ending = new Ending(doc, this.audio);
     this.ambient = { color: new THREE.Color(), intensity: 1, warm: 1 };
 
     settings.subscribe((key, value) => {
       if (key === 'sensitivity' || key === 'invertY') input[key] = value;
-      else if (key === 'volume') this.audio.setVolume(value);
+      else if (key === 'volume') {
+        this.audio.setVolume(value);
+        this.voice.volume = value;
+      } else if (key === 'voiceReadout') this.voice.setReadout(value);
       else if (key === 'renderScale') this.resize();
       else if (key === 'debugGloves') this.#wearGloves();
     });
@@ -97,9 +113,16 @@ export class Game {
     this.deck.stop(true);
     this.deck.tape = null;
     this.introduced = false;
+    this.phone.reset();
 
     this.gun.setVersion(gear.revolver);
     this.gun.reserve = gear.reserve;
+    this.coachman.reset();
+    this.coachman.reserve = gear.shells;
+    this.melee.cancel();
+    this.moveView.update(this.melee);
+    this.slot = 1;
+    this.lessons = []; // moves paid for and not yet shown
     this.lamp.setVersion(gear.lamp);
     this.lamp.on = false;
 
@@ -119,7 +142,8 @@ export class Game {
     this.player.events = {
       step: (surface, gait) => {
         this.audio.footstep(surface, gait);
-        this.emitNoise(footstepRadius(surface, gait), at(0.3));
+        const { env } = this.level;
+        this.emitNoise(footstepRadius(surface, gait) * (1 - env.weather.muffle * (1 - env.indoors)), at(0.3));
       },
       land: (impact, surface) => {
         this.audio.footstep(surface, impact > 3 ? 'sprint' : 'walk');
@@ -147,7 +171,29 @@ export class Game {
 
   get carried() {
     const { gloves, claimed, keepsakes, pockets } = this.gear;
-    return { revolver: this.gun.version, lamp: this.lamp.version, reserve: this.gun.reserve, tapes: [...this.tapes], gloves, claimed, keepsakes, pockets };
+    return {
+      revolver: this.gun.version, lamp: this.lamp.version, reserve: this.gun.reserve, shells: this.coachman.reserve,
+      tapes: [...this.tapes], moves: [...this.gear.moves], gloves, claimed, keepsakes, pockets,
+    };
+  }
+
+  /** Learned for good, or lent by the playtest switch. id: 'kick' | 'hook' | 'coachman'. */
+  hasMove(id) {
+    return this.gear.moves.includes(id) || this.settings.get('grantMoves');
+  }
+
+  /** Whatever is in his right hand. */
+  get weapon() {
+    return this.slot === 3 ? this.coachman : this.gun;
+  }
+
+  /** Weapon slots. Asking for something he does not own changes nothing. */
+  equip(slot) {
+    if (slot === this.slot || (slot === 3 && !this.hasMove('coachman')) || this.weapon.reloading) return;
+    this.slot = slot;
+    this.weapon.lowered = 1;
+    this.audio.play('cloth', { volume: 0.45, rate: slot === 3 ? 0.8 : 1.1 });
+    this.hud.ammo(this.weapon.rounds, this.weapon.reserve);
   }
 
   get tapesFound() {
@@ -159,8 +205,8 @@ export class Game {
    * to keep, so a missed tape can be gone back for. So is the lamp, on the street where he first needed it.
    */
   jumpTo(id) {
-    const { tapes, claimed, keepsakes, pockets, lamp } = this.carried;
-    this.loadLevel(id, { tapes, claimed, keepsakes, pockets, revolver: claimed.includes('cylinder') ? 3 : 0, lamp: id === 'street' ? lamp : 0 });
+    const { tapes, moves, claimed, keepsakes, pockets, lamp } = this.carried;
+    this.loadLevel(id, { tapes, moves, claimed, keepsakes, pockets, revolver: claimed.includes('cylinder') ? 3 : 0, lamp: id === 'street' ? lamp : 0 });
   }
 
   #wearGloves() {
@@ -185,6 +231,14 @@ export class Game {
     const { number, card, sub } = this.level.def;
     this.hud.card(`Chapter 1, Level ${number}`, card, sub);
     this.hud.think(HOWARD[this.level.opening], 6);
+  }
+
+  /** Playtest: the next kind of weather, now. Returns its name. */
+  cycleWeather() {
+    const { weather } = this.level.env;
+    weather.set(nextWeather(weather.id), this.mode === 'play' ? 1.5 : 0);
+    if (this.mode === 'play') this.hud.card('Weather', weather.name, '', 3);
+    return weather.name;
   }
 
   toTitle() {
@@ -226,12 +280,13 @@ export class Game {
       else if (kind === 'lamp') {
         this.lamp.setVersion(2);
         this.lamp.on = true;
-      }
+      } else if (kind === 'coachman') this.slot = 3;
       this.gun.lowered = 1;
+      this.coachman.lowered = 1;
       this.mode = 'play';
       this.hud.show(true);
       this.hud.fadeLevel = 1;
-      this.hud.ammo(this.gun.rounds, this.gun.reserve);
+      this.hud.ammo(this.weapon.rounds, this.weapon.reserve);
       apply();
     });
   }
@@ -270,12 +325,26 @@ export class Game {
     this.audio.play('cassette_latch', { volume: 0.6 });
     this.hud.toast({
       icon: cassetteIcon(tape.ribbon, { spin: true, number: tape.ledger }), color: RIBBON[tape.ribbon],
-      small: `Mayor's Ledger ${tape.ledger}`, title: tape.title, line: tapeProgress(this.tapesFound, this.gear.claimed),
+      small: `Mayor's Ledger ${tape.ledger}`, title: tape.title, line: tapeProgress(tape.level, this.tapes, this.gear.claimed),
     });
+    // The sixth of six pays at once, wherever he is standing.
+    for (const move of movesFor(this.tapes)) if (!this.gear.moves.includes(move) && !this.lessons.includes(move)) this.lessons.push(move);
     this.refreshNotepad();
   }
 
-  /** The lockbox in Howard's own car. It pays for tapes, three at a time. */
+  /** Shows what six tapes bought, once Howard has a hand free. */
+  #teach() {
+    const move = this.lessons[0];
+    this.evolve(move, () => {
+      this.lessons.shift();
+      this.gear.moves.push(move);
+      if (move === 'coachman') this.coachman.reset();
+      this.hud.think(HOWARD[move]);
+      this.refreshNotepad();
+    }, 1.6);
+  }
+
+  /** The lockbox in Howard's own car. It pays at 3, 9 and 18. */
   openTrunk() {
     if (this.evolving) return;
     const due = dueMilestones(this.tapesFound, this.gear.claimed);
@@ -330,8 +399,9 @@ export class Game {
   collect(kind) {
     if (kind === 'ammo') {
       this.gun.reserve += 12;
+      if (this.hasMove('coachman')) this.coachman.reserve += 4;
       this.audio.play('pickup', { volume: 0.5 });
-      this.hud.ammo(this.gun.rounds, this.gun.reserve);
+      this.hud.ammo(this.weapon.rounds, this.weapon.reserve);
       this.hud.think(HOWARD.ammo);
       return true;
     }
@@ -381,6 +451,7 @@ export class Game {
       this.player.place(this.level.checkpoint);
       this.health = MAX_HEALTH;
       this.warned = false;
+      this.coachman.reserve = Math.max(4, this.coachman.reserve);
       if (this.gun.rounds + this.gun.reserve < 12) this.gun.reserve = 12; // never strand anyone without a shot
       for (const g of this.level.guards) if (g.brain.state !== 'down') g.brain.reset();
       this.level.onRespawn();
@@ -390,7 +461,111 @@ export class Game {
     this.#placeCamera();
   }
 
+  /** The boot, or the collar and the wrist, at the instant it arrives. */
+  #strike(kind) {
+    const { player, level } = this;
+    const move = MELEE[kind];
+    const eye = player.eyePosition();
+    const look = player.forward();
+    const flat = Math.hypot(look[0], look[2]) || 1;
+    const ahead = [look[0] / flat, 0, look[2] / flat];
+    const chest = [player.pos.x, player.pos.y + 0.95, player.pos.z];
+    const solid = (c) => !['npc'].includes(c.kind);
+    const wall = level.world.raycast(chest, ahead, move.reach, solid) ?? level.world.raycast(eye, look, move.reach, solid);
+    const found = inReach(move, player.pos, look, level.targets());
+    if (found && (!wall || found.ahead < wall.distance + 0.35)) {
+      const { target, push } = found;
+      const at = [player.pos.x + push.x * found.ahead, player.pos.y + 1.2, player.pos.z + push.z * found.ahead];
+      if (kind === 'kick') {
+        const outcome = target.hit(move.damage, eye);
+        target.shove?.(push, move.shove, move.stagger);
+        this.hud.hit(outcome === 'down');
+        this.audio.play('boot_kick', { volume: 0.95, reverb: 0.25 });
+        this.audio.playAt('body_hit', at, { volume: 0.7 });
+      } else {
+        target.disarm?.(push, move.shove, move.stagger);
+        this.hud.hit(true);
+        this.audio.play('punch', { volume: 0.7 });
+        this.audio.playAt('disarm_clatter', [at[0], player.pos.y + 0.2, at[2]], { volume: 0.4 });
+      }
+      level.puff(at, { color: 0x9a948a, size: 0.5, life: 0.35 });
+      this.emitNoise(move.noiseRadius, chest);
+      return;
+    }
+    if (kind !== 'kick' || !wall) return;
+    player.pitch = Math.min(1.5, player.pitch + 0.03);
+    this.audio.play('boot_kick', { volume: 0.95, reverb: 0.35 });
+    if (level.breakOpen(wall.collider.id, ahead)) return;
+    if (wall.collider.surface.startsWith('metal')) this.audio.playAt('dumpster_clang', eye.map((v, i) => v + ahead[i] * wall.distance), { volume: 0.5 });
+    this.emitNoise(NOISE.boot_wall, chest);
+  }
+
+  /** Nine pellets. Each finds its own way; everybody they find gets one bill. */
+  #blast(eye, dir) {
+    const { level } = this;
+    const [x, y, z] = dir;
+    const flat = Math.hypot(x, z) || 1;
+    const right = [-z / flat, 0, x / flat];
+    const up = [-(x * y) / flat, flat, -(z * y) / flat];
+    const targets = level.targets();
+    const bill = new Map();
+    let marks = 0;
+    let special = false;
+    for (let i = 0; i < COACHMAN.pellets; i++) {
+      // One down the middle, the rest on two rings that never land quite the same way.
+      const r = i === 0 ? 0 : COACHMAN.spread * (i % 2 ? 0.45 : 1) * (0.8 + Math.random() * 0.4);
+      const a = (i / (COACHMAN.pellets - 1)) * Math.PI * 2 + Math.random() * 0.5;
+      const ray = dir.map((v, k) => v + right[k] * Math.cos(a) * r + up[k] * Math.sin(a) * r);
+      const len = Math.hypot(...ray);
+      const d = ray.map((v) => v / len);
+      const wall = level.world.raycast(eye, d, COACHMAN.range, (c) => !SEE_THROUGH.has(c.kind));
+      let reach = wall?.distance ?? COACHMAN.range;
+      let struck = null;
+      targets.forEach((t, k) => {
+        const hit = rayBox(eye, d, t.bounds.min, t.bounds.max);
+        if (hit < reach) [reach, struck] = [hit, k];
+      });
+      if (struck !== null) bill.set(struck, (bill.get(struck) ?? 0) + 1);
+      else if (!special && level.onShot(eye, d, reach)) special = true;
+      else if (wall && level.breakables.has(wall.collider.id) && wall.distance < 7) level.breakOpen(wall.collider.id, d);
+      else if (wall && marks < 4) {
+        marks += 1;
+        this.#impact(eye, d, wall);
+      }
+    }
+    for (const [k, pellets] of bill) {
+      const t = targets[k];
+      const outcome = t.hit(pellets * DAMAGE.pellet, eye);
+      if (!outcome) continue;
+      if (pellets >= 5) t.shove?.({ x: x / flat, z: z / flat }, 5, outcome === 'down' ? 0 : 1.2);
+      this.hud.hit(outcome === 'down');
+      const at = t.bounds.min.map((v, i) => (v + t.bounds.max[i]) / 2);
+      this.audio.playAt('body_hit', at, { volume: 0.9, reverb: 0.1 });
+      level.puff(at, { color: 0x9a948a, size: 0.6, life: 0.4 });
+      if (outcome === 'down' && level.def.id === 'street') this.hud.think(HOWARD.lookout_down);
+    }
+    this.emitNoise(COACHMAN.noiseRadius, eye);
+    level.hearGunshot(eye);
+  }
+
+  #fireCoachman(eye, dir) {
+    const result = this.coachman.tryFire();
+    if (!result) return;
+    this.hud.ammo(this.coachman.rounds, this.coachman.reserve);
+    if (result === 'empty') {
+      if (this.coachman.reserve === 0) this.hud.think(HOWARD.empty_coachman);
+      return;
+    }
+    this.player.pitch = Math.min(1.5, this.player.pitch + COACHMAN.recoil * 0.35);
+    this.level.env.flash(eye.map((v, i) => v + dir[i]), 0xffb45a, 130);
+    this.#blast(eye, dir);
+  }
+
   #fire(eye, dir) {
+    if (this.slot === 3) {
+      this.#fireCoachman(eye, dir);
+      return;
+    }
     const result = this.gun.tryFire();
     if (!result) return;
     this.hud.ammo(this.gun.rounds, this.gun.reserve);
@@ -491,6 +666,7 @@ export class Game {
   notes() {
     return {
       level: this.level.def.id, lead: this.level.lead, tapes: [...this.tapes], gun: this.gun.version, lamp: this.lamp.version,
+      moves: ['kick', 'hook', 'coachman'].filter((id) => this.hasMove(id)),
       gloves: this.player.gloves, claimed: this.gear.claimed, keepsakes: this.gear.keepsakes, pockets: this.gear.pockets,
       deck: { selected: this.deck.tape, playing: this.deck.playing, shown: this.deck.shown }, compassOn: this.hud.compassOn, ...this.level.notes(),
     };
@@ -512,7 +688,11 @@ export class Game {
   /** Something on the tape page was pressed. */
   #act(action) {
     const [kind, n] = action.split(':');
-    if (kind === 'tape') {
+    if (kind === 'shelf') {
+      this.notepad.turnShelf(Number(n) || n);
+      this.audio.play('paper_flip', { volume: 0.3 });
+      this.refreshNotepad();
+    } else if (kind === 'tape') {
       const tape = n === '0' ? TAPE_ZERO : TAPES[n - 1];
       if (n === '0' ? this.gear.claimed.includes('cylinder') : this.tapes.has(tape.id)) this.deck.toggle(tape);
       else if (n !== '0') {
@@ -541,7 +721,12 @@ export class Game {
   /** The tape page has the keyboard and the mouse while it is up. */
   #handleTapes() {
     const { input } = this;
-    for (let i = 0; i <= 9; i++) if (input.hit(`Digit${i}`, `Numpad${i}`)) this.#act(`tape:${i}`);
+    if (input.hit('Digit0', 'Numpad0')) this.#act('tape:0');
+    this.notepad.shelfTapes.forEach((t, i) => {
+      if (input.hit(`Digit${i + 1}`, `Numpad${i + 1}`)) this.#act(`tape:${t.number}`);
+    });
+    if (input.hit('Comma')) this.#act('shelf:-1');
+    if (input.hit('Period')) this.#act('shelf:1');
     if (input.hit('KeyZ')) this.#act('pocket:0');
     if (input.hit('KeyX')) this.#act('pocket:1');
     this.#moveCursor(input.dx, input.dy);
@@ -584,6 +769,7 @@ export class Game {
     } else if (this.mode === 'title') this.level.titleCamera?.(this.camera, this.time);
 
     this.hud.update(dt);
+    this.voice.update(dt);
     this.level.update(dt);
     this.audio.update(dt, { indoors: this.level.env.indoors > 0.5 });
   }
@@ -608,6 +794,7 @@ export class Game {
       }
     }
 
+    if (this.lessons.length && !this.evolving && player.mode === 'walk' && !player.hiding) this.#teach();
     if (input.hit('KeyN')) this.daynight.advance();
     if (input.hit('Tab')) this.toggleNotepad();
     if (input.hit('KeyJ')) this.toggleNotepad('tapes');
@@ -619,6 +806,13 @@ export class Game {
     }
     if (input.hit('KeyP')) this.settings.set('renderScale', this.settings.get('renderScale') === 'retro' ? 'native' : 'retro');
 
+    // While it rings, C is the phone. The rest of the time it is his knees.
+    if (this.phone.ringing && input.hit('KeyC')) {
+      input.hits.delete('KeyC');
+      this.phone.answer();
+    }
+    this.phone.update(dt, { danger: level.guards.some(({ brain }) => brain.state === 'chase' || brain.state === 'combat') });
+    player.grip = level.grip();
     player.update(dt, input);
     this.#placeCamera();
 
@@ -640,26 +834,42 @@ export class Game {
 
     // Gun and lamp.
     const civilian = level.aimingAtCivilian(eye, dir);
-    const lower = civilian || this.notepad.open || player.mode !== 'walk' || Boolean(this.evolving);
+    const busy = this.notepad.open || player.mode !== 'walk' || Boolean(this.evolving);
+    if (!this.notepad.onTapes) {
+      if (input.hit('Digit1', 'Numpad1')) this.equip(1);
+      if (input.hit('Digit3', 'Numpad3')) this.equip(3);
+    }
+    if (this.slot === 3 && !this.hasMove('coachman')) this.slot = 1; // the playtest switch went off
+    const stranger = level.world.raycast(eye, dir, 2.6)?.collider.kind === 'npc';
+    for (const move of ['kick', 'hook']) {
+      if (!input.hit(MELEE[move].key) || busy || player.hiding || stranger || !this.hasMove(move) || !this.melee.start(move)) continue;
+      this.audio.play('boot_swing', { volume: move === 'kick' ? 0.5 : 0.25, rate: move === 'kick' ? 1 : 1.5 });
+    }
+    const landed = this.melee.update(dt);
+    this.moveView.update(this.melee);
+    if (landed) this.#strike(landed);
+    const lower = civilian || busy || this.melee.kind === 'hook';
     if (input.hit('Mouse0') && !lower) this.#fire(eye, dir);
     if (input.hit('KeyR') && !lower) {
-      this.gun.startReload();
-      this.hud.ammo(this.gun.rounds, this.gun.reserve);
+      this.weapon.startReload();
+      this.hud.ammo(this.weapon.rounds, this.weapon.reserve);
     }
     if (input.hit('KeyL')) this.lamp.toggle();
     if (input.hit('KeyF', 'Mouse2')) {
       if (this.lamp.version < 2) this.lamp.toggle();
       else if (!this.notepad.open) this.#pulse(eye, dir);
     }
-    const wasReloading = this.gun.reloading;
+    const wasReloading = this.weapon.reloading;
     const light = level.lightOn(player.pos);
     this.ambient.color.copy(level.env.hemi.color);
     this.ambient.intensity = 1.1 + 1.6 * light;
     this.ambient.warm = 0.8 + 1.8 * light;
-    this.gun.update(dt, { input, player, lower, light: this.ambient });
-    this.lamp.update(dt, { sway: this.gun.sway, bob: this.gun.bob, lower: this.notepad.open || player.mode !== 'walk' });
+    this.gun.update(dt, { input, player, lower: lower || this.slot !== 1, light: this.ambient });
+    this.coachman.update(dt, { gun: this.gun, lower: lower || this.slot !== 3 });
+    if (this.coachman.flash > 0) this.gun.key.intensity += 9;
+    this.lamp.update(dt, { sway: this.gun.sway, bob: this.gun.bob, lower: this.notepad.open || player.mode !== 'walk' || this.melee.busy || (this.slot === 3 && !this.lamp.on) });
     this.lamp.light(level.env.spots[0], eye, dir, level.world.raycast(eye, dir, 24, (c) => c.opaque)?.distance);
-    if (wasReloading && !this.gun.reloading) this.hud.ammo(this.gun.rounds, this.gun.reserve);
+    if (wasReloading && !this.weapon.reloading) this.hud.ammo(this.weapon.rounds, this.weapon.reserve);
     this.hud.crosshair(this.target ? this.target.kind : civilian ? 'lowered' : '');
 
     // Howard shakes off a graze. A real beating takes coffee.

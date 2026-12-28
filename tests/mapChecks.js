@@ -15,6 +15,8 @@ const makeWorld = (id) => {
   const l = levelById(id);
   return new CollisionWorld(l.colliders, l.ground, l.snow);
 };
+/** Everything that a key, a puzzle or a boot can open. */
+const DOORS = ['bulkhead', 'cage_gate', 'evidence_gate', 'office_door', 'lift_low', 'rex_door', 'stockroom_door', 'riser_panel', 'boiler_crates', 'yard_shed'];
 const DT = 1 / 30;
 const nobody = { pos: { x: -90, y: 0, z: 0 }, head: [-90, 1.6, 0], visibility: 0, hiding: false, speed: 0, crouched: false, light: 0 };
 
@@ -73,8 +75,8 @@ export function checkMap(id) {
     }
   });
 
-  test(`${level.name}: three cassettes, spread out`, () => {
-    assert.equal(level.cassettes.length, 3);
+  test(`${level.name}: six cassettes, spread out`, () => {
+    assert.equal(level.cassettes.length, 6);
     for (const a of level.cassettes) for (const b of level.cassettes) if (a !== b) assert.ok(Math.hypot(a.x - b.x, a.z - b.z) > 6, `${a.id} ${b.id}`);
   });
 
@@ -84,7 +86,7 @@ export function checkMap(id) {
 /** Everywhere Howard can stand once the level's doors are open: walk, jump 1.2 m up, drop any height. */
 function standing(level) {
   const w = makeWorld(level.id);
-  for (const id of ['bulkhead', 'cage_gate', 'evidence_gate', 'office_door', 'lift_low']) if (w.get(id)) w.setEnabled(id, false);
+  for (const id of DOORS) if (w.get(id)) w.setEnabled(id, false);
   const S = 0.3;
   const seen = new Map();
   const queue = [];

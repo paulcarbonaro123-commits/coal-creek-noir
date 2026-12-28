@@ -1,7 +1,7 @@
 // Howard's Case Notepad. Flips up in front of him; the world does not stop for it.
 // Two pages: the case (Tab) and the tapes and coat pockets (J).
-import { dueMilestones, KEEPSAKES, MILESTONES, TAPE_TOTAL, tapeProgress } from '../../data/gear.js';
-import { levelById } from '../../data/levels.js';
+import { dueMilestones, KEEPSAKES, MILESTONES, MOVES, reelCount, TAPE_TOTAL, tapeProgress } from '../../data/gear.js';
+import { levelById, LEVELS } from '../../data/levels.js';
 import { LEADS, PHONE_LATE, PHONE_LOG } from '../../data/notepad.js';
 import { TAPE_ZERO, TAPES } from '../data/loreData.js';
 import { cassetteIcon, emptySlot, keepsakeIcon } from './icons.js';
@@ -18,6 +18,8 @@ export function phoneLog(level) {
 
 export class Notepad {
   /** `act` is called with 'tape:3' or 'pocket:0' when something on the tape page is pressed. */
+  shelf = 'street';
+
   constructor(root, act = () => {}) {
     this.root = root;
     this.doc = root.ownerDocument;
@@ -92,21 +94,31 @@ export class Notepad {
     const left = this.#el('section', 'tapes');
     left.append(this.#el('h2', '', "The Mayor's Ledger"));
     const rack = this.#el('div', 'rack');
-    const slot = (tape, key, found) => {
+    const slot = (tape, key, found, number = key) => {
       const loaded = deck.selected?.id === tape.id;
-      const b = this.#button(`tape:${key}`, `slot${loaded ? ' loaded' : ''}${found ? '' : ' missing'}`);
+      const b = this.#button(`tape:${number}`, `slot${loaded ? ' loaded' : ''}${found ? '' : ' missing'}`);
       b.append(this.#icon('', found ? cassetteIcon(tape.ribbon, { spin: loaded && deck.playing, number: tape.ledger ?? '00' }) : emptySlot()), this.#el('small', '', String(key)));
       return b;
     };
-    for (const t of TAPES) rack.append(slot(t, t.number, state.tapes.includes(t.id)));
+    const shelves = this.#el('div', 'shelves');
+    for (const l of LEVELS) {
+      const b = this.#button(`shelf:${l.id}`, `shelf${l.id === this.shelf ? ' on' : ''}`);
+      b.append(this.#el('b', '', l.name), this.#el('small', '', reelCount(l.id, state.tapes)));
+      shelves.append(b);
+    }
+    left.append(shelves);
+    this.shelfTapes.forEach((t, i) => rack.append(slot(t, i + 1, state.tapes.includes(t.id), t.number)));
     left.append(rack);
+    const move = Object.entries(MOVES).find(([, m]) => m.level === this.shelf);
+    const learned = state.moves.includes(move[0]);
+    left.append(this.#el('p', 'hint', learned ? `Learned: ${move[1].name} (${move[1].key}). ${move[1].does}` : 'Six of six from one neighborhood teaches a man something.'));
     const bonus = state.claimed.includes('cylinder');
     if (bonus) {
       const extra = this.#el('div', 'rack');
       extra.append(slot(TAPE_ZERO, 0, true), this.#el('p', '', 'It was under the felt in my own trunk.'));
       left.append(extra);
     }
-    left.append(this.#el('p', 'hint', `${tapeProgress(state.tapes.length, state.claimed)}. Play or stop (1 to 9${bonus ? ', 0' : ''})`));
+    left.append(this.#el('p', 'hint', `${tapeProgress(this.shelf, state.tapes, state.claimed)}. Play or stop (1 to 6${bonus ? ', 0' : ''}), turn the page (< >)`));
     const ready = dueMilestones(state.tapes.length, state.claimed).length;
     const paid = MILESTONES.filter((m) => state.claimed.includes(m.id)).length;
     left.append(this.#el('p', 'hint', `Trunk lockbox: ${paid} of ${MILESTONES.length} drawers empty${ready ? ', one unlocked' : ''}.`));
@@ -142,11 +154,23 @@ export class Notepad {
     return [left, right];
   }
 
+  /** The six tapes on the shelf that is showing. */
+  get shelfTapes() {
+    return TAPES.filter((t) => t.level === this.shelf);
+  }
+
+  /** Another level's shelf: by name, or one step along with -1 or 1. */
+  turnShelf(to) {
+    const ids = LEVELS.map((l) => l.id);
+    this.shelf = typeof to === 'number' ? ids[(ids.indexOf(this.shelf) + to + ids.length) % ids.length] : to;
+  }
+
   /** Opens at `page`. Pressing the same key again closes it; the other key turns the page. */
   toggle(state, page = 'case') {
     this.open = !(this.open && this.page === page);
     if (this.open) {
       this.page = page;
+      this.shelf = state.level;
       this.render(state);
     }
     this.root.classList.toggle('open', this.open);

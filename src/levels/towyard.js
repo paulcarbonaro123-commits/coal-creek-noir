@@ -1,10 +1,10 @@
 // Level 3: the Mayor's Renewal Tow-Yard, the crusher barn, and "Big" Sal Vance.
 import * as THREE from 'three';
-import { MILES_ASIDES, MILES_BRIEFING, SAL_BARKS, SAL_CUTSCENE, TOW_ARGUMENT, TOW_GUNSHOT, VOICES } from '../../data/dialogue.js';
+import { JESS_COVER, MILES_ASIDES, MILES_BRIEFING, SAL_BARKS, SAL_CUTSCENE, TOW_ARGUMENT, TOW_GUNSHOT, VOICES } from '../../data/dialogue.js';
 import { STAGGER } from '../../data/gear.js';
 import { NOTES } from '../../data/notepad.js';
 import { PALETTE } from '../../data/rituals.js';
-import { BARN_STACKS, SAL_NAV, STACKS, YARD } from '../../data/towyard.js';
+import { BARN_STACKS, COUPE, CRIB, ESCROW, SAL_NAV, STACKS, YARD, YARD_BUS } from '../../data/towyard.js';
 import { rng } from '../engine/random.js';
 import { art, signMaterial } from '../engine/signage.js';
 import { material, plain } from '../engine/textures.js';
@@ -14,7 +14,7 @@ import { assembly, boxMesh } from '../world/geometry.js';
 import { castMember, poseIdle, poseTalk } from '../world/humanoid.js';
 import { NOISE } from '../world/noise.js';
 import { Contact, Conversation } from '../world/people.js';
-import { pickup, sedan } from '../world/vehicles.js';
+import { pickup, sedan, townBus } from '../world/vehicles.js';
 import { YardPuzzle } from '../world/yardPuzzle.js';
 import { box, ease, Level, rayBox } from './level.js';
 import { desk, floodMast, tireStack, treeline } from './props.js';
@@ -47,6 +47,7 @@ export class TowYard extends Level {
     this.#barn();
     this.#barnInside();
     this.#office();
+    this.#evidence();
     this.#people();
     this.#sal();
     this.#interactables();
@@ -394,6 +395,63 @@ export class TowYard extends Level {
 
   // -------------------------------------------------------------- people ----
 
+  /** What the yard is for: the bus, the boxes, and the marks a better-dressed detective left in the snow. */
+  #evidence() {
+    const b = this.batch;
+    townBus(b, { x: YARD_BUS.x, z: YARD_BUS.z, yaw: YARD_BUS.yaw, dead: true });
+    // The hoist chain is already round her.
+    for (const z of [-21.4, -23]) b.cable(material('metal'), [[16.3, 5.2, z], [17.6, 3.6, z], [18.5, 3.06, z]], 0.03, 0.1);
+    const [cx, cy, cz] = YARD_BUS.camera;
+    b.box(plain(0x1a1a1e), [cx + 0.75, cy + 0.5, cz + 0.3], [0.1, 0.09, 0.14]);
+    this.recLight = this.env.add({ pos: [cx + 0.82, cy + 0.5, cz + 0.36], color: PALETTE.crimson, intensity: 1.4, range: 2.4, stealth: 0, glow: 0.16, flicker: 0.6 });
+
+    const E = ESCROW;
+    const pallet = material('wood');
+    b.span(pallet, [E.x0, 0, E.z0], [E.x1, 0.12, E.z1], { scale: 1 });
+    const card = material('paper', { color: 0xa8875a });
+    for (const [x, z, h, yaw] of [[-9.9, 12.2, 0.42, 0.06], [-9.15, 12.25, 0.42, -0.05], [-8.4, 12.2, 0.5, 0.03]]) {
+      b.box(card, [x, 0.12 + h / 2, z], [0.66, h, 0.72], { rot: [0, yaw, 0], scale: 0.8 });
+      b.box(signMaterial(['FIRST ANTHRACITE', 'ESCROW'], 'cream', 2.4), [x, 0.12 + h * 0.55, z + 0.366], [0.46, 0.19, 0.008], { fit: true, rot: [0, yaw, 0] });
+    }
+    for (const [x, z, a] of [[-9.95, 12.18, 0.3], [-9.2, 12.3, -0.4], [-9.0, 12.02, 1.1]]) b.box(art('foreclosure'), [x, 0.552, z], [0.22, 0.3, 0.008], { fit: true, rot: [-Math.PI / 2, 0, a] });
+    // A lantern Novak pushed under the wire so somebody would look.
+    const lantern = this.env.add({ pos: [-8, 0.95, 12.95], color: PALETTE.amber, intensity: 7, range: 7, stealth: 1.5, glow: 0.45, flicker: 0.2 });
+    b.cylinder(material('rust'), [-8, 0.72, 12.95], 0.09, 0.1, 0.05, 14);
+    this.glowBox(lantern, [-8, 0.84, 12.95], [0.1, 0.18, 0.1], 0xffc070, 0x2a1a0c);
+    b.cylinder(material('rust'), [-8, 0.96, 12.95], 0.05, 0.09, 0.06, 14);
+    b.box(material('crate'), [-8, 0.35, 12.95], [0.34, 0.7, 0.3], { scale: 1 });
+
+    // Two narrow wheel tracks, in and out, and the patch the engine kept warm.
+    const wet = plain(0x120e0b, { roughness: 0.45 });
+    for (const s of [-0.62, 0.62]) for (let i = 0; i < 9; i++) b.box(wet, [COUPE.x - 2.2 - i * 0.85, 0.012, COUPE.z + s - (i * i) * 0.035], [0.88, 0.012, 0.15], { rot: [0, -Math.atan((0.07 * i) / 0.85), 0] });
+    for (const [dx, r] of [[0.2, 0.62], [1, 0.5]]) b.cylinder(wet, [COUPE.x + dx, 0.011, COUPE.z], r, r, 0.01, 28);
+    b.cylinder(plain(0xe6dcc0, { roughness: 0.5 }), [COUPE.x - 0.2, 0.022, COUPE.z - 1.1], 0.018, 0.018, 0.01, 14);
+
+    const K = CRIB;
+    b.box(signMaterial(['TOOL CRIB', 'KEEP OUT'], 'yellow', 2.4), [(K.door[0] + K.door[1]) / 2, 2.3, K.z1 + 0.02], [0.9, 0.3, 0.02], { fit: true });
+    b.box(material('snow'), [(K.x0 + K.x1) / 2, K.h + 0.15, (K.z0 + K.z1) / 2], [K.x1 - K.x0, 0.1, K.z1 - K.z0]);
+    for (let i = 0; i < 6; i++) b.box(material('metal'), [31 + i * 0.42, 1.55, K.z0 + 0.15], [0.05, 0.34 + (i % 3) * 0.08, 0.03], { rot: [0, 0, 0.1 * ((i % 2) - 0.5)] });
+    this.bulb(32.2, 2.05, -12, { zone: 'crib', intensity: 9, range: 6, wire: 0.4, stealth: 2, flicker: 0.15 });
+  }
+
+  /** O'Connell, on the phone, once Novak has said his piece. */
+  #cover(dt) {
+    const { phone } = this.game;
+    if (!this.miles.briefed || this.miles.busy || this.covered || phone.state !== 'idle' || this.puzzle.boss !== 'waiting') return;
+    this.coverIn = (this.coverIn ?? 5) - dt;
+    if (this.coverIn > 0) return;
+    this.covered = true;
+    phone.ring(JESS_COVER, {
+      ring: () => this.game.emitNoise(NOISE.phone, this.player.eyePosition()),
+      missed: () => this.say('phone_busy'),
+      cut: () => this.say('phone_busy'),
+    }, "Jess O'Connell");
+  }
+
+  onBreak(id) {
+    if (id === 'yard_shed') this.say('yard_shed_open');
+  }
+
   #people() {
     const { miles: m, drivers: d } = YARD;
     this.miles = new Contact(this.scene, {
@@ -476,6 +534,24 @@ export class TowYard extends Level {
     const look = (id, area, key, extra) => add(id, area, () => this.say(key), extra);
     const Y = YARD;
     add('miles', box(Y.miles.x, 1.2, Y.miles.z, 0.7, 1.4, 0.7), () => this.miles.talk(), { enabled: () => walking() && !this.miles.busy, reach: 2.8 });
+    const { door, camera } = YARD_BUS;
+    look('yard_bus', box(YARD_BUS.x, 1.3, YARD_BUS.z + 1, 2.44, 1.8, 7.4), 'yard_bus', { through: ['bus17'] });
+    add('dashcam', box(door.x - 0.1, 1.5, door.z - 0.4, 0.5, 1.7, 2), () => {
+      if (!this.sawCamera) {
+        this.sawCamera = true;
+        this.say('dashcam');
+        return;
+      }
+      this.hasDashcam = true;
+      this.recLight.power = 0;
+      this.audio.play('pickup', { volume: 0.5 });
+      this.audio.playAt('tape_click', camera, { volume: 0.4 });
+      this.say('dashcam_done');
+      this.game.refreshNotepad();
+    }, { through: ['bus17'], enabled: () => walking() && !this.hasDashcam });
+    look('escrow', { min: [ESCROW.x0, 0.1, ESCROW.z0], max: [ESCROW.x1 - 0.95, 0.75, ESCROW.z1] }, 'escrow', { through: ['escrow'] });
+    look('coupe_tracks', box(COUPE.x, 0.1, COUPE.z - 0.4, 2.2, 0.3, 2), 'coupe_tracks', { reach: 2.6 });
+    look('yard_shed', box((CRIB.door[0] + CRIB.door[1]) / 2, 1.1, CRIB.z1, 1.1, 2, 0.3), 'yard_shed', { through: ['yard_shed'], enabled: () => walking() && this.breakables.has('yard_shed') });
     look('junction', box(Y.junction.x, Y.junction.y, Y.junction.z, 0.6, 0.8, 0.3), 'junction', { reach: 2.6, enabled: () => walking() && p.junction === 'live' });
     look('gate', { min: [-1, 0.8, 13.9], max: [1, 1.8, 14.2] }, 'gate_yard');
     look('sign', box(-2.1, 1.85, 14.06, 2.2, 1.1, 0.1), 'sign_impound', { reach: 2.6 });
@@ -560,7 +636,7 @@ export class TowYard extends Level {
     const lock = box(K.x, K.y - 0.04, K.z, 0.3, 0.42, 0.36);
     if (this.puzzle.ladder !== 'raised' || rayBox(eye, dir, lock.min, lock.max) > reach) return false;
     this.puff([K.x - 0.1, K.y, K.z], { name: 'spark', color: 0xffc070, size: 0.6, life: 0.2, rise: 0, opacity: 1 });
-    this.handle(this.puzzle.shootLadderLock(this.game.gun.version));
+    this.handle(this.puzzle.shootLadderLock(this.game.slot === 3 ? 2 : this.game.gun.version));
     return true;
   }
 
@@ -584,7 +660,12 @@ export class TowYard extends Level {
 
   targets() {
     const list = super.targets();
-    if (this.puzzle.boss === 'fight') list.push({ bounds: this.sal.bounds, headBounds: this.sal.headBounds, hit: (damage) => this.sal.takeHit(damage), stagger: () => this.sal.stun(STAGGER.sal, { quiet: true }) });
+    if (this.puzzle.boss === 'fight') list.push({
+        bounds: this.sal.bounds, headBounds: this.sal.headBounds, hit: (damage) => this.sal.takeHit(damage), stagger: () => this.sal.stun(STAGGER.sal, { quiet: true }),
+        // Two hundred and sixty pounds. He does not go anywhere, but he does stop.
+        shove: () => this.sal.stun(1.2, { quiet: true }),
+        disarm: () => this.sal.stun(0.8, { quiet: true }),
+      });
     return list;
   }
 
@@ -595,7 +676,7 @@ export class TowYard extends Level {
 
   notes() {
     const p = this.puzzle;
-    return { carrying: p.safe === 'open' ? ['a charm bracelet', 'a letter'] : ['a fleet manifest'], slip: p.briefed ? NOTES.towyard : NOTES.cipher };
+    return { carrying: [...(p.safe === 'open' ? ['a charm bracelet', 'a letter'] : ['a fleet manifest']), ...(this.hasDashcam ? ["Bus 17's camera tape"] : [])], slip: p.briefed ? NOTES.towyard : NOTES.cipher };
   }
 
   // --------------------------------------------------------------- frame ----
@@ -603,6 +684,7 @@ export class TowYard extends Level {
   simulate(dt, light) {
     const { puzzle: p, player } = this;
     const { x, y, z } = player.pos;
+    this.#cover(dt);
     const events = p.update(dt);
     if (events.length) this.handle(events);
     if (!p.inYard && x > 19.6 && x < 21.8 && y < -0.9 && z < 6.4) this.handle(p.enterYard());
@@ -633,6 +715,11 @@ export class TowYard extends Level {
     super.update(dt);
     const { puzzle: p, audio } = this;
     this.salBody.update(dt, this.game.camera);
+    this.cloves = (this.cloves ?? 0) - dt;
+    if (this.cloves <= 0 && Math.hypot(this.player.pos.x - COUPE.x, this.player.pos.z - COUPE.z) < 14) {
+      this.cloves = 1.1;
+      this.puff([COUPE.x + Math.random() * 1.4, 1.1, COUPE.z + Math.random()], { color: 0xc9a08c, size: 1.1, life: 2.8, rise: 0.2, opacity: 0.15 });
+    }
     if (this.howard.root.visible) {
       poseIdle(this.howard, dt);
       poseTalk(this.howard, this.howardTalking, 'small', dt);

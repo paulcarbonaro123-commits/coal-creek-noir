@@ -1,23 +1,48 @@
 // What the tapes buy, and what Howard keeps in his coat. No stats: each thing does one thing.
 
-export const TAPE_TOTAL = 9;
+import { TAPES } from '../src/data/loreData.js';
+
+export const TAPE_TOTAL = TAPES.length;
+export const TAPES_PER_LEVEL = 6;
 export const POCKETS = 2;
+const two = (n) => String(n).padStart(2, '0');
 
 /** The lockbox in Howard's trunk. It pays out in order. */
 export const MILESTONES = [
   { at: 3, id: 'gloves', name: "Lineman's Pipe-Grip Gloves" },
-  { at: 6, id: 'die', name: "Jess's Shaved Brass Die" },
-  { at: 9, id: 'cylinder', name: 'Tape 00 and the Ported Subsonic Cylinder' },
+  { at: 9, id: 'die', name: "Jess's Shaved Brass Die" },
+  { at: 18, id: 'cylinder', name: 'Tape 00 and the Ported Subsonic Cylinder' },
 ];
 
 /** Milestones reached and not yet collected, in order. */
 export const dueMilestones = (count, claimed = []) => MILESTONES.filter((m) => count >= m.at && !claimed.includes(m.id));
 
-const two = (n) => String(n).padStart(2, '0');
+/** Six of six in a level teaches Howard something, and he keeps it. */
+export const MOVES = {
+  kick: { level: 'street', key: 'V', name: 'Breaching Boot-Kick', does: 'Nailed doors, crates, and people standing near a wall.' },
+  hook: { level: 'depot', key: 'Q', name: 'Jersey Collar-Hook & Disarm', does: 'Up close and quiet. Whatever was in his hand is on the floor.' },
+  coachman: { level: 'towyard', key: '3', name: 'Sawed-Off "Coachman" 12-Gauge', does: 'Two barrels, one opinion. 1 puts the revolver back.' },
+};
+const LEVEL_ORDER = ['street', 'depot', 'towyard'];
+
+/** How many of a level's six tapes are in the lockbox. `tapes` is any iterable of cassette ids. */
+export function levelTapes(level, tapes) {
+  const have = new Set(tapes);
+  return TAPES.filter((t) => t.level === level && have.has(t.id)).length;
+}
+/** Every move paid for by a full set. */
+export const movesFor = (tapes) => Object.keys(MOVES).filter((id) => levelTapes(MOVES[id].level, tapes) >= TAPES_PER_LEVEL);
+/** What the level switcher hands over: the moves of every level before this one. */
+export const movesBefore = (level) => Object.keys(MOVES).filter((id) => LEVEL_ORDER.indexOf(MOVES[id].level) < LEVEL_ORDER.indexOf(level));
+
+/** The reel counter: which of this level's six he has. */
+export const reelCount = (level, tapes) => `${two(levelTapes(level, tapes))}/${two(TAPES_PER_LEVEL)}`;
 
 /** The last line of the pickup card. */
-export function tapeProgress(count, claimed = []) {
-  const head = `CASSETTE ${two(count)}/${two(TAPE_TOTAL)}`;
+export function tapeProgress(level, tapes, claimed = []) {
+  const count = [...tapes].length;
+  const head = `CASSETTE ${reelCount(level, tapes)}`;
+  if (levelTapes(level, tapes) >= TAPES_PER_LEVEL) return `${head} \u2014 SET COMPLETE`;
   if (dueMilestones(count, claimed).length) return `${head} \u2014 TRUNK LOCKBOX READY`;
   const next = MILESTONES.find((m) => m.at > count);
   return next ? `${head} \u2014 ${next.at - count} MORE FOR THE LOCKBOX` : head;

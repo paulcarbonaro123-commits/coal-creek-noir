@@ -1,6 +1,11 @@
 ---
 type: character
 role: Yard manager, Chapter 1 boss
+iq: 104
+testing_profile: "Failed the sergeant's exam twice. His cousin found the third copy."
+ritual: "Loads two shells, breaks the barrels, and looks at them again"
+faction: "Appalachian Renewal Charter"
+voice_profile: sal_gravel_male
 status: in custody
 aliases:
   - Salvatore Vance

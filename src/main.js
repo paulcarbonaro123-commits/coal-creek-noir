@@ -65,6 +65,7 @@ export function boot(doc) {
       menu.hide();
       game.begin();
     },
+    weather: () => turnWeather(),
     fullscreen: async () => {
       if (doc.fullscreenElement) {
         doc.exitFullscreen();
@@ -84,13 +85,17 @@ export function boot(doc) {
     input.active = false;
     input.down.clear();
     game.audio.setPaused(true);
+    menu.weather(game.level.env.weather.name);
     menu.show('Resume');
   };
   input.onLockLost = pause;
   win.addEventListener('keydown', (e) => {
+    // W on the pause screen turns the weather. In play W is a step forward, so there it takes Alt.
+    if (e.code === 'KeyW' && !e.repeat && (game?.mode === 'paused' || (game?.mode === 'play' && e.altKey))) turnWeather();
     if (e.code === 'Escape' && input.active && input.fallback) pause();
   });
 
+  const turnWeather = () => menu.weather(game.cycleWeather());
   let last = win.performance.now();
   const frame = (now) => {
     const dt = Math.min(0.05, (now - last) / 1000);
@@ -104,7 +109,7 @@ export function boot(doc) {
   };
 
   painted().then(() => {
-    game = new Game({ renderer, input, doc, settings });
+    game = new Game({ renderer, input, doc, settings, speech: { synth: win.speechSynthesis, Utterance: win.SpeechSynthesisUtterance } });
     game.resize();
     win.addEventListener('resize', () => game.resize());
     game.onTitle = () => {
@@ -113,6 +118,7 @@ export function boot(doc) {
     };
     // Console access for playtesting: npm run dev, or ?debug on a built page.
     if (import.meta.env?.DEV || new URLSearchParams(win.location.search).has('debug')) win.coal = { game, input, settings, renderer };
+    menu.weather(game.level.env.weather.name);
     menu.show(START);
     win.requestAnimationFrame(frame);
   });

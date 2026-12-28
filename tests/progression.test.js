@@ -1,7 +1,7 @@
 // Tapes, the trunk, the pockets and the tape deck, played through the real game.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { dueMilestones, KEEPSAKES, MILESTONES, swapPocket, tapeProgress } from '../data/gear.js';
+import { dueMilestones, KEEPSAKES, MILESTONES, reelCount, swapPocket, tapeProgress } from '../data/gear.js';
 import { LEVELS } from '../data/levels.js';
 import { TAPE_ZERO, TAPES } from '../src/data/loreData.js';
 import { Bot, seedRandom } from './harness.js';
@@ -21,13 +21,24 @@ function skipEvolution(b) {
   assert.equal(b.game.mode, 'play');
 }
 
-test('milestones at three, six and nine, each paid once', () => {
-  assert.deepEqual(MILESTONES.map((m) => [m.at, m.id]), [[3, 'gloves'], [6, 'die'], [9, 'cylinder']]);
+/** Six tapes from one level teach him something. Sit through it, or don't. */
+function skipLessons(b) {
+  b.tick();
+  b.until('the lessons to end', () => {
+    if (b.game.mode === 'evolve') b.press('Space');
+    return b.game.mode === 'play' && !b.game.lessons.length && !b.game.evolving;
+  }, 30);
+}
+
+test('the trunk pays at three, nine and eighteen, each once', () => {
+  assert.deepEqual(MILESTONES.map((m) => [m.at, m.id]), [[3, 'gloves'], [9, 'die'], [18, 'cylinder']]);
   assert.deepEqual(dueMilestones(2), []);
-  assert.deepEqual(dueMilestones(7).map((m) => m.id), ['gloves', 'die']);
-  assert.deepEqual(dueMilestones(9, ['gloves', 'die']).map((m) => m.id), ['cylinder']);
-  assert.equal(tapeProgress(3), 'CASSETTE 03/09 \u2014 TRUNK LOCKBOX READY');
-  assert.equal(tapeProgress(4, ['gloves']), 'CASSETTE 04/09 \u2014 2 MORE FOR THE LOCKBOX');
+  assert.deepEqual(dueMilestones(10).map((m) => m.id), ['gloves', 'die']);
+  assert.deepEqual(dueMilestones(18, ['gloves', 'die']).map((m) => m.id), ['cylinder']);
+  assert.equal(tapeProgress('street', ids(3)), 'CASSETTE 03/06 \u2014 TRUNK LOCKBOX READY');
+  assert.equal(tapeProgress('street', ids(4), ['gloves']), 'CASSETTE 04/06 \u2014 5 MORE FOR THE LOCKBOX');
+  assert.equal(tapeProgress('street', ids(6), ['gloves']), 'CASSETTE 06/06 \u2014 SET COMPLETE');
+  assert.equal(reelCount('depot', ids(8)), '02/06');
 });
 
 test('two pockets, and never the same thing in both', () => {
@@ -52,7 +63,7 @@ test('a found tape shows its card and its count', () => {
   b.use('tape_sideroad');
   assert.equal(b.game.tapesFound, 1);
   assert.equal(cards[0].title, 'Survey Marks');
-  assert.equal(cards[0].line, 'CASSETTE 01/09 \u2014 2 MORE FOR THE LOCKBOX');
+  assert.equal(cards[0].line, 'CASSETTE 01/06 \u2014 2 MORE FOR THE LOCKBOX');
   b.game.loadLevel('street', b.game.carried);
   assert.ok(!b.level.tapes.some((t) => t.id === 'tape_sideroad'), 'and it is not there twice');
 });
@@ -69,11 +80,13 @@ test('the trunk: empty, then gloves, then the die, then the cylinder and Tape 00
   assert.equal(b.game.player.gloves, true);
   assert.deepEqual(b.game.gear.claimed, ['gloves']);
 
-  ids(6).slice(3).forEach((id) => b.game.addTape(id));
+  ids(9).slice(3).forEach((id) => b.game.addTape(id));
+  skipLessons(b);
   trunk(b);
   assert.deepEqual(b.game.gear.keepsakes, ['token', 'medal', 'die']);
 
-  ids(9).slice(6).forEach((id) => b.game.addTape(id));
+  ids(18).slice(9).forEach((id) => b.game.addTape(id));
+  skipLessons(b);
   trunk(b);
   skipEvolution(b);
   assert.equal(b.game.gun.version, 3);
@@ -85,8 +98,8 @@ test('the trunk: empty, then gloves, then the die, then the cylinder and Tape 00
   assert.deepEqual(b.game.gear.claimed, claimed, 'three drawers, no more');
 });
 
-test('nine tapes at once pay out one cutscene at a time', () => {
-  const b = new Bot('depot', { carried: { tapes: ids(9) } });
+test('eighteen tapes at once pay out one cutscene at a time', () => {
+  const b = new Bot('depot', { carried: { tapes: ids(18) } });
   const { reserve } = b.game.gun;
   trunk(b);
   assert.equal(b.game.gun.reserve, reserve + 12, 'he already has gloves: rounds instead');

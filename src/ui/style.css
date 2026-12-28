@@ -128,6 +128,16 @@ html, body {
 #pipe .track { stroke: rgb(10 10 12 / 0.7); }
 #pipe .ring { stroke: #6fc3ae; stroke-dasharray: 1; stroke-dashoffset: 1; transform: rotate(-90deg); transform-origin: 24px 24px; }
 
+/* The third and last exception to "nothing pops up": his own phone. */
+#phone {
+  position: absolute; left: 26px; bottom: 96px; padding: 10px 16px 11px; min-width: 150px;
+  background: rgb(12 14 16 / 0.86); border-left: 3px solid #7fb89a; color: #d8e6dc;
+  transform: translateX(-130%); visibility: hidden; transition: transform 260ms ease-out, visibility 0s 260ms;
+}
+#phone.on { transform: none; visibility: visible; transition: transform 260ms ease-out; }
+#phone small { display: block; font-size: 12px; opacity: 0.7; }
+#phone strong { display: block; font-size: 17px; margin: 1px 0 4px; }
+#phone span { font-size: 13px; color: var(--sodium); }
 #toast {
   position: absolute;
   right: 0;
@@ -211,6 +221,11 @@ body:has(#title.on) :is(#hud, #subtitles, #levelcard) { visibility: hidden; }
 #notepad .slip p { margin: 0; }
 #notepad.open [data-act] { pointer-events: auto; }
 #notepad button { font: inherit; color: inherit; background: none; border: 0; padding: 0; text-align: left; cursor: pointer; }
+#notepad .shelves { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 4px 0 6px; }
+#notepad .shelf { padding: 4px 6px; text-align: left; font-size: 12px; opacity: 0.6; border-bottom: 2px solid transparent; }
+#notepad .shelf.on { opacity: 1; border-bottom-color: #8d3329; }
+#notepad .shelf b, #notepad .shelf small { display: block; }
+#notepad .shelf small { font-variant-numeric: tabular-nums; }
 #notepad .rack { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px 14px; margin: 6px 0 14px; align-items: center; }
 #notepad .rack p { grid-column: span 2; margin: 0; }
 #notepad .slot { position: relative; padding: 5px; }

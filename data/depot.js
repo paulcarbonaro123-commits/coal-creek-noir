@@ -13,7 +13,14 @@ export const DEPOT_GROUND = [
   { id: 'hall', x0: -14, x1: 14, z0: -8, z1: 8, y: FLOOR, surface: 'tile' },
   { id: 'platform', x0: -20, x1: 20, z0: -13, z1: -8, y: FLOOR, surface: 'concrete' },
   { id: 'bus_lane', x0: -32, x1: -14, z0: -13, z1: 8, y: 0, surface: 'asphalt' },
-  { id: 'service_yard', x0: 14, x1: 32, z0: -13, z1: 8, y: 0, surface: 'dirt' },
+  // The yard goes around the hole under the school: there is a room down there nobody drew.
+  { id: 'service_yard', x0: 14, x1: 32, z0: -13, z1: 4.15, y: 0, surface: 'dirt' },
+  { id: 'service_yard_w', x0: 14, x1: 24.65, z0: 4.15, z1: 8, y: 0, surface: 'dirt' },
+  { id: 'service_yard_e', x0: 30.85, x1: 32, z0: 4.15, z1: 8, y: 0, surface: 'dirt' },
+  { id: 'service_yard_s', x0: 24.65, x1: 30.85, z0: 7.55, z1: 8, y: 0, surface: 'dirt' },
+  { id: 'annex_floor', x0: 17, x1: 24.35, z0: -5, z1: 4, y: FLOOR, surface: 'tile' },
+  { id: 'boiler_floor', x0: 24.35, x1: 30.85, z0: -4.85, z1: 4.02, y: FLOOR, surface: 'concrete' },
+  { id: 'evidence_floor', x0: 24.65, x1: 30.85, z0: 4.15, z1: 7.55, y: -1.2, surface: 'concrete' },
   { id: 'shed_floor', x0: 20, x1: 26, z0: -32, z1: -26, y: 0.02, surface: 'concrete' },
   { id: 'railyard', x0: -32, x1: 32, z0: -36, z1: -13, y: 0, surface: 'gravel' },
   { id: 'dirt_road', x0: 32, x1: 44, z0: -13, z1: -5, y: 0, surface: 'dirt' },
@@ -27,8 +34,8 @@ export const DEPOT_SNOW = snowPatches(DEPOT_GROUND, [
   { x: 10, z: 9.3, rx: 5, rz: 0.7, on: 'front_walk' },
   { x: -16.4, z: 1, rx: 1.8, rz: 5, on: 'bus_lane' },
   { x: -29.6, z: -6, rx: 2, rz: 5.5, on: 'bus_lane' },
-  { x: 24, z: 3, rx: 6, rz: 3.6, on: 'service_yard' },
-  { x: 21, z: -6.4, rx: 4.6, rz: 2, on: 'service_yard' },
+  { x: 15.3, z: 1, rx: 1, rz: 2.8, on: 'service_yard' },
+  { x: 24, z: -6.9, rx: 4.6, rz: 1.5, on: 'service_yard' },
   { x: 16, z: -12.2, rx: 3.6, rz: 0.8, on: 'platform' },
   { x: -17.4, z: -9.4, rx: 2.4, rz: 1.2, on: 'platform' },
   { x: -11, z: -19.2, rx: 7, rz: 1.1, on: 'railyard' },
@@ -68,6 +75,24 @@ export const DEPOT = {
   roof: H + 0.3,
   balcony: { x0: -32, x1: -30.5, z0: 7.9, z1: 13, y: 3.9 }, // fire escape on the warehouse
 };
+
+/**
+ * The end of Steam Tunnel B: a lobby, a closet, a boiler room and what is behind it. It was the school's
+ * before it was the city's, and nobody has told the mascot.
+ */
+export const ANNEX = {
+  x0: 17, x1: 31, z0: -5, z1: 7.7, h: 3.4,
+  door: [20.2, 21.6], side: [-2.2, -1.2], boilerDoor: [0.6, 1.8], closet: [18.4, 19.6], panel: [28.2, 29.3],
+  cinder: { x: 23.3, z: -3.6 }, trophies: { x0: 23.75, z0: -2.6, z1: -0.5 }, gym: 22.5,
+  mercer: { x: 21.4, z: 2.2, yaw: Math.PI },
+  harlan: { x: 22.9, z: -1.6, yaw: Math.PI / 2 },
+  harlanExit: [[18.2, -1.7], [16.2, -1.7], [15.5, -0.4], [15.5, 11], [14.9, 21.5]],
+  boiler: { x0: 25.3, x1: 28.7, z0: -4.4, z1: -2.4, h: 2.3 },
+  risers: [25.35, 26.15, 26.95], riserZ: 3.82, dripOrder: [1, 2, 0], gauge: [27.6, 1.7, 3.97], note: [24.52, 1.6, 2.7],
+  table: { x0: 25.1, x1: 26.7, z0: 6.45, z1: 7.25, y: -0.46 },
+};
+export const CRUISER = { x: 26.2, z: 19.6 };
+export const HALVORSEN = { x: 25.3, y: 0, z: 18.3, yaw: Math.PI };
 
 /** O'Connell had it brought round. */
 export const DEPOT_CAR = { x: -27.4, y: 0, z: 22.2, yaw: Math.PI };
@@ -197,6 +222,47 @@ add('shed_roof', S.x0, S.h, S.z0, S.x1, S.h + 0.1, S.z1, { kind: 'invisible' });
 add('generator', 22.2, 0, -30.4, 24.6, 1.25, -29, { kind: 'generator', surface: 'metal' });
 add('fuel_tank', 24.7, 0, -28.3, 25.7, 1.5, -26.4, { kind: 'tank', surface: 'metal' });
 
+// The school's end of the tunnel.
+const A = ANNEX;
+const AH = A.h;
+const lobby = ['brick_dark', 'plaster'];
+const inner = ['plaster', 'plaster'];
+const deep = -1.5;
+wall('ann_n_w', A.x0, 0, A.z0, A.door[0], AH, A.z0 + 0.3, lobby);
+wall('ann_n_e', A.door[1], 0, A.z0, A.x1, AH, A.z0 + 0.3, lobby);
+wall('ann_n_top', A.door[0], 2.5, A.z0, A.door[1], AH, A.z0 + 0.3, lobby);
+wall('ann_w_n', A.x0, 0, A.z0 + 0.3, A.x0 + 0.3, AH, A.side[0], lobby);
+wall('ann_w_s', A.x0, 0, A.side[1], A.x0 + 0.3, AH, A.z1 - 0.3, lobby);
+wall('ann_w_top', A.x0, 2.4, A.side[0], A.x0 + 0.3, AH, A.side[1], lobby);
+wall('ann_e', A.x1 - 0.3, deep, A.z0 + 0.3, A.x1, AH, A.z1 - 0.3, ['plaster', 'brick_dark']);
+wall('ann_s', A.x0, deep, A.z1 - 0.3, A.x1, AH, A.z1, ['plaster', 'brick_dark']);
+wall('ann_mid_n', 24.2, 0, A.z0 + 0.3, 24.5, AH, A.boilerDoor[0], inner);
+wall('ann_mid_s', 24.2, 0, A.boilerDoor[1], 24.5, AH, 4, inner);
+wall('ann_mid_top', 24.2, 2.4, A.boilerDoor[0], 24.5, AH, A.boilerDoor[1], inner);
+wall('ann_gym', A.x0 + 0.3, 0, 4, 24.5, AH, 4.3, inner);
+wall('ann_riser_w', 24.5, deep, 4, A.panel[0], AH, 4.3, inner);
+wall('ann_riser_e', A.panel[1], deep, 4, A.x1 - 0.3, AH, 4.3, inner);
+wall('ann_riser_top', A.panel[0], 2.3, 4, A.panel[1], AH, 4.3, inner);
+add('ann_riser_sill', A.panel[0], deep, 4, A.panel[1], FLOOR, 4.3, { kind: 'stair' });
+wall('ann_under_w', 24.5, deep, 4.3, 24.8, AH, A.z1 - 0.3, inner);
+add('riser_panel', A.panel[0], FLOOR, 4.04, A.panel[1], 2.3, 4.16, { kind: 'panel', surface: 'metal' });
+wall('closet_w', A.x0 + 0.3, 0, 1.2, A.closet[0], AH, 1.35, inner);
+wall('closet_e', A.closet[1], 0, 1.2, 20.6, AH, 1.35, inner);
+wall('closet_top', A.closet[0], 2.2, 1.2, A.closet[1], AH, 1.35, inner);
+wall('closet_side', 20.6, 0, 1.2, 20.75, AH, 4, inner);
+add('boiler_crates', A.closet[0], FLOOR, 0.72, A.closet[1], 2.2, 1.34, { kind: 'stacked', breakable: 'crates' });
+add('annex_ceiling', A.x0, AH, A.z0, A.x1, AH + 0.3, A.z1, { kind: 'ceiling' });
+add('cinder', A.cinder.x - 0.42, FLOOR, A.cinder.z - 0.4, A.cinder.x + 0.42, FLOOR + 1.9, A.cinder.z + 0.4, { kind: 'mascot', opaque: false });
+add('trophy_case', A.trophies.x0, FLOOR, A.trophies.z0, 24.2, FLOOR + 1.95, A.trophies.z1, { kind: 'trophies' });
+add('mercer', A.mercer.x - 0.25, FLOOR, A.mercer.z - 0.25, A.mercer.x + 0.25, 1.95, A.mercer.z + 0.25, { kind: 'npc', opaque: false });
+add('boiler', A.boiler.x0, FLOOR, A.boiler.z0, A.boiler.x1, A.boiler.h, A.boiler.z1, { kind: 'boiler', surface: 'metal' });
+add('coal_bin', 29.4, FLOOR, -4.7, 30.7, 0.95, -3.4, { kind: 'coalbin' });
+add('closet_shelf', A.x0 + 0.3, FLOOR, 3.3, 19.4, FLOOR + 0.9, 3.95, { kind: 'counter' });
+for (let i = 0; i < 4; i++) add(`evidence_stair_${i}`, A.panel[0], deep, 4.3 + i * 0.36, A.panel[1], FLOOR - 0.27 * (i + 1), 4.66 + i * 0.36, { kind: 'stair' });
+add('evidence_table', A.table.x0, -1.2, A.table.z0, A.table.x1, A.table.y, A.table.z1, { kind: 'evtable' });
+add('cruiser', CRUISER.x - 2.3, 0, CRUISER.z - 0.92, CRUISER.x + 2.3, 1.2, CRUISER.z + 0.92, { kind: 'car', surface: 'metal' });
+add('halvorsen', HALVORSEN.x - 0.27, 0, HALVORSEN.z - 0.27, HALVORSEN.x + 0.27, 1.85, HALVORSEN.z + 0.27, { kind: 'npc', opaque: false });
+
 export const DEPOT_COLLIDERS = list;
 
 /** Yellow conduit: board, along the wall, down, across the yard, up into the shed. */
@@ -244,6 +310,9 @@ export const DEPOT_GUARDS = [
 
 export const DEPOT_CASSETTES = [
   { id: 'tape_newsstand', x: -13, y: FLOOR + 1.05, z: 4.4, label: 'LEDGER 12' },
+  { id: 'tape_gym', x: 23.92, y: FLOOR, z: -4.4, label: 'LEDGER 13' },
+  { id: 'tape_boiler', x: 26.4, y: ANNEX.table.y, z: 6.75, label: 'LEDGER 16' },
+  { id: 'tape_cruiser', x: 29.1, y: 0.02, z: 20.3, label: 'LEDGER 18' },
   { id: 'tape_boxcar', x: -29.1, y: 0.6, z: -33.9, label: 'LEDGER 15' },
   { id: 'tape_vans', x: 8.2, y: P.roof + 0.85, z: -3.2, label: 'LEDGER 19' },
 ];
@@ -254,6 +323,9 @@ export const DEPOT_PICKUPS = [
   { id: 'ammo_ties', kind: 'ammo', x: 12.6, y: 0.95, z: -24.2 },
   { id: 'ammo_vans', kind: 'ammo', x: 28.7, y: 0.6, z: 13.5 },
   { id: 'ammo_balcony', kind: 'ammo', x: -31.4, y: P.balcony.y, z: 12.2 },
+  // Behind the desks somebody stacked against the closet.
+  { id: 'ammo_closet', kind: 'ammo', x: 17.9, y: FLOOR + 0.9, z: 3.6 },
+  { id: 'coffee_closet', kind: 'coffee', x: 18.8, y: FLOOR + 0.9, z: 3.6 },
   { id: 'coffee_hall', kind: 'coffee', x: -12.9, y: FLOOR + 1.05, z: 5.7 },
   { id: 'coffee_platform', kind: 'coffee', x: -0.5, y: FLOOR + 1.1, z: -8.8 },
 ];
@@ -273,6 +345,8 @@ export const DEPOT_CIPHERS = [
 
 export const DEPOT_INTERIORS = [
   { id: 'terminal', x0: -14, x1: 14, y0: -1, y1: H + 0.2, z0: -8, z1: 8, ambient: 0.42 },
+  { id: 'evidence', x0: 24.6, x1: 30.9, y0: -1.6, y1: 3.4, z0: 4.15, z1: 7.6, ambient: 0.34 },
+  { id: 'annex', x0: A.x0 + 0.1, x1: A.x1 - 0.1, y0: -0.2, y1: 3.4, z0: A.z0 + 0.1, z1: 4.15, ambient: 0.42 },
   { id: 'shed', x0: S.x0, x1: S.x1, y0: -1, y1: S.h, z0: S.z0, z1: S.z1, ambient: 0.4 },
   { id: 'boxcar', x0: X.x - 5.5, x1: X.x + 5.5, y0: X.floor - 0.1, y1: 3.9, z0: X.z - 1.3, z1: X.z + 1.3, ambient: 0.32 },
 ];

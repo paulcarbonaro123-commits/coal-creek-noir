@@ -17,6 +17,11 @@ export const NOISE = {
   ladder_drop: 26,
   arc_pulse: 12,
   lift: 9,
+  boot_wall: 14,
+  boot_door: 30, // splinters carry
+  slam: 16,
+  steam_wrong: 26, // the length of the tunnel
+  phone: 3,
 };
 
 // Radius of one footstep, by surface, at walking pace.

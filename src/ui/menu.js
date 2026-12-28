@@ -5,7 +5,7 @@ import { RENDER_SCALES, SENSITIVITY } from '../engine/settings.js';
 export const levelLabel = (l) => `Level ${l.number}: ${l.name}${l.boss ? ' [Boss]' : ''}`;
 
 export class Menu {
-  /** on: { play(), level(id), fullscreen() } */
+  /** on: { play(), level(id), weather(), fullscreen() } */
   constructor(doc, settings, on) {
     const $ = (id) => doc.getElementById(id);
     this.root = $('title');
@@ -31,6 +31,12 @@ export class Menu {
     invert.addEventListener('change', () => settings.set('invertY', invert.checked));
     const gloves = $('debug-gloves');
     gloves.addEventListener('change', () => settings.set('debugGloves', gloves.checked));
+    for (const [id, key] of [['grant-moves', 'grantMoves'], ['voice-readout', 'voiceReadout']]) {
+      const box = $(id);
+      box.addEventListener('change', () => settings.set(key, box.checked));
+      settings.subscribe((changed, value) => { if (changed === key) box.checked = value; });
+    }
+    $('weather').addEventListener('click', () => on.weather());
     const scale = $('render-scale');
     for (const [value, label] of Object.entries(RENDER_SCALES)) {
       const o = doc.createElement('option');
@@ -51,6 +57,11 @@ export class Menu {
       else if (key === 'debugGloves') gloves.checked = value;
       else if (key === 'renderScale') scale.value = value;
     });
+  }
+
+  /** The name of tonight's weather, on its button. */
+  weather(name) {
+    this.root.ownerDocument.getElementById('weather').textContent = `Weather (W): ${name}`;
   }
 
   show(label) {

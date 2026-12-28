@@ -8,6 +8,20 @@
   "collapse-color-groups": false,
   "colorGroups": [
     {
+      "query": "path:Schools_and_Missing_Students",
+      "color": {
+        "a": 1,
+        "rgb": 9133302
+      }
+    },
+    {
+      "query": "path:02_Town_Ecosystem_and_Weather",
+      "color": {
+        "a": 1,
+        "rgb": 7313568
+      }
+    },
+    {
       "query": "path:01_Characters",
       "color": {
         "a": 1,
@@ -29,7 +43,7 @@
       }
     },
     {
-      "query": "path:03_Cassettes",
+      "query": "path:03_Cassettes_and_Episodes",
       "color": {
         "a": 1,
         "rgb": 10124543

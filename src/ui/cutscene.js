@@ -68,7 +68,7 @@ export class DialogueScene {
       this.syllable = 0.12 + Math.random() * 0.1;
       this.audio.syllable(this.mouths[who](), VOICES[who].pitch);
     } else if (this.talk <= 0) this.onLine(null);
-    if (this.left <= 0) this.#next();
+    if (this.left <= 0 && !(this.left > -5 && this.audio.voice?.saying(this.lines[this.index].text))) this.#next();
   }
 
   placeCamera(camera) {
@@ -123,6 +123,7 @@ export class Ending {
   finish() {
     this.running = false;
     this.sound?.stop(0.8);
+    this.audio.voice?.stop();
     this.root.classList.remove('on');
     this.skip.classList.remove('on');
     this.onDone?.();
@@ -131,13 +132,14 @@ export class Ending {
   update(dt) {
     if (!this.running) return;
     this.left -= dt;
-    if (this.left > 0) return;
+    if (this.left > 0 || (this.stage === 'monologue' && this.left > -5 && this.left < 0 && this.audio.voice?.saying(CHAPTER_END.monologue[this.line]))) return;
     if (this.stage === 'card') return; // waits for the player
     this.line += 1;
     if (this.line < CHAPTER_END.monologue.length) {
       this.stage = 'monologue';
       const text = CHAPTER_END.monologue[this.line];
       this.left = 2 + text.length * 0.058;
+      this.audio.voice?.say(text, { speaker: 'howard' });
       this.root.replaceChildren(this.#el('p', 'monologue', text));
       return;
     }

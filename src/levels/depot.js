@@ -1,7 +1,7 @@
 // Level 2: Coal Creek Bus Depot & Railyard.
 import * as THREE from 'three';
-import { CONDUIT, DEPOT, FLEET_ROUTE } from '../../data/depot.js';
-import { BUS_ARGUMENT, JESS_ASIDES, JESS_BRIEFING, PLATFORM_GUNSHOT } from '../../data/dialogue.js';
+import { ANNEX, CONDUIT, CRUISER, DEPOT, FLEET_ROUTE, HALVORSEN } from '../../data/depot.js';
+import { BUS_ARGUMENT, HALVORSEN_LINES, HARLAN_EXIT, JESS_ASIDES, JESS_BRIEFING, MERCER_ASIDES, MERCER_BRIEFING, PLATFORM_GUNSHOT } from '../../data/dialogue.js';
 import { NOTES } from '../../data/notepad.js';
 import { PALETTE } from '../../data/rituals.js';
 import { rng } from '../engine/random.js';
@@ -9,10 +9,11 @@ import { art, Display, glowText, signMaterial } from '../engine/signage.js';
 import { material, plain } from '../engine/textures.js';
 import { bars, Facade, handrail, powerLine } from '../world/architecture.js';
 import { DepotPuzzle } from '../world/depotPuzzle.js';
-import { assembly } from '../world/geometry.js';
+import { assembly, boxMesh } from '../world/geometry.js';
 import { NOISE } from '../world/noise.js';
-import { Contact, Conversation } from '../world/people.js';
-import { boxcar, coach, sedan, track, van } from '../world/vehicles.js';
+import { Contact, Conversation, Rival } from '../world/people.js';
+import { FULL_PRESSURE, SteamPipe } from '../world/steampipe.js';
+import { boxcar, coach, cruiser, sedan, track, van } from '../world/vehicles.js';
 import { box, ease, Level } from './level.js';
 import { desk, floodMast, luggage, pew, tireStack, trashBag, treeline, wallPhone } from './props.js';
 
@@ -28,6 +29,7 @@ export class Depot extends Level {
   constructor(game, def, gear) {
     super(game, def, gear);
     this.puzzle = new DepotPuzzle({ lamp: gear.lamp });
+    this.pipe = new SteamPipe(ANNEX.dripOrder);
     this.random = rng(4417);
     this.horn = 24;
     this.squeak = 0;
@@ -49,6 +51,8 @@ export class Depot extends Level {
     this.#forecourt();
     this.#railyard();
     this.#shed();
+    this.#school();
+    this.#boilerRoom();
     this.#cart();
     this.#people();
     this.#interactables();
@@ -366,10 +370,11 @@ export class Depot extends Level {
     b.box(material('snow'), [-30.9, E.y + 0.02, 10], [0.5, 0.05, 1.6]);
     trashBag(b, -30.8, 0, 14, 0.4);
     trashBag(b, -30.4, 0, 14.8, 0.34);
-    tireStack(b, 24.4, 0, 6.6, 3);
-    tireStack(b, 25.2, 0, 7, 2);
+    tireStack(b, 31.5, 0, 2.4, 3);
+    cruiser(b, CRUISER);
+    this.env.add({ pos: [CRUISER.x + 2.5, 0.8, CRUISER.z], color: 0xffd9a0, intensity: 8, range: 7, stealth: 1.5, glow: 0.5 });
     // Service yard: pallets, a dead bus shelter bench.
-    for (let i = 0; i < 4; i++) b.box(material('wood'), [27.4, 0.08 + i * 0.15, 2.6], [1.2, 0.12, 1.1], { rot: [0, i * 0.06, 0] });
+    for (let i = 0; i < 4; i++) b.box(material('wood'), [15.1, 0.08 + i * 0.15, 6.9], [1.2, 0.12, 1.1], { rot: [0, i * 0.06, 0] });
     // Road out.
     this.lampPost(33.5, -5.6, [0, -1], { flicker: 1, intensity: 40 });
     b.box(signMaterial(['CITY SERVICE ROAD', 'AUTHORIZED ONLY'], 'yellow', 2.4), [31.88, 1.9, -9], [0.02, 0.5, 1.2], { fit: true });
@@ -462,6 +467,227 @@ export class Depot extends Level {
     for (let i = 0; i < 4; i++) b.cylinder(plain([0x7a2a22, 0x4a5a3a, 0x8a7a3a, 0x33506a][i], { roughness: 0.5 }), [20.5 + i * 0.32, 1.36, -31.65], 0.1, 0.1, 0.26, 14);
   }
 
+  /** Steam Tunnel B comes up here, in what is left of the gym lobby. */
+  #school() {
+    const b = this.batch;
+    const { random } = this;
+    const A = ANNEX;
+    const top = A.h + 0.9;
+    const brick = material('brick_dark');
+    const faces = {
+      n: new Facade(b, { axis: 'x', plane: A.z0, out: -1 }), s: new Facade(b, { axis: 'x', plane: A.z1, out: 1 }),
+      w: new Facade(b, { axis: 'z', plane: A.x0, out: -1 }), e: new Facade(b, { axis: 'z', plane: A.x1, out: 1 }),
+    };
+    for (const [min, max] of [[[A.x0, A.h, A.z0], [A.x1, top, A.z0 + 0.3]], [[A.x0, A.h, A.z1 - 0.3], [A.x1, top, A.z1]], [[A.x0, A.h, A.z0], [A.x0 + 0.3, top, A.z1]], [[A.x1 - 0.3, A.h, A.z0], [A.x1, top, A.z1]]]) b.span(brick, min, max, { scale: 2.4 });
+    b.span(material('tar'), [A.x0 + 0.3, A.h + 0.3, A.z0 + 0.3], [A.x1 - 0.3, A.h + 0.38, A.z1 - 0.3]);
+    b.span(material('snow'), [A.x0 + 0.5, A.h + 0.38, A.z0 + 0.5], [A.x1 - 0.5, A.h + 0.46, A.z1 - 0.5], { scale: 3 });
+    for (const f of [faces.n, faces.s]) f.cornice(A.x0, A.x1, top, { mat: brick });
+    for (const f of [faces.w, faces.e]) f.cornice(A.z0, A.z1, top, { mat: brick, dentils: false });
+    faces.n.plinth(A.x0, A.door[0] - 0.1, 0.55);
+    faces.n.plinth(A.door[1] + 0.1, A.x1, 0.55);
+    faces.s.plinth(A.x0, A.x1, 0.55);
+    faces.n.pilasters([17.3, 19.7, 22.1, 24.4, 28.6, 30.7], 0.5, top - 0.6, brick, 0.4);
+    faces.n.window(18.5, 1.9, 1.3, 1.7, { lit: true, random });
+    faces.n.window(23.25, 1.9, 1.3, 1.7, { boarded: 3, random });
+    faces.n.box(art('canary_seal'), 26.5, 2.2, 0.03, [2.7, 2.7, 0.04], { fit: true });
+    faces.n.sign(signMaterial(['BLACKRIDGE VALLEY HIGH', 'STEAM TUNNEL B'], 'green', 3.6), 20.9, 3.1, 3.6, 1, 0.3);
+    faces.n.lamp(20.9, 3.75);
+    for (const x of [19.4, 24, 28.6]) faces.s.window(x, 2, 2, 1.6, { cols: 4, rows: 2, boarded: random() < 0.6 ? 3 : 0, random });
+    faces.w.window(2.6, 1.9, 1.2, 1.6, { boarded: 2, random });
+    faces.w.vent(5.8, 2.4);
+    faces.e.drainpipe(-3.6, 0, top - 0.6);
+    faces.e.drainpipe(6.4, 0, top - 0.6);
+    this.env.add({ pos: [20.9, 2.7, A.z0 - 0.9], color: 0xffb45e, intensity: 20, range: 11, stealth: 5, glow: 0.7, breakable: true, restrike: 45 });
+
+    // Lobby: green tile dado, a mural, a case of old wins, and the bird.
+    const green = material('tile_wall', { color: 0x5f8a72 });
+    const dado = (min, max) => b.span(green, min, max, { scale: 1.6 });
+    dado([A.x0 + 0.3, F, A.z0 + 0.3], [A.door[0], 1.15, A.z0 + 0.32]);
+    dado([A.door[1], F, A.z0 + 0.3], [24.2, 1.15, A.z0 + 0.32]);
+    dado([A.x0 + 0.3, F, A.z0 + 0.3], [A.x0 + 0.32, 1.15, A.side[0]]);
+    dado([A.x0 + 0.3, F, A.side[1]], [A.x0 + 0.32, 1.15, 1.2]);
+    dado([24.18, F, A.z0 + 0.3], [24.2, 1.15, A.boilerDoor[0]]);
+    dado([20.75, F, 3.98], [24.2, 1.15, 4]);
+    b.box(art('pony_mural'), [A.x0 + 0.315, 2, -3.45], [0.02, 1, 2], { fit: true });
+    b.box(art('poster'), [19.98, 1.75, 1.19], [0.5, 0.64, 0.012], { fit: true });
+    b.box(material('wood_dark'), [24, F + 0.36, -1.55], [0.42, 0.72, 2.1], { scale: 1.2 });
+    b.box(material('wood_dark'), [24, F + 1.92, -1.55], [0.42, 0.07, 2.1], { scale: 1.2 });
+    for (const z of [-2.57, -1.55, -0.53]) b.box(material('wood_dark'), [23.8, F + 1.3, z], [0.05, 1.2, 0.05]);
+    b.box(plain(0x231a12, { roughness: 0.9 }), [24.17, F + 1.3, -1.55], [0.03, 1.2, 2.04]);
+    const brass = plain(0xb08a3a, { metalness: 0.75, roughness: 0.3 });
+    for (const y of [0.74, 1.32]) b.box(material('wood'), [24, F + y, -1.55], [0.4, 0.025, 2.02]);
+    for (const [z, y, s] of [[-2.35, 0.75, 1], [-2.05, 0.75, 0.75], [-2.3, 1.33, 0.8], [-1.95, 1.33, 1], [-1.6, 1.33, 0.7]]) {
+      b.box(plain(0x2a1a14), [24, F + y + 0.05, z], [0.11, 0.1, 0.11]);
+      b.cylinder(brass, [24, F + y + 0.16 * s + 0.08, z], 0.018, 0.018, 0.12 * s, 8);
+      b.cylinder(brass, [24, F + y + 0.28 * s + 0.08, z], 0.065 * s, 0.03, 0.14 * s, 14);
+    }
+    // Gym doors: padded, chained, quiet.
+    const pad = material('vinyl', { color: 0x5a2420 });
+    for (const s of [-1, 1]) {
+      b.box(pad, [A.gym + s * 0.42, F + 1.08, 3.96], [0.82, 2.14, 0.06], { scale: 0.8 });
+      b.box(brass, [A.gym + s * 0.12, F + 1.05, 3.9], [0.05, 0.34, 0.05]);
+    }
+    b.box(art('canary_seal'), [A.gym, 2.86, 3.97], [0.9, 0.9, 0.03], { fit: true });
+    b.cable(plain(0x74767a, { metalness: 0.6 }), [[A.gym - 0.12, 1.3, 3.86], [A.gym + 0.02, 1.16, 3.84], [A.gym + 0.12, 1.3, 3.86], [A.gym - 0.02, 1.12, 3.84], [A.gym - 0.12, 1.08, 3.86]], 0.014, 0.05);
+    this.#cinder();
+    this.roster = this.put(boxMesh(art('roster'), [0.012, 0.44, 0.35], { fit: true }), 24.18, 1.75, 3.05);
+    this.roster.visible = false;
+    this.tubeLight(20.6, 3.25, -1.6, 'x', { zone: 'annex', intensity: 15, flicker: 0.5, color: 0xd2ead2 });
+    this.tubeLight(22.4, 3.25, 2.4, 'x', { zone: 'annex', intensity: 9, color: 0xffd9a0, range: 9 });
+
+    const leaf = (w) => assembly((d) => {
+      d.box(material('painted_steel', { color: PALETTE.verdigris }), [w / 2, 1.16, 0], [w, 2.3, 0.05], { scale: 1.4 });
+      d.box(material('glass_frosted'), [w / 2, 1.6, 0], [w * 0.5, 0.7, 0.06], { fit: true });
+      d.box(brass, [w * 0.86, 1.02, 0], [0.05, 0.22, 0.14]);
+    });
+    // The front doors stand open. The side one is still moving.
+    this.put(leaf(0.7), A.door[0], F, A.z0 + 0.15).rotation.y = 1.45;
+    this.put(leaf(0.7), A.door[1], F, A.z0 + 0.15).rotation.y = Math.PI - 1.62;
+    this.sideDoor = this.put(leaf(0.98), A.x0 + 0.15, F, A.side[0]);
+    this.sideDoor.rotation.y = -Math.PI / 2;
+
+    const { mercer, harlan } = A;
+    this.mercer = new Contact(this.scene, {
+      person: { ...mercer, y: F, pose: 'clutch' }, who: 'mercer', briefing: MERCER_BRIEFING, asides: MERCER_ASIDES,
+      onBriefed: () => {
+        this.roster.visible = true;
+        this.game.refreshNotepad();
+      },
+    });
+    this.mercer.hold = true;
+    this.harlan = new Rival(this.scene, { person: { ...harlan, y: F, pose: 'idle' }, script: HARLAN_EXIT, route: A.harlanExit });
+    this.halvorsen = new Contact(this.scene, { person: { ...HALVORSEN, pose: 'idle', base: { lean: 0.05 } }, who: 'halvorsen', briefing: [{ who: 'halvorsen', text: HALVORSEN_LINES[0] }], asides: HALVORSEN_LINES.slice(1) });
+    this.talkers.push(this.mercer, this.harlan, this.halvorsen);
+  }
+
+  /** Cinder the Canary: a mascot suit on a stand, one eye short. */
+  #cinder() {
+    const { x, z } = ANNEX.cinder;
+    const suit = this.put(assembly((d) => {
+      const felt = material('cloth', { color: 0xb8902c });
+      const worn = material('cloth', { color: 0x6c5a34 });
+      const orange = material('cloth', { color: 0x9a5524 });
+      const glove = material('leather', { color: 0x7a1f1c });
+      const black = plain(0x100e0c, { roughness: 0.4 });
+      const ball = (mat, [bx, by, bz], [rx, ry, rz], tilt = 0) => {
+        const g = new THREE.SphereGeometry(1, 28, 20);
+        g.scale(rx, ry, rz);
+        g.rotateZ(tilt);
+        g.translate(bx, by, bz);
+        d.add(g, mat);
+      };
+      const cone = (mat, [bx, by, bz], r, len, pitch) => {
+        const g = new THREE.ConeGeometry(r, len, 18);
+        g.rotateX(pitch);
+        g.translate(bx, by, bz);
+        d.add(g, mat);
+      };
+      // Coat stand, because nobody is in it.
+      d.cylinder(material('metal'), [0, 0.02, 0], 0.3, 0.32, 0.04, 20);
+      d.cylinder(material('metal'), [0, 0.5, 0], 0.022, 0.022, 1, 10);
+      for (const s of [-1, 1]) {
+        d.cylinder(orange, [s * 0.13, 0.34, 0.02], 0.055, 0.05, 0.5, 14);
+        d.profile(plain(0xcac4b4, { roughness: 0.8 }), [s * 0.14, 0.04, 0.05], [[-0.13, 0], [0.16, 0], [0.17, 0.05], [0.03, 0.12], [-0.12, 0.12]], 0.1, { bevel: 0.015, rot: [0, -Math.PI / 2, 0] });
+        ball(felt, [s * 0.35, 1.04, 0.06], [0.1, 0.3, 0.17], s * 0.55); // wings
+        ball(glove, [s * 0.4, 0.86, 0.27], [0.125, 0.12, 0.14]);
+        d.cylinder(plain(0xd8d0bc), [s * 0.42, 0.95, 0.2], 0.075, 0.075, 0.07, 14, { rot: [0.7, 0, 0] });
+      }
+      // The left shoe, double-knotted.
+      for (const k of [-1, 1]) d.box(plain(0x8f1f1c), [-0.14 + k * 0.028, 0.155, 0.11], [0.05, 0.018, 0.022], { rot: [0, 0, k * 0.6] });
+      ball(felt, [0, 0.96, 0], [0.33, 0.42, 0.28]);
+      ball(worn, [0.13, 0.86, 0.17], [0.14, 0.17, 0.12]);
+      ball(felt, [0, 1.52, 0.03], [0.25, 0.25, 0.24]);
+      ball(worn, [-0.14, 1.63, 0.07], [0.12, 0.13, 0.15]);
+      cone(orange, [0, 1.49, 0.33], 0.085, 0.24, Math.PI / 2 + 0.12);
+      for (const [fx, tilt] of [[-0.06, 0.3], [0.02, 0], [0.09, -0.35]]) {
+        const g = new THREE.ConeGeometry(0.03, 0.2, 8);
+        g.rotateZ(tilt);
+        g.translate(fx, 1.82, 0);
+        d.add(g, felt);
+      }
+      ball(plain(0xe4dcc8, { roughness: 0.4 }), [0.1, 1.57, 0.23], [0.062, 0.075, 0.04]);
+      ball(black, [0.105, 1.565, 0.265], [0.026, 0.032, 0.014]);
+      d.box(black, [0.1, 1.66, 0.25], [0.12, 0.025, 0.03], { rot: [0, 0, 0.4] });
+      // Where the other one was: two stitches.
+      for (const r of [-0.7, 0.7]) d.box(black, [-0.1, 1.57, 0.255], [0.09, 0.012, 0.012], { rot: [0, 0, r] });
+      d.box(signMaterial(['17'], 'green', 1), [0, 0.98, 0.284], [0.2, 0.2, 0.01], { fit: true });
+    }), x, F, z);
+    suit.rotation.y = -0.75;
+  }
+
+  /** Walt's room. Three risers, a gauge, and a wall with a bad conscience. */
+  #boilerRoom() {
+    const b = this.batch;
+    const A = ANNEX;
+    const iron = material('metal');
+    const rust = material('rust');
+    const copper = material('painted_steel', { color: 0x9a5a34 });
+    const B = A.boiler;
+    const cy = 1.28;
+    b.cylinder(material('painted_steel', { color: 0x3a4440 }), [(B.x0 + B.x1) / 2, cy, (B.z0 + B.z1) / 2], 0.95, 0.95, B.x1 - B.x0 - 0.2, 28, { rot: [0, 0, Math.PI / 2] });
+    for (const x of [B.x0 + 0.25, (B.x0 + B.x1) / 2, B.x1 - 0.25]) b.cylinder(rust, [x, cy, (B.z0 + B.z1) / 2], 0.985, 0.985, 0.08, 28, { rot: [0, 0, Math.PI / 2] });
+    for (const x of [B.x0 + 0.6, B.x1 - 0.6]) b.box(iron, [x, 0.33, (B.z0 + B.z1) / 2], [0.24, 0.36, 1.5]);
+    b.box(rust, [B.x1 - 0.04, 1.1, (B.z0 + B.z1) / 2], [0.1, 0.56, 0.62]);
+    const fire = this.env.add({ pos: [B.x1 + 0.5, 1.05, (B.z0 + B.z1) / 2], color: 0xff7a2c, intensity: 10, range: 7, stealth: 2, zone: 'annex', flicker: 0.3 });
+    this.glowBox(fire, [B.x1 + 0.015, 1.1, (B.z0 + B.z1) / 2], [0.03, 0.12, 0.42], 0xff8a3a, 0x30140a);
+    b.cylinder(iron, [B.x0 + 0.5, 2.85, (B.z0 + B.z1) / 2], 0.16, 0.16, 1.2, 16);
+    b.span(material('wood'), [29.4, F, -4.7], [30.7, 0.95, -4.62], { scale: 1.2 });
+    b.span(material('wood'), [29.4, F, -3.48], [30.7, 0.95, -3.4], { scale: 1.2 });
+    b.span(material('wood'), [29.4, F, -4.7], [29.48, 0.95, -3.4], { scale: 1.2 });
+    b.span(material('coal'), [29.48, F, -4.62], [30.7, 0.8, -3.48], { scale: 1 });
+    // The risers, a header that joins them, and a line that runs off behind the panel.
+    const z = A.riserZ;
+    for (const x of A.risers) {
+      b.cylinder(copper, [x, (A.h + F) / 2, z], 0.055, 0.055, A.h - F, 16);
+      for (const y of [0.6, 1.35, 2.5]) b.cylinder(rust, [x, y, z], 0.078, 0.078, 0.09, 16);
+      b.box(iron, [x, 2.05, z + 0.08], [0.16, 0.05, 0.14]);
+      b.box(plain(0x4f8c7c, { roughness: 0.6 }), [x, 1.28, z - 0.062], [0.05, 0.09, 0.01]); // verdigris, where it has been weeping
+    }
+    b.cylinder(copper, [27.4, 2.78, z], 0.05, 0.05, 4.4, 16, { rot: [0, 0, Math.PI / 2] });
+    b.cylinder(copper, [29.55, 1.5, z], 0.04, 0.04, 2.6, 14);
+    b.cylinder(iron, [27.6, 1.7, 3.95], 0.17, 0.17, 0.08, 24, { rot: [Math.PI / 2, 0, 0] });
+    b.cylinder(plain(0xe2dcc6, { roughness: 0.5 }), [27.6, 1.7, 3.905], 0.145, 0.145, 0.012, 24, { rot: [Math.PI / 2, 0, 0] });
+    for (let i = 0; i <= 6; i++) {
+      const a = -2.2 + (i / 6) * 4.4;
+      b.box(plain(i > 4 ? 0x9a201a : 0x26241f), [27.6 - Math.sin(a) * 0.118, 1.7 + Math.cos(a) * 0.118, 3.897], [0.01, 0.028, 0.004], { rot: [0, 0, a] });
+    }
+    this.needle = this.put(new THREE.Group(), 27.6, 1.7, 3.89);
+    const hand = boxMesh(plain(0x8f1f1c), [0.012, 0.11, 0.006]);
+    hand.position.y = 0.045;
+    this.needle.add(hand);
+    b.box(art('boiler_note'), [A.note[0], A.note[1], A.note[2]], [0.012, 0.27, 0.36], { fit: true });
+    b.box(material('wood'), [24.62, 0.62, 2.75], [0.24, 0.05, 0.7]);
+    // His wrench, on its shelf, handle worn to the shape of him.
+    b.box(iron, [24.63, 0.67, 2.72], [0.05, 0.03, 0.42], { rot: [0, 0.2, 0] });
+    b.box(iron, [24.65, 0.68, 2.94], [0.13, 0.04, 0.09], { rot: [0, 0.2, 0] });
+    this.leakage = this.leak(this.pipe.order.map((i) => [A.risers[i], 1.35, z - 0.09]), { every: 4 });
+    this.audio.loopAt('steam_loop', [27, 1.4, -3], { volume: 0.3, ref: 2, rolloff: 1.5 });
+    this.bulb(26.2, 2.85, 1.2, { zone: 'annex', intensity: 17, range: 9, wire: 0.5, stealth: 4, flicker: 0.1 });
+
+    this.panel = this.put(assembly((d) => {
+      // Painted like the wall, by somebody in a hurry.
+      d.box(material('plaster'), [0.55, 1.08, 0], [1.08, 2.14, 0.08], { scale: 2.4 });
+      for (const [px, py] of [[0.08, 0.1], [1.02, 0.1], [0.08, 2.05], [1.02, 2.05], [0.08, 1.08], [1.02, 1.08]]) d.cylinder(rust, [px, py, -0.05], 0.022, 0.022, 0.02, 10, { rot: [Math.PI / 2, 0, 0] });
+    }), A.panel[0], F, 4.1);
+
+    // The room the school board says it hasn't got.
+    const T = A.table;
+    const wood = material('wood_dark');
+    b.span(wood, [T.x0, T.y - 0.05, T.z0], [T.x1, T.y, T.z1], { scale: 1.2 });
+    for (const x of [T.x0 + 0.07, T.x1 - 0.07]) for (const tz of [T.z0 + 0.07, T.z1 - 0.07]) b.box(iron, [x, (T.y - 1.2) / 2, tz], [0.045, T.y + 1.15, 0.045]);
+    b.box(plain(0x34363a, { roughness: 0.5 }), [25.55, T.y + 0.07, 6.95], [0.44, 0.14, 0.3]);
+    for (const s of [-1, 1]) b.cylinder(plain(0x8a867a), [25.55 + s * 0.1, T.y + 0.148, 6.95], 0.075, 0.075, 0.012, 20);
+    b.box(art('tone_page'), [25.95, T.y + 0.006, 6.68], [0.21, 0.008, 0.29], { fit: true });
+    // One small chair, pushed in.
+    b.box(material('wood'), [25.9, -0.76, 6.05], [0.38, 0.03, 0.36]);
+    b.box(material('wood'), [25.9, -0.42, 5.87], [0.38, 0.22, 0.025]);
+    for (const s of [-1, 1]) for (const cz of [5.88, 6.21]) b.box(iron, [25.9 + s * 0.17, cz < 6 ? -0.76 : -0.98, cz], [0.025, cz < 6 ? 0.88 : 0.44, 0.025]);
+    for (const [px, pz] of [[25.2, 7.38], [26.4, 7.38], [27.6, 7.38]]) b.box(material('ceiling_tile'), [px, 0.7, pz], [1.1, 1.1, 0.03], { fit: true });
+    b.box(art('roster'), [28.6, 0.45, 7.385], [0.34, 0.43, 0.012], { fit: true });
+    b.cylinder(copper, [30.45, 1, 5.2], 0.045, 0.045, 4.4, 14);
+    this.cellarLamp = this.bulb(26, 1.3, 6.2, { zone: 'evidence', intensity: 11, range: 7, wire: 1.8, stealth: 3, color: 0xffd9a0 });
+  }
+
   #cart() {
     const c = DEPOT.cart;
     const steel = material('painted_steel', { color: 0x7a6a34 });
@@ -507,7 +733,7 @@ export class Depot extends Level {
   // --------------------------------------------------------------- hands ----
 
   #interactables() {
-    const { puzzle: p, walking } = this;
+    const { puzzle: p, walking, audio } = this;
     const add = (id, area, use, extra = {}) => this.items.push({ id, kind: 'use', ...area, enabled: walking, use, ...extra });
     const look = (id, area, key, extra) => add(id, area, () => this.say(typeof key === 'function' ? key() : key), extra);
     const D = DEPOT;
@@ -534,6 +760,27 @@ export class Depot extends Level {
     add('locker', { min: [lock.min[0] - 0.08, F, lock.min[2] + 1], max: [lock.min[0] + 0.1, F + 1.9, lock.min[2] + 1.5] }, () => this.handle(p.openLocker()), { through: ['lockers'] });
     add('bench', box(D.bench.x + 0.2, D.bench.y + 0.14, D.bench.z + 0.1, 0.6, 0.4, 0.5), () => this.handle(p.useBallast()), { through: ['ballast_bench'], enabled: () => walking() && !this.wiring });
     add('manifest', box(D.manifest.x, D.manifest.y + 0.72, D.manifest.z, 0.9, 0.3, 0.8), () => this.handle(p.takeManifest()), { through: ['manifest_crate'], enabled: () => walking() && !p.hasManifest });
+    const A = ANNEX;
+    const [px, py, pz] = A.gauge;
+    A.risers.forEach((x, i) => add(`riser_${i}`, box(x, 1.4, A.riserZ, 0.3, 1.5, 0.22), () => this.#tap(i), { reach: 1.9 }));
+    look('gauge', box(px, py, pz - 0.03, 0.36, 0.36, 0.14), () => (this.pipe.panel === 'open' ? 'pipe_done' : 'gauge'), { reach: 2.2 });
+    look('walt_note', box(A.note[0], A.note[1], A.note[2], 0.1, 0.34, 0.44), 'walt_note');
+    look('cinder', box(A.cinder.x, 1.15, A.cinder.z, 0.8, 1.7, 0.76), 'cinder', { through: ['cinder'] });
+    look('trophies', box(23.95, 1.3, -1.55, 0.5, 1.5, 2), 'trophies', { through: ['trophy_case'] });
+    look('gym_door', box(A.gym, 1.25, 3.95, 1.6, 2, 0.16), 'gym_door');
+    look('roster', box(24.16, 1.75, 3.05, 0.1, 0.5, 0.4), 'roster', { enabled: () => walking() && this.roster.visible });
+    look('side_door', box(A.x0 + 0.15, 1.2, -1.7, 0.3, 2, 0.9), 'harlan_gone', { enabled: () => walking() && this.harlan.state === 'gone' });
+    look('boiler_crates', box(19, 1.2, 0.95, 1.2, 1.9, 0.6), 'boiler_crates', { through: ['boiler_crates'], enabled: () => walking() && this.breakables.has('boiler_crates') });
+    add('horizon_page', box(25.95, A.table.y + 0.06, 6.7, 0.34, 0.16, 0.36), () => {
+      this.say('horizon_page');
+      audio.play('paper_flip', { volume: 0.5 });
+      if (this.sawPage) return;
+      this.sawPage = true;
+      this.game.refreshNotepad();
+    });
+    add('mercer', box(A.mercer.x, 1.3, A.mercer.z, 0.65, 1.5, 0.65), () => this.mercer.talk(), { through: ['mercer'], enabled: () => walking() && !this.mercer.busy });
+    add('halvorsen', box(HALVORSEN.x, 1.2, HALVORSEN.z, 0.65, 1.5, 0.65), () => this.halvorsen.talk(), { through: ['halvorsen'], enabled: () => walking() && !this.halvorsen.busy });
+    look('cruiser', box(CRUISER.x, 0.95, CRUISER.z, 4.4, 1, 1.9), 'cruiser_log', { through: ['cruiser'], reach: 1.7 });
     look('decoy_a', { min: [-6.6, 1.23, -23.1], max: [-5.7, 2.03, -22.2] }, 'decoy', { through: ['decoy_crate_a'] });
     look('decoy_b', { min: [-5.2, 1.23, -21.8], max: [-4.5, 1.93, -21.1] }, 'decoy', { through: ['decoy_crate_b'] });
     add('road', { min: [31.7, 0.2, D.exit.z0], max: [32, 2.4, D.exit.z1] }, () => this.handle(p.useRoad()), { through: ['road_gate'], reach: 2.4 });
@@ -544,6 +791,55 @@ export class Depot extends Level {
     look('posters', box(0.85, 2.05, -7.66, 1.9, 0.7, 0.1), 'poster', { reach: 2.4 });
     look('van_a', { min: [8.4, 0.3, 15.1], max: [13.6, 2.1, 17.1] }, 'vans', { through: ['van_a'], reach: 1.7 });
     look('van_b', { min: [16.4, 0.3, 15.5], max: [21.6, 2.1, 17.5] }, 'vans', { through: ['van_b'], reach: 1.7 });
+  }
+
+  /** Knuckles on copper. */
+  #tap(i) {
+    const at = [ANNEX.risers[i], 1.35, ANNEX.riserZ - 0.1];
+    this.audio.playAt('wrench_tap', at, { volume: 0.8, rate: [1.12, 1, 0.89][i], reverb: 0.5 });
+    this.tapped = i;
+    this.handle(this.pipe.tap(i));
+  }
+
+  #annex(dt) {
+    const { player, harlan, mercer, env, pipe } = this;
+    const { x, y, z } = player.pos;
+    const inLobby = env.room?.id === 'annex' && x < 24.2;
+    if (inLobby && z > -4.6 && harlan.state === 'waiting') {
+      this.say('school_in');
+      harlan.meet();
+    }
+    if (harlan.state === 'leaving') {
+      const { home } = harlan.people[0];
+      const seen = this.world.lineOfSight(player.eyePosition(), [home.x, home.y + 1.3, home.z]);
+      if (home.x < 16.8 && !harlan.busy && (!seen || harlan.leg >= harlan.route.length)) harlan.leave();
+      if (home.x < 17.9) this.pushed = true;
+    }
+    if (inLobby && !harlan.busy && harlan.leg > 1) mercer.hold = false;
+    if (harlan.state === 'gone') mercer.hold = false;
+    if (env.room?.id === 'annex' && x > 24.5 && !this.heardPipe) {
+      this.heardPipe = true;
+      this.listenIn = 6;
+    }
+    if (this.listenIn > 0) {
+      this.listenIn -= dt;
+      if (this.listenIn <= 0 && pipe.step === 0) this.say('pipe_listen');
+    }
+    if (y < -0.9 && !this.sawRoom) {
+      this.sawRoom = true;
+      this.say('evidence_room');
+    }
+    if (this.thawIn > 0) {
+      this.thawIn -= dt;
+      if (this.thawIn <= 0) {
+        this.env.weather.set('black_ice_thaw', 12);
+        this.say('weather_thaw');
+      }
+    }
+  }
+
+  onBreak(id) {
+    if (id === 'boiler_crates') this.say('boiler_crates_open');
   }
 
   #key(k) {
@@ -557,7 +853,23 @@ export class Depot extends Level {
     const D = DEPOT;
     const pad = [PAD.x - 0.05, D.keypad.y, D.keypad.z];
     const engine = [D.generator.x, 1, D.generator.z];
+    const riser = [ANNEX.risers[this.tapped ?? 0], 1.35, ANNEX.riserZ - 0.1];
     switch (e) {
+      case 'pipe_right':
+        audio.playAt('pipe_hiss', riser, { volume: 0.5, rate: 1.2 });
+        break;
+      case 'pipe_wrong':
+        audio.playAt('steam_burst', riser, { volume: 1, reverb: 0.7 });
+        for (let i = 0; i < 5; i++) this.puff([riser[0], 1.2 + i * 0.22, riser[2] - 0.1 * i], { color: 0xdfe6ea, size: 1.5, life: 1.4, rise: 0.8, opacity: 0.6 });
+        game.emitNoise(NOISE.steam_wrong, riser);
+        break;
+      case 'pipe_open':
+        this.leakage.quiet = true;
+        this.world.setEnabled('riser_panel', false);
+        audio.playAt('panel_release', [28.7, 1.2, 4], { volume: 1, reverb: 0.6 });
+        for (let i = 0; i < 4; i++) this.puff([28.4 + i * 0.25, 0.4, 3.9], { color: 0xcfd6da, size: 1.3, life: 1.6, rise: 0.4, opacity: 0.45 });
+        this.checkpoint = { x: 26.6, y: F, z: 1.6, yaw: Math.PI / 2 };
+        break;
       case 'key':
         audio.playAt('key_beep', pad, { volume: 0.4 });
         break;
@@ -589,6 +901,7 @@ export class Depot extends Level {
         audio.playAt('generator_start', engine, { volume: 1 });
         this.engineSound = audio.loopAt('generator_loop', engine, { volume: 0, ref: 3.4, rolloff: 1.3 });
         this.warmup = 0;
+        this.thawIn = 16;
         for (const [x, z] of [[-6, -0.6], [0.8, 0]]) audio.loopAt('fluoro_hum', [x, 4.3, z], { volume: 0.26, ref: 1.6, rolloff: 1.6 });
         audio.playAt('board_flap', [D.board.x, D.board.y, D.board.z], { volume: 0.9, reverb: 0.5 });
         // It is the exhaust, above the roof, that wakes the yard.
@@ -627,6 +940,8 @@ export class Depot extends Level {
     const p = this.puzzle;
     const carrying = [];
     if (p.hasManifest) carrying.push('a fleet manifest');
+    if (this.roster.visible) carrying.push('a roster, three names underlined');
+    if (this.sawPage) carrying.push('a page of tones');
     return { carrying, slip: p.hasManifest ? NOTES.cipher : p.briefed ? NOTES.depot : null };
   }
 
@@ -635,6 +950,7 @@ export class Depot extends Level {
   simulate(dt, light) {
     const { puzzle: p, player, game } = this;
     this.#moveCart(dt);
+    this.#annex(dt);
     if (!p.inside && player.pos.x > 4.45 && player.pos.x < 13.7 && Math.abs(player.pos.z) < 7.7) {
       this.handle(p.enterRoom(player.pos.z < 0));
       this.checkpoint = { x: 7.4, y: F, z: 3, yaw: Math.PI / 2 };
@@ -684,6 +1000,13 @@ export class Depot extends Level {
     this.padError = Math.max(0, (this.padError ?? 0) - dt);
     this.#drawPad();
     this.#drawBoard();
+
+    this.panelSwing = ease(this.panelSwing ?? 0, this.pipe.panel === 'open' ? 1 : 0, dt, 2.4);
+    this.panel.rotation.y = 1.75 * this.panelSwing;
+    this.pressure = ease(this.pressure ?? FULL_PRESSURE, this.pipe.pressure, dt, 5);
+    this.needle.rotation.z = 2.2 - 4.4 * (this.pressure / 72) + Math.sin(t * 31) * 0.02 * (this.pressure / FULL_PRESSURE);
+    this.sideSwing = ease(this.sideSwing ?? 0, this.pushed ? (this.harlan.state === 'gone' ? 0.35 + 0.12 * Math.sin(t * 1.7) : 1) : 0, dt, 3);
+    this.sideDoor.rotation.y = -Math.PI / 2 - 1.5 * this.sideSwing;
 
     const open = p.gate === 'open';
     this.magnetLamp.color.setHex(open ? 0x49ff66 : p.power ? 0xff3a22 : 0x2a0b08);

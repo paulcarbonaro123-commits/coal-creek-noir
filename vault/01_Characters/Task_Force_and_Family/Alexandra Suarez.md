@@ -1,6 +1,11 @@
 ---
 type: character
 role: Howard's ex-wife
+iq: 138
+testing_profile: "Top one percent, twice. She asked for the second score to check the first."
+ritual: "Takes one earring off to use the phone and forgets to put it back"
+faction: "Morristown, New Jersey"
+voice_profile: alexandra_sharp_female
 status: alive
 first_appearance: "The phone log, [[Coal Street]]"
 aliases:
@@ -13,8 +18,8 @@ tags:
 
 # Alexandra Suarez
 
-Forty-six. Vice president of risk at a freight insurer in Newark. She prices disasters for a living and
-is very seldom surprised.
+Forty-six. Vice president of mergers and acquisitions at a corporate house in Morristown, New Jersey. She
+takes companies apart for a living and has never once needed a wrench.
 
 ## Backstory
 
@@ -30,9 +35,12 @@ She did not leave because of the job. She left on an ordinary Tuesday, when she 
 contingency plan for his birthday dinner in case he came. She ran the numbers the way she would for a
 client. Then she did what she would have told a client to do.
 
-She does not hate him. That would be simpler, and she has looked into it. She keeps the house, the
-schedule and the peace, and she keeps the door exactly as open as [[Maya Roarke]] needs it. When the news
-says [[Marrow Creek]], she turns the sound off and leaves the picture on.
+What she had not priced was the telephone. He is better on it. Two hundred miles away, at night, he is
+funny and present and entirely hers for nine minutes. They bicker like people dancing. Neither has
+mentioned that they both dress up their voices for it.
+
+She keeps the house, the schedule and the peace, and she puts [[Maya Roarke]] on the line for the bedtime
+geography quiz, because somebody has to ask him the capitals. When the news says [[Marrow Creek]], she turns the sound off and leaves the picture on.
 
 She knows what a shell company looks like. If Howard ever sent her the deeds that
 [[Miles Novak]] found, she would have [[Lackawan Holdings]] drawn on a napkin in ten minutes. He has not
@@ -52,12 +60,10 @@ asked. She has not offered. Both of them know.
 
 ## Iceberg Dialogue Rules
 
-1. She exists in text messages. One to three short sentences, properly punctuated, sent when a real
-   person would send them.
-2. Logistics first. A date, a time, a question he can answer with one word.
-3. She never pleads and never scolds. If a message sounds like either, cut the last sentence.
-4. She reports what Maya said and does not interpret it.
-5. She doesn't mention the marriage. The calendar mentions it for her.
+1. On the phone she is quick, dry and one step ahead. In a text she is a calendar with good punctuation.
+2. She opens with logistics and closes with something he will think about for an hour.
+3. She never pleads and never scolds. She negotiates, and she usually wins.
+4. She doesn't mention the marriage. She mentions the tie she bought him.
 
 > "Recital is Friday at 6. She asked if you were coming. I said I would ask."
 
@@ -65,5 +71,6 @@ asked. She has not offered. Both of them know.
 
 ## Threads
 
-Her messages arrive between levels and nobody ever plays them aloud. The clock beside each one is the
-story: 7:44 PM is a parent with dinner on the stove, and 2:31 AM is somebody else entirely.
+She calls [[Howard Roarke]] on [[Coal Street]] at the worst possible moment. The texts come later, and the
+clock beside each one is the story: 7:44 PM is a parent with dinner on the stove, and 2:31 AM is somebody
+else entirely.

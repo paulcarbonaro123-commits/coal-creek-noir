@@ -1,6 +1,6 @@
 // Howard's tape deck: hiss, motor, and somebody else's voice, one line at a time.
 
-const PITCH = { VANCE: 0.88, PIKE: 0.74, CRANE: 1.42, TOLLIVER: 1.02, SAL: 0.66, COLLECTOR: 0.6 };
+const PITCH = { VANCE: 0.88, PIKE: 0.74, CRANE: 1.42, TOLLIVER: 1.02, SAL: 0.66, GABLE: 1.12, HALE: 0.96, CROSS: 0.92, COLLECTOR: 0.6 };
 export const lineSeconds = (text) => 1.5 + text.length * 0.06;
 
 export class TapeDeck {
@@ -49,14 +49,14 @@ export class TapeDeck {
     if (!this.playing) return;
     if (this.voice?.left > 0) {
       this.voice.wait -= dt;
-      if (this.voice.wait <= 0) {
+      if (this.voice.wait <= 0 && !this.audio.voice?.speaking) {
         this.voice.wait = 0.15;
         this.voice.left -= 1;
         this.audio.play(`murmur_${(this.voice.left * 3) % 5}`, { volume: 0.13, rate: this.voice.pitch * (0.94 + Math.random() * 0.12) });
       }
     }
     this.left -= dt;
-    if (this.left > 0) return;
+    if (this.left > 0 || (this.left > -5 && this.audio.voice?.saying(this.tape.lines[this.shown - 1]?.text))) return;
     const line = this.tape.lines[this.shown];
     if (!line) {
       this.stop();

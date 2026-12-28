@@ -94,6 +94,12 @@ const SPRITES = {
     const star = Math.max(0, 1 - x * 7 - y * 0.9) + Math.max(0, 1 - y * 7 - x * 0.9);
     return [255, 255, 255, star + Math.max(0, 1 - Math.hypot(x, y) * 1.4) ** 2];
   }),
+  /** Sleet: a thin bright scratch, leaning with the wind. */
+  needle: () => sprite((u, v) => {
+    const across = Math.abs((u - 0.5) - (v - 0.5) * 0.45);
+    const along = Math.max(0, 1 - Math.abs(v - 0.5) * 2);
+    return [255, 255, 255, Math.max(0, 1 - across * 34) * along ** 0.7];
+  }),
   smoke: () => {
     const n = fbm(88, 5, 5, 4);
     return sprite((u, v) => [200, 205, 212, Math.max(0, 1 - Math.hypot(u - 0.5, v - 0.5) * 2) ** 1.4 * smooth(0.25, 0.8, n[((v * 255) | 0) * 256 + ((u * 255) | 0)])]);

@@ -28,6 +28,13 @@ late-night bookies and bartenders, and every one of them costs her something. Sh
 municipal shell deeds that turn a murder case into a conspiracy, and proves his nerve under fire in
 Chapter 3. Oversized parka, wire glasses, a municipal binder he holds like a shield.
 
+**Harlan Cross.** Cross & Associates. A rival private eye with a burgundy coupe, cream gloves and a clove
+cigarillo. He gets to the scene first and leaves an embossed card in the lock he picked.
+
+**The town.** Luther Gaines drives Bus 17 and writes down every mile. Maeve Callahan runs the Damp Lamp.
+Julian Mercer teaches history and kept the roster. "Boiler" Walt Kowalczyk listens to his pipes. Victor Hale
+counts other people's houses. Each has a dossier in `vault/`, and so do the three missing students.
+
 **"Big" Sal Vance.** Twenty years in vice, a commendation pinned on by the Mayor, and now the keys to a
 car crusher. Chapter 1 boss.
 
@@ -42,7 +49,8 @@ Chapters are linear to semi-linear: a street block to read, a tactile puzzle int
 ### Chapter 1: Coal Street (built)
 - **Level 1, Coal Street:** the lookout, the liquor store, the iced hatch and the evidence cellar. The deed
   names a shell company. A coal tunnel leads out.
-- **Level 2, Coal Creek Bus Depot & Railyard:** a dead terminal, charter 4417, and vans that come at two.
+- **Level 2, Coal Creek Bus Depot & Railyard:** a dead terminal, charter 4417, and vans that come at two. The
+  back of Blackridge Valley High opens onto the yard: a gym lobby, a boiler room, and a room not on the plan.
 - **Level 3, the Mayor's Renewal Tow-Yard:** where the witnesses' cars go to be crushed.
 - **Learns:** the vans, the yard and the cellar all belong to the same three donors.
 - **Boss:** "Big" Sal Vance, among stacked cars under four worklights. Blind him, then shoot.
@@ -91,8 +99,9 @@ Each evolution changes the silhouette, gets a spinning wireframe cutscene, and a
 
 | Item | V1 | V2 | V3 |
 | --- | --- | --- | --- |
-| Revolver | Service .38 | Coal-Town .357 Custom: shatters heavy padlocks | Ported Subsonic Cylinder: a shot the next street does not hear. Nine tapes |
+| Revolver | Service .38 | Coal-Town .357 Custom: shatters heavy padlocks | Ported Subsonic Cylinder: a shot the next street does not hear. Eighteen tapes |
 | Lamp | Forensic Pocket Lamp | Overclocked Arc-Lamp: reads hidden ink, blows out lights within 15 m | Chapter 3: breaker lamp |
+| Under the coat | - | - | Sawed-Off "Coachman" 12-Gauge: all six Level 3 tapes. Two shells, a wide spread, heavy padlocks |
 | Lockpick roll | Hairpin and hope | Tension set: quiet doors | Bypass kit: municipal locks |
 
 ### Pocket Keepsakes
@@ -100,7 +109,7 @@ Two trench-coat pockets, two keepsakes. No stats screen: each changes one thing 
 
 - **Maya's Turnpike Token** (from the start): he gets his breath back sooner.
 - **Chipped St. Christopher** (from the start): takes the one that would have put him down. Once a night.
-- **Jess's Shaved Brass Die** (six tapes): the last round in the cylinder staggers whoever it finds.
+- **Jess's Shaved Brass Die** (nine tapes): the last round in the cylinder staggers whoever it finds.
 
 ### Climbing
 Howard is a tired man in a heavy coat. He jumps a curb, not a rooftop. Standpipes are the way up: too slick
@@ -109,7 +118,25 @@ and hook boards, never to a main objective.
 
 ### The trunk
 His own sedan is parked at the edge of every level, with a lockbox in the trunk. Three tapes open the first
-drawer (the gloves), six the second (the die), nine the third (Tape 00 and the subsonic cylinder).
+drawer (the gloves), nine the second (the die), eighteen the third (Tape 00 and the subsonic cylinder).
+
+### Six tapes, one move
+Each level hides six tapes, and the set teaches Howard something he used to know:
+
+- **Breaching Boot-Kick** (`V`, Level 1): nailed doors and crates come apart, and men go backward into walls.
+- **Jersey Collar-Hook & Disarm** (`Q`, Level 2): quiet, at arm's length. The weapon or the flashlight hits the floor.
+- **Sawed-Off "Coachman"** (slot `3`, Level 3).
+
+They open shortcuts and small rooms, never the way forward and never another tape.
+
+### Weather
+Level 1 is Anthracite Freezing Fog. Level 2 is a Sleet-Needle Squall that turns to Black-Ice Thaw once the
+generator has run a while. Level 3 is a Ridge Whiteout. Weather changes how far anyone sees, how far a footstep
+carries and how well shoes hold.
+
+### Voices
+Every line knows who says it and in which voice. Until actors record them, the browser's own speech reads them
+(on by default, switched off in Settings).
 
 ### What the town hangs up
 Red cloth on a rail and rock salt on a sill are the town's: old mine wards, still kept. An upside-down miner's
