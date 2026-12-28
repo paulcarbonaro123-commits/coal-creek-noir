@@ -318,7 +318,6 @@ export class Revolver {
       this.camera.aspect = aspect;
       this.camera.updateProjectionMatrix();
     }
-    renderer.clearDepth();
-    renderer.render(this.scene, this.camera);
+    renderer.render(this.scene, this.camera); // Graphics keeps it in front of the world
   }
 }

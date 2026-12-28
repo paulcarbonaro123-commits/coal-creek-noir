@@ -2,8 +2,13 @@
 import * as THREE from 'three';
 import { material, plain } from '../engine/textures.js';
 import { art } from '../engine/signage.js';
+import { moldingGeometry } from './geometry.js';
 
 const IRON = 0x2b2a2a;
+// Profiles, as [out from the wall, up] in meters. A mason would know them by name.
+const CORNICE = [[0, 0], [0.1, 0], [0.11, 0.05], [0.15, 0.09], [0.21, 0.11], [0.26, 0.15], [0.28, 0.21], [0.28, 0.25], [0.38, 0.28], [0.41, 0.31], [0.41, 0.4], [0.38, 0.42], [0, 0.42]];
+const SILL = [[0, 0], [0.2, 0], [0.24, 0.02], [0.27, 0.05], [0.28, 0.08], [0.27, 0.11], [0.24, 0.13], [0, 0.14]];
+const CAP = [[0, 0], [0.1, 0], [0.13, 0.02], [0.14, 0.05], [0.12, 0.08], [0.08, 0.1], [0, 0.12]];
 
 /**
  * One face of a building. `axis` is the direction the wall runs, `plane` is where it stands and
@@ -27,34 +32,67 @@ export class Facade {
     return this.batch.box(mat, this.point(along, y, proud), this.axis === 'x' ? [w, h, d] : [d, h, w], rest);
   }
 
-  plinth(a0, a1, height = 0.55) {
-    const stone = material('concrete');
-    this.box(stone, (a0 + a1) / 2, height / 2, 0.05, [a1 - a0 + 0.1, height, 0.12]);
-    this.box(stone, (a0 + a1) / 2, height + 0.04, 0.07, [a1 - a0 + 0.14, 0.08, 0.18]);
+  /** A length of molding on the wall. `outline` is [out, up] points, measured from height y. */
+  mold(mat, along, y, length, outline) {
+    const yaw = this.axis === 'x' ? (this.out > 0 ? 0 : Math.PI) : this.out * (Math.PI / 2);
+    this.batch.add(moldingGeometry(outline, length).rotateY(yaw).translate(...this.point(along, y, 0)), mat);
   }
 
-  /** Stepped brick cornice with dentils and a snow cap. */
+  plinth(a0, a1, height = 0.55) {
+    const stone = material('stone');
+    // Blocks, not a strip. No two masons cut the same length.
+    const n = Math.max(1, Math.round((a1 - a0) / 1.25));
+    for (let i = 0; i < n; i++) {
+      const [p, q] = [i, i + 1].map((k) => a0 - 0.05 + ((a1 - a0 + 0.1) * (k === 0 || k === n ? k : k + 0.16 * Math.sin(k * 5.1 + a0))) / n);
+      this.box(stone, (p + q) / 2, height / 2, 0.05, [q - p, height, 0.12 + 0.02 * Math.sin(i * 7.7)]);
+    }
+    this.mold(stone, (a0 + a1) / 2, height, a1 - a0 + 0.14, CAP);
+  }
+
+  /** Molded cornice over corbels, with a snow cap. */
   cornice(a0, a1, top, { mat = material('brick_dark'), dentils = true, snow = true } = {}) {
     const mid = (a0 + a1) / 2;
     const w = a1 - a0;
-    this.box(mat, mid, top - 0.62, 0.06, [w, 0.12, 0.14]);
-    this.box(mat, mid, top - 0.2, 0.1, [w + 0.06, 0.2, 0.22]);
-    this.box(material('concrete'), mid, top - 0.03, 0.17, [w + 0.2, 0.16, 0.4]);
+    this.box(mat, mid, top - 0.66, 0.06, [w, 0.12, 0.14]);
+    this.mold(material('stone'), mid, top - 0.38, w + 0.1, CORNICE);
     if (dentils) {
       const n = Math.max(2, Math.round(w / 0.55));
-      for (let i = 0; i < n; i++) this.box(mat, a0 + (w * (i + 0.5)) / n, top - 0.42, 0.08, [0.2, 0.24, 0.18]);
+      for (let i = 0; i < n; i++) this.box(material('stone'), a0 + (w * (i + 0.5)) / n, top - 0.48, 0.08, [0.19, 0.22, 0.17]);
     }
-    if (snow) this.box(material('snow'), mid, top + 0.09, 0.14, [w + 0.14, 0.09, 0.42]);
+    if (snow) this.box(material('snow'), mid, top + 0.09, 0.14, [w + 0.14, 0.1, 0.44]);
   }
 
-  band(a0, a1, y, height = 0.18, proud = 0.12, mat = material('concrete')) {
+  /**
+   * Stones standing on each other's shoulders. It springs from height y, `w` across and `rise` high: a third of the way up for a
+   * window, half of w for a full round.
+   */
+  arch(a, y, w, rise, { mat = material('stone'), size = 0.24, proud = 0.07, deep = 0.18, fill = true } = {}) {
+    const r = (w * w) / 4 / (2 * rise) + rise / 2;
+    const half = r > w / 2 + 1e-6 && rise < w / 2 ? Math.asin(w / 2 / r) : Math.PI / 2;
+    const n = Math.max(5, Math.round((half * 2 * (r + size / 2)) / Math.max(0.2, size * 0.95)) | 1);
+    const step = (half * 2) / n;
+    for (let i = 0; i < n; i++) {
+      const t = -half + step * (i + 0.5);
+      const key = i === (n - 1) / 2;
+      const tall = size * (key ? 1.35 : 1 + 0.07 * Math.sin(i * 9.1 + a));
+      const at = r + tall / 2;
+      const wide = 2 * (r + tall * 0.5) * Math.tan(step / 2) * 0.985;
+      this.box(mat, a + Math.sin(t) * at, y + rise - r + Math.cos(t) * at, proud + (key ? 0.025 : 0), [wide, tall, deep], { lean: this.axis === 'x' ? -t : t });
+    }
+    if (fill) this.box(mat, a, y + rise * 0.42, 0.035, [w * 0.96, rise * 0.9, 0.06]);
+  }
+
+  band(a0, a1, y, height = 0.18, proud = 0.12, mat = material('stone')) {
     this.box(mat, (a0 + a1) / 2, y, proud / 2, [a1 - a0, height, proud]);
+    this.mold(mat, (a0 + a1) / 2, y + height / 2, a1 - a0, CAP);
   }
 
   pilasters(positions, y0, y1, mat, width = 0.45) {
     for (const a of positions) {
       this.box(mat, a, (y0 + y1) / 2, 0.08, [width, y1 - y0, 0.18]);
-      this.box(material('concrete'), a, y1 - 0.06, 0.1, [width + 0.12, 0.16, 0.24]);
+      this.box(material('stone'), a, y1 - 0.06, 0.1, [width + 0.12, 0.16, 0.24]);
+      this.box(material('stone'), a, y1 - 0.2, 0.09, [width + 0.06, 0.07, 0.21]);
+      this.box(material('stone'), a, y0 + 0.16, 0.09, [width + 0.08, 0.24, 0.22]);
     }
   }
 
@@ -64,15 +102,17 @@ export class Facade {
    */
   window(a, y, w, h, { lit = false, glass = null, cols = 2, rows = 2, boarded = 0, random = Math.random, lintel = true, snow = true } = {}) {
     const frame = material('wood_dark');
-    const pane = glass ?? (lit ? material('glass_frosted', { emissive: 0xffb45e, emissiveIntensity: 0.55 }) : material('glass_dark', { metalness: 0.3 }));
+    const pane = glass ?? (lit ? material('glass_frosted', { emissive: 0xffd9a8, emissiveIntensity: 0.95 }) : material('glass_dark', { metalness: 0.3 }));
     this.box(pane, a, y, 0.012, [w, h, 0.02], { fit: true });
     for (const s of [-1, 1]) this.box(frame, a + s * (w / 2 + 0.05), y, 0.08, [0.1, h + 0.2, 0.2]);
     this.box(frame, a, y + h / 2 + 0.05, 0.08, [w, 0.1, 0.2]);
     for (let i = 1; i < cols; i++) this.box(frame, a - w / 2 + (w * i) / cols, y, 0.035, [0.05, h, 0.05]);
     for (let i = 1; i < rows; i++) this.box(frame, a, y - h / 2 + (h * i) / rows, 0.035, [w, 0.05, 0.05]);
-    this.box(material('concrete'), a, y - h / 2 - 0.06, 0.13, [w + 0.36, 0.12, 0.3]);
+    this.mold(material('stone'), a, y - h / 2 - 0.13, w + 0.36, SILL);
+    if (lit) (this.batch.lit ??= []).push({ pos: this.point(a, y, 0.1), n: this.axis === 'x' ? [0, this.out] : [this.out, 0], w, h, boarded });
     if (snow) this.box(material('snow'), a, y - h / 2 + 0.03, 0.15, [w + 0.2, 0.07, 0.22]);
-    if (lintel) this.box(material('concrete'), a, y + h / 2 + 0.2, 0.06, [w + 0.4, 0.2, 0.16]);
+    if (lintel && w < 1.8) this.arch(a, y + h / 2 + 0.1, w + 0.16, Math.min(0.24, w * 0.17), { size: 0.22 });
+    else if (lintel) this.box(material('stone'), a, y + h / 2 + 0.2, 0.06, [w + 0.4, 0.2, 0.16]);
     for (let i = 0; i < boarded; i++) {
       this.box(material('wood'), a + (random() - 0.5) * 0.2, y - h / 2 + (h * (i + 0.5)) / boarded, 0.21 + (i % 2) * 0.03, [w + 0.25 + random() * 0.35, Math.min(0.28, h / boarded - 0.05), 0.045], { lean: (random() - 0.5) * 0.18 });
     }
@@ -87,7 +127,8 @@ export class Facade {
       this.box(material('glass_dark', { metalness: 0.3 }), a, base + h + 0.28, 0.02, [w, 0.36, 0.03], { fit: true });
       this.box(frame, a, base + h + 0.52, 0.1, [w + 0.3, 0.12, 0.26]);
     }
-    if (step) this.box(material('concrete'), a, base - 0.02, 0.2, [w + 0.5, 0.12, 0.42]);
+    this.mold(material('stone'), a, base + h + (transom ? 0.6 : 0.1), w + 0.5, SILL);
+    if (step) this.box(material('stone'), a, base - 0.02, 0.2, [w + 0.5, 0.12, 0.42]);
     if (boarded) for (const r of [-0.6, 0.55]) this.box(material('wood'), a, base + 1.2, 0.23, [w + 0.75, 0.24, 0.045], { lean: r });
   }
 
@@ -152,8 +193,39 @@ export function gableRoof(b, { x0, x1, z0, z1, y, rise, axis = 'x', wall, roof =
       if (alongX) b.box(mat, [cAlong, cy + up[1], cAcross + up[2]], size, { rot: [s * pitch, 0, 0] });
       else b.box(mat, [cAcross + up[2], cy + up[1], cAlong], [size[2], size[1], size[0]], { rot: [0, 0, -s * pitch] });
     };
-    slab(roof, 0.07, 0.14, 0);
-    if (snow) slab(material('snow'), 0.17, 0.07, 0.5);
+    slab(material('wood_dark'), 0.04, 0.08, 0.04);
+    // Shingles in courses, each lapped over the one below it and none of them quite straight.
+    const courses = Math.max(3, Math.round(len / 0.34));
+    const wide = a1 - a0 + over * 2;
+    const across = Math.max(4, Math.round(wide / 0.85));
+    for (let c = 0; c < courses; c++) {
+      const down = ((c + 0.5) / courses) * len;
+      for (let i = 0; i < across; i++) {
+        const j = Math.sin(c * 12.9 + i * 78.2 + a0) * 0.5;
+        const along = a0 - over + ((i + 0.5 + (c % 2 ? 0.24 : -0.24) * (i > 0 && i < across - 1 ? 1 : 0)) * wide) / across;
+        const lift = 0.115 + j * 0.012;
+        const acrossAt = mid + s * (Math.cos(pitch) * down + Math.sin(pitch) * lift);
+        const upAt = y + rise - Math.sin(pitch) * down + Math.cos(pitch) * lift;
+        const lap = pitch - 0.07 - j * 0.02;
+        const size = [wide / across - 0.012, 0.045, len / courses + 0.09];
+        if (alongX) b.box(roof, [along, upAt, acrossAt], size, { rot: [s * lap, 0, 0], bevel: 0, scale: 1.4 });
+        else b.box(roof, [acrossAt, upAt, along], [size[2], size[1], size[0]], { rot: [0, 0, -s * lap], bevel: 0, scale: 1.4 });
+      }
+    }
+    if (!snow) continue;
+    // The wind has had the bottom three courses.
+    const deep = len * 0.7;
+    const [cs, sn] = [Math.cos(pitch), Math.sin(pitch)];
+    const at = [mid + s * (cs * deep * 0.5 + sn * 0.18), y + rise - sn * deep * 0.5 + cs * 0.18];
+    const slabSize = [a1 - a0 + over * 1.4, 0.09, deep];
+    if (alongX) b.box(material('snow'), [cAlong, at[1], at[0]], slabSize, { rot: [s * pitch, 0, 0] });
+    else b.box(material('snow'), [at[0], at[1], cAlong], [slabSize[2], slabSize[1], slabSize[0]], { rot: [0, 0, -s * pitch] });
+  }
+  // A ridge of stone caps along the top.
+  const caps = Math.max(3, Math.round((a1 - a0 + over * 2) / 0.6));
+  for (let i = 0; i < caps; i++) {
+    const a = a0 - over + ((a1 - a0 + over * 2) * (i + 0.5)) / caps;
+    b.box(roof, alongX ? [a, y + rise + 0.1, mid] : [mid, y + rise + 0.1, a], alongX ? [0.6, 0.1, 0.26] : [0.26, 0.1, 0.6], { scale: 1.4 });
   }
   const tri = (a) => {
     const p = [[c0, y], [c1, y], [mid, y + rise]].map(([c, h]) => (alongX ? [a, h, c] : [c, h, a]));

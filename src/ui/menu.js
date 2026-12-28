@@ -1,6 +1,7 @@
 // Start and pause screen: play, playtest level select, settings.
 import { LEVELS } from '../../data/levels.js';
 import { WEATHER, WEATHER_ORDER } from '../../data/weather.js';
+import { GRAPHICS } from '../engine/quality.js';
 import { RENDER_SCALES, SENSITIVITY } from '../engine/settings.js';
 
 export const levelLabel = (l) => `Level ${l.number}: ${l.name}${l.boss ? ' [Boss]' : ''}`;
@@ -50,6 +51,14 @@ export class Menu {
       this.weatherPick.append(o);
     }
     this.weatherPick.addEventListener('change', () => on.weather(this.weatherPick.value || null));
+    const graphics = $('graphics');
+    for (const [value, { label }] of Object.entries(GRAPHICS)) {
+      const o = doc.createElement('option');
+      o.value = value;
+      o.textContent = label;
+      graphics.append(o);
+    }
+    graphics.addEventListener('change', () => settings.set('graphics', graphics.value));
     const scale = $('render-scale');
     for (const [value, label] of Object.entries(RENDER_SCALES)) {
       const o = doc.createElement('option');
@@ -69,6 +78,7 @@ export class Menu {
       } else if (key === 'invertY') invert.checked = value;
       else if (key === 'debugGloves') gloves.checked = value;
       else if (key === 'renderScale') scale.value = value;
+      else if (key === 'graphics') graphics.value = value;
     });
   }
 

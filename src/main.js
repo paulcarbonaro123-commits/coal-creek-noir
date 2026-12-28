@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { Game } from './game.js';
 import { Input } from './engine/input.js';
+import { EXPOSURE, GRAPHICS, suggestGraphics, usesPost } from './engine/quality.js';
 import { Settings } from './engine/settings.js';
 import { ColdOpen, ColdOpenView } from './ui/coldOpen.js';
 import { Menu } from './ui/menu.js';
@@ -9,13 +10,28 @@ const START = 'Begin Investigation';
 const RESUME = 'Continue Investigation';
 const SPARE_MS = 5; // a frame, on the title, for getting the sounds ready
 
+/** What the browser is willing to say about the graphics chip. */
+function gpuName(renderer) {
+  const gl = renderer.getContext();
+  const info = gl.getExtension('WEBGL_debug_renderer_info');
+  return String((info && gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) || gl.getParameter(gl.RENDERER) || '');
+}
+
 export function boot(doc) {
   const canvas = doc.getElementById('view');
   const win = doc.defaultView;
 
+  let storage = null;
+  try {
+    storage = win.localStorage;
+  } catch {
+    // Storage blocked: settings last for this visit only.
+  }
+  // The effects chain smooths its own edges. Asking the canvas to do it as well costs a millisecond or two and shows nothing.
+  const straight = !usesPost(GRAPHICS[new Settings(storage).get('graphics')]);
   let renderer;
   try {
-    renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+    renderer = new THREE.WebGLRenderer({ canvas, antialias: straight, powerPreference: 'high-performance' });
   } catch {
     const play = doc.getElementById('play');
     play.textContent = 'This browser has WebGL switched off';
@@ -24,15 +40,9 @@ export function boot(doc) {
     return null;
   }
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.35;
+  renderer.toneMappingExposure = EXPOSURE;
 
-  let storage = null;
-  try {
-    storage = win.localStorage;
-  } catch {
-    // Storage blocked: settings last for this visit only.
-  }
-  const settings = new Settings(storage);
+  const settings = new Settings(storage, { graphics: suggestGraphics(gpuName(renderer)) });
   const input = new Input(canvas);
   input.attach();
 

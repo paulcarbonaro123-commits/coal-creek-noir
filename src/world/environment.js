@@ -2,22 +2,28 @@
 // Any number of lamps can exist; the few that matter most to the camera borrow real lights.
 import * as THREE from 'three';
 import { rng } from '../engine/random.js';
-import { glowMaterial, material, spriteTexture } from '../engine/textures.js';
-import { lightShaft } from './geometry.js';
+import { EMISSIVE } from '../engine/graphics.js';
+import { GRAPHICS, undoToneMap } from '../engine/quality.js';
+import { glowMaterial, material, RIM, spriteTexture } from '../engine/textures.js';
+import { lightShaft, setDust, windowShaft } from './geometry.js';
 import { shotCarries, Weather } from './weatherSystem.js';
 
 const POOL = 7;
 const CLEAR_BLUE = new THREE.Color(0x3f78b0);
+// Of an overhead lamp's light, what a shadow-casting key takes over. Less in a room, where a bare bulb lights the walls above it too.
+const KEY_SHARE = { outdoors: 0.8, indoors: 0.58 };
+const SUN_REACH = 24; // meters around the camera that the sun's shadows cover
 const inside = (b, x, y, z) => x > b.x0 && x < b.x1 && y > b.y0 && y < b.y1 && z > b.z0 && z < b.z1;
 
 /**
  * A lamp, fire or sign. `level` 0..1 is its power, `blown` seconds until it recovers (Infinity: never).
  * `stealth` is how far it gives Howard away. `restrike` is how long an arc flash keeps it dark.
  * A junction box `feeds` a circuit; every lamp on that `circuit` dies with it.
+ * `overhead` lamps shine down, so the ones that matter most can borrow a key light and throw shadows.
  */
 export class Fixture {
-  constructor({ id = '', pos, color = 0xffffff, intensity = 30, range = 14, decay = 1.4, stealth = range * 0.6, breakable = false, zone = null, flicker = 0, power = 1, glow = 0, sky = null, restrike = Infinity, feeds = null, circuit = null }) {
-    Object.assign(this, { id, pos, color: new THREE.Color(color), intensity, range, decay, stealth, breakable, zone, flicker, power, sky, restrike, feeds, circuit });
+  constructor({ id = '', pos, color = 0xffffff, intensity = 30, range = 14, decay = 1.4, stealth = range * 0.6, breakable = false, zone = null, flicker = 0, power = 1, glow = 0, sky = null, restrike = Infinity, feeds = null, circuit = null, overhead = false }) {
+    Object.assign(this, { id, pos, color: new THREE.Color(color), intensity, range, decay, stealth, breakable, zone, flicker, power, sky, restrike, feeds, circuit, overhead });
     this.blown = 0;
     this.level = power;
     this.faces = []; // { material, on, off } emissive parts that follow the level
@@ -91,6 +97,39 @@ export class Environment {
       this.root.add(light, light.target);
       return light;
     });
+    this.keys = []; // { light, fixture, gain }: the lamps overhead that throw shadows
+    Object.assign(this.sun.shadow, { bias: -0.0008, normalBias: 0.05, autoUpdate: false });
+    Object.assign(this.sun.shadow.camera, { left: -SUN_REACH, right: SUN_REACH, top: SUN_REACH, bottom: -SUN_REACH, near: 1, far: 110 });
+    this.root.add(this.sun.target);
+    this.shafts = [];
+    this.frame = 0;
+    this.shine = 1;
+    this.setGraphics(GRAPHICS.low, false);
+  }
+
+  /** `preset` from GRAPHICS. `post`: frames are going through the HDR chain, where a lit bulb can be brighter than white. */
+  setGraphics(preset, post) {
+    this.preset = preset;
+    this.shine = post ? EMISSIVE : 1;
+    // How many keys there are is part of the preset. While playing they only ever go dark.
+    for (const { light } of this.keys) {
+      this.root.remove(light, light.target);
+      light.shadow.map?.dispose();
+    }
+    this.keys = Array.from({ length: preset.keys }, () => {
+      const light = new THREE.SpotLight(0xffffff, 0, 20, 1.24, 0.42, 1.35);
+      Object.assign(light.shadow, { bias: -0.0006, normalBias: 0.035, autoUpdate: false, needsUpdate: true });
+      light.shadow.camera.near = 0.25;
+      light.shadow.mapSize.set(preset.shadow, preset.shadow);
+      light.castShadow = true;
+      this.root.add(light, light.target);
+      return { light, fixture: null, gain: 0 };
+    });
+    this.sun.castShadow = preset.sun > 0;
+    this.sun.shadow.map?.dispose();
+    this.sun.shadow.map = null;
+    if (preset.sun) this.sun.shadow.mapSize.set(preset.sun, preset.sun);
+    this.sun.shadow.needsUpdate = true;
   }
 
   add(options) {
@@ -131,6 +170,17 @@ export class Environment {
     mesh.position.set(...fixture.pos);
     this.root.add(mesh);
     fixture.cone = { mesh, opacity, radius };
+    fixture.overhead = true;
+    return mesh;
+  }
+
+  /** Light coming out of a high window at `pos`, along the flat direction `n`. */
+  shaft(pos, n, { w = 1, h = 1.3, reach = 2.6, color = 0xffb765, opacity = 0.2 } = {}) {
+    const mesh = windowShaft(color, w, h, reach);
+    mesh.position.set(...pos);
+    mesh.rotation.y = Math.atan2(n[0], n[1]);
+    this.root.add(mesh);
+    this.shafts.push({ mesh, opacity });
     return mesh;
   }
 
@@ -139,13 +189,13 @@ export class Environment {
     this.sun = new THREE.DirectionalLight(0xffffff, 1);
     this.root.add(this.hemi, this.sun);
     this.scene.fog = new THREE.FogExp2(0x000000, 0.03);
-    this.skyUniforms = { horizon: { value: new THREE.Color() }, zenith: { value: new THREE.Color() }, time: { value: 0 }, clear: { value: 0 }, murk: { value: 0 }, noise: { value: material('snow').map } };
+    this.skyUniforms = { horizon: { value: new THREE.Color() }, zenith: { value: new THREE.Color() }, time: { value: 0 }, clear: { value: 0 }, murk: { value: 0 }, haze: { value: new THREE.Color() }, noise: { value: material('snow').map } };
     this.dome = new THREE.Mesh(
       new THREE.SphereGeometry(100, 32, 16),
       new THREE.ShaderMaterial({
         uniforms: this.skyUniforms,
         vertexShader: 'varying vec3 vDir; void main() { vDir = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-        fragmentShader: `uniform vec3 horizon; uniform vec3 zenith; uniform float time; uniform float clear; uniform float murk; uniform sampler2D noise; varying vec3 vDir;
+        fragmentShader: `uniform vec3 horizon; uniform vec3 zenith; uniform float time; uniform float clear; uniform float murk; uniform vec3 haze; uniform sampler2D noise; varying vec3 vDir;
           void main() {
             float h = clamp(vDir.y, 0.0, 1.0);
             vec2 p = vDir.xz / (h + 0.22);
@@ -156,7 +206,11 @@ export class Environment {
             #include <tonemapping_fragment>
             #include <colorspace_fragment>
             // Fog is not tone-mapped. In thick weather the sky has to be the fog, or roofs stand out against it.
+            #ifdef TONE_MAPPING
             gl_FragColor.rgb = mix(gl_FragColor.rgb, sRGBTransferOETF(vec4(horizon, 1.0)).rgb, murk);
+            #else
+            gl_FragColor.rgb = mix(gl_FragColor.rgb, haze, murk);
+            #endif
           }`,
         side: THREE.BackSide, depthWrite: false, fog: false,
       }),
@@ -205,6 +259,7 @@ export class Environment {
     // Low cloud over a town holds some of its sodium light.
     this.skyUniforms.horizon.value.r += 0.012 * sky.streetlight;
     this.skyUniforms.horizon.value.g += 0.005 * sky.streetlight;
+    this.skyUniforms.haze.value.setRGB(...undoToneMap(this.skyUniforms.horizon.value.toArray()));
     this.skyUniforms.zenith.value.copy(fog.color).multiplyScalar(0.34 + 0.5 * weather.mix).lerp(CLEAR_BLUE, weather.dawn);
     this.skyUniforms.clear.value = weather.dawn;
     this.skyUniforms.murk.value = Math.min(1, Math.max(0, (weather.mix - 0.6) / 0.22));
@@ -218,10 +273,22 @@ export class Environment {
     this.hemi.intensity = sky.ambientIntensity * 2 * ((room?.ambient ?? 0.4) * this.indoors + outside * weather.ambient);
     this.sun.color.setRGB(...sky.sun, THREE.SRGBColorSpace);
     this.sun.intensity = sky.sunIntensity * 2 * outside;
-    this.sun.position.set(...sky.sunDir).multiplyScalar(50);
+    this.#aimSun(eye, sky.sunDir);
+    setDust(this.time);
 
     for (const f of this.fixtures) this.#show(f, dt, sky, camera);
-    this.#assign(dt, eye);
+    this.#assign(dt, eye, camera);
+    this.#rim(sky, outside);
+    for (const { mesh, opacity } of this.shafts) {
+      const d = mesh.position.distanceTo(eye);
+      const strength = mesh.material.uniforms.opacity;
+      strength.value = opacity * sky.streetlight * outside * Math.exp(-((d * fog.density * 0.8) ** 2)) * Math.min(1, d / 3);
+      mesh.visible = strength.value > 0.004;
+    }
+    this.frame += 1;
+    // One shadow map a frame at most, in turn, unless the preset can afford them all.
+    this.keys.forEach(({ light }, i) => { if ((this.frame + i) % this.preset.every === 0) light.shadow.needsUpdate = light.intensity > 0.01; });
+    if (this.preset.sun && (this.frame + this.keys.length) % this.preset.every === 0) this.sun.shadow.needsUpdate = this.sun.intensity > 0.02;
     this.burst.intensity *= Math.exp(-dt * 24);
 
     const flakes = this.snow.material;
@@ -238,7 +305,8 @@ export class Environment {
 
   #show(f, dt, sky, camera) {
     f.update(dt, this.time, sky);
-    for (const face of f.faces) face.material.color.copy(face.off).lerp(face.on, f.level);
+    // Lit parts go past white in the HDR chain. That is what bloom looks for.
+    for (const face of f.faces) face.material.color.copy(face.off).lerp(face.on, f.level).multiplyScalar(1 + (this.shine - 1) * Math.min(1, f.level));
     if (f.glow) {
       f.glow.quaternion.copy(camera.quaternion);
       f.glow.material.opacity = 0.5 * f.level;
@@ -258,8 +326,57 @@ export class Environment {
     }
   }
 
+  /** The sun's shadows follow the camera in whole texels, so edges do not crawl as Howard walks. */
+  #aimSun(eye, dir) {
+    const { sun, preset } = this;
+    const grid = (SUN_REACH * 2) / Math.max(256, preset.sun);
+    const [x, y, z] = [eye.x, eye.y, eye.z].map((v) => Math.round(v / grid / 8) * grid * 8);
+    sun.target.position.set(x, y, z);
+    sun.position.set(...dir).multiplyScalar(50).add(sun.target.position);
+  }
+
+  /** What catches on the edge of a shoulder: the sky, and the strongest lamp nearby. */
+  #rim(sky, outside) {
+    RIM.rimCool.value.copy(this.hemi.color).lerp(this.sun.color, 0.35).multiplyScalar(0.26 * sky.ambientIntensity * (0.3 + 0.7 * outside));
+    const best = this.slots.reduce((a, b) => (b.light.intensity > (a?.light.intensity ?? 0) ? b : a), null);
+    if (!best?.fixture) {
+      RIM.rimWarm.value.setScalar(0);
+      return;
+    }
+    RIM.rimWarm.value.copy(best.fixture.color).multiplyScalar(Math.min(2.2, best.fixture.intensity * best.fixture.level * best.gain * 0.045));
+    RIM.rimLamp.value.copy(best.light.position);
+  }
+
+  /** The overhead lamps nearest what Howard is looking at lend most of their light to the keys, which can throw a shadow. */
+  #lendKeys(dt, camera) {
+    if (!this.keys.length) return;
+    const look = camera.getWorldDirection(this.ahead ??= new THREE.Vector3()).multiplyScalar(4).add(camera.position);
+    const zone = this.room?.id ?? null;
+    const worth = ({ fixture: f }) => (f.intensity * f.level * (f.zone === zone ? 1 : 0.2)) / (4 + (f.pos[0] - look.x) ** 2 + (f.pos[2] - look.z) ** 2);
+    const over = this.slots.filter((s) => s.fixture?.overhead && s.gain > 0.5).sort((a, b) => worth(b) - worth(a)).slice(0, this.keys.length);
+    for (const k of this.keys) {
+      const keep = k.fixture && over.some((s) => s.fixture === k.fixture);
+      k.gain = Math.min(1, Math.max(0, k.gain + (keep ? dt * 3 : -dt * 4)));
+      if (k.gain === 0) {
+        k.fixture = over.find((s) => !this.keys.some((o) => o.fixture === s.fixture))?.fixture ?? null;
+        if (k.fixture) k.light.shadow.needsUpdate = true;
+      }
+      const slot = k.fixture && this.slots.find((s) => s.fixture === k.fixture);
+      const share = slot ? KEY_SHARE[k.fixture.zone ? 'indoors' : 'outdoors'] * k.gain : 0;
+      const { light } = k;
+      light.intensity = slot ? slot.light.intensity * share : 0;
+      if (!slot) continue;
+      slot.light.intensity *= 1 - share;
+      light.color.copy(slot.light.color);
+      light.distance = slot.light.distance;
+      light.decay = slot.light.decay;
+      light.position.copy(slot.light.position);
+      light.target.position.copy(light.position).y -= 1;
+    }
+  }
+
   /** Hand the real lights to whichever fixtures light the most of what the camera can see. */
-  #assign(dt, eye) {
+  #assign(dt, eye, camera) {
     const zone = this.room?.id ?? null;
     const score = (f) => {
       if (f.level < 0.02) return 0;
@@ -286,6 +403,7 @@ export class Environment {
       s.light.decay = f.decay;
       s.light.position.set(...f.pos);
     }
+    this.#lendKeys(dt, camera);
   }
 
   /** Lights reach full strength at once: after loading, not while playing. */

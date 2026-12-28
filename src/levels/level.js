@@ -10,8 +10,10 @@ import { art, cipherTexture } from '../engine/signage.js';
 import { FIRE_FRAMES, glowMaterial, material, plain, spriteTexture } from '../engine/textures.js';
 import { buildSolids } from '../world/architecture.js';
 import { Environment, lightAt } from '../world/environment.js';
-import { boxGeometry, boxMesh, StaticBatch, assembly } from '../world/geometry.js';
+import { Foliage } from '../world/foliage.js';
+import { boxGeometry, boxMesh, castShadows, StaticBatch, assembly } from '../world/geometry.js';
 import { GuardBody, GuardBrain } from '../world/guard.js';
+import { GroundMist } from '../world/mist.js';
 import { NOISE } from '../world/noise.js';
 import { playerVisibility } from '../world/perception.js';
 import { billboard, ribbon, saltLine, stencil, tagBoard } from '../world/symbols.js';
@@ -23,7 +25,7 @@ export const box = (x, y, z, w, h, d) => ({ min: [x - w / 2, y - h / 2, z - d / 
 export const ease = (v, target, dt, rate) => v + (target - v) * Math.min(1, dt * rate);
 
 const GROUND = {
-  asphalt: ['asphalt', 4], dirt: ['dirt', 4], gravel: ['gravel', 3], concrete: ['sidewalk', 3], tile: ['tile_floor', 2.4],
+  asphalt: ['asphalt', 4], dirt: ['dirt', 4], gravel: ['gravel', 3], concrete: ['sidewalk', 2.6], tile: ['tile_floor', 2.4],
 };
 const TAPE_HUM_RADIUS = 5;
 const WHISTLE_EVERY = 260; // seconds between blasts, after the first
@@ -66,6 +68,8 @@ export class Level {
     for (const c of this.def.colliders) if (c.breakable) this.#breakable(c);
     this.construct();
     this.#rituals();
+    // Somebody's lamp, falling out of the window onto the weather.
+    for (const { pos, n, w, h, boarded } of this.batch.lit ?? []) this.env.shaft(pos, n, { w, h, reach: 1.6 + h * 0.8, opacity: boarded ? 0.1 : 0.2 });
     this.batch.build(this.scene);
     this.seasons = new SeasonDressing(this);
     this.hands = [-1, 1].map((s) => this.put(buildClimbingHand(s), 0, 0, 0));
@@ -75,6 +79,18 @@ export class Level {
     for (const c of this.def.ciphers) this.#cipher(c);
     for (const g of this.def.guards) this.#guard(g);
     // Guards rank last so barrels exist for them to warm their hands at.
+    castShadows(this.scene);
+    this.foliage = new Foliage(this);
+    this.mist = new GroundMist(this);
+  }
+
+  /** `preset` from GRAPHICS in src/engine/quality.js. `post`: frames go through the HDR chain. */
+  setGraphics(preset, post) {
+    this.env.setGraphics(preset, post);
+    this.foliage.setGraphics(preset);
+    this.mist.setGraphics(preset);
+    // The painted blob under a pair of boots carries less once there is a real shadow as well.
+    this.scene.traverse((o) => { if (o.userData.blob) o.material.opacity = o.userData.blob * (preset.shadow ? 0.62 : 1); });
   }
 
   construct() {}
@@ -216,7 +232,7 @@ export class Level {
     const b = this.batch;
     for (const g of this.def.ground) {
       const [name, scale] = this.finishes?.[g.id] ?? GROUND[g.surface];
-      b.span(material(name), [g.x0, g.y - 0.4, g.z0], [g.x1, g.y, g.z1], { scale });
+      b.span(material(name), [g.x0, g.y - 0.4, g.z0], [g.x1, g.y, g.z1], { scale, bevel: 0 });
     }
     for (const s of this.def.snow) b.drift(material('snow'), s.center, s.points, s.y, 0.07, 3);
   }
@@ -265,7 +281,7 @@ export class Level {
     b.box(pole, [x + (dx * arm) / 2, y + h - 0.05, z + (dz * arm) / 2], dx ? [arm + 0.1, 0.07, 0.07] : [0.07, 0.07, arm + 0.1]);
     b.box(pole, [x + dx * arm, y + h - 0.05, z + dz * arm], dx ? [0.7, 0.14, 0.3] : [0.3, 0.14, 0.7]);
     b.box(material('snow'), [x + dx * arm, y + h + 0.05, z + dz * arm], dx ? [0.62, 0.07, 0.26] : [0.26, 0.07, 0.62]);
-    const f = this.env.add({ pos: [x + dx * arm, y + h - 0.45, z + dz * arm], color, intensity, range, decay: 1.35, stealth: 6.5, breakable: true, flicker, sky, circuit, restrike, glow: 1.5 });
+    const f = this.env.add({ pos: [x + dx * arm, y + h - 0.45, z + dz * arm], color, intensity, range, decay: 1.35, stealth: 6.5, breakable: true, flicker, sky, circuit, restrike, glow: 1.5, overhead: true });
     this.glowBox(f, [x + dx * arm, y + h - 0.14, z + dz * arm], dx ? [0.54, 0.05, 0.22] : [0.22, 0.05, 0.54], 0xffb35c, 0x2a1d10);
     this.env.cone(f, { radius: 2.8, height: h - 0.5, opacity: 0.15 });
     this.pool(x + dx * arm * 1.3, z + dz * arm * 1.3, [6, 6], PALETTE.amber, 0.13, { lamp: f });
@@ -277,7 +293,7 @@ export class Level {
     const size = (w, h, d) => (axis === 'x' ? [w, h, d] : [d, h, w]);
     this.batch.box(material('painted_steel', { color: 0x9a9c94 }), [x, y + 0.06, z], size(len + 0.1, 0.07, 0.24));
     if (chain) for (const s of [-1, 1]) this.batch.box(plain(0x2a2a2c), axis === 'x' ? [x + s * len * 0.4, y + 0.1 + chain / 2, z] : [x, y + 0.1 + chain / 2, z + s * len * 0.4], [0.012, chain, 0.012]);
-    const f = this.env.add({ pos: [x, y - 0.14, z], color, intensity, range, decay: 1.3, stealth: 5.5, breakable: true, glow: 1, ...opts });
+    const f = this.env.add({ pos: [x, y - 0.14, z], color, intensity, range, decay: 1.3, stealth: 5.5, breakable: true, glow: 1, overhead: true, ...opts });
     this.glowBox(f, [x, y + 0.005, z], size(len, 0.045, 0.1), 0xf2fbf4, 0x3a3d3c);
     return f;
   }
@@ -285,7 +301,7 @@ export class Level {
   /** Bare bulb on a wire. */
   bulb(x, y, z, { color = 0xffc878, intensity = 12, range = 10, wire = 0.5, ...opts } = {}) {
     if (wire) this.batch.box(plain(0x111114), [x, y + wire / 2 + 0.05, z], [0.014, wire, 0.014]);
-    const f = this.env.add({ pos: [x, y, z], color, intensity, range, breakable: true, glow: 0.7, stealth: 4, ...opts });
+    const f = this.env.add({ pos: [x, y, z], color, intensity, range, breakable: true, glow: 0.7, stealth: 4, overhead: true, ...opts });
     const mat = new THREE.MeshBasicMaterial({ color: 0xffe9bd });
     this.put(new THREE.Mesh(new THREE.SphereGeometry(0.05, 12, 10), mat), x, y, z);
     f.faces.push({ material: mat, on: new THREE.Color(0xffe9bd), off: new THREE.Color(0x2a2622) });
@@ -604,6 +620,8 @@ export class Level {
     const { camera, sky } = this.game;
     this.env.update(dt, sky, camera);
     this.seasons.update(dt);
+    this.foliage.update(dt);
+    this.mist.update(dt);
     this.#weather();
     this.#animate(dt, camera);
 

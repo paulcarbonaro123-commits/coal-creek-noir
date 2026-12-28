@@ -1,6 +1,6 @@
 # Coal Street: game spec
 
-Working title. A three-chapter, first-person neo-noir detective game with the grit of an early Source title.
+Working title. A three-chapter, first-person neo-noir detective game in stylized realism: painterly, rounded and softly lit, in a town that is none of those things.
 
 ## Premise
 

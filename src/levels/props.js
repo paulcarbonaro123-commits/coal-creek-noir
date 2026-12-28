@@ -2,12 +2,11 @@
 import * as THREE from 'three';
 import { material, plain } from '../engine/textures.js';
 
+/** A trunk and the dark inside of the tree. Its branches move, so src/world/foliage.js grows those. */
 export function hemlock(b, x, z, h) {
-  b.cylinder(material('wood_dark'), [x, 0.8, z], 0.12, 0.2, 1.8, 8);
-  for (let k = 0; k < 4; k++) {
-    b.cylinder(material('needles'), [x, 1.3 + h * (0.17 + k * 0.21), z], 0.02, h * (0.25 - k * 0.05), h * 0.32, 11);
-    if (k > 1) b.cylinder(material('snow'), [x, 1.38 + h * (0.2 + k * 0.21), z], 0.01, h * (0.15 - k * 0.033), h * 0.2, 11);
-  }
+  b.cylinder(material('wood_dark'), [x, h * 0.45, z], 0.03, 0.2, h * 0.9, 9);
+  b.cylinder(material('needles'), [x, 0.9 + h * 0.46, z], 0.02, h * 0.13, h * 0.9, 12);
+  (b.trees ??= []).push({ x, z, h });
 }
 
 export function treeline(b, random, count, x0, x1, z0, z1) {
