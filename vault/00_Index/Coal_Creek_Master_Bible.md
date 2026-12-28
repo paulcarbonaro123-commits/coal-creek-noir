@@ -49,7 +49,7 @@ it. People who live there say "the Creek" for both.
 
 **The wiki.** Early life, wardrobe, sayings, objects and a day by the clock. [[Howard Roarke Wiki]], [[Alexandra Suarez Wiki]],
 [[Maya Roarke Wiki]], [[Jess O'Connell Wiki]], [[Miles Novak Wiki]], [[Harlan Cross Wiki]], [[Mayor Elias Vance Wiki]], [[Big Sal Vance Wiki]],
-[[The Collector Wiki]], [[Maeve Callahan Wiki]] and [[Wes Trimble Wiki]]. New pages start from [[Wiki_Dossier_Template]].
+[[The Collector Wiki]], [[Maeve Callahan Wiki]], [[Wes Trimble Wiki]], [[Devin Morales Wiki]], [[Luther Gaines Wiki]] and [[Walt Kowalczyk Wiki]]. New pages start from [[Wiki_Dossier_Template]].
 
 **Families.** [[Declan O'Connell]] and [[Claire O'Connell]]. [[Babcia Halina Novak]] and [[Danny Novak]].
 

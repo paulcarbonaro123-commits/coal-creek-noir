@@ -123,4 +123,4 @@ Every age matches the dossiers on the night the case begins.
 
 One page a person, in one layout. Start from [[Wiki_Dossier_Template]]. Done so far: [[Howard Roarke Wiki]],
 [[Alexandra Suarez Wiki]], [[Maya Roarke Wiki]], [[Jess O'Connell Wiki]], [[Miles Novak Wiki]], [[Harlan Cross Wiki]], [[Mayor Elias Vance Wiki]],
-[[Big Sal Vance Wiki]], [[The Collector Wiki]], [[Maeve Callahan Wiki]] and [[Wes Trimble Wiki]]. Everybody at once, sortable by sign or height, is in *Town Directory* in the same folder.
+[[Big Sal Vance Wiki]], [[The Collector Wiki]], [[Maeve Callahan Wiki]], [[Wes Trimble Wiki]], [[Devin Morales Wiki]], [[Luther Gaines Wiki]] and [[Walt Kowalczyk Wiki]]. Everybody at once, sortable by sign or height, is in *Town Directory* in the same folder.

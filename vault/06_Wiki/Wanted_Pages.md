@@ -8,15 +8,12 @@ tags:
 
 # Wanted Pages
 
-**106 pages to go**, all of them already mentioned somewhere. Tick one off when it's written, and add it to the [[Coal Street Wiki]].
+**103 pages to go**, all of them already mentioned somewhere. Tick one off when it's written, and add it to the [[Coal Street Wiki]].
 
 Start from [[Wiki_Article_Template]], or [[Wiki_Dossier_Template]] for a person.
 
 ## People: the full layout
 
-- [ ] Devin Morales
-- [ ] Luther Gaines
-- [ ] Walt Kowalczyk
 - [ ] Dr. Emmett Gable
 - [ ] Evelyn Douglas
 - [ ] Julian Mercer
