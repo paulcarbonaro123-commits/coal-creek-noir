@@ -18,7 +18,7 @@ tags:
 | **In the way** | [[The Twelve-Dollar Lookout]] |
 | **Ways to do it** | Two |
 
-A bank that has been shut for a while has a man standing behind it. He's minding an old cellar hatch, and the hatch is a single lump of ice.
+A bank that has been shut for two years has a man standing behind it. He's minding an old cellar hatch, and the hatch is a single lump of ice.
 
 > **Spoilers.** This page says how it's done. The game never does.
 

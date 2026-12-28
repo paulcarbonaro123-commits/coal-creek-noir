@@ -82,7 +82,7 @@ The layout is the same as [[Chapter_1_Tapes]], and numbering carries on from 18.
 - **Level:** [[The Anthracite Room]]
 - **Hint:** In a brass canister, stuck where the tube dips and the meltwater sits.
 
-> **HALE:** The bank failed last spring. The checks still clear.
+> **HALE:** The bank failed two years ago. The checks still clear.
 >
 > **VANCE:** Out of what?
 >

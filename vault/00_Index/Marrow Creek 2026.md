@@ -80,7 +80,7 @@ he is. Turning his collar up, stepping out of frame, or being decent to whoever 
 | October 2004 | Number Nine closes. That winter somebody buys its paper at auction, with a rubber stamp. See [[The Collector]] |
 | Winter 2020 | A girl walks out of a skating rink in Bergen County. [[Howard Roarke]] starts ringing her mother on Fridays |
 | December 2022 | [[Evelyn Douglas]] dies, or doesn't |
-| Spring 2025 | [[First Anthracite Savings and Trust]] fails. The mortgages don't |
+| Spring 2024 | [[First Anthracite Savings and Trust]] fails. The mortgages don't |
 | June 2025 | [[Jess O'Connell]] sees new brass on an old hook board |
 | September 18, 2025 | [[Hannah Kowalski]] doesn't get on the late bus. Howard arrives the same month |
 | October 18, 2025 | [[Nora Delgado]] returns a library book |

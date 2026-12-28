@@ -12,7 +12,7 @@
 - **The wiki** is in `vault/06_Wiki/`, modeled on a big game wiki. Front page: `Coal Street Wiki`. It has 69 articles on gear, evidence, vehicles, places,
   minor people, animals, groups, customs and jobs, all marked `review`. `All Pages.base` lists every note in the vault, and `Wanted_Pages` is what to write
   next. A new article must go on the front page (tested). None of its new lore is in the game yet.
-- **To settle:** Howard's notepad says that the bank has "been closed two years". The vault says that it failed in spring 2025.
+- **Settled:** the bank, First Anthracite, failed in spring 2024, two years before the case. Howard's notepad was right.
 - Ignore any "Batch 1" vault files. They contradict the current game.
 
 ```
