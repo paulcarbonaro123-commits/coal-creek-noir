@@ -1,0 +1,19 @@
+[gd_resource type="FogMaterial" format=3]
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_ooro5"]
+frequency = 0.05
+fractal_octaves = 3
+
+[sub_resource type="NoiseTexture3D" id="NoiseTexture3D_67tjj"]
+width = 48
+height = 48
+depth = 48
+noise = SubResource("FastNoiseLite_ooro5")
+seamless = true
+
+[resource]
+density = 0.32
+albedo = Color(0.6666667, 0.7137255, 0.78431374, 1)
+height_falloff = 1.1
+edge_fade = 0.35
+density_texture = SubResource("NoiseTexture3D_67tjj")

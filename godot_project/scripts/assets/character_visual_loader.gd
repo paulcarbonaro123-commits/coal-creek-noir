@@ -1,0 +1,191 @@
+class_name CharacterVisualLoader
+extends Node3D
+## How a person looks. Loads `res://assets/models/characters/<character_id>.glb` (or .gltf, .fbx, .tscn) with its AnimationPlayer or
+## AnimationTree. While the slot is empty it shows one flat silhouette at the right height, and says so once in the output.
+## Nobody is ever built out of boxes, capsules or spheres.
+
+const BLEND: float = 0.25
+## Words to look for in a clip's name, best first. Every pose falls back to idle.
+const CLIP_WORDS: Dictionary[String, Array] = {
+	"idle": ["idle", "breath", "stand", "mixamo_com", "mixamo.com"],
+	"talk": ["talk", "gesture", "speak", "argu"],
+	"walk": ["walk"],
+	"stagger": ["stagger", "hit", "react", "stumble"],
+	"down": ["down", "fall", "death", "knock"],
+}
+
+@export var character_id: String = ""
+## Used when the vault has no height for them.
+@export var fallback_height: float = 1.75
+
+var pose: String = ""
+
+var _player: AnimationPlayer
+var _tree: AnimationTree
+var _marker: MeshInstance3D
+var _lean: float = 0.0
+static var _announced: Array[String] = []
+
+
+func _ready() -> void:
+	var path: String = AssetManifest.find_model(AssetManifest.CHARACTERS, character_id)
+	if not path.is_empty() and _load_model(path):
+		set_pose("idle")
+		return
+	_show_marker()
+	if not _announced.has(character_id):
+		_announced.append(character_id)
+		print("[asset slot empty] %s%s.glb : %s" % [AssetManifest.CHARACTERS, character_id, AssetManifest.CHARACTER_SLOTS.get(character_id, "")])
+
+
+func has_model() -> bool:
+	return _marker == null
+
+
+func set_pose(wanted: String) -> void:
+	if pose == wanted:
+		return
+	pose = wanted
+	if _marker != null:
+		_move_marker()
+	elif _tree != null and _tree.tree_root is AnimationNodeStateMachine:
+		var states: AnimationNodeStateMachine = _tree.tree_root as AnimationNodeStateMachine
+		if states.has_node(wanted):
+			var playback: AnimationNodeStateMachinePlayback = _tree.get("parameters/playback")
+			playback.travel(wanted)
+	elif _player != null:
+		var clip: String = _clip_for(wanted)
+		if not clip.is_empty():
+			# Clips come out of a .glb set to play once. Standing, talking and walking don't stop.
+			if wanted in ["idle", "talk", "walk"]:
+				_player.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
+			_player.play(clip, BLEND)
+
+
+## Turns to look at a spot, on the level, over time.
+func face(target: Vector3, delta: float) -> void:
+	var to: Vector3 = target - global_position
+	if Vector2(to.x, to.z).length() < 0.05:
+		return
+	global_rotation.y = lerp_angle(global_rotation.y, atan2(to.x, to.z), 1.0 - exp(-5.0 * delta))
+
+
+func _load_model(path: String) -> bool:
+	var scene: PackedScene = load(path) as PackedScene
+	if scene == null:
+		push_warning("CharacterVisualLoader: %s did not load as a scene" % path)
+		return false
+	var model: Node3D = scene.instantiate() as Node3D
+	if model == null:
+		return false
+	add_child(model)
+	var players: Array[Node] = model.find_children("*", "AnimationPlayer", true, false)
+	var trees: Array[Node] = model.find_children("*", "AnimationTree", true, false)
+	_player = players[0] as AnimationPlayer if players.size() > 0 else null
+	_tree = trees[0] as AnimationTree if trees.size() > 0 else null
+	if _tree != null:
+		_tree.active = true
+	_borrow_clips(model)
+	_fit_height(model)
+	return true
+
+
+## Lends the clips in models/animations/ to this skeleton, under the file's own name.
+func _borrow_clips(model: Node3D) -> void:
+	if _tree != null or model.find_children("*", "Skeleton3D", true, false).is_empty():
+		return
+	for slot: String in AssetManifest.ANIMATION_SLOTS:
+		var path: String = AssetManifest.find_model(AssetManifest.ANIMATIONS, slot)
+		if path.is_empty():
+			continue
+		var source: Node = (load(path) as PackedScene).instantiate()
+		var players: Array[Node] = source.find_children("*", "AnimationPlayer", true, false)
+		if players.size() > 0:
+			var names: PackedStringArray = (players[0] as AnimationPlayer).get_animation_list()
+			if names.size() > 0:
+				if _player == null:
+					_player = AnimationPlayer.new()
+					model.add_child(_player)
+				var library: AnimationLibrary = AnimationLibrary.new()
+				var clip: Animation = (players[0] as AnimationPlayer).get_animation(names[0]).duplicate() as Animation
+				clip.loop_mode = Animation.LOOP_LINEAR if slot in ["idle", "talk", "walk"] else Animation.LOOP_NONE
+				library.add_animation(slot, clip)
+				_player.add_animation_library("shared_" + slot, library)
+		source.free()
+
+
+func _clip_for(wanted: String) -> String:
+	var clips: PackedStringArray = _player.get_animation_list()
+	for word: String in CLIP_WORDS.get(wanted, [wanted]):
+		for clip: String in clips:
+			if clip.to_lower().contains(word):
+				return clip
+	if wanted != "idle":
+		return _clip_for("idle")
+	return clips[0] if clips.size() > 0 else ""
+
+
+## Whatever units a model came in, he stands as tall as the vault says, with his feet on the floor.
+func _fit_height(model: Node3D) -> void:
+	var bounds: AABB = AABB()
+	var first: bool = true
+	for node: Node in model.find_children("*", "MeshInstance3D", true, false):
+		var part: MeshInstance3D = node as MeshInstance3D
+		var box: AABB = _to_model(part, model) * part.get_aabb()
+		bounds = box if first else bounds.merge(box)
+		first = false
+	if first or bounds.size.y < 0.001:
+		return
+	var wanted: float = LoreDB.height_of(character_id, fallback_height)
+	var grow: float = wanted / bounds.size.y
+	model.scale *= grow
+	# Some rigs keep their origin at the hips. The lowest point goes on the floor either way.
+	model.position.y = (model.position.y - bounds.position.y) * grow
+
+
+func _to_model(part: Node3D, model: Node3D) -> Transform3D:
+	var out: Transform3D = Transform3D.IDENTITY
+	var node: Node = part
+	while node != null and node != self:
+		if node is Node3D:
+			out = (node as Node3D).transform * out
+		if node == model:
+			break
+		node = node.get_parent()
+	return out
+
+
+func _show_marker() -> void:
+	var tall: float = LoreDB.height_of(character_id, fallback_height)
+	var card: QuadMesh = QuadMesh.new()
+	card.size = Vector2(tall, tall)
+	card.center_offset = Vector3(0.0, tall * 0.5, 0.0)
+	var look: ShaderMaterial = ShaderMaterial.new()
+	look.shader = load("res://shaders/silhouette_marker.gdshader")
+	look.set_shader_parameter("breath_offset", float(hash(character_id) % 100) * 0.1)
+	_marker = MeshInstance3D.new()
+	_marker.name = "SilhouetteMarker"
+	_marker.mesh = card
+	_marker.material_override = look
+	# Turned in the shader, so give the culler room.
+	_marker.extra_cull_margin = tall
+	add_child(_marker)
+
+
+func _move_marker() -> void:
+	var lean: float = 0.0
+	var squash: float = 1.0
+	match pose:
+		"stagger":
+			lean = -0.22
+			squash = 0.93
+		"down":
+			lean = 0.16
+			squash = 0.5
+		"walk":
+			lean = 0.05
+	var tween: Tween = create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	var look: ShaderMaterial = _marker.material_override as ShaderMaterial
+	tween.tween_method(func(v: float) -> void: look.set_shader_parameter("lean", v), _lean, lean, 0.18)
+	_lean = lean
+	tween.tween_property(_marker, "scale:y", squash, 0.3)

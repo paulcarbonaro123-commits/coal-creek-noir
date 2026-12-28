@@ -1,0 +1,204 @@
+class_name RegionMap
+extends CanvasLayer
+## Howard's folding map, on M. Three panels open one after another onto the valley. Marrow Creek is home. The rest is drawn, and not built.
+
+const PAPER: Vector2 = Vector2(1080, 640)
+const PANELS: int = 3
+## Where each place in LoreDB.regions sits on the paper.
+const SPOTS: Dictionary[String, Vector2] = {
+	"marrow_creek": Vector2(520, 372), "new_marrow_creek": Vector2(196, 236), "sovereign_ridge": Vector2(862, 180), "city_hall": Vector2(760, 474),
+}
+const HOME: String = "marrow_creek"
+
+var opened: bool = false
+
+var _howard: Howard
+var _root: Control
+var _panels: Array[Control] = []
+var _shade: ColorRect
+var _tween: Tween
+
+
+func _ready() -> void:
+	layer = 8
+	visible = false
+	_shade = ColorRect.new()
+	_shade.color = Color(0.0, 0.0, 0.0, 0.62)
+	_shade.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(_shade)
+	_root = Control.new()
+	_root.set_anchors_preset(Control.PRESET_CENTER)
+	add_child(_root)
+	for i: int in PANELS:
+		var panel: Control = Control.new()
+		panel.clip_contents = true
+		panel.size = Vector2(PAPER.x / PANELS, PAPER.y)
+		panel.position = Vector2(PAPER.x / PANELS * i, 0) - PAPER * 0.5
+		var sheet: Sheet = Sheet.new()
+		sheet.size = PAPER
+		sheet.position.x = -PAPER.x / PANELS * i
+		panel.add_child(sheet)
+		var fold: ColorRect = ColorRect.new()
+		fold.name = "Fold"
+		fold.size = panel.size
+		fold.color = Color(0, 0, 0, 0)
+		panel.add_child(fold)
+		_root.add_child(panel)
+		_panels.append(panel)
+
+
+func watch(howard: Howard) -> void:
+	_howard = howard
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("map") and (opened or not _howard.is_busy()):
+		get_viewport().set_input_as_handled()
+		toggle()
+	elif opened and (event.is_action_pressed("pause") or event.is_action_pressed("walk_away")):
+		get_viewport().set_input_as_handled()
+		toggle()
+
+
+func toggle() -> void:
+	opened = not opened
+	_howard.hold(opened)
+	SoundBank.play_flat("paper", -8.0, 1.0 if opened else 1.2)
+	if _tween != null:
+		_tween.kill()
+	_tween = create_tween()
+	var window: Vector2 = _shade.get_viewport_rect().size
+	var fit: float = minf(window.x / (PAPER.x + 80.0), window.y / (PAPER.y + 60.0))
+	_root.scale = Vector2.ONE * minf(fit, 1.6)
+	if opened:
+		visible = true
+		_shade.modulate.a = 0.0
+		_tween.tween_property(_shade, "modulate:a", 1.0, 0.2)
+		_fold_to(0.0)
+		# It comes out of the coat, then the middle, then left, then right.
+		_tween.parallel().tween_property(_root, "rotation", -0.012, 0.4).from(0.12).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		for i: int in [1, 0, 2]:
+			_tween.tween_method(_open_panel.bind(i), 0.0, 1.0, 0.17).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	else:
+		_tween.tween_method(_fold_to, 1.0, 0.0, 0.2)
+		_tween.parallel().tween_property(_shade, "modulate:a", 0.0, 0.2)
+		_tween.tween_callback(hide)
+
+
+func _fold_to(amount: float) -> void:
+	for i: int in PANELS:
+		_open_panel(amount, i)
+
+
+## Opens a panel about its crease with the middle one, in shadow until it lies flat.
+func _open_panel(amount: float, i: int) -> void:
+	var panel: Control = _panels[i]
+	panel.pivot_offset = Vector2([panel.size.x, panel.size.x * 0.5, 0.0][i], PAPER.y * 0.5)
+	panel.scale.x = maxf(amount, 0.001)
+	(panel.get_node("Fold") as ColorRect).color.a = (1.0 - amount) * 0.7
+
+
+class Sheet:
+	extends Control
+	## Ink on old paper. Drawn once.
+
+	const INK: Color = Color("3a2c20")
+	const RED: Color = Color("8c2f22")
+
+	var _stains: NoiseTexture2D
+
+	func _ready() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var noise: FastNoiseLite = FastNoiseLite.new()
+		noise.seed = 1911
+		noise.frequency = 0.006
+		noise.fractal_octaves = 5
+		_stains = NoiseTexture2D.new()
+		_stains.width = 540
+		_stains.height = 320
+		_stains.noise = noise
+		var ramp: Gradient = Gradient.new()
+		ramp.colors = PackedColorArray([Color("8f7650"), Color("c3ab7c"), Color("d8c598")])
+		ramp.offsets = PackedFloat32Array([0.0, 0.45, 1.0])
+		_stains.color_ramp = ramp
+		_stains.changed.connect(queue_redraw)
+
+	func _draw() -> void:
+		draw_texture_rect(_stains, Rect2(Vector2.ZERO, PAPER), false)
+		var font: Font = get_theme_default_font()
+		_ridges()
+		# The creek, and the railroad beside it.
+		var creek: PackedVector2Array = _wander(Vector2(60, 560), Vector2(1030, 300), 34.0, 3)
+		draw_polyline(creek, Color(0.24, 0.36, 0.4, 0.55), 6.0, true)
+		draw_string(font, Vector2(300, 566), "Coal Creek", HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(0.24, 0.36, 0.4, 0.85))
+		var home: Vector2 = SPOTS[HOME]
+		for id: String in SPOTS:
+			if id != HOME:
+				_road(home, SPOTS[id])
+		for region: Dictionary in LoreDB.regions:
+			_place(font, region)
+		# Creases, a cup ring, and a torn-soft edge.
+		for i: int in range(1, PANELS):
+			var x: float = PAPER.x / PANELS * i
+			draw_line(Vector2(x, 0), Vector2(x, PAPER.y), Color(0.2, 0.14, 0.08, 0.35), 3.0)
+			draw_line(Vector2(x + 2.5, 0), Vector2(x + 2.5, PAPER.y), Color(1, 0.95, 0.8, 0.25), 1.5)
+		draw_line(Vector2(0, PAPER.y * 0.5), Vector2(PAPER.x, PAPER.y * 0.5), Color(0.2, 0.14, 0.08, 0.22), 2.0)
+		draw_arc(Vector2(948, 540), 48, 0.3, 5.8, 48, Color(0.3, 0.17, 0.07, 0.28), 5.0, true)
+		draw_rect(Rect2(Vector2(10, 10), PAPER - Vector2(20, 20)), Color(INK, 0.55), false, 2.0)
+		draw_string(font, Vector2(40, 52), "THE VALLEY", HORIZONTAL_ALIGNMENT_LEFT, -1, 26, INK)
+		draw_string(font, Vector2(40, 76), "March 2026. Corrected by hand.", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(INK, 0.8))
+		_compass(Vector2(1010, 70), font)
+
+	func _ridges() -> void:
+		for band: int in 3:
+			for i: int in 15:
+				var x: float = 40.0 + i * 70.0 + (hash(i * 3 + band) % 40)
+				var y: float = 112.0 + band * 26.0 + (hash(i * 7 + band) % 26) + absf(x - 540.0) * 0.03
+				var tall: float = 16.0 + (hash(i + band * 11) % 14)
+				draw_polyline(PackedVector2Array([Vector2(x - tall, y + tall * 0.7), Vector2(x, y), Vector2(x + tall * 0.9, y + tall * 0.7)]), Color(INK, 0.42), 1.5, true)
+				draw_line(Vector2(x + 3, y + 5), Vector2(x + tall * 0.55, y + tall * 0.66), Color(INK, 0.25), 1.0, true)
+
+	func _road(from: Vector2, to: Vector2) -> void:
+		var path: PackedVector2Array = _wander(from, to, 22.0, int(to.x))
+		for i: int in range(0, path.size() - 1, 2):
+			draw_line(path[i], path[i + 1], Color(RED, 0.8), 2.4, true)
+
+	func _wander(from: Vector2, to: Vector2, sway: float, seed_value: int) -> PackedVector2Array:
+		var out: PackedVector2Array = PackedVector2Array()
+		var side: Vector2 = (to - from).orthogonal().normalized()
+		for i: int in 41:
+			var t: float = i / 40.0
+			out.append(from.lerp(to, t) + side * sin(t * 9.0 + seed_value) * sway * sin(t * PI))
+		return out
+
+	func _place(font: Font, region: Dictionary) -> void:
+		var id: String = region["id"]
+		var at: Vector2 = SPOTS[id]
+		var home: bool = id == HOME
+		if home:
+			draw_circle(at, 9.0, RED)
+			draw_arc(at, 17.0, 0, TAU, 32, RED, 2.5, true)
+		else:
+			draw_circle(at, 6.0, Color(INK, 0.9))
+		match id:
+			"new_marrow_creek":
+				for i: int in 11:
+					var p: Vector2 = at + Vector2((hash(i * 5) % 150) - 75, -14 - (hash(i * 9) % 46))
+					draw_polyline(PackedVector2Array([p + Vector2(-6, 13), p, p + Vector2(6, 13)]), Color(INK, 0.6), 1.5, true)
+			"sovereign_ridge":
+				for i: int in 13:
+					draw_line(at + Vector2(-84 + i * 14, -24), at + Vector2(-77 + i * 14, -26), Color(RED, 0.9), 2.5, true)
+			"city_hall":
+				draw_rect(Rect2(at + Vector2(-13, -30), Vector2(26, 17)), Color(INK, 0.7), false, 2.0)
+				draw_polyline(PackedVector2Array([at + Vector2(-17, -30), at + Vector2(0, -42), at + Vector2(17, -30)]), Color(INK, 0.7), 2.0, true)
+		var note_width: float = 250.0
+		var left: float = clampf(at.x - note_width * 0.5, 30.0, PAPER.x - note_width - 30.0)
+		draw_string(font, Vector2(left, at.y + 38), str(region["name"]).to_upper(), HORIZONTAL_ALIGNMENT_CENTER, note_width, 18 if home else 16, RED if home else INK)
+		draw_string(font, Vector2(left, at.y + 55), region["kind"], HORIZONTAL_ALIGNMENT_CENTER, note_width, 12, Color(INK, 0.85))
+		draw_multiline_string(font, Vector2(left, at.y + 74), region["note"], HORIZONTAL_ALIGNMENT_CENTER, note_width, 13, 4, Color(0.16, 0.2, 0.36, 0.9))
+
+	func _compass(at: Vector2, font: Font) -> void:
+		draw_line(at + Vector2(0, 26), at + Vector2(0, -24), INK, 2.0, true)
+		draw_line(at + Vector2(-16, 0), at + Vector2(16, 0), Color(INK, 0.6), 1.5, true)
+		draw_colored_polygon(PackedVector2Array([at + Vector2(0, -34), at + Vector2(-6, -18), at + Vector2(6, -18)]), RED)
+		draw_string(font, at + Vector2(-6, -38), "N", HORIZONTAL_ALIGNMENT_LEFT, -1, 15, INK)

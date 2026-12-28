@@ -4,6 +4,9 @@ First-person neo-noir detective game in **stylized realism**: painterly surfaces
 Three.js + Vite, vanilla JS ES modules, no framework, no binary assets: every texture and
 sound is generated in code.
 
+**There are two versions.** The browser one above, and the desktop one it is moving to: Godot 4.8 in `godot_project/`. Sections 1 and 4 and the
+architecture rules are about the browser. Section 5 is about Godot. Sections 0, 2, 3, 3b and the content guardrails hold for both.
+
 Read `GAME_SPEC.md` for story and design. Read `HANDOFF.md` for current status before starting work.
 `vault/` is the lore, as an Obsidian vault. If the game and the vault disagree about a fact, the vault wins.
 
@@ -105,7 +108,30 @@ npm run build
 npm test
 ```
 
+If `godot_project/` changed, run `npm run godot:check` as well.
+
 Then update `HANDOFF.md`. Do not claim a feature works unless you have run it.
+
+## 5. The desktop version (`godot_project/`)
+
+Godot 4.8, Forward+, Direct3D 12, Jolt. The target is a 4 GB RTX 3050 laptop at 1080p.
+
+- **The vault is still the source.** `npm run lore:godot` mirrors it into `godot_project/data/lore.json`, which the `LoreDB` autoload reads. Never edit the
+  JSON. New hub lines go in `vault/03_Cassettes_and_Episodes/Hub_Street_Lines.md`. No spoken line is ever typed into a script or a scene.
+- **Never build a person out of primitives.** No stick figures, no capsule, box or sphere bodies, not even for a test. People come from
+  `CharacterVisualLoader`, which loads a rigged `.glb` or `.fbx` and its `AnimationPlayer` or `AnimationTree` from `assets/models/characters/`. An empty slot
+  shows the one flat silhouette marker and nothing else.
+- **Surfaces** come from `PBRMaterialLibrary`: a `StandardMaterial3D` wired from `assets/textures/<slot>/` (Color, NormalGL, Roughness, AO, or a packed ARM map).
+  Wet ground is the one shader, and it takes the same maps. Never load a texture by path anywhere else.
+- **Props** go through `PropLoader.spawn(slot, parent, stand_in)`. A new slot gets a line in `scripts/assets/asset_manifest.gd`. `ASSETS_NEEDED.md` is written from
+  that file, so never edit it by hand. Binary assets are allowed here, in `assets/` only.
+- **Strictly typed GDScript.** Every variable, parameter, loop variable and return has a type. `untyped_declaration` is set to Error in `project.godot`: leave it there.
+- **Every cost has a preset:** `scripts/autoload/graphics_settings.gd`, Low, Medium and High. A shadow-casting lamp joins one of its two groups.
+- Texture streaming only applies to the *Streamed Texture* importer. The `streamed_textures` addon moves everything in `assets/textures/` onto it. Keep it enabled.
+- Things that do something are nodes in `scenes/marrow_creek_hub.tscn`, to be moved by hand in the editor. The block itself is numbers in `street_layout.gd`.
+- On-screen exceptions, on top of the four in section 2: the wager card at the shell game, the card at the machinist's bench, and the folding map on `M`.
+- **The gate:** `npm run godot:check` (set `GODOT` to the console exe). It imports, loads every file, and plays the hub with real input. It must end with no
+  failures. `--check-only` is no use here: it can't see autoloads.
 
 ## Architecture rules
 

@@ -1,0 +1,210 @@
+class_name EvolutionCutscene
+extends CanvasLayer
+## V1 turns, goes to wire, and comes back as V2. Space or Enter ends it at once. It only ever shows what has already happened.
+
+signal finished
+
+const TO_WIRE: float = 1.5
+const TO_NEW: float = 3.6
+const FLASH: float = 4.4
+const DONE: float = 9.0
+const CARDS: Dictionary[String, Array] = {
+	"revolver": ["EVOLVED: Coal-Town .357 Custom (V2)", "Shatters Heavy Padlocks", "revolver_v1", "revolver_v2"],
+	"lamp": ["EVOLVED: Overclocked Arc-Lamp (V2)", "Reads Hidden Ink (F)", "lamp_v1", "lamp_v2"],
+	"kick": ["LEARNED: Breaching Boot-Kick", "Splinters Padlocked Doors, and Moves People (V)", "howard_boot", "howard_boot"],
+}
+
+var _howard: Howard
+var _table: Node3D
+var _old: Node3D
+var _new: Node3D
+var _flash: ColorRect
+var _title: Label
+var _detail: Label
+var _time: float = 0.0
+var _sounds: Array[AudioStreamPlayer] = []
+var _wire: ShaderMaterial
+var _solid: Dictionary[MeshInstance3D, Material] = {}
+var _over: bool = false
+
+
+static func play(host: Node, howard: Howard, what: String) -> EvolutionCutscene:
+	var out: EvolutionCutscene = EvolutionCutscene.new()
+	out._howard = howard
+	host.add_child(out)
+	out._start(what)
+	return out
+
+
+func _ready() -> void:
+	layer = 20
+
+
+func _start(what: String) -> void:
+	_howard.hold(true)
+	var card: Array = CARDS[what]
+	var back: ColorRect = ColorRect.new()
+	back.color = Color(0.012, 0.013, 0.017, 1.0)
+	back.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(back)
+	var box: SubViewportContainer = SubViewportContainer.new()
+	box.stretch = true
+	box.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(box)
+	var view: SubViewport = SubViewport.new()
+	view.own_world_3d = true
+	view.msaa_3d = Viewport.MSAA_4X
+	box.add_child(view)
+	_stage(view)
+	_old = PropLoader.spawn(card[2], _table, _stand_in(card[2]))
+	_new = PropLoader.spawn(card[3], _table, _stand_in(card[3]))
+	_new.visible = false
+	for model: Node3D in [_old, _new]:
+		_center(model)
+	_wire = ShaderMaterial.new()
+	_wire.shader = load("res://shaders/wireframe.gdshader")
+
+	_flash = ColorRect.new()
+	_flash.color = Color(1.0, 0.95, 0.85, 0.0)
+	_flash.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_flash)
+	_title = _label(card[0], 34, Color("f0c27a"), 0.76)
+	_detail = _label(card[1], 20, Color("cfc7b4"), 0.83)
+	_title.modulate.a = 0.0
+	_detail.modulate.a = 0.0
+	var skip: Label = _label("[SPACE] Skip Cutscene", 14, Color(0.7, 0.68, 0.62, 0.6), 0.945)
+	skip.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	skip.offset_right = -28
+	_sounds.append(SoundBank.play_flat("lathe", -16.0))
+
+
+func _stand_in(slot: String) -> Callable:
+	match slot:
+		"revolver_v1": return StandIns.revolver_v1
+		"revolver_v2": return StandIns.revolver_v2
+		"lamp_v1": return StandIns.lamp_v1
+		"lamp_v2": return StandIns.lamp_v2
+	return StandIns.howard_boot
+
+
+func _process(delta: float) -> void:
+	if _over:
+		return
+	var before: float = _time
+	_time += delta
+	var spin: float = 0.7 + 5.5 * smoothstep(TO_WIRE, TO_NEW, _time) * (1.0 - smoothstep(TO_NEW, FLASH + 0.4, _time))
+	_table.rotation.y += spin * delta
+	if before < TO_WIRE and _time >= TO_WIRE:
+		_paint(_old, _wire)
+	if before < TO_NEW and _time >= TO_NEW:
+		_old.visible = false
+		_new.visible = true
+		_paint(_new, _wire)
+	if before < FLASH and _time >= FLASH:
+		_paint(_new, null)
+		_flash.color.a = 0.9
+		_sounds.append(SoundBank.play_flat("learn", -4.0))
+		var tween: Tween = create_tween()
+		tween.tween_property(_flash, "color:a", 0.0, 0.7)
+		tween.parallel().tween_property(_title, "modulate:a", 1.0, 0.6).set_delay(0.3)
+		tween.parallel().tween_property(_detail, "modulate:a", 1.0, 0.6).set_delay(0.6)
+	if _time >= DONE:
+		end()
+
+
+func _input(event: InputEvent) -> void:
+	if event.is_action_pressed("walk_away") or event.is_action_pressed("ui_accept") or event.is_action_pressed("pause"):
+		get_viewport().set_input_as_handled()
+		end()
+
+
+func end() -> void:
+	if _over:
+		return
+	_over = true
+	for sound: AudioStreamPlayer in _sounds:
+		if is_instance_valid(sound):
+			sound.queue_free()
+	_howard.hold(false)
+	finished.emit()
+	queue_free()
+
+
+func _stage(view: SubViewport) -> void:
+	var world: WorldEnvironment = WorldEnvironment.new()
+	var env: Environment = Environment.new()
+	env.background_mode = Environment.BG_COLOR
+	env.background_color = Color(0.012, 0.013, 0.017)
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color = Color("5a6a80")
+	env.ambient_light_energy = 0.7
+	# Something for blued steel to look at.
+	var room: ProceduralSkyMaterial = ProceduralSkyMaterial.new()
+	room.sky_top_color = Color("8a5a34")
+	room.sky_horizon_color = Color("2a3a55")
+	room.ground_horizon_color = Color("141a26")
+	room.ground_bottom_color = Color("050608")
+	room.sky_curve = 0.4
+	env.sky = Sky.new()
+	env.sky.sky_material = room
+	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
+	env.tonemap_mode = Environment.TONE_MAPPER_AGX
+	env.glow_enabled = true
+	env.glow_intensity = 0.5
+	world.environment = env
+	view.add_child(world)
+	var camera: Camera3D = Camera3D.new()
+	camera.fov = 32.0
+	camera.near = 0.01
+	view.add_child(camera)
+	camera.position = Vector3(0, 0.12, 0.72)
+	camera.look_at(Vector3(0, -0.02, 0))
+	for lamp: Array in [[Vector3(0.9, 1.3, 1.1), Color("ffc58a"), 3.4], [Vector3(-1.2, 0.5, -0.8), Color("6f9be0"), 5.0], [Vector3(-0.6, -0.7, 1.2), Color("a06a4a"), 1.4]]:
+		var light: OmniLight3D = OmniLight3D.new()
+		light.position = lamp[0]
+		light.light_color = lamp[1]
+		light.light_energy = lamp[2]
+		light.light_specular = 0.6
+		light.omni_range = 5.0
+		light.light_size = 0.15
+		view.add_child(light)
+	_table = Node3D.new()
+	_table.rotation.y = 0.9
+	view.add_child(_table)
+
+
+## Puts the middle of a model on the turntable, at a size that fills the frame.
+func _center(model: Node3D) -> void:
+	var bounds: AABB = AABB()
+	var first: bool = true
+	for node: Node in model.find_children("*", "MeshInstance3D", true, false):
+		var part: MeshInstance3D = node as MeshInstance3D
+		var box: AABB = model.global_transform.affine_inverse() * part.global_transform * part.get_aabb()
+		bounds = box if first else bounds.merge(box)
+		first = false
+	var longest: float = maxf(bounds.size.x, maxf(bounds.size.y, bounds.size.z))
+	var fit: float = 0.27 / maxf(longest, 0.001)
+	model.transform = Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * fit), Vector3.UP * 0.035 - bounds.get_center() * fit)
+
+
+func _paint(model: Node3D, over: Material) -> void:
+	for node: Node in model.find_children("*", "MeshInstance3D", true, false):
+		var part: MeshInstance3D = node as MeshInstance3D
+		if over != null and not _solid.has(part):
+			_solid[part] = part.material_override
+		part.material_override = over if over != null else _solid.get(part, null)
+
+
+func _label(words: String, size: int, color: Color, down: float) -> Label:
+	var out: Label = Label.new()
+	out.text = words
+	out.add_theme_font_size_override("font_size", size)
+	out.add_theme_color_override("font_color", color)
+	out.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	out.anchor_left = 0.0
+	out.anchor_right = 1.0
+	out.anchor_top = down
+	out.anchor_bottom = down
+	add_child(out)
+	return out

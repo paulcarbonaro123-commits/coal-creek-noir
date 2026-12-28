@@ -7,3 +7,7 @@ dist/
 # Obsidian's window layout is each person's own
 vault/**/.obsidian/workspace.json
 vault/00_Index/.obsidian/
+
+# Godot desktop project
+godot_project/.godot/
+godot_project/builds/

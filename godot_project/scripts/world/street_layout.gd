@@ -1,0 +1,53 @@
+class_name StreetLayout
+extends RefCounted
+## Coal Street on paper, in meters: +X east, +Z south. The block is the one in the browser version's data/map.js, with a cellar under the back lot.
+
+const CURB: float = 0.15
+## The stairs down to the machinist: a hole in the back lot.
+const STAIR: Dictionary = {"x0": -16.4, "x1": -14.8, "z0": -26.5, "z1": -21.0, "deep": 3.0, "steps": 12}
+const CELLAR: Dictionary = {"x0": -16.6, "x1": -8.0, "z0": -35.6, "z1": -26.5, "y0": -3.0, "y1": -0.3}
+
+## [x0, x1, z0, z1, top, what it is, how wet]
+const GROUND: Array[Array] = [
+	[-40.0, 40.0, -5.0, 5.0, 0.0, "asphalt", 0.62],
+	[-40.0, 40.0, -8.0, -5.0, CURB, "concrete", 0.22],
+	[-40.0, 19.5, 5.0, 8.0, CURB, "concrete", 0.22],
+	[27.0, 40.0, 5.0, 8.0, CURB, "concrete", 0.22],
+	[19.5, 27.0, 5.0, 36.0, 0.0, "dirt", 0.45],
+	[-5.0, 0.0, -20.0, -8.0, 0.0, "asphalt", 0.6],
+	[-17.0, 14.0, -21.0, -20.0, 0.0, "dirt", 0.4],
+	[-17.0, -16.4, -26.5, -21.0, 0.0, "dirt", 0.4],
+	[-14.8, 14.0, -26.5, -21.0, 0.0, "dirt", 0.4],
+	[-17.0, 14.0, -36.0, -26.5, 0.0, "dirt", 0.4],
+	[7.6, 14.4, 8.0, 14.8, CURB, "tile", -1.0],
+]
+
+## `south` buildings are on the south side and look north.
+const BUILDINGS: Array[Dictionary] = [
+	{"id": "shoes", "x0": -40.0, "x1": -28.0, "h": 7.5, "wall": "brick_red", "sign": "HOLLIS SHOES", "paint": "e6d9b8", "front": "boarded"},
+	{"id": "hardware", "x0": -28.0, "x1": -17.0, "h": 6.5, "gable": 2.8, "ridge_x": false, "wall": "clapboard", "sign": "KESSLER HARDWARE", "paint": "a9c7a4", "front": "soaped"},
+	{"id": "majestic", "x0": -17.0, "x1": -5.0, "h": 10.0, "wall": "brick_dark", "sign": "MAJESTIC", "paint": "c96a55", "front": "boarded", "marquee": "THANK YOU\nGOODNIGHT"},
+	{"id": "savings", "x0": 0.0, "x1": 14.0, "h": 8.5, "wall": "stucco", "sign": "FIRST ANTHRACITE SAVINGS & TRUST", "paint": "a7b9d0", "front": "boarded"},
+	{"id": "fiveten", "x0": 14.0, "x1": 27.0, "h": 6.5, "wall": "brick_red", "sign": "MILLERS 5 AND 10", "paint": "d08a72", "front": "soaped"},
+	{"id": "bakery", "x0": 27.0, "x1": 40.0, "h": 7.2, "gable": 2.4, "ridge_x": true, "wall": "brick_dark", "sign": "COAL ST BAKERY", "paint": "e6d9b8", "front": "boarded"},
+	{"id": "skate", "x0": -40.0, "x1": -26.0, "h": 6.2, "south": true, "wall": "brick_dark", "sign": "SKATELAND", "paint": "9fb6cf", "front": "boarded"},
+	{"id": "diner", "x0": -26.0, "x1": -12.0, "h": 6.8, "gable": 2.6, "ridge_x": true, "south": true, "wall": "stucco", "sign": "DOTTIES DINER", "paint": "d0826c", "front": "soaped"},
+	{"id": "liquor", "x0": -12.0, "x1": 2.0, "h": 6.0, "south": true, "wall": "brick_red", "front": "open", "lit": "ffb060"},
+	{"id": "drug", "x0": 2.0, "x1": 19.5, "h": 7.8, "gable": 2.8, "ridge_x": true, "south": true, "wall": "clapboard", "sign": "GABLE'S REXALL", "paint": "a9c7a4", "front": "shop"},
+	{"id": "union", "x0": 27.0, "x1": 40.0, "h": 8.2, "south": true, "wall": "brick_red", "sign": "UNION HALL  LOCAL 214", "paint": "e6d9b8", "front": "open", "lit": "ff9a3c", "curtains": true},
+]
+
+## The one shop with a floor, and a stockroom somebody shut in a hurry.
+const REXALL: Dictionary = {"x0": 7.6, "x1": 14.4, "z1": 14.8, "h": 3.2, "door0": 10.4, "door1": 11.6, "wall": 12.0, "stock0": 12.5, "stock1": 13.7}
+
+const LAMPS: Array[Vector3] = [Vector3(-31, 0, -5.35), Vector3(-13.5, 0, -5.35), Vector3(8.5, 0, -5.35), Vector3(31, 0, -5.35), Vector3(-21, 0, 5.35), Vector3(18.6, 0, 5.35)]
+const POLES: Array[float] = [-36.0, -16.5, 10.6, 32.0]
+
+## [x, z, radius x, radius z, top it lies on]
+const SNOW: Array[Array] = [
+	[-34.0, -7.0, 4.6, 0.9, CURB], [-23.5, -7.1, 3.2, 0.8, CURB], [-12.0, -7.0, 4.0, 0.8, CURB], [6.0, -7.0, 4.4, 0.9, CURB], [22.0, -6.9, 4.4, 0.9, CURB], [34.0, -7.0, 4.2, 0.8, CURB],
+	[-33.0, 7.0, 4.6, 0.8, CURB], [-15.0, 7.2, 2.4, 0.6, CURB], [16.0, 7.0, 2.6, 0.7, CURB],
+	[-26.0, -4.3, 5.4, 0.55, 0.0], [10.0, -4.4, 2.0, 0.45, 0.0], [31.0, -4.4, 4.0, 0.5, 0.0], [-8.0, 4.4, 6.0, 0.5, 0.0], [33.0, 4.4, 5.0, 0.5, 0.0],
+	[-0.8, -10.2, 0.7, 1.7, 0.0], [-4.0, -17.4, 0.7, 2.0, 0.0], [-12.5, -30.0, 3.2, 2.4, 0.0], [-1.4, -30.0, 3.6, 2.8, 0.0], [10.0, -24.0, 3.0, 2.6, 0.0], [9.5, -32.0, 3.4, 1.8, 0.0],
+	[20.6, 14.0, 0.9, 4.0, 0.0], [25.8, 24.0, 0.9, 5.0, 0.0], [23.4, 33.6, 2.6, 1.4, 0.0],
+]

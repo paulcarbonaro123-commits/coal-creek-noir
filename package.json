@@ -12,6 +12,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "lore": "node scripts/lore.mjs",
+    "lore:godot": "node scripts/godot-lore.mjs",
+    "godot:check": "node scripts/godot-check.mjs",
     "test": "node --test \"tests/*.test.js\""
   },
   "dependencies": {

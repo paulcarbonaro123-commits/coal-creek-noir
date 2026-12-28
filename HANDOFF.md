@@ -1,5 +1,41 @@
 # Handoff
 
+## Desktop version: Godot 4.8 milestone 1, the Coal Street hub. Playable, and waiting for its art
+
+**Status:** opens and runs with F5 (checked by the user). `npm run godot:check` passes.
+
+The game is moving to Godot 4.8, in `godot_project/`. The browser version below still works and is still what gets published. The rules are in `CLAUDE.md` section 5.
+
+```
+# open godot_project/project.godot in Godot 4.8, press F5
+npm run lore:godot     # after editing the vault: rewrites godot_project/data/lore.json
+npm run godot:check    # headless gate. Set GODOT to Godot_v4.8-stable_win64_console.exe first
+```
+
+**In it:** the whole block with its back lot, Gable's shop, the union hall roof and a cellar. Howard's movement, crouch, footsteps on seven surfaces, pipes and ladders.
+Neon, burn barrel, steam pipe, seven people and a lookout. Tapes 01 to 06, the gloves at three (his trunk), the Boot-Kick at six. Brass scrip, the shell game, the
+machinist's bench (.357 and arc lamp), the folding map. Pause menu with Low, Medium, High and FXAA or TAA.
+
+**Keys that differ from the browser:** `M` is the folding map, not the compass marker. `1` draws and holsters the revolver. In the pause menu, *Playtest* hands over scrip, gloves and the kick.
+
+**Measured** on the RTX 3050 laptop at 1920x1080, no dropped-in models or textures: Low 5 ms a frame, Medium 6.5, High 9. High uses about 1 GB of video memory.
+
+**Art: none yet.** `godot_project/assets/` is empty, so all eight people are silhouette markers, and props, surfaces, sky and sounds are generated stand-ins.
+Drop files in under the names in `godot_project/ASSETS_NEEDED.md` and they are picked up when the scene loads. The scene file does not change. Characters are scaled to
+their height in the vault, stood with their lowest point on the floor, and their idle, talk and walk clips are looped. That was tested with dummy files, not with real art.
+GitHub refuses any file over 100 MB: check sizes before committing assets.
+
+**Waiting for a yes** (in the vault as `review`, in `Hub_Street_Lines`): New Marrow Creek and Sovereign Ridge as places, company scrip that still spends, the hustler and the
+machinist. In the browser version the .357 comes from Miles's evidence trunk and the arc lamp from the depot. Here both are bought. Only one of those can be true in the end.
+
+**Not in it yet:** conversations with choices, the phone, the notepad, seasons, Levels 1 to 3 as missions, saving, any recorded voice. The other three places on the map can't be visited.
+
+**Not checked by a person:** how it feels to play, how it sounds (every sound is synthesized), and how it performs once real models are in.
+
+---
+
+# The browser version
+
 ## Status: v0.8, an opening scene and conversations with choices. The Chapter 2 story is in the vault and is not built
 
 - Play it: https://paulcarbonaro123-commits.github.io/coal-creek-noir/. Every merge to `main` is tested and published by itself.
