@@ -8,15 +8,12 @@ tags:
 
 # Wanted Pages
 
-**103 pages to go**, all of them already mentioned somewhere. Tick one off when it's written, and add it to the [[Coal Street Wiki]].
+**100 pages to go**, all of them already mentioned somewhere. Tick one off when it's written, and add it to the [[Coal Street Wiki]].
 
 Start from [[Wiki_Article_Template]], or [[Wiki_Dossier_Template]] for a person.
 
 ## People: the full layout
 
-- [ ] Dr. Emmett Gable
-- [ ] Evelyn Douglas
-- [ ] Julian Mercer
 - [ ] Arthur Pendelton
 - [ ] Ricky Halvorsen
 - [ ] Travis "Hutch" Hutchins
