@@ -32,6 +32,10 @@ boilers came off one siding. A utility tunnel from the same year runs under the 
   [[Tessa Pritchard]] wore it. Nobody will be the one to put it away.
 - A roster from the testing day. Three names have been underlined, in pencil, with a ruler.
 
+- A row of lockers. One is dented from the outside, and it belongs to [[Travis Hutch Hutchins]].
+- The AV closet: a television on a wheeled cart, and a tape with a green label. See
+  [[Tape_V01_Evelyn_Douglas_Christmas_Dinner]]. The Film Club darkroom is through the back of it, and it's locked.
+
 ## Who is still there at night
 
 [[Julian Mercer]], who has a key. [[Walt Kowalczyk]], who has all of them. [[Ricky Halvorsen]], outside,

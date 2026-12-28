@@ -12,6 +12,8 @@ export class AudioEngine {
     this.world = null;
     this.handles = new Set();
     this.volume = 1;
+    this.asleep = true; // on the title only the wind blows: the street's own loops wait for wake()
+    this.samples = new Map(); // made ahead of time by prepare()
     this.voice = null; // the VoiceSystem, which borrows this engine for recordings
     this.ready = false;
     this.buffers = new Map();
@@ -42,6 +44,25 @@ export class AudioEngine {
     if (this.ready) this.listener.setMasterVolume(v);
   }
 
+  /** Synthesize ahead for up to `ms`, so the first click does not have to wait for all of it. */
+  prepare(ms) {
+    if (this.ready) return;
+    const start = performance.now();
+    for (const name of soundNames()) {
+      if (this.samples.has(name)) continue;
+      this.samples.set(name, synthesize(name));
+      if (performance.now() - start > ms) return;
+    }
+  }
+
+  /** The level's own sounds start here, once there is somebody in it to hear them. */
+  wake() {
+    this.asleep = false;
+    if (!this.ready) return;
+    for (const args of this.pendingLoops) this.#startLoop(...args);
+    this.pendingLoops.length = 0;
+  }
+
   /** Must be called from a user gesture. Safe to call again to resume. */
   unlock() {
     if (this.ready) {
@@ -53,7 +74,8 @@ export class AudioEngine {
     this.ctx.resume();
     this.camera.add(this.listener);
     this.listener.setMasterVolume(this.volume);
-    for (const name of soundNames()) this.buffers.set(name, this.#toBuffer(synthesize(name)));
+    for (const name of soundNames()) this.buffers.set(name, this.#toBuffer(this.samples.get(name) ?? synthesize(name)));
+    this.samples.clear();
 
     this.reverb = this.ctx.createConvolver();
     this.reverb.buffer = this.#toBuffer(resample(impulse(1.9), this.ctx.sampleRate), this.ctx.sampleRate);
@@ -62,9 +84,8 @@ export class AudioEngine {
     this.reverb.connect(this.reverbGain).connect(this.listener.getInput());
 
     this.ready = true;
-    this.wind = this.loop('wind_loop', 0.22);
-    for (const args of this.pendingLoops) this.#startLoop(...args);
-    this.pendingLoops.length = 0;
+    this.wind = this.loop('wind_loop', 0); // update() brings it up
+    if (!this.asleep) this.wake();
   }
 
   #toBuffer(samples, rate = SAMPLE_RATE) {
@@ -169,7 +190,7 @@ export class AudioEngine {
       },
     };
     this.handles.add(handle);
-    if (this.ready) this.#startLoop(name, pos, opts, handle);
+    if (this.ready && !this.asleep) this.#startLoop(name, pos, opts, handle);
     else this.pendingLoops.push([name, pos, opts, handle]);
     return handle;
   }
@@ -229,7 +250,7 @@ export class AudioEngine {
     if (this.occlusionTimer > 0) return;
     this.occlusionTimer = 0.2;
     const now = this.ctx.currentTime;
-    this.wind.gain.gain.setTargetAtTime(indoors ? 0.05 : 0.22, now, 0.4);
+    this.wind.gain.gain.setTargetAtTime(this.asleep ? 0.3 : indoors ? 0.05 : 0.22, now, this.asleep ? 1.4 : 0.4);
     this.reverbGain.gain.setTargetAtTime(indoors ? 0.7 : 0.35, now, 0.3);
     for (const { handle, filter, pos } of this.loops) {
       if (handle.stopped) continue;

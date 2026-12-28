@@ -16,7 +16,7 @@ const makeWorld = (id) => {
   return new CollisionWorld(l.colliders, l.ground, l.snow);
 };
 /** Everything that a key, a puzzle or a boot can open. */
-const DOORS = ['bulkhead', 'cage_gate', 'evidence_gate', 'office_door', 'lift_low', 'rex_door', 'stockroom_door', 'riser_panel', 'boiler_crates', 'yard_shed'];
+const DOORS = ['bulkhead', 'cage_gate', 'evidence_gate', 'office_door', 'lift_low', 'rex_door', 'stockroom_door', 'riser_panel', 'darkroom_door', 'boiler_crates', 'yard_shed'];
 const DT = 1 / 30;
 const nobody = { pos: { x: -90, y: 0, z: 0 }, head: [-90, 1.6, 0], visibility: 0, hiding: false, speed: 0, crouched: false, light: 0 };
 

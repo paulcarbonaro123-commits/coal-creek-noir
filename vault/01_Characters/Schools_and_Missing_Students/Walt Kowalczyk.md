@@ -34,6 +34,9 @@ line that somebody forgot to mention.
 There is a room on the line. He found it in September. He has not told the school, because the lock on it was
 new, and the school was the only one who could have bought it.
 
+He sleeps down there now. His building went for a dollar in the spring. He'd rather you didn't mention the cot,
+or the jars, or the sheet in the corner. See [[Red_Herring_Walt_Kowalczyk]].
+
 **Tells.** Tilts his head at walls. Wipes his hands before he shakes yours, then doesn't shake it.
 
 **Pocket.** A brass wrench, lineman's gloves that he outgrew and gave away, a tin of throat lozenges.

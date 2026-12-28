@@ -84,6 +84,9 @@ export const REXALL = {
 /** Bus 17, its stop, and the man who drove it. */
 export const BUS_STOP = { bus: { x: 16, z: -3.62 }, shelter: { x0: 12.2, x1: 15.2, z0: -7.85, z1: -6.35 }, bench: { x0: 12.5, x1: 14.6, z0: -7.72, z1: -7.28, y: 0.6 }, luther: { x: 16.7, z: -6.1 } };
 /** The Damp Lamp has the ground floor of the union hall. */
+/** Under the beer sign, and what he saw going into the drum. */
+export const DEVIN = { x: 35.35, z: 7.66, yaw: Math.PI };
+export const DRUM = { x: 11.35, z: -7.05 };
 export const PUB = { ledge: { x0: 28, x1: 32.1, z0: 7.7, z1: 8, y: 0.74 }, door: 33.5, lamp: [33.5, 3.05, 6.95] };
 
 // ----------------------------------------------------------- prop anchors ----
@@ -242,6 +245,8 @@ solid('stop_back', S.shelter.x0, CURB, S.shelter.z0 - 0.05, S.shelter.x1, 2.35, 
 solid('stop_side', S.shelter.x0, CURB, S.shelter.z0, S.shelter.x0 + 0.06, 2.35, S.shelter.z1, { kind: 'shelter', opaque: false, surface: 'metal' });
 solid('stop_bench', S.bench.x0, CURB, S.bench.z0, S.bench.x1, S.bench.y, S.bench.z1, { kind: 'shelter' });
 solid('luther', S.luther.x - 0.27, 0, S.luther.z - 0.27, S.luther.x + 0.27, 1.95, S.luther.z + 0.27, { kind: 'npc', opaque: false });
+solid('devin', DEVIN.x - 0.27, 0, 7.36, DEVIN.x + 0.27, 1.95, 7.95, { kind: 'npc', opaque: false });
+solid('trash_drum', DRUM.x - 0.29, CURB, DRUM.z - 0.29, DRUM.x + 0.29, CURB + 0.86, DRUM.z + 0.29, { kind: 'drum', surface: 'metal' });
 solid('pub_ledge', PUB.ledge.x0, PUB.ledge.y - 0.09, PUB.ledge.z0, PUB.ledge.x1, PUB.ledge.y, PUB.ledge.z1, { kind: 'ledge' });
 
 // Back lot.

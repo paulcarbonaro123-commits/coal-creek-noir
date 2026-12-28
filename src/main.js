@@ -2,9 +2,12 @@ import * as THREE from 'three';
 import { Game } from './game.js';
 import { Input } from './engine/input.js';
 import { Settings } from './engine/settings.js';
+import { ColdOpen, ColdOpenView } from './ui/coldOpen.js';
 import { Menu } from './ui/menu.js';
 
-const START = 'Walk the block';
+const START = 'Begin Investigation';
+const RESUME = 'Continue Investigation';
+const SPARE_MS = 5; // a frame, on the title, for getting the sounds ready
 
 export function boot(doc) {
   const canvas = doc.getElementById('view');
@@ -17,6 +20,7 @@ export function boot(doc) {
     const play = doc.getElementById('play');
     play.textContent = 'This browser has WebGL switched off';
     play.disabled = true;
+    doc.body.classList.remove('cold');
     return null;
   }
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -36,6 +40,29 @@ export function boot(doc) {
   const painted = () => new Promise((done) => win.requestAnimationFrame(() => win.setTimeout(done, 0)));
 
   let game = null;
+  const cold = new ColdOpen();
+  const sky = new ColdOpenView(doc.getElementById('coldopen'));
+  /** The first touch of anything skips to the menu, and lets the wind be heard. */
+  const nudge = () => {
+    if (game && game.mode !== 'title') return;
+    cold.skip();
+    if (!game) return;
+    try {
+      game.audio.unlock();
+    } catch {
+      // No sound here. The menu says nothing about it; Begin will log why.
+    }
+  };
+  win.addEventListener('pointerdown', nudge);
+  win.addEventListener('keydown', nudge);
+  const drawTitle = (dt, elapsed) => {
+    cold.update(cold.phase === 'black' ? elapsed : Math.min(0.25, elapsed)); // the level was built in the dark, and that time counts
+    const { classList, style } = doc.body;
+    classList.toggle('lit', cold.phase === 'title');
+    style.setProperty('--title', cold.title.toFixed(3));
+    sky.draw(cold, dt);
+    if (cold.phase === 'title') game.audio.prepare(SPARE_MS);
+  };
   const takeControl = async () => {
     // Audio must be created inside the click, before anything is awaited.
     try {
@@ -46,12 +73,17 @@ export function boot(doc) {
     }
     await input.capture();
   };
+  /** Off the title and onto the block. */
+  const walkOn = () => {
+    game.begin();
+    doc.body.classList.remove('cold');
+  };
   const menu = new Menu(doc, settings, {
     play: async () => {
       menu.busy(true);
       await takeControl();
       menu.hide();
-      if (game.mode === 'title') game.begin();
+      if (game.mode === 'title') walkOn();
       else if (game.mode === 'paused') game.mode = game.resumeMode;
     },
     level: async (id) => {
@@ -63,7 +95,7 @@ export function boot(doc) {
       game.jumpTo(id);
       await control;
       menu.hide();
-      game.begin();
+      walkOn();
     },
     weather: () => turnWeather(),
     fullscreen: async () => {
@@ -79,30 +111,42 @@ export function boot(doc) {
   menu.busy(true, 'Loading');
 
   const pause = () => {
-    if (!['play', 'evolve', 'cutscene', 'ending'].includes(game.mode)) return;
+    if (!['play', 'evolve', 'cutscene', 'footage', 'ending'].includes(game.mode)) return;
     game.resumeMode = game.mode;
     game.mode = 'paused';
     input.active = false;
     input.down.clear();
     game.audio.setPaused(true);
     menu.weather(game.level.env.weather.name);
-    menu.show('Resume');
+    menu.show(RESUME);
   };
-  input.onLockLost = pause;
+  let ejected = -Infinity;
+  /** Esc gives the pointer back before the page hears about it. Over a tape, that is a man reaching for Stop. */
+  input.onLockLost = () => {
+    if (game.mode !== 'footage' || !doc.hasFocus()) {
+      pause();
+      return;
+    }
+    ejected = win.performance.now();
+    game.vhs.close();
+    input.loosen();
+  };
   win.addEventListener('keydown', (e) => {
     // W on the pause screen turns the weather. In play W is a step forward, so there it takes Alt.
     if (e.code === 'KeyW' && !e.repeat && (game?.mode === 'paused' || (game?.mode === 'play' && e.altKey))) turnWeather();
-    if (e.code === 'Escape' && input.active && input.fallback) pause();
+    if (e.code === 'Escape' && input.active && input.fallback && game.mode !== 'footage' && win.performance.now() - ejected > 400) pause();
   });
 
   const turnWeather = () => menu.weather(game.cycleWeather());
   let last = win.performance.now();
   const frame = (now) => {
-    const dt = Math.min(0.05, (now - last) / 1000);
+    const elapsed = (now - last) / 1000;
+    const dt = Math.min(0.05, elapsed);
     last = now;
     if (!game.manual) {
       game.tick(dt);
-      game.render();
+      if (game.mode === 'title') drawTitle(dt, elapsed);
+      else game.render();
       input.endFrame();
     }
     win.requestAnimationFrame(frame);
@@ -114,6 +158,8 @@ export function boot(doc) {
     win.addEventListener('resize', () => game.resize());
     game.onTitle = () => {
       input.release();
+      cold.skip(); // seen it once
+      doc.body.classList.add('cold');
       menu.show(START);
     };
     // Console access for playtesting: npm run dev, or ?debug on a built page.

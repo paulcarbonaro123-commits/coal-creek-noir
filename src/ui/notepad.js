@@ -1,14 +1,18 @@
 // Howard's Case Notepad. Flips up in front of him; the world does not stop for it.
-// Two pages: the case (Tab) and the tapes and coat pockets (J).
+// Three pages: the case (Tab), the suspects (K), and the tapes and coat pockets (J).
 import { dueMilestones, KEEPSAKES, MILESTONES, MOVES, reelCount, TAPE_TOTAL, tapeProgress } from '../../data/gear.js';
 import { levelById, LEVELS } from '../../data/levels.js';
-import { LEADS, PHONE_LATE, PHONE_LOG } from '../../data/notepad.js';
+import { FOOTAGE } from '../../data/footage.js';
+import { LEADS, NO_SUSPECTS, PHONE_LATE, PHONE_LOG } from '../../data/notepad.js';
+import { STAGE_ORDER, STAGES } from '../../data/suspects.js';
 import { TAPE_ZERO, TAPES } from '../data/loreData.js';
 import { cassetteIcon, emptySlot, keepsakeIcon } from './icons.js';
 
 const GUNS = { 1: 'the .38', 2: 'the .357', 3: 'the .357 with the quiet cylinder' };
 const LAMPS = { 1: "Novak's pocket lamp", 2: 'the arc lamp' };
 const ORDER = ['street', 'depot', 'towyard'];
+
+const PAGES = [['case', 'Case (Tab)'], ['suspects', 'Suspects (K)'], ['tapes', 'Tapes (J)']];
 
 /** Everything on Howard's phone by the time he reaches a level. Newest last, three at most. */
 export function phoneLog(level) {
@@ -17,14 +21,14 @@ export function phoneLog(level) {
 }
 
 export class Notepad {
-  /** `act` is called with 'tape:3' or 'pocket:0' when something on the tape page is pressed. */
+  /** `act` is called with 'tape:3' or 'pocket:0' when something on a page is pressed. */
   shelf = 'street';
 
   constructor(root, act = () => {}) {
     this.root = root;
     this.doc = root.ownerDocument;
     this.open = false;
-    this.page = 'case'; // case | tapes
+    this.page = 'case'; // case | suspects | tapes
     // With the pointer free the page takes real clicks. With it locked, Game moves a cursor instead.
     root.addEventListener('click', (e) => this.#press(e.target, act));
     this.pressAt = (x, y) => this.#press(this.doc.elementFromPoint?.(x, y), act);
@@ -58,7 +62,44 @@ export class Notepad {
   }
 
   render(state) {
-    this.root.replaceChildren(...(this.page === 'tapes' ? this.#tapePage(state) : this.#casePage(state)));
+    const page = { case: () => this.#casePage(state), suspects: () => this.#suspectPage(state), tapes: () => this.#tapePage(state) }[this.page];
+    this.root.replaceChildren(this.#tabs(state), ...page());
+  }
+
+  #tabs(state) {
+    const tabs = this.#el('div', 'tabs');
+    for (const [id, label] of PAGES) {
+      const b = this.#button(`page:${id}`, `tab${id === this.page ? ' on' : ''}${id === 'suspects' && state.fresh && this.page !== id ? ' fresh' : ''}`);
+      b.textContent = label;
+      tabs.append(b);
+    }
+    return tabs;
+  }
+
+  /** One button for each tape with a picture on it, once he has watched it. */
+  #replays(state) {
+    return state.footage.map((id) => {
+      const b = this.#button(`footage:${id}`, 'replay');
+      b.append('[Replay Found Footage] (B)', this.#el('small', '', `${FOOTAGE[id].number}: ${FOOTAGE[id].label}`));
+      return b;
+    });
+  }
+
+  /** state.suspects: rows from SuspectBoard. Two columns, the stamps across, the newest evidence under them. */
+  #suspectPage(state) {
+    const columns = [this.#el('section', 'board'), this.#el('section', 'board log')];
+    if (!state.suspects.length) columns[0].append(this.#el('h2', '', 'Suspects'), this.#el('p', '', NO_SUSPECTS));
+    state.suspects.forEach((s, i) => {
+      const card = this.#el('div', 'suspect');
+      const track = this.#el('ol', 'track');
+      const at = STAGE_ORDER.indexOf(s.stage);
+      STAGE_ORDER.forEach((id, k) => track.append(this.#el('li', k < at ? 'past' : k === at ? `now ${id}` : 'ahead', STAGES[id].stamp)));
+      const evidence = this.#el('ul', 'evidence');
+      for (const text of s.evidence.slice(-2)) evidence.append(this.#el('li', '', text));
+      card.append(this.#el('h3', '', s.name), this.#el('small', '', s.who), track, evidence);
+      columns[i % 2].append(card);
+    });
+    return columns;
   }
 
   /** state: { level, lead, slip: { from, text }, tapes: [id], gun, lamp, gloves, carrying: [text], compassOn } */
@@ -75,7 +116,8 @@ export class Notepad {
     const items = [GUNS[state.gun], LAMPS[state.lamp], state.gloves && "a lineman's gloves", ...state.carrying].filter(Boolean);
     const n = state.tapes.length;
     if (n) items.push(`${n} microcassette${n > 1 ? 's' : ''}`);
-    left.append(this.#el('p', 'pockets', `On me: ${items.join(', ')}.`), this.#el('p', 'hint', `Compass ${state.compassOn ? 'out' : 'put away'} (M). Tapes and pockets (J)`));
+    left.append(...this.#replays(state));
+    left.append(this.#el('p', 'pockets', `On me: ${items.join(', ')}.`), this.#el('p', 'hint', `Compass ${state.compassOn ? 'out' : 'put away'} (M)`));
 
     const right = this.#el('section', 'log');
     right.append(this.#el('h2', '', 'Phone'));
@@ -165,7 +207,7 @@ export class Notepad {
     this.shelf = typeof to === 'number' ? ids[(ids.indexOf(this.shelf) + to + ids.length) % ids.length] : to;
   }
 
-  /** Opens at `page`. Pressing the same key again closes it; the other key turns the page. */
+  /** Opens at `page`. Pressing the same key again closes it; another page's key turns to it. */
   toggle(state, page = 'case') {
     this.open = !(this.open && this.page === page);
     if (this.open) {

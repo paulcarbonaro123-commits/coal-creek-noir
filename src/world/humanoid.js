@@ -532,6 +532,8 @@ export const CAST = {
   luther: { outfit: 'workcoat', coat: 0x2f3f58, pants: 0x23262e, hat: 'cap', hatColor: 0x1f2b40, build: 1.12, hairColor: 0xb8b2a8, skin: [118, 80, 60], brow: [150, 144, 136], beard: 0.35, age: 0.85, stubble: 0.3, extras: ['clipboard'] },
   mercer: { outfit: 'flannel', coat: 0x6a5232, shirt: 0xc2b89c, pants: 0x3a3630, pantsFabric: 'cloth', build: 0.96, height: 1.02, hair: 'short', hairColor: 0x3a281c, brow: [58, 42, 30], age: 0.35, stubble: 0.45, extras: ['glasses'] },
   halvorsen: { outfit: 'parka', coat: 0x26304a, pants: 0x1c2030, hat: 'cap', hatColor: 0x1a2136, build: 1.14, hairColor: 0xb08a50, brow: [168, 132, 84], age: 0.25, stubble: 0.35, extras: ['holster'] },
+  devin: { outfit: 'flannel', coat: 0x2f6a62, shirt: 0xdcd0b4, pants: 0x2b2f3a, build: 0.95, height: 1.01, jaw: 0.92, hat: 'beanie', hatColor: 0x8a2a2c, hairColor: 0x1e1512, skin: [184, 130, 96], brow: [30, 22, 18], age: 0.05, stubble: 0.3, eyes: '#4a3020' },
+  kowalczyk: { outfit: 'workcoat', coat: 0x4b5a50, pants: 0x33363c, hat: 'cap', hatColor: 0x2b2a26, build: 1.14, height: 0.98, hairColor: 0xc4bfb4, brow: [168, 162, 152], beard: 0.95, age: 1, stubble: 0.2, gloves: 0x5a4630 },
   harlan: { outfit: 'trench', coat: 0x6b1f2c, shirt: 0xe4dcc6, pants: 0x241c20, pantsFabric: 'cloth', gloves: 0xe6dcc0, build: 0.98, height: 1.05, jaw: 0.95, hair: 'short', hairColor: 0x1c1816, brow: [44, 36, 32], age: 0.6, stubble: 0 },
   transit: { outfit: 'parka', coat: 0x2c3440, pants: 0x20232a, hat: 'beanie', hatColor: 0x16181d, build: 1.08, extras: ['flashlight', 'pistol'], stubble: 0.7, age: 0.5 },
   yardguard: { outfit: 'hoodie', coat: 0x5a3f2a, pants: 0x2c2c30, hat: 'hood', hatColor: 0x1d1a18, build: 1.12, extras: ['flashlight', 'pistol'], stubble: 0.9, age: 0.6 },
@@ -669,6 +671,25 @@ export function poseClutch(rig) {
   l.elbow.rotation.set(-1.45, 0, -0.42);
   r.shoulder.rotation.set(-0.42, 0, 0.05);
   r.elbow.rotation.set(-1.6, 0, 0.62);
+}
+
+/** Shoulders and one boot against a wall, hands in his pockets. `k` 0..1. */
+export function poseLean(rig, k = 1) {
+  const [free, stand] = rig.legs;
+  rig.hips.position.z -= 0.03 * k;
+  rig.hips.position.y -= 0.02 * k;
+  rig.chest.rotation.x -= 0.13 * k;
+  rig.head.rotation.x += 0.1 * k;
+  stand.hip.rotation.x = -0.14 * k;
+  stand.knee.rotation.x = 0.06;
+  free.hip.rotation.x = -0.62 * k;
+  free.knee.rotation.x = 1.5 * k;
+  free.ankle.rotation.x = 0.1;
+  rig.arms.forEach((a, i) => {
+    const s = i ? 1 : -1;
+    a.shoulder.rotation.set(0.32 * k, 0, s * 0.2);
+    a.elbow.rotation.set(-0.78 * k, 0, -s * 0.34 * k);
+  });
 }
 
 /** One hand carries a light at chest height. */

@@ -19,6 +19,7 @@ export const DEPOT_GROUND = [
   { id: 'service_yard_e', x0: 30.85, x1: 32, z0: 4.15, z1: 8, y: 0, surface: 'dirt' },
   { id: 'service_yard_s', x0: 24.65, x1: 30.85, z0: 7.55, z1: 8, y: 0, surface: 'dirt' },
   { id: 'annex_floor', x0: 17, x1: 24.35, z0: -5, z1: 4, y: FLOOR, surface: 'tile' },
+  { id: 'film_floor', x0: 17, x1: 24.5, z0: 4, z1: 7.5, y: FLOOR, surface: 'tile' },
   { id: 'boiler_floor', x0: 24.35, x1: 30.85, z0: -4.85, z1: 4.02, y: FLOOR, surface: 'concrete' },
   { id: 'evidence_floor', x0: 24.65, x1: 30.85, z0: 4.15, z1: 7.55, y: -1.2, surface: 'concrete' },
   { id: 'shed_floor', x0: 20, x1: 26, z0: -32, z1: -26, y: 0.02, surface: 'concrete' },
@@ -81,15 +82,34 @@ export const DEPOT = {
  * before it was the city's, and nobody has told the mascot.
  */
 export const ANNEX = {
+  floor: FLOOR,
   x0: 17, x1: 31, z0: -5, z1: 7.7, h: 3.4,
   door: [20.2, 21.6], side: [-2.2, -1.2], boilerDoor: [0.6, 1.8], closet: [18.4, 19.6], panel: [28.2, 29.3],
-  cinder: { x: 23.3, z: -3.6 }, trophies: { x0: 23.75, z0: -2.6, z1: -0.5 }, gym: 22.5,
+  cinder: { x: 23.3, z: -3.6 }, trophies: { x0: 23.75, z0: -2.6, z1: -0.5 }, gym: 23.25,
   mercer: { x: 21.4, z: 2.2, yaw: Math.PI },
   harlan: { x: 22.9, z: -1.6, yaw: Math.PI / 2 },
   harlanExit: [[18.2, -1.7], [16.2, -1.7], [15.5, -0.4], [15.5, 11], [14.9, 21.5]],
   boiler: { x0: 25.3, x1: 28.7, z0: -4.4, z1: -2.4, h: 2.3 },
   risers: [25.35, 26.15, 26.95], riserZ: 3.82, dripOrder: [1, 2, 0], gauge: [27.6, 1.7, 3.97], note: [24.52, 1.6, 2.7],
   table: { x0: 25.1, x1: 26.7, z0: 6.45, z1: 7.25, y: -0.46 },
+};
+/** Behind the lobby: the AV closet, and the Film Club's darkroom off it. The key is in a film can. */
+export const FILM_CLUB = {
+  door: [20.95, 22.05],
+  cart: { x: 21.55, z: 7.02, w: 0.92, d: 0.58, h: 0.98 },
+  shelf: { x0: 22.52, x1: 22.9, z0: 5.45, z1: 7 }, can: { z: 6.1 },
+  wall: { x: 20.325, z0: 4.95, z1: 5.95 }, // where the darkroom door is
+  room: { x0: 17.3, x1: 20.25, z0: 4.3, z1: 7.4 },
+  enlarger: { x: 17.75, z: 4.6 }, line: { x: 18.7, y: 2.02, z: 7.2 }, prints: { z: 5.75 }, calendar: { z: 6.75 },
+  slip: { x: 22.72, z: 3.6 }, // what comes under the gym doors
+};
+/** The old gym lockers. `hutch` is whose door will not shut. */
+export const LOCKERS = { x0: 17.32, x1: 17.72, z0: -0.95, z1: 1.15, w: 0.35, h: 1.8, hutch: 2 };
+/** The side of the boiler room that Walt would rather you didn't look at. */
+export const WALT = {
+  person: { x: 29.3, z: -0.75, yaw: -1.1 },
+  cot: { x0: 29.95, x1: 30.68, z0: -3.3, z1: -1.4 }, jars: { x0: 30.38, x1: 30.7, z0: -0.5, z1: 1.15 },
+  still: { x0: 29.85, x1: 30.65, z0: 1.4, z1: 2.4 }, chart: [30.05, 1.68, 3.96],
 };
 export const CRUISER = { x: 26.2, z: 19.6 };
 export const HALVORSEN = { x: 25.3, y: 0, z: 18.3, yaw: Math.PI };
@@ -239,7 +259,24 @@ wall('ann_s', A.x0, deep, A.z1 - 0.3, A.x1, AH, A.z1, ['plaster', 'brick_dark'])
 wall('ann_mid_n', 24.2, 0, A.z0 + 0.3, 24.5, AH, A.boilerDoor[0], inner);
 wall('ann_mid_s', 24.2, 0, A.boilerDoor[1], 24.5, AH, 4, inner);
 wall('ann_mid_top', 24.2, 2.4, A.boilerDoor[0], 24.5, AH, A.boilerDoor[1], inner);
-wall('ann_gym', A.x0 + 0.3, 0, 4, 24.5, AH, 4.3, inner);
+const C = FILM_CLUB;
+wall('ann_gym_w', A.x0 + 0.3, 0, 4, C.door[0], AH, 4.3, inner);
+wall('ann_gym_e', C.door[1], 0, 4, 24.5, AH, 4.3, inner);
+wall('ann_gym_top', C.door[0], 2.4, 4, C.door[1], AH, 4.3, inner);
+wall('film_e', 22.9, 0, 4.3, 23.05, AH, 7.4, inner);
+wall('film_mid_n', 20.25, 0, 4.3, 20.4, AH, C.wall.z0, inner);
+wall('film_mid_s', 20.25, 0, C.wall.z1, 20.4, AH, 7.4, inner);
+wall('film_mid_top', 20.25, 2.3, C.wall.z0, 20.4, AH, C.wall.z1, inner);
+add('darkroom_door', 20.29, FLOOR, C.wall.z0, 20.36, 2.3, C.wall.z1, { kind: 'leaf' });
+add('av_cart', C.cart.x - C.cart.w / 2, FLOOR, C.cart.z - C.cart.d / 2, C.cart.x + C.cart.w / 2, FLOOR + 1.55, C.cart.z + C.cart.d / 2, { kind: 'avcart', surface: 'metal' });
+add('film_shelf', C.shelf.x0, FLOOR, C.shelf.z0, C.shelf.x1, FLOOR + 1.9, C.shelf.z1, { kind: 'filmshelf' });
+add('dark_counter', C.room.x0, FLOOR, 4.3, C.room.x1 - 0.4, FLOOR + 0.92, 4.86, { kind: 'counter' });
+add('gym_lockers', LOCKERS.x0 - 0.02, FLOOR, LOCKERS.z0, LOCKERS.x1, FLOOR + LOCKERS.h, LOCKERS.z1, { kind: 'gymlockers', surface: 'metal' });
+const W = WALT;
+add('kowalczyk', W.person.x - 0.27, FLOOR, W.person.z - 0.27, W.person.x + 0.27, 1.95, W.person.z + 0.27, { kind: 'npc', opaque: false });
+add('walt_cot', W.cot.x0, FLOOR, W.cot.z0, W.cot.x1, FLOOR + 0.5, W.cot.z1, { kind: 'cot', opaque: false });
+add('walt_jars', W.jars.x0, FLOOR, W.jars.z0, W.jars.x1, FLOOR + 1.9, W.jars.z1, { kind: 'jarshelf' });
+add('walt_still', W.still.x0, FLOOR, W.still.z0, W.still.x1, FLOOR + 1.25, W.still.z1, { kind: 'still' });
 wall('ann_riser_w', 24.5, deep, 4, A.panel[0], AH, 4.3, inner);
 wall('ann_riser_e', A.panel[1], deep, 4, A.x1 - 0.3, AH, 4.3, inner);
 wall('ann_riser_top', A.panel[0], 2.3, 4, A.panel[1], AH, 4.3, inner);
@@ -346,6 +383,7 @@ export const DEPOT_CIPHERS = [
 export const DEPOT_INTERIORS = [
   { id: 'terminal', x0: -14, x1: 14, y0: -1, y1: H + 0.2, z0: -8, z1: 8, ambient: 0.42 },
   { id: 'evidence', x0: 24.6, x1: 30.9, y0: -1.6, y1: 3.4, z0: 4.15, z1: 7.6, ambient: 0.34 },
+  { id: 'filmclub', x0: A.x0 + 0.1, x1: 24.6, y0: -0.2, y1: 3.4, z0: 4.15, z1: 7.6, ambient: 0.3 },
   { id: 'annex', x0: A.x0 + 0.1, x1: A.x1 - 0.1, y0: -0.2, y1: 3.4, z0: A.z0 + 0.1, z1: 4.15, ambient: 0.42 },
   { id: 'shed', x0: S.x0, x1: S.x1, y0: -1, y1: S.h, z0: S.z0, z1: S.z1, ambient: 0.4 },
   { id: 'boxcar', x0: X.x - 5.5, x1: X.x + 5.5, y0: X.floor - 0.1, y1: 3.9, z0: X.z - 1.3, z1: X.z + 1.3, ambient: 0.32 },

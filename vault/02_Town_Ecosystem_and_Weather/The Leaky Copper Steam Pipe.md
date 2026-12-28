@@ -35,6 +35,10 @@ A pipe with a hidden branch loses pressure in the wrong place. [[Walt Kowalczyk]
 that they speak and the needle drops by thirds: 60, 40, 20, nothing. With no pressure behind it, the panel
 behind the risers lets go of the wall. Tap the wrong one and it lets the whole tunnel know.
 
+**At nine.** Every night, on [[The Nine O'Clock Curfew Whistle|the whistle]], the pressure falls from sixty to
+forty-one for eleven minutes. Another branch nobody drew: it warms the van engines at the [[Renewal Tow-Yard]].
+[[Walt Kowalczyk]] has it on a chart. See [[Red_Herring_Walt_Kowalczyk]].
+
 **In the pub.** It ticks under the floor by the third stool. [[Maeve Callahan]] tapped it with a spoon once,
 to be funny. After a moment it tapped back three times. She has not done it since.
 

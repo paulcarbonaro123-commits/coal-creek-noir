@@ -35,6 +35,11 @@ cigarillo. He gets to the scene first and leaves an embossed card in the lock he
 Julian Mercer teaches history and kept the roster. "Boiler" Walt Kowalczyk listens to his pipes. Victor Hale
 counts other people's houses. Each has a dossier in `vault/`, and so do the three missing students.
 
+**Three who look guilty.** Travis "Hutch" Hutchins, 17, linebacker, scared. Julian Mercer, with a locked darkroom. "Boiler" Walt,
+with a cot and a shelf of jars. None of them did it, and each of them saw something.
+
+**Devin Morales**, 29, cooks at the Damp Lamp and notices everybody. **Evelyn Douglas** taught Home Ec and lives, or lived, at 414 Mulberry.
+
 **"Big" Sal Vance.** Twenty years in vice, a commendation pinned on by the Mayor, and now the keys to a
 car crusher. Chapter 1 boss.
 
@@ -81,6 +86,25 @@ Chapters are linear to semi-linear: a street block to read, a tactile puzzle int
 - `Tab` flips up the Case Notepad: active lead, phone log, notes from Jess and Miles.
 - An optional, subtle street-compass marker leans toward the active lead. It can be switched off.
 - Props never announce themselves. The crosshair dot changes slightly within reach, nothing more.
+
+### The cold open
+Black for a second, then snow in four depths, then one sodium lamp, the title and three buttons at 3.2 seconds. Any key or
+click goes straight to the menu. The wind starts on the first touch, because browsers allow no sound before it.
+
+### Suspects and red herrings
+`K` opens the suspect page. A name goes from ACTIVE SUSPECT to CLEARED / RED HERRING to NEW LEAD as Howard looks at things
+and talks to people, and never backward. All of it is optional.
+
+| Suspect | Looks bad | Turns out | Points at |
+| --- | --- | --- | --- |
+| Hutch | Canary feathers in a trash drum and a dented locker, threats | Sold pills from his mother's cabinet | The hospital slip, and the van at 6:52 |
+| Mr. Mercer | Locked darkroom, the girls' pictures, tunnel photos at 1 AM | Photographing whoever alters the test files | A print of the principal's office |
+| Boiler Walt | A cot, jars of students' things, a still | Lost property, moonshine, nowhere else to sleep | The 9:00 PM pressure drop and the Mayor's tow-yard |
+| Harlan Cross | His coupe outside the Rexall, lights off | Gets there first and takes nothing | A second client, in Level 3 |
+
+### Found footage
+A tape with a picture plays full screen on a tube set, in 4:3. It can be replayed from the notepad (`B`). The first is V-01, "DEC 25 — MULBERRY ST.":
+Mrs. Douglas's Christmas dinner, set for four. The game never says what is wrong with it.
 
 ### Stealth
 - Sound and sight, both physical. Noise travels, loses strength through walls, and changes with the

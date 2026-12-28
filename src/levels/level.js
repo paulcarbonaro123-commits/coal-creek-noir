@@ -184,6 +184,9 @@ export class Level {
 
   onBreak() {}
 
+  /** He has just watched this tape for the first time. */
+  onFootage() {}
+
   /** Planks and crates find the floor and stay there. */
   #settle(dt) {
     for (const d of this.debris) {
@@ -580,7 +583,7 @@ export class Level {
       this.weatherLoop = weather.loop;
       this.weatherSound = this.audio.play(weather.loop, { volume: 0.01, loop: true });
     }
-    this.weatherSound.setVolume(weather.volume * (1 - 0.8 * this.env.indoors) * (this.game.mode === 'title' ? 0.5 : 1));
+    this.weatherSound.setVolume(weather.volume * (1 - 0.8 * this.env.indoors));
   }
 
   /** How well his shoes hold: worse on hard ground in a freeze, fine indoors and in snow. */

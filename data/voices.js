@@ -21,6 +21,10 @@ export const VOICE_PRESETS = {
   hale_dry_male: { gender: 'male', pitch: 1.0, rate: 0.84, slot: 2, prefer: ['George', 'Mark'] },
   gable_soft_male: { gender: 'male', pitch: 1.14, rate: 0.88, slot: 0, prefer: ['Thomas', 'David'] },
   pike_flat_male: { gender: 'male', pitch: 0.66, rate: 1.0, slot: 1, prefer: ['Mark'] },
+  devin_bright_male: { gender: 'male', pitch: 1.18, rate: 1.06, slot: 3, prefer: ['Andrew', 'Eric', 'Steffan', 'Mark'] },
+  hutch_cracked_male: { gender: 'male', pitch: 1.04, rate: 1.22, slot: 1, prefer: ['Eric', 'Brian', 'Mark'] },
+  walt_steam_male: { gender: 'male', pitch: 0.6, rate: 0.9, slot: 2, prefer: ['Roger', 'George', 'David'] },
+  evelyn_cheer_female: { gender: 'female', pitch: 1.24, rate: 0.78, slot: 1, prefer: ['Hazel', 'Libby', 'Susan', 'Zira'] },
   local_old_male: { gender: 'male', pitch: 0.7, rate: 0.96, slot: 1, prefer: [] },
   local_dry_male: { gender: 'male', pitch: 1.2, rate: 1.02, slot: 0, prefer: [] },
   guard_blunt_male: { gender: 'male', pitch: 0.8, rate: 1.14, slot: 2, prefer: [] },
@@ -33,6 +37,7 @@ export const CAST_VOICES = {
   luther: 'luther_gravel_male', maeve: 'maeve_warm_female', mercer: 'mercer_easy_male', halvorsen: 'halvorsen_drowsy_male',
   sal: 'sal_gravel_male', vance: 'vance_civic_male', crane: 'crane_cut_female', collector: 'collector_paper_male',
   hale: 'hale_dry_male', gable: 'gable_soft_male', pike: 'pike_flat_male',
+  devin: 'devin_bright_male', hutch: 'hutch_cracked_male', kowalczyk: 'walt_steam_male', evelyn: 'evelyn_cheer_female',
   walt: 'local_old_male', denny: 'local_dry_male', earl: 'local_old_male', gus: 'local_dry_male', dale: 'local_old_male', ronnie: 'local_dry_male',
   lookout: 'guard_blunt_male', transit: 'guard_blunt_male', yardguard: 'guard_blunt_male',
 };

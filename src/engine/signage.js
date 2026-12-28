@@ -166,6 +166,15 @@ function portrait(g, x, y, w, h) {
   g.restore();
 }
 
+/** On the drying line: a school picture, a first name, and a date in red pencil. */
+function schoolPicture(g, w, h, name, date) {
+  g.fillStyle = '#e9e5d8';
+  g.fillRect(0, 0, w, h);
+  portrait(g, 10, 10, w - 20, 138);
+  letter(g, name, w / 2, 164, 19, w - 20, TYPED, '#2a2624', 'bold');
+  letter(g, date, w / 2, 190, 27, w - 20, '"Segoe Print", "Comic Sans MS", cursive', '#b3201c');
+}
+
 /** A flame safety lamp in a 256 square, standing up. Hook, bonnet, gauze, glass, base. */
 function minersLamp(g, color) {
   g.fillStyle = color;
@@ -365,6 +374,189 @@ const ART = {
     g.fillStyle = '#cdbf94';
     g.fillRect(0, 0, w, h);
     ['She plinks,', 'she plinks,', 'she hisses.', 'Answer her in order.', "It's just manners.", 'WALT'].forEach((t, i) => letter(g, t, w / 2, 28 + i * 28, 19, w - 30, '"Segoe Print", "Comic Sans MS", cursive', '#26314a'));
+  }],
+  // What is pinned up, pushed under doors and kept in the wrong places. Dossiers: vault/05_Red_Herrings
+  photo_hannah: [160, 212, (g, w, h) => schoolPicture(g, w, h, 'HANNAH', 'SEPT 20')],
+  photo_nora: [160, 212, (g, w, h) => schoolPicture(g, w, h, 'NORA', 'OCT 18')],
+  photo_tessa: [160, 212, (g, w, h) => schoolPicture(g, w, h, 'TESSA', 'NOV 9')],
+  tunnel_prints: [512, 384, (g, w, h, random) => {
+    g.fillStyle = '#b3a88e';
+    g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 11; i++) {
+      const [pw, ph] = [112, 108];
+      g.save();
+      g.translate(14 + (i % 4) * 123 + pw / 2, 14 + Math.floor(i / 4) * 121 + ph / 2);
+      g.rotate((random() - 0.5) * 0.09);
+      g.fillStyle = '#e8e4d8';
+      g.fillRect(-pw / 2, -ph / 2, pw, ph);
+      g.beginPath();
+      g.rect(-pw / 2 + 6, -ph / 2 + 6, pw - 12, ph - 22);
+      g.clip();
+      g.fillStyle = '#1b1b1c';
+      g.fillRect(-pw / 2, -ph / 2, pw, ph);
+      if (i % 4 === 2) {
+        // The office, from across the yard. One window lit, one man in it.
+        g.fillStyle = '#d9d5c6';
+        g.fillRect(-22, -32, 46, 36);
+        g.fillStyle = '#2a2a2b';
+        g.fillRect(-1, -32, 3, 36);
+        g.beginPath();
+        g.arc(10, -14, 6, 0, 7);
+        g.fill();
+        g.fillRect(1, -8, 18, 12);
+      } else {
+        const lit = g.createRadialGradient(0, 8, 2, 0, 0, 46);
+        lit.addColorStop(0, '#c9c5b8');
+        lit.addColorStop(1, '#2b2b2c');
+        g.fillStyle = lit;
+        g.beginPath();
+        g.arc(0, -4, 34, Math.PI, 0);
+        g.lineTo(34, 60);
+        g.lineTo(-34, 60);
+        g.fill();
+        // A man's back, a coat, an armful of folders. Further in every night.
+        const s = 1 - (i % 5) * 0.12;
+        const x = ((i * 7) % 5 - 2) * 4;
+        g.fillStyle = '#131314';
+        g.beginPath();
+        g.arc(x, -10 * s, 6 * s, 0, 7);
+        g.fill();
+        g.fillRect(x - 9 * s, -5 * s, 18 * s, 34 * s);
+        g.fillStyle = '#e8e4d8';
+        g.fillRect(x + 6 * s, 2 * s, 9 * s, 12 * s);
+      }
+      g.restore();
+      letter(g, '1:' + String(3 + ((i * 11) % 14)).padStart(2, '0') + ' AM', 14 + (i % 4) * 123 + pw / 2, 14 + Math.floor(i / 4) * 121 + ph - 7, 12, 70, TYPED, '#9a2a22', 'bold');
+    }
+  }],
+  darkroom_calendar: [256, 320, (g, w, h) => {
+    g.fillStyle = '#dcd5bf';
+    g.fillRect(0, 0, w, h);
+    g.fillStyle = '#2f4a40';
+    g.fillRect(0, 0, w, 66);
+    letter(g, 'OCTOBER', w / 2, 36, 40, w - 30, HEAVY, '#e6dfc8');
+    const ringed = [1, 4, 8, 9, 15, 16, 22, 23, 25, 29, 30];
+    for (let d = 1; d <= 31; d++) {
+      const x = 28 + (d % 7) * 33;
+      const y = 94 + Math.floor(d / 7) * 46;
+      letter(g, String(d), x, y, 20, 30, SERIF, '#2a2624');
+      if (!ringed.includes(d)) continue;
+      g.strokeStyle = '#b02a22';
+      g.lineWidth = 3;
+      g.beginPath();
+      g.ellipse(x, y, 15, 13, d, 0, 6.6);
+      g.stroke();
+    }
+  }],
+  office_print: [320, 256, (g, w, h) => {
+    g.fillStyle = '#e4e0d4';
+    g.fillRect(0, 0, w, h);
+    g.fillStyle = '#1d1d1e';
+    g.fillRect(12, 12, w - 24, h - 24);
+    g.fillStyle = '#cfcbbc';
+    g.fillRect(52, 34, 216, 166);
+    g.fillStyle = '#8f8b7e';
+    g.fillRect(52, 150, 216, 50);
+    g.fillStyle = '#232324';
+    g.beginPath();
+    g.ellipse(132, 78, 21, 26, 0, 0, 7);
+    g.fill();
+    g.beginPath();
+    g.moveTo(84, 156);
+    g.quadraticCurveTo(92, 104, 132, 102);
+    g.quadraticCurveTo(176, 106, 190, 154);
+    g.fill();
+    g.lineWidth = 4;
+    g.strokeStyle = '#232324';
+    g.beginPath();
+    g.moveTo(186, 158);
+    g.lineTo(204, 134);
+    g.stroke();
+    g.save();
+    g.translate(214, 168);
+    g.rotate(-0.08);
+    g.fillStyle = '#f2efe4';
+    g.fillRect(-46, -15, 96, 32);
+    letter(g, 'RENEWAL', 2, -5, 12, 88, TYPED, '#2a2a2b', 'bold');
+    letter(g, 'CHARTER', 2, 8, 12, 88, TYPED, '#2a2a2b', 'bold');
+    g.restore();
+    g.fillStyle = '#1d1d1e';
+    g.fillRect(156, 34, 7, 166);
+    g.fillRect(52, 104, 216, 5);
+  }],
+  locker_notes: [160, 236, (g, w, h) => {
+    g.fillStyle = '#3f6b5c';
+    g.fillRect(0, 0, w, h);
+    [[80, 62, -0.06, ['PAY', 'FRIDAY.']], [78, 168, 0.05, ['I KNOW', 'WHERE YOUR', 'BUS STOPS.']]].forEach(([x, y, turn, text]) => {
+      g.save();
+      g.translate(x, y);
+      g.rotate(turn);
+      g.fillStyle = '#e2dcc6';
+      g.fillRect(-68, -48, 136, 96);
+      lines(g, text, 0, -14 * (text.length - 1), 29, 27, 124, '"Segoe Print", "Comic Sans MS", cursive', '#26262c');
+      g.restore();
+    });
+  }],
+  hospital_slip: [192, 256, (g, w, h) => {
+    g.fillStyle = '#e8e6de';
+    g.fillRect(0, 0, w, h);
+    g.fillStyle = '#2b4a6a';
+    g.fillRect(0, 0, w, 40);
+    letter(g, 'COUNTY GENERAL', w / 2, 21, 21, w - 16, HEAVY, '#e8e6de');
+    lines(g, ['HUTCHINS, T.', 'IN    6:10 PM', 'OUT   9:40 PM', '1 FINGER, SET', 'HOME WITH: SELF'], w / 2, 74, 32, 17, w - 20, TYPED, '#26262c');
+  }],
+  // One line, a week long, with a bite out of it at the same minute every night.
+  pressure_chart: [448, 320, (g, w, h) => {
+    g.fillStyle = '#e4dec6';
+    g.fillRect(0, 0, w, h);
+    letter(g, 'STEAM LINE B, LB.', 118, 22, 18, 210, TYPED, '#2a2624', 'bold');
+    g.strokeStyle = 'rgb(70 110 96 / 0.4)';
+    g.lineWidth = 1;
+    g.beginPath();
+    for (let x = 34; x < w - 8; x += 10) g.moveTo(x, 40) || g.lineTo(x, 232);
+    for (let y = 40; y <= 232; y += 12) g.moveTo(34, y) || g.lineTo(w - 10, y);
+    g.stroke();
+    letter(g, '60', 18, 78, 18, 30, TYPED, '#2a2624', 'bold');
+    letter(g, '41', 18, 172, 18, 30, TYPED, '#9a201a', 'bold');
+    g.strokeStyle = '#22355a';
+    g.lineWidth = 3;
+    g.beginPath();
+    g.moveTo(34, 78);
+    for (let d = 0; d < 7; d++) {
+      const x = 34 + d * 57;
+      g.lineTo(x + 34, 77 + (d % 2) * 3);
+      g.lineTo(x + 36, 172);
+      g.lineTo(x + 44, 170);
+      g.lineTo(x + 47, 79);
+    }
+    g.stroke();
+    for (let d = 0; d < 7; d++) letter(g, '9:00', 74 + d * 57, 190, 14, 50, TYPED, '#9a201a', 'bold');
+    // Pencil: he followed it.
+    g.strokeStyle = '#55555a';
+    g.lineWidth = 2;
+    g.beginPath();
+    g.moveTo(40, 262);
+    g.lineTo(140, 258);
+    g.lineTo(196, 288);
+    g.lineTo(300, 290);
+    g.stroke();
+    g.strokeRect(302, 270, 132, 36);
+    letter(g, "TOW-YARD BAYS", 368, 289, 16, 122, '"Segoe Print", "Comic Sans MS", cursive', '#3a3a40');
+    letter(g, '11 min.', 84, 244, 16, 90, '"Segoe Print", "Comic Sans MS", cursive', '#3a3a40');
+  }],
+  vhs_label: [256, 160, (g, w, h) => {
+    g.fillStyle = '#ece6d2';
+    g.fillRect(0, 0, w, h);
+    g.fillStyle = '#3f9a86';
+    g.fillRect(0, 0, w, 22);
+    letter(g, 'DEC 25', w / 2, 68, 48, w - 30, '"Segoe Print", "Comic Sans MS", cursive', '#1f6a42');
+    letter(g, 'MULBERRY ST.', w / 2, 120, 34, w - 24, '"Segoe Print", "Comic Sans MS", cursive', '#1f6a42');
+  }],
+  film_can: [192, 128, (g, w, h) => {
+    g.fillStyle = '#e2d8ba';
+    g.fillRect(0, 0, w, h);
+    lines(g, ['THE THIRD', 'MAN'], w / 2, 34, 34, 34, w - 20, TYPED, '#26221c', 'bold');
+    letter(g, 'REEL 2', w / 2, 106, 24, w - 40, TYPED, '#9a2a22', 'bold');
   }],
   foreclosure: [256, 320, (g, w, h) => {
     g.fillStyle = '#e4dcc4';

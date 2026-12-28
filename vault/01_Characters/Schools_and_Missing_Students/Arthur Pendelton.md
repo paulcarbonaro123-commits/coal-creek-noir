@@ -25,6 +25,9 @@ the one on top of the other, and squared them.
 When the first girl was gone, he wrote a letter to parents. When the second was gone, he updated the date on
 it. He has a drawer now that he does not open. The pens have been very straight lately.
 
+He has altered one file in his life. It took him eleven nights. Three perfect scores became three average ones,
+so that they would stop having something in common. [[Julian Mercer]] has it on film.
+
 **Tells.** The more he lines things up, the closer you are. Says "going forward."
 
 **Pocket.** Three pens, a parking pass, an antacid.

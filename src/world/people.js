@@ -1,7 +1,7 @@
 // People who talk: looping arguments, one-time briefings with asides, and the liquor store's steady trade.
 import { VOICES } from '../../data/dialogue.js';
 import { PRIORITY } from '../audio/voiceSystem.js';
-import { castMember, poseClutch, poseIdle, poseLook, poseTalk, poseWalk, poseWarmHands } from './humanoid.js';
+import { castMember, poseClutch, poseIdle, poseLean, poseLook, poseTalk, poseWalk, poseWarmHands } from './humanoid.js';
 
 const HEARING = 17;
 const SUBTITLES = 9;
@@ -10,7 +10,7 @@ const NOTICE = 5.5;
 
 export class Conversation {
   /**
-   * people: { [who]: { x, y, z, yaw, pose, base } }, pose: idle | clutch | warm.
+   * people: { [who]: { x, y, z, yaw, pose, base } }, pose: idle | clutch | warm | lean.
    * loop: lines that repeat for as long as anyone is near. reaction: lines after a gunshot.
    */
   constructor(scene, { people, loop = null, reaction = null }) {
@@ -70,6 +70,7 @@ export class Conversation {
       const talking = this.speaker === p.who;
       poseIdle(rig, dt);
       if (home.pose === 'clutch') poseClutch(rig);
+      else if (home.pose === 'lean') poseLean(rig);
       else if (home.pose === 'warm' && !talking) poseWarmHands(rig);
       poseTalk(rig, talking, p.voice.gesture, dt);
       const near = Math.hypot(home.x - ear[0], home.z - ear[2]) < NOTICE;
@@ -104,7 +105,7 @@ export class Conversation {
     if (this.syllable > 0) return;
     this.syllable = 0.12 + Math.random() * 0.1;
     const who = this.people.find((p) => p.who === line.who);
-    if (distance < HEARING) audio.syllable(who ? [who.home.x, who.home.y + 1.6, who.home.z] : ear, voice.pitch);
+    if (distance < HEARING) audio.syllable(who ? [who.home.x, who.home.y + 1.6, who.home.z] : this.unseen === line.who ? this.center : ear, voice.pitch);
   }
 
   /** Next line. False when there is nothing left to say. */
@@ -151,9 +152,35 @@ export class Contact extends Conversation {
     this.aside += 1;
   }
 
+  /** Howard knows something now. Said once, whatever they had been saying before. */
+  confront(script, onDone) {
+    if (this.busy) return;
+    this.briefed = true;
+    this.say(script, onDone);
+  }
+
   update(dt, context) {
     super.update(dt, context);
     if (!this.briefed && !this.hold && context.near !== false && this.distance(context.ear) < 3.4) this.talk();
+  }
+}
+
+/** Somebody on the far side of a door. No one to look at, only where the voice comes from. */
+export class Unseen extends Conversation {
+  constructor(scene, { at, who, script, asides, onDone = () => {} }) {
+    super(scene, { people: {} });
+    Object.assign(this, { center: at, unseen: who, script_: script, asides, onDone_: onDone, told: false, aside: 0 });
+  }
+
+  talk() {
+    if (this.busy) return;
+    if (!this.told) {
+      this.told = true;
+      this.say(this.script_, this.onDone_);
+      return;
+    }
+    this.say([{ who: this.unseen, text: this.asides[this.aside % this.asides.length] }]);
+    this.aside += 1;
   }
 }
 

@@ -29,6 +29,11 @@ color.
 2. No credit.
 3. If the whistle goes, finish your drink and stay put.
 
+## Out front
+
+A crimson beer sign in the east window. [[Devin Morales]] runs the kitchen and takes his break under it. See
+[[Encounter_Devin_Outside_Damp_Lamp]].
+
 ## What to look for
 
 - A tape on the window ledge, where the glass sweats.

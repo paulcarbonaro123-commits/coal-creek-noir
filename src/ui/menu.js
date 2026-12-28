@@ -22,6 +22,11 @@ export class Menu {
       return b;
     });
 
+    // Two drawers under the buttons, one open at a time.
+    this.drawers = ['levels', 'settings'].map((id) => ({ id, button: $(`open-${id}`), panel: $(id) }));
+    for (const d of this.drawers) d.button.addEventListener('click', () => this.open(this.opened === d.id ? null : d.id));
+    this.open(null);
+
     const speed = $('sensitivity');
     Object.assign(speed, { min: SENSITIVITY.min, max: SENSITIVITY.max, step: SENSITIVITY.step });
     speed.addEventListener('input', () => settings.set('sensitivity', speed.value));
@@ -57,6 +62,15 @@ export class Menu {
       else if (key === 'debugGloves') gloves.checked = value;
       else if (key === 'renderScale') scale.value = value;
     });
+  }
+
+  /** 'levels', 'settings' or null for neither. */
+  open(id) {
+    this.opened = id;
+    for (const d of this.drawers) {
+      d.panel.hidden = d.id !== id;
+      d.button.setAttribute('aria-expanded', String(d.id === id));
+    }
   }
 
   /** The name of tonight's weather, on its button. */

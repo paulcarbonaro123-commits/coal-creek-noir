@@ -14,6 +14,7 @@ export class Input {
     this.active = false; // true while the player is in control
     this.fallback = false;
     this.dragging = false;
+    this.relock = false; // the next click takes the pointer back, and does nothing else
     this.onLockLost = () => {};
   }
 
@@ -36,6 +37,10 @@ export class Input {
     this.element.addEventListener('contextmenu', (e) => e.preventDefault());
     this.element.addEventListener('mousedown', (e) => {
       if (!this.active) return;
+      if (this.relock) {
+        this.capture();
+        return;
+      }
       if (this.fallback) this.dragging = true;
       this.hits.add(`Mouse${e.button}`);
     });
@@ -54,6 +59,7 @@ export class Input {
 
   /** Resolves once the player has control, locked or not. */
   async capture() {
+    this.relock = false;
     this.down.clear();
     this.hits.clear();
     try {
@@ -65,8 +71,15 @@ export class Input {
     this.active = true;
   }
 
+  /** The browser took the pointer back (Esc) and play goes on: drag to look, until a click locks it again. */
+  loosen() {
+    this.fallback = true;
+    this.relock = true;
+  }
+
   release() {
     this.active = false;
+    this.relock = false;
     this.down.clear();
     if (this.element.ownerDocument.pointerLockElement) this.element.ownerDocument.exitPointerLock();
   }

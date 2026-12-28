@@ -3,13 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content="Coal Street: a first-person neo-noir detective game. Chapter 1, milestone v0.4." />
+    <meta name="description" content="Coal Street: a first-person neo-noir detective game. Chapter 1, milestone v0.5." />
     <title>Coal Street</title>
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="./src/ui/style.css" />
   </head>
-  <body>
+  <body class="cold">
     <canvas id="view"></canvas>
+    <canvas id="coldopen"></canvas>
 
     <div id="vignette"></div>
     <div id="hud">
@@ -39,6 +40,12 @@
       <div class="flash"></div>
       <div class="card"><strong></strong><span></span></div>
     </div>
+    <div id="vhs">
+      <div class="set">
+        <div class="tube"><canvas id="vhs-screen" width="640" height="480" role="img"></canvas></div>
+      </div>
+      <p id="vhs-caption" aria-live="polite"></p>
+    </div>
     <div id="ending"></div>
     <div id="skip"></div>
 
@@ -46,12 +53,15 @@
       <div class="panel">
         <h1>Coal Street</h1>
         <p class="sub">Marrow Creek, Pennsylvania. A good town, once.</p>
-        <button id="play" type="button">Loading</button>
+        <nav>
+          <button id="play" type="button">Loading</button>
+          <button id="open-levels" type="button" class="entry" aria-expanded="false" aria-controls="levels">Playtest Episode Select</button>
+          <button id="open-settings" type="button" class="entry" aria-expanded="false" aria-controls="settings">Settings</button>
+        </nav>
 
-        <h2>Playtest: start at a level</h2>
-        <div id="levels"></div>
+        <div id="levels" hidden></div>
 
-        <h2>Settings</h2>
+        <div id="settings" hidden>
         <div class="settings">
           <label for="sensitivity">Mouse sensitivity</label>
           <input id="sensitivity" type="range" />
@@ -94,12 +104,15 @@
             <dt>L</dt><dd>Lamp beam on, off</dd>
             <dt>Tab</dt><dd>Case notepad</dd>
             <dt>J</dt><dd>Tapes and coat pockets. 1 to 6 play, &lt; and &gt; turn the page, Z and X swap pockets</dd>
+            <dt>K</dt><dd>Suspects</dd>
+            <dt>B</dt><dd>Replay found footage, once there is some</dd>
             <dt>M</dt><dd>Compass</dd>
             <dt>N</dt><dd>Pass the hours</dd>
             <dt>Alt+W, or W when paused</dt><dd>Playtest: turn the weather</dd>
             <dt>Esc</dt><dd>Pause and settings</dd>
           </dl>
         </details>
+        </div>
         <p class="foot">Headphones help. Most of what matters here makes a sound.</p>
       </div>
     </div>

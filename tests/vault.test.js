@@ -59,6 +59,20 @@ test('the vault has every note the brief asks for', () => {
   for (const what of ['The Pit Charter and Brass Check-Tags', "The Nine O'Clock Curfew Whistle", 'Red Cloth and Rock Salt Wards']) assert.ok(paths.includes(`02_Lore_and_Rituals/${what}.md`), what);
 });
 
+test('the scrapbook and the red herrings are in the vault, each with what its kind needs', () => {
+  const inFolder = (f) => notes.filter((n) => n.path.startsWith(`${f}/`)).map((n) => n.name);
+  for (const name of ['Scrapbook_Inbox_Template', 'Tape_V01_Evelyn_Douglas_Christmas_Dinner', 'Encounter_Devin_Outside_Damp_Lamp']) assert.ok(inFolder('04_Social_Scrapbook').includes(name), name);
+  for (const name of ['Red_Herring_Web', 'Travis Hutch Hutchins', 'Red_Herring_Julian_Mercer', 'Red_Herring_Walt_Kowalczyk']) assert.ok(inFolder('05_Red_Herrings').includes(name), name);
+  for (const who of ['Evelyn Douglas', 'Devin Morales', 'Travis Hutch Hutchins']) assert.match(note(who).front, /^voice_profile: \S/m, who);
+  for (const who of ['Travis Hutch Hutchins', 'Julian Mercer', 'Walt Kowalczyk', 'Harlan Cross']) assert.ok(note('Red_Herring_Web').links.includes(who), who);
+  for (const name of ['Red_Herring_Julian_Mercer', 'Red_Herring_Walt_Kowalczyk', 'Travis Hutch Hutchins']) {
+    for (const heading of ['What it looks like', 'What it is', 'The conversation', 'Where it leads']) assert.match(note(name).body, new RegExp(`^## ${heading}`, 'm'), `${name}: ${heading}`);
+  }
+  assert.match(note('Tape_V01_Evelyn_Douglas_Christmas_Dinner').body, /414 Mulberry/);
+  const { colorGroups } = JSON.parse(readFileSync(join(vault, '.obsidian', 'graph.json'), 'utf8'));
+  for (const folder of ['04_Social_Scrapbook', '05_Red_Herrings']) assert.ok(colorGroups.some((g) => g.query.includes(folder)), folder);
+});
+
 test('every note has frontmatter, and every wikilink lands on a note', () => {
   assert.ok(notes.length >= 12);
   for (const n of notes) {
@@ -122,8 +136,8 @@ test('every tape in the lore is lying in the level the lore says', () => {
 test('Howard, Jess and Miles never say more than two sentences at a time', () => {
   const said = [
     ...Object.entries(D.HOWARD).flatMap(([key, v]) => [v].flat().map((text) => [key, text])),
-    ...[D.JESS_BRIEFING, D.MILES_BRIEFING, D.SAL_CUTSCENE, D.PHONE_CALL, D.LUTHER_BRIEFING, D.HARLAN_EXIT, D.MERCER_BRIEFING, D.JESS_COVER].flat().map(({ who, text }) => [who, text]),
-    ...[...D.JESS_ASIDES, ...D.MILES_ASIDES, ...D.LUTHER_ASIDES, ...D.MERCER_ASIDES, ...D.MAEVE_DOOR, ...D.HALVORSEN_LINES, ...D.CHAPTER_END.monologue].map((text) => ['aside', text]),
+    ...[D.JESS_BRIEFING, D.MILES_BRIEFING, D.SAL_CUTSCENE, D.PHONE_CALL, D.LUTHER_BRIEFING, D.HARLAN_EXIT, D.MERCER_BRIEFING, D.JESS_COVER, D.DEVIN_BRIEFING, D.MERCER_CONFRONT, D.HUTCH_DOOR, D.WALT_GREETING, D.WALT_CONFRONT].flat().map(({ who, text }) => [who, text]),
+    ...[...D.JESS_ASIDES, ...D.MILES_ASIDES, ...D.LUTHER_ASIDES, ...D.MERCER_ASIDES, ...D.MAEVE_DOOR, ...D.HALVORSEN_LINES, ...D.DEVIN_ASIDES, ...D.HUTCH_ASIDES, ...D.WALT_ASIDES, ...D.CHAPTER_END.monologue].map((text) => ['aside', text]),
   ];
   for (const [who, text] of said) {
     assert.ok(sentences(text) <= 2, `${who}: ${text}`);

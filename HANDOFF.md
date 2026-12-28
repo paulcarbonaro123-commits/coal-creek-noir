@@ -1,13 +1,13 @@
 # Handoff
 
-## Status: Milestone v0.4. Chapter 1 has its town: weather, voices, a rival, 18 tapes and three learned moves
+## Status: Milestone v0.5. A snowfall cold open, a found-footage tape, Devin, and three red herrings on a suspect board
 
 Chapters 2 and 3 are written in `GAME_SPEC.md` but not built.
 
 ```
 npm install
 npm run dev      # play at the printed URL
-npm test         # about 11 seconds
+npm test         # under 20 seconds
 npm run build    # writes dist/
 npm run lore     # after editing the tape note in vault/, rewrites src/data/loreData.js
 ```
@@ -30,11 +30,15 @@ npm run lore     # after editing the tape note in vault/, rewrites src/data/lore
 | `L` | Lamp beam on/off |
 | `Tab` | Case Notepad (the world keeps running) |
 | `J` | Notepad, tape page. One shelf per level: `<` `>` turn, `1` to `6` (and `0` for Tape 00) play or stop, `Z` and `X` change the two pockets |
+| `K` | Notepad, suspect page |
+| `B` | Replay found footage, once a tape has been found |
 | `M` | Compass marker on/off |
 | `N` | Time-lapse to the next phase: night, morning, dusk |
 | `P` | Retro 0.5x pixels on/off |
 | `W` on the pause screen, `Alt`+`W` in play | Playtest: next weather |
-| `Esc` | Pause: settings and level select |
+| `Esc` | Pause: settings and level select. Over found footage: stop the tape |
+
+**Title:** black, snow, then the lamp and menu at 3.2 s. Any key or click skips to the menu.
 
 **Menu (start and pause):** mouse sensitivity 0.15 to 2.50, volume, render scale, invert Y, and a button for
 each level. Settings persist in `localStorage`. Jumping to a level grants the tools the story would have
@@ -62,6 +66,9 @@ With `npm run dev`, or `?debug` on a built page, the console has `coal.game`, `c
 On the way: the phone rings about 16 s in (`C`; the payphone rings back if missed). Luther is by Bus 17. Harlan's
 card is wedged in the jimmied door of Gable's Rexall. The stockroom behind it is nailed shut: Boot-Kick.
 
+Devin leans under the ON TAP sign at the Damp Lamp. Walking up starts the talk, and it puts Harlan and Hutch on the suspect page (`K`).
+The trash drum by the bus stop has the feathers.
+
 Tapes: fire-escape catwalk, the Rexall shop, inside the dumpster, by the Damp Lamp's front, by Bus 17, tire
 stack at the end of the dirt road.
 Pipes: west side of the union hall (roof hut with a hook board), back of the breaker cage (fire-escape catwalk).
@@ -78,6 +85,14 @@ Off the yard, the school annex ("Steam Tunnel B"): Harlan walks out as Howard wa
 roster. In the boiler room, listen to the pipe and read Walt's note. Tapping the risers in the right order drops
 the gauge and opens a panel to the room that is not on the plan. A wrong tap only resets the pressure.
 
+The three red herrings, all optional and in any order:
+- **Hutch:** the dented locker in the gym lobby, then the voice behind the chained gym doors, then the slip he pushes under them.
+- **Mercer:** the key is in the *The Third Man* film can in the A.V. closet. In the darkroom, the pictures on the wire and the wall of tunnel
+  prints. Ask Mercer, then turn over the print under the enlarger.
+- **Walt:** the cot, the jars and the still in the boiler room. Ask Walt, then read the pressure chart.
+
+Tape V-01 is in the VCR on the cart in the A.V. closet.
+
 Tapes: newsstand in the hall, the annex behind Cinder, the hidden room, beside Halvorsen's cruiser, west end of
 the railyard by the buffer, the terminal roof (pipe).
 Pipes: front of the terminal (roof), warehouse wall at the west edge (balcony with a hook board).
@@ -90,6 +105,8 @@ Pipes: front of the terminal (roof), warehouse wall at the west edge (balcony wi
 5. Sal. Flash a worklight near him (blind for 4 s, double damage), or flash him directly (1.5 s). Blown
    worklights come back after 14 s. Losing restarts the fight, not the level.
 6. Down the loft stairs, his office, the safe.
+
+The tire tracks by the gate are Harlan's, and finish his entry on the suspect page.
 
 Jess rings after Miles. Bus 17 is under Sal's hoist with its dashcam still in it. Hale's escrow boxes are by the
 fence. The tool crib is nailed shut: Boot-Kick.
@@ -107,34 +124,41 @@ Tapes and gear carry between levels and survive level select, but not a page rel
 | Path | What lives there |
 | --- | --- |
 | `vault/` | The lore, as an Obsidian vault. Open the folder in Obsidian for the graph |
-| `data/` | `levels` (the campaign list), `map`, `depot`, `towyard`, `build` (helpers), `rituals` (wards, marks, color pools), `gear` (milestones, moves, keepsakes), `weather`, `voices` (presets), dialogue, weapons, notepad. Plain data. |
+| `data/` | `levels` (the campaign list), `map`, `depot`, `towyard`, `build` (helpers), `rituals` (wards, marks, color pools), `gear` (milestones, moves, keepsakes), `weather`, `voices` (presets), `suspects` (names and clues), `footage` (tapes with a picture), dialogue, weapons, notepad. Plain data. |
 | `src/data/loreData.js` | The tapes. Generated from the vault by `scripts/lore.mjs` |
 | `src/data/dialogueRegistry.js` | Every spoken line with its id, speaker, gender and voice preset |
-| `src/game.js` | Modes (title, play, paused, evolve, cutscene, ending), level changes, damage, `tick` and `render` |
-| `src/levels/` | `level` (shared: guards, tapes, pickups, ink, lights), `coalStreet`, `depot`, `towyard`, `props` |
+| `src/game.js` | Modes (title, play, paused, evolve, cutscene, footage, ending), level changes, damage, `tick` and `render` |
+| `src/levels/` | `level` (shared: guards, tapes, pickups, ink, lights), `coalStreet`, `depot`, `towyard`, `props`, `redHerrings` (lockers, A.V. closet, darkroom, Walt's corner) |
 | `src/engine/` | `surface` (paints color, height, roughness), `textures` (materials), `signage` (canvas art, live displays), `settings`, `physics` (acceleration, friction, wall slide, step-up), `pipes` (climb state), `collision`, `player`, `input`, `interaction`, `daynight`, `weather` |
-| `src/world/` | `architecture` (trim kit), `symbols` (wards, stencils, hook boards, billboards), `environment` (lights, sky, fog), `humanoid`, `guard`, `boss`, `people` (and `Rival`), `vehicles`, puzzles (`steampipe` is the new one), `perception`, `noise` |
+| `src/world/` | `architecture` (trim kit), `symbols` (wards, stencils, hook boards, billboards), `environment` (lights, sky, fog), `humanoid`, `guard`, `boss`, `people` (and `Rival`), `suspects` (the board), `vehicles`, puzzles (`steampipe` is the new one), `perception`, `noise` |
 | `src/weapons/` | `revolver`, `lamp`, `coachman`, `moves` (kick and hook): models shared by the viewmodel and the evolution cutscene |
 | `src/audio/` | `synth` (every sound as sample math), `engine` (Web Audio, positional, muffling, reverb), `voiceSystem` (recorded line, else browser speech) |
-| `src/ui/` | `menu`, `hud`, `phone`, `notepad`, `deck` (tape playback), `icons`, `evolution`, `cutscene` (scenes and the ending) |
-| `tests/` | `campaign` (a bot plays every level through real input), `map-*` (one per level, so they run side by side), `movement` (physics and pipes), `progression` (tapes, trunk, pockets), `vault` (dossiers, links, tape text), `moves`, `town` (weather, pipe, phone, cast), `voice`, `world`, `systems`, `modules`, `build`, `harness` |
+| `src/ui/` | `coldOpen` (title snow and timing), `vhsPlayer` (the tube, the tape, the captions), `diningRoom` (what is on V-01), `menu`, `hud`, `phone`, `notepad`, `deck` (tape playback), `icons`, `evolution`, `cutscene` (scenes and the ending) |
+| `tests/` | `campaign` (a bot plays every level through real input), `map-*` (one per level, so they run side by side), `movement` (physics and pipes), `progression` (tapes, trunk, pockets), `vault` (dossiers, links, tape text), `moves`, `town` (weather, pipe, phone, cast), `redherrings` (cold open, tape, scripts, suspect board, the three trails), `voice`, `world`, `systems`, `modules`, `build`, `harness` |
 
 ## Verification
 
-- `npm test`: 140 of 140 pass. New in v0.4: every dossier with its IQ and ritual, 18 tapes (six per level) matching
+- `npm test`: 156 of 156 pass. New in v0.5: the scrapbook and red herring notes, black to snow to title and the skip, the tape's
+  picture, captions and sounds with nothing left running after `Space`, `Enter`, `Esc` or the end, all new scripts matching the vault, Devin's
+  male voice preset, and suspects moving forward only. The bot walks to Devin, the drum and all three school trails, to NEW LEAD.
+- From v0.4, still covered: every dossier with its IQ and ritual, 18 tapes (six per level) matching
   the vault word for word, each move locked at 5/6 and learned at 6/6, level select handing over earlier moves, doors
   and crates breaking, shove and disarm, the shotgun and its padlocks, all four weathers, the steam pipe, the phone,
   Harlan leaving, every line in the registry, and a recorded file winning over browser speech. The bot still finishes
   all three levels without any of the new moves.
-- `npm run build`: no errors. 1,044 kB of JS (312 kB gzipped), most of it Three.js. Vite warns that this passed 1,000 kB.
+- `npm run build`: no errors. 1,109 kB of JS (336 kB gzipped), most of it Three.js. Vite warns that this passed 1,000 kB.
 - Checked by eye in a Chromium browser with scripted input, no console errors: the new fronts, bus, annex, boiler
   room, hidden room, cruiser, escrow boxes and crib, the weather of all three levels, the phone card, kick, hook and
   shotgun in hand, all three unlock cutscenes and the tape shelves. The New Jersey call was run live: Howard and
   Alexandra were given different voices.
-- 9 to 10 ms per frame (game step, draw and GPU wait) in all three levels at 1280x960 on integrated AMD graphics,
+- v0.5 by eye in the same browser, no console errors: the title, Devin and the sign, the drum, lockers, A.V. closet, darkroom, boiler room, the
+  suspect page, and stills from the whole tape. Playing, stopping (`Esc`, `Space`) and replaying (`B`) the tape used real key presses.
+- Measured for v0.4, not repeated for v0.5: 9 to 10 ms per frame (game step, draw and GPU wait) in all three levels at 1280x960 on integrated AMD graphics,
   measured from each level's start point.
 
 **Not yet checked:**
+- Frame rate with the new rooms and lights, and the title's timing at full speed. The test browser was in the background, which slows it down.
+- Evelyn's voice and the tape's sounds by ear. "Slightly too quiet" is a number (0.5) until somebody listens.
 - The vault in Obsidian itself. Its files and links are tested, but nobody has opened the graph.
 - How the new movement feels to a person. The numbers are tested, the feel is not.
 - Difficulty, by a person. The bot that finishes the levels ignores damage. Guards hurting Howard, guards going
@@ -162,5 +186,5 @@ builds and deploys. Pull requests run the same checks without deploying.
 
 ## Next milestones
 
-1. **v0.5 Playtest pass:** saves, difficulty and movement tuning from real play, a sound mix by ear.
-2. **v0.6 Chapter 2, "Bad Odds & Burn Barrels":** the courthouse square and the records annex.
+1. **v0.6 Playtest pass:** saves, difficulty and movement tuning from real play, a sound mix by ear.
+2. **v0.7 Chapter 2, "Bad Odds & Burn Barrels":** the courthouse square and the records annex.

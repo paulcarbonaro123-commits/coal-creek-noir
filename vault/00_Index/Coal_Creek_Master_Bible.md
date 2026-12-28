@@ -58,6 +58,20 @@ it. People who live there say "the Creek" for both.
 - [[First Anthracite Savings and Trust]] and [[Victor Hale]]
 - [[Gables Rexall Pharmacy]] and [[Dr Emmett Gable]]
 
+**On the street.** [[Devin Morales]], under the red sign. [[Evelyn Douglas]], if she's in.
+
+## The scrapbook
+
+Things people sent us, turned into Coal Creek. Start with [[Scrapbook_Inbox_Template]].
+
+- [[Tape_V01_Evelyn_Douglas_Christmas_Dinner|Tape V-01]], Christmas dinner for nobody
+- [[Encounter_Devin_Outside_Damp_Lamp]]
+
+## Red herrings
+
+- [[Red_Herring_Web]], all four suspects on one page
+- [[Travis Hutch Hutchins]], [[Red_Herring_Julian_Mercer]], [[Red_Herring_Walt_Kowalczyk]]
+
 ## Rituals and paper
 
 - [[The Pit Charter and Brass Check-Tags]]

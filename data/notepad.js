@@ -114,6 +114,9 @@ export const LEADS = {
   },
 };
 
+/** The suspect page, before anybody has given him a name. */
+export const NO_SUSPECTS = "Nobody yet. Somebody on this street sees everything. Somebody always does.";
+
 // Newest last. Each level adds to it.
 export const PHONE_LOG = [
   { from: 'Alexandra Suarez (NJ)', time: '7:42 PM', kind: 'MISSED CALL', text: '' },

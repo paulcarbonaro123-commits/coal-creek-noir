@@ -18,6 +18,10 @@ export const VOICES = {
   harlan: { name: 'HARLAN CROSS', color: '#c98a9c', pitch: 102, gesture: 'small' },
   mercer: { name: 'MERCER', color: '#a9c3a0', pitch: 128, gesture: 'shrug' },
   halvorsen: { name: 'HALVORSEN', color: '#9fb0c4', pitch: 92, gesture: 'small' },
+  devin: { name: 'DEVIN', color: '#e58a86', pitch: 142, gesture: 'shrug' },
+  hutch: { name: 'HUTCH', color: '#d9c25a', pitch: 124, gesture: 'point' },
+  kowalczyk: { name: 'WALT', color: '#8fb8a6', pitch: 82, gesture: 'point' },
+  evelyn: { name: 'EVELYN', color: '#e8cfa6', pitch: 206, gesture: 'small' },
 };
 
 // Two locals outside the liquor store. The loop ends where it starts, forever.
@@ -105,6 +109,8 @@ export const HOWARD = {
   stockroom: "Somebody nailed this shut from my side. Planks, and good boots standing on both ends of them.",
   stockroom_open: "There goes the neighborhood.",
   stockroom_box: "Consent forms, blank, four hundred of them. There's a sunrise on the letterhead.",
+  trash_drum: "Yellow feathers, dyed, off a costume. No canary ever had this bad a winter.",
+  trash_drum_again: "Feathers and a bus transfer. The drum's kept its secret as long as it could.",
   kick: "Twenty-two years of knocking first. I'm cured.",
   hook: "Jersey handshake. You keep the hand.",
   coachman: "Twelve-gauge, cut down to fit under a coat. It's a conversation with one side.",
@@ -183,6 +189,27 @@ export const HOWARD = {
   boiler_crates: "Desks and crates, piled up against a door. Nobody stacks furniture that carefully for storage.",
   boiler_crates_open: "Detention's over.",
   cruiser_log: "Police log on the dash: 'White van, 6:52, delivery.' He pressed hard on that last word.",
+  lockers: "Six lockers. Somebody's been punching this one from the outside for about four years.",
+  hutch_locker: "HUTCHINS. Cinder's feathers, and notes: 'Pay Friday, I know where your bus stops.'",
+  hutch_locker_again: "Feathers and threats. He kept both, which isn't what a careful man does.",
+  gym_noise: "Something moved behind the gym doors. Sneakers, big ones, trying to be small.",
+  hutch_slip: "In at six-ten, out at nine-forty, one broken finger. The van left at six fifty-two.",
+  hutch_bottle: "Gable's label on the bottle. Where the name goes, there's a seat number.",
+  film_can: "The Third Man, reel two. It rattles, and film doesn't.",
+  film_can_done: "Empty can. Somebody has opened a film can after all.",
+  darkroom_locked: "Film Club, locked, with a red bulb burning behind it. Clubs don't usually need a deadbolt.",
+  darkroom_open: "Fixer and red light. Every room like this looks guilty.",
+  school_pictures: "Hannah, Nora, Tessa, pegged up to dry. There's a date under each one, in red pencil.",
+  tunnel_prints: "Steam Tunnel B at one in the morning, eleven nights of it. He's ringed them on a calendar.",
+  enlarger_before: "A man's back, lit up behind glass. I'd know that kind of patience anywhere, and I don't like it.",
+  enlarger_after: "That's Pendelton, with a pencil and three perfect scores. The envelope's for the Renewal Charter.",
+  walt_cot: "Hospital corners, a reading lamp, a second pair of boots. Nobody sleeps here, he says.",
+  walt_jars: "Hair clips, a retainer, one mitten. A year on every lid, and the last three lids are new.",
+  walt_still: "There's a copper coil under this sheet. He coughed when I touched it.",
+  walt_log_before: "Pressure chart, same notch in the line every night. He's watching me read it.",
+  walt_log: "Nine o'clock, sixty pounds to forty-one. Pencil line runs down the hill to the Mayor's yard.",
+  vhs_tape: "'December 25, Mulberry Street,' in green ink. It isn't evidence of anything I'm working on.",
+  vhs_after: "She's alone in that house. I'd feel better if the camera had stayed still.",
   weather_thaw: "Sleet's quit. Now it's rain on frozen ground, and every step's a negotiation.",
 
   // Level 3
@@ -343,6 +370,25 @@ export const MAEVE_DOOR = [
   "Don't tap on that pipe. It has manners, and I don't like it.",
 ];
 
+/** Under the red sign at the Damp Lamp. vault/04_Social_Scrapbook/Encounter_Devin_Outside_Damp_Lamp.md has it word for word. */
+export const DEVIN_BRIEFING = [
+  { who: 'devin', text: "Well, look at you. You're awful cute for a man dressed like last call." },
+  { who: 'howard', text: "The coat does most of it. Thank you, that's the nicest thing I've heard since Sunday." },
+  { who: 'devin', text: "I'm Devin. I'm off at ten, I know where there's pie, and my heater works." },
+  { who: 'howard', text: "That's a good offer, Devin, and you made it well. My heart's got a forwarding address in New Jersey." },
+  { who: 'devin', text: "Lucky New Jersey. Most men around here check over their shoulder before they say no." },
+  { who: 'howard', text: "Nothing back there I'm worried about. I'm looking for a burgundy coupe." },
+  { who: 'devin', text: "By the Rexall, lights off, twenty minutes. Cream gloves, and he never once looked cold." },
+  { who: 'devin', text: "And Hutch Hutchins, the linebacker, at the bus stop. He was stuffing something yellow in the trash drum." },
+  { who: 'howard', text: "You've got good eyes. Get yourself inside where it's warm." },
+  { who: 'devin', text: "Nice to me twice in one night. Careful, Detective, I'll tell people." },
+];
+export const DEVIN_ASIDES = [
+  "Pie stands, as friends. I don't make that offer to everybody.",
+  "I run the kitchen in here. Maeve says I'm the only thing on the menu that talks back.",
+  "Cream gloves, in this town. He might as well have worn a bell.",
+];
+
 // ---------------------------------------------------------------- Blackridge Valley High
 export const HARLAN_EXIT = [
   { who: 'harlan', text: "You're getting slower, Howard. I almost had time to worry." },
@@ -362,6 +408,54 @@ export const MERCER_ASIDES = [
   "Walt's boiler room is through there. He says the pipe talks, and I've stopped arguing.",
   "Hannah said that pipe plays in five. She was right, too.",
   "Sleet or not, I'd rather be here. Home's got a phone in it.",
+  "Your friend in the gloves opened every door in the place and took nothing. I counted.",
+];
+/** Three red herrings, word for word from vault/05_Red_Herrings. */
+export const MERCER_CONFRONT = [
+  { who: 'howard', text: "Three school pictures on a wire, and dates in red pencil. Talk to me, Julian." },
+  { who: 'mercer', text: "That's roll call. I hang them up so that somebody in this building has to look at them." },
+  { who: 'howard', text: "And the tunnel, at one in the morning, eleven nights running?" },
+  { who: 'mercer', text: "Look at who's in the tunnel. That's Pendelton, with the test files, a week after Hannah." },
+  { who: 'howard', text: "Doing what to them?" },
+  { who: 'mercer', text: "Marking three scores down. On his copy they're average, so nobody asks why it was those three." },
+  { who: 'howard', text: "You could have told me that at hello." },
+  { who: 'mercer', text: "You came in right behind a man in cream gloves. I teach history, I wait for a second source." },
+];
+export const HUTCH_DOOR = [
+  { who: 'howard', text: "Hutch. You can come out, or you can stay in there and listen." },
+  { who: 'hutch', text: "I didn't take anybody! Everyone looks at me like I took somebody." },
+  { who: 'howard', text: "Torn feathers, and a locker full of threats. Help me look at you some other way." },
+  { who: 'hutch', text: "That's money I'm owed! I sold some pills out of my mom's cabinet, okay, and that's all it is." },
+  { who: 'howard', text: "And the bird?" },
+  { who: 'hutch', text: "I tore the tail off for a laugh, and Tessa didn't laugh. Then she was gone, and I still had the feathers." },
+  { who: 'howard', text: "Where were you the night the track went dark?" },
+  { who: 'hutch', text: "Getting my finger set at County General. It's on the slip, I'm pushing it under." },
+  { who: 'howard', text: "Give what's left to the nurse in the morning. And call your mother tonight." },
+  { who: 'hutch', text: "It's Mr. Mercer you want. He's down in that tunnel every night with a camera." },
+];
+export const HUTCH_ASIDES = [
+  "I'm calling her. I'm calling her, okay?",
+  "She picked them up, you know. Every feather, and she didn't even yell.",
+  "I'm not coming out. It's quieter in here than it is at home.",
+];
+export const WALT_GREETING = [
+  { who: 'kowalczyk', text: "Boiler room's closed. Nobody down here but me and her, and nobody sleeps here." },
+];
+export const WALT_CONFRONT = [
+  { who: 'howard', text: "Nobody sleeps here. That's a made bed, Walt, and three of those jars are new." },
+  { who: 'kowalczyk', text: "They're not trophies. A kid drops a thing, I keep it till they come back for it." },
+  { who: 'howard', text: "And the plumbing under the sheet?" },
+  { who: 'kowalczyk', text: "That's a little something for the cold, and it's my whole crime. They sold my building for a dollar." },
+  { who: 'howard', text: "Then give me something better than your crime." },
+  { who: 'kowalczyk', text: "Nine o'clock, every night, right on the whistle. She drops from sixty pounds to forty-one." },
+  { who: 'howard', text: "Where does it go?" },
+  { who: 'kowalczyk', text: "Down the hill, to the Mayor's tow-yard. They warm the van engines on my steam, so they'll start at two." },
+];
+export const WALT_ASIDES = [
+  "She likes to be answered in order. It's just manners.",
+  "Forty years of mittens. They come back for them, mostly.",
+  "The Kowalski girl used to count that pipe with me. She had it before I did.",
+  "You didn't see a sheet. There isn't one.",
 ];
 export const HALVORSEN_LINES = [
   "I'm up. I was resting the one eye.",

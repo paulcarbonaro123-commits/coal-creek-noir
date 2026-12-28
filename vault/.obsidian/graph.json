@@ -8,6 +8,20 @@
   "collapse-color-groups": false,
   "colorGroups": [
     {
+      "query": "path:04_Social_Scrapbook",
+      "color": {
+        "a": 1,
+        "rgb": 14708892
+      }
+    },
+    {
+      "query": "path:05_Red_Herrings",
+      "color": {
+        "a": 1,
+        "rgb": 14176314
+      }
+    },
+    {
       "query": "path:Schools_and_Missing_Students",
       "color": {
         "a": 1,

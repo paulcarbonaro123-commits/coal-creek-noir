@@ -550,7 +550,10 @@ export class TowYard extends Level {
       this.game.refreshNotepad();
     }, { through: ['bus17'], enabled: () => walking() && !this.hasDashcam });
     look('escrow', { min: [ESCROW.x0, 0.1, ESCROW.z0], max: [ESCROW.x1 - 0.95, 0.75, ESCROW.z1] }, 'escrow', { through: ['escrow'] });
-    look('coupe_tracks', box(COUPE.x, 0.1, COUPE.z - 0.4, 2.2, 0.3, 2), 'coupe_tracks', { reach: 2.6 });
+    add('coupe_tracks', box(COUPE.x, 0.1, COUPE.z - 0.4, 2.2, 0.3, 2), () => {
+      this.say('coupe_tracks');
+      this.game.clue('harlan_coupe');
+    }, { reach: 2.6 });
     look('yard_shed', box((CRIB.door[0] + CRIB.door[1]) / 2, 1.1, CRIB.z1, 1.1, 2, 0.3), 'yard_shed', { through: ['yard_shed'], enabled: () => walking() && this.breakables.has('yard_shed') });
     look('junction', box(Y.junction.x, Y.junction.y, Y.junction.z, 0.6, 0.8, 0.3), 'junction', { reach: 2.6, enabled: () => walking() && p.junction === 'live' });
     look('gate', { min: [-1, 0.8, 13.9], max: [1, 1.8, 14.2] }, 'gate_yard');

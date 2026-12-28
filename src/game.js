@@ -1,6 +1,7 @@
 // The shared machinery: Howard, his tools, the camera and the clock. Levels plug into it.
 import * as THREE from 'three';
 import { HOWARD } from '../data/dialogue.js';
+import { FOOTAGE } from '../data/footage.js';
 import { BREATH, dueMilestones, KEEPSAKES, MEDAL_LEAVES, movesFor, swapPocket, tapeProgress } from '../data/gear.js';
 import { levelById, loadout } from '../data/levels.js';
 import { LEADS } from '../data/notepad.js';
@@ -21,14 +22,16 @@ import { DialogueScene, Ending } from './ui/cutscene.js';
 import { TapeDeck } from './ui/deck.js';
 import { EvolutionSequence, SKIP_KEYS } from './ui/evolution.js';
 import { Hud } from './ui/hud.js';
-import { cassetteIcon, keepsakeIcon, RIBBON } from './ui/icons.js';
+import { cassetteIcon, keepsakeIcon, RIBBON, videoIcon } from './ui/icons.js';
 import { Notepad } from './ui/notepad.js';
 import { PhoneCall } from './ui/phone.js';
+import { VhsPlayer } from './ui/vhsPlayer.js';
 import { Coachman } from './weapons/coachman.js';
 import { Lamp } from './weapons/lamp.js';
 import { inReach, MeleeClock, MoveView } from './weapons/moves.js';
 import { Revolver } from './weapons/revolver.js';
 import { footstepRadius, NOISE } from './world/noise.js';
+import { SuspectBoard } from './world/suspects.js';
 
 const LEVEL_CLASSES = { street: CoalStreet, depot: Depot, towyard: TowYard };
 const SEE_THROUGH = new Set(['chainlink', 'bars', 'gate', 'rail', 'grate', 'maggate']);
@@ -42,7 +45,7 @@ export class Game {
     this.renderer = renderer;
     this.input = input;
     this.settings = settings;
-    this.mode = 'title'; // title | play | paused | evolve | cutscene | ending
+    this.mode = 'title'; // title | play | paused | evolve | cutscene | footage | ending
     this.time = 0;
     this.tapes = new Set(); // cassette ids
     this.onTitle = () => {};
@@ -75,6 +78,7 @@ export class Game {
     });
     this.phone = new PhoneCall(doc.getElementById('phone'), doc.getElementById('phone-from'), this);
     this.scenePlayer = new DialogueScene(doc, this);
+    this.vhs = new VhsPlayer(doc, this.audio);
     this.ending = new Ending(doc, this.audio);
     this.ambient = { color: new THREE.Color(), intensity: 1, warm: 1 };
 
@@ -109,7 +113,10 @@ export class Game {
     this.hud.hurt(0);
     this.tapes = new Set(gear.tapes);
     this.gear = gear; // gloves, claimed, keepsakes, pockets: changed as Howard earns things
+    this.board = new SuspectBoard(gear.clues);
+    this.boardFresh = false;
     this.medalSpent = false;
+    this.vhs.close();
     this.deck.stop(true);
     this.deck.tape = null;
     this.introduced = false;
@@ -170,10 +177,11 @@ export class Game {
   }
 
   get carried() {
-    const { gloves, claimed, keepsakes, pockets } = this.gear;
+    const { gloves, claimed, keepsakes, pockets, footage } = this.gear;
     return {
       revolver: this.gun.version, lamp: this.lamp.version, reserve: this.gun.reserve, shells: this.coachman.reserve,
       tapes: [...this.tapes], moves: [...this.gear.moves], gloves, claimed, keepsakes, pockets,
+      clues: [...this.board.found], footage,
     };
   }
 
@@ -205,8 +213,8 @@ export class Game {
    * to keep, so a missed tape can be gone back for. So is the lamp, on the street where he first needed it.
    */
   jumpTo(id) {
-    const { tapes, moves, claimed, keepsakes, pockets, lamp } = this.carried;
-    this.loadLevel(id, { tapes, moves, claimed, keepsakes, pockets, revolver: claimed.includes('cylinder') ? 3 : 0, lamp: id === 'street' ? lamp : 0 });
+    const { tapes, moves, claimed, keepsakes, pockets, clues, footage, lamp } = this.carried;
+    this.loadLevel(id, { tapes, moves, claimed, keepsakes, pockets, clues, footage, revolver: claimed.includes('cylinder') ? 3 : 0, lamp: id === 'street' ? lamp : 0 });
   }
 
   #wearGloves() {
@@ -222,6 +230,7 @@ export class Game {
 
   begin() {
     this.mode = 'play';
+    this.audio.wake();
     this.hud.show(true);
     this.hud.ammo(this.gun.rounds, this.gun.reserve);
     if (this.introduced) return;
@@ -242,6 +251,7 @@ export class Game {
   }
 
   toTitle() {
+    this.audio.asleep = true;
     this.loadLevel('street');
     this.mode = 'title';
     this.hud.show(false);
@@ -302,6 +312,40 @@ export class Game {
       this.hud.show(true);
       onDone();
     });
+  }
+
+  /**
+   * A tape with a picture on it, on whatever set is nearest. Closing it, or letting it run out, gives the room back.
+   * The first time, it goes in his coat and on the case page.
+   */
+  playFootage(id) {
+    if (this.mode !== 'play' || this.evolving || this.leaving || this.downTimer > 0) return false;
+    const first = !this.gear.footage.includes(id);
+    this.mode = 'footage';
+    this.hud.show(false);
+    this.hud.hush();
+    this.#putAway();
+    this.vhs.start(FOOTAGE[id], () => {
+      this.mode = 'play';
+      this.hud.show(true);
+      if (first) {
+        this.gear.footage.push(id);
+        this.hud.toast({ icon: videoIcon(), color: '#4f8c7c', small: `Found footage ${FOOTAGE[id].number}`, title: FOOTAGE[id].title, line: 'In the notepad (Tab), to replay (B)' });
+        this.level.onFootage(id);
+      }
+      this.refreshNotepad();
+    });
+    return true;
+  }
+
+  /** Something for the suspect board. A pencil for a note, a rubber stamp when it changes where a man stands. */
+  clue(id) {
+    const pinned = this.board.add(id);
+    if (!pinned) return false;
+    this.audio.play(pinned.from === pinned.to ? 'pencil' : 'stamp', { volume: pinned.from === pinned.to ? 0.3 : 0.45 });
+    this.boardFresh = !(this.notepad.open && this.notepad.page === 'suspects');
+    this.refreshNotepad();
+    return true;
   }
 
   endChapter() {
@@ -668,7 +712,8 @@ export class Game {
       level: this.level.def.id, lead: this.level.lead, tapes: [...this.tapes], gun: this.gun.version, lamp: this.lamp.version,
       moves: ['kick', 'hook', 'coachman'].filter((id) => this.hasMove(id)),
       gloves: this.player.gloves, claimed: this.gear.claimed, keepsakes: this.gear.keepsakes, pockets: this.gear.pockets,
-      deck: { selected: this.deck.tape, playing: this.deck.playing, shown: this.deck.shown }, compassOn: this.hud.compassOn, ...this.level.notes(),
+      deck: { selected: this.deck.tape, playing: this.deck.playing, shown: this.deck.shown }, compassOn: this.hud.compassOn,
+      suspects: this.board.rows(), fresh: this.boardFresh, footage: this.gear.footage, ...this.level.notes(),
     };
   }
 
@@ -676,7 +721,9 @@ export class Game {
     this.notepad.refresh(this.notes());
   }
 
+  /** page: 'case' | 'suspects' | 'tapes' */
   toggleNotepad(page = 'case') {
+    if (page === 'suspects') this.boardFresh = false;
     this.audio.play('paper_flip', { volume: 0.45 });
     const open = this.notepad.toggle(this.notes(), page);
     const canvas = this.renderer.domElement;
@@ -685,10 +732,13 @@ export class Game {
     return open;
   }
 
-  /** Something on the tape page was pressed. */
+  /** Something on a page was pressed. */
   #act(action) {
     const [kind, n] = action.split(':');
-    if (kind === 'shelf') {
+    if (kind === 'page') {
+      if (n !== this.notepad.page) this.toggleNotepad(n);
+    } else if (kind === 'footage') this.playFootage(n);
+    else if (kind === 'shelf') {
       this.notepad.turnShelf(Number(n) || n);
       this.audio.play('paper_flip', { volume: 0.3 });
       this.refreshNotepad();
@@ -715,10 +765,20 @@ export class Game {
     c.y = Math.min(canvas.clientHeight, Math.max(0, c.y + dy));
     c.el.style.transform = `translate(${c.x}px, ${c.y}px)`;
     // With no pointer lock the real cursor is on screen already.
-    c.el.classList.toggle('on', this.notepad.onTapes && input.active && !input.fallback);
+    c.el.classList.toggle('on', this.notepad.open && input.active && !input.fallback);
   }
 
-  /** The tape page has the keyboard and the mouse while it is up. */
+  /** While the notepad is up, the mouse is a finger on the page. His feet are still his own. */
+  #handleNotepad() {
+    const { input } = this;
+    if (this.notepad.onTapes) this.#handleTapes();
+    this.#moveCursor(input.dx, input.dy);
+    if (input.hit('Mouse0') && !input.fallback) this.notepad.pressAt(this.cursor.x, this.cursor.y);
+    input.dx = 0;
+    input.dy = 0;
+  }
+
+  /** The tape page has the number row while it is up. */
   #handleTapes() {
     const { input } = this;
     if (input.hit('Digit0', 'Numpad0')) this.#act('tape:0');
@@ -729,10 +789,6 @@ export class Game {
     if (input.hit('Period')) this.#act('shelf:1');
     if (input.hit('KeyZ')) this.#act('pocket:0');
     if (input.hit('KeyX')) this.#act('pocket:1');
-    this.#moveCursor(input.dx, input.dy);
-    if (input.hit('Mouse0') && !input.fallback) this.notepad.pressAt(this.cursor.x, this.cursor.y);
-    input.dx = 0;
-    input.dy = 0;
   }
 
   resize() {
@@ -752,6 +808,11 @@ export class Game {
 
   tick(dt) {
     if (this.mode === 'paused') return;
+    if (this.mode === 'title') {
+      // Nobody is on the street yet, so it holds still. ColdOpen has the screen.
+      this.audio.update(dt);
+      return;
+    }
     this.time += dt;
     this.sky = this.daynight.update(dt);
     if (this.mode === 'play') this.#play(dt);
@@ -763,10 +824,13 @@ export class Game {
       else this.scenePlayer.update(dt);
       if (this.scenePlayer.running) this.scenePlayer.placeCamera(this.camera);
       else this.#placeCamera();
+    } else if (this.mode === 'footage') {
+      if (this.input.hit(...SKIP_KEYS, 'Escape')) this.vhs.close();
+      else this.vhs.update(dt);
     } else if (this.mode === 'ending') {
       if (this.input.hit(...SKIP_KEYS)) this.ending.advance();
       this.ending.update(dt);
-    } else if (this.mode === 'title') this.level.titleCamera?.(this.camera, this.time);
+    }
 
     this.hud.update(dt);
     this.voice.update(dt);
@@ -798,7 +862,10 @@ export class Game {
     if (input.hit('KeyN')) this.daynight.advance();
     if (input.hit('Tab')) this.toggleNotepad();
     if (input.hit('KeyJ')) this.toggleNotepad('tapes');
-    if (this.notepad.onTapes) this.#handleTapes();
+    if (input.hit('KeyK')) this.toggleNotepad('suspects');
+    if (this.notepad.open) this.#handleNotepad();
+    if (input.hit('KeyB') && this.gear.footage.length) this.playFootage(this.gear.footage.at(-1));
+    if (this.mode !== 'play') return; // he is watching television
     this.deck.update(dt);
     if (input.hit('KeyM')) {
       this.hud.compassOn = !this.hud.compassOn;
@@ -889,7 +956,7 @@ export class Game {
 
   render() {
     const r = this.renderer;
-    if (this.mode === 'ending') return;
+    if (this.mode === 'ending' || this.mode === 'title') return;
     r.autoClear = false;
     r.clear();
     if (this.mode === 'evolve') {

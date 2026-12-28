@@ -489,6 +489,55 @@ const RECIPES = {
     for (let i = 0; i < hiss.length; i++) hiss[i] *= 0.9 + 0.1 * Math.sin((TAU * 1.9 * i) / SAMPLE_RATE);
     return loopable(hiss);
   },
+  // ------------------------------------------------- found footage, and the board ----
+  // A cassette the size of a paperback going down into a machine that has to think about it.
+  vcr_load() {
+    const out = new Float32Array(Math.floor(1.5 * SAMPLE_RATE));
+    add(out, shape(filter(noise(0.1, 301), 'low', 800), decay(40)), 0, 2.4);
+    add(out, filter(render(0.7, (t) => saw(88 + 30 * t, t) * Math.sin((t / 0.7) * Math.PI) * (0.6 + 0.4 * Math.sin(TAU * 23 * t))), 'band', 620, 1.4), 0.12, 0.7);
+    add(out, clang(0.25, 260, 302, 30), 0.8, 0.7);
+    return add(out, shape(filter(noise(0.2, 303), 'low', 420), decay(24)), 0.8, 2.6);
+  },
+  vcr_eject() {
+    const out = new Float32Array(Math.floor(0.9 * SAMPLE_RATE));
+    add(out, clang(0.2, 310, 304, 36), 0, 0.8);
+    add(out, filter(render(0.5, (t) => saw(120 - 40 * t, t) * Math.sin((t / 0.5) * Math.PI)), 'band', 700, 1.4), 0.08, 0.6);
+    return add(out, shape(filter(noise(0.12, 305), 'low', 900), decay(36)), 0.6, 2.2);
+  },
+  // Head drum, line whistle, and the room tone of a house with nobody talking in it.
+  vcr_hum() {
+    const hiss = filter(noise(4.25, 306), 'band', 3600, 0.5);
+    const room = filter(noise(4.25, 307), 'low', 210);
+    return loopable(render(4.25, (t, i) => 0.3 * hiss[i] * (0.85 + 0.15 * Math.sin(TAU * 0.47 * t)) + 0.9 * room[i]
+      + 0.16 * Math.sin(TAU * 60 * t) + 0.07 * Math.sin(TAU * 180 * t) + 0.035 * Math.sin(TAU * 1798 * t)));
+  },
+  tape_tear() {
+    const crackle = filter(noise(1.3, 308), 'band', 2300, 0.6);
+    const low = filter(noise(1.3, 309), 'low', 300);
+    return render(1.3, (t, i) => (crackle[i] * (0.5 + 0.5 * Math.sign(Math.sin(TAU * (31 + 17 * Math.sin(t * 9)) * t))) + low[i] * 0.8) * Math.sin(Math.min(1, t / 1.3) * Math.PI) ** 0.6);
+  },
+  // Silver on china. Once would be setting a place. This is somebody making it straight.
+  cutlery() {
+    const out = new Float32Array(Math.floor(0.9 * SAMPLE_RATE));
+    [[0, 2350, 1], [0.09, 3120, 0.5], [0.31, 2680, 0.7]].forEach(([at, f, gain], i) => add(out, clang(0.5, f, 310 + i, 13), at, gain));
+    return add(out, shape(filter(noise(0.05, 314), 'high', 3000), decay(90)), 0, 0.5);
+  },
+  glass_touch: () => add(render(1.8, (t) => (Math.sin(TAU * 1864 * t) + 0.42 * Math.sin(TAU * 4310 * t) * Math.exp(-t * 5) + 0.3 * Math.sin(TAU * 1869 * t)) * Math.min(1, t / 0.002) * Math.exp(-t * 2.8)), shape(filter(noise(0.02, 315), 'high', 4000), decay(200)), 0, 0.5),
+  chair_scrape() {
+    const wood = filter(noise(0.9, 316), 'band', 340, 2.4);
+    return render(0.9, (t, i) => wood[i] * Math.sin((t / 0.9) * Math.PI) ** 0.7 * (0.55 + 0.45 * Math.sign(Math.sin(TAU * (26 + 14 * t) * t))));
+  },
+  pencil() {
+    const lead = filter(noise(0.62, 317), 'band', 4200, 1.1);
+    return render(0.62, (t, i) => lead[i] * Math.max(0, Math.sin(TAU * 5.4 * t + 0.6)) ** 0.6 * (1 - t / 0.7));
+  },
+  // A rubber stamp, and a desk that knows what it means.
+  stamp() {
+    const out = new Float32Array(Math.floor(0.4 * SAMPLE_RATE));
+    add(out, shape(filter(noise(0.3, 318), 'low', 240), decay(26)), 0, 4);
+    add(out, render(0.16, (t) => Math.sin(TAU * (120 - 260 * t) * t) * Math.exp(-t * 34)), 0, 1.4);
+    return add(out, shape(filter(noise(0.05, 319), 'band', 1700, 0.9), decay(80)), 0.13, 0.5); // coming unstuck
+  },
   trunk_open() {
     const out = new Float32Array(Math.floor(1.2 * SAMPLE_RATE));
     add(out, clang(0.4, 330, 185, 22), 0, 0.8);
@@ -565,7 +614,7 @@ function murmur(index) {
   return filter(shape(out, (t) => Math.sin((t / dur) * Math.PI) ** 0.7), 'low', 1300);
 }
 
-export const LOOPS = new Set(['fire_loop', 'fire_rumble', 'tape_whir', 'mains_hum', 'neon_buzz', 'wind_loop', 'fluoro_hum', 'generator_loop', 'lift_loop', 'crusher_loop', 'fight_loop', 'tape_hiss', 'steam_loop', 'fog_loop', 'sleet_loop', 'thaw_loop', 'whiteout_loop']);
+export const LOOPS = new Set(['fire_loop', 'fire_rumble', 'tape_whir', 'mains_hum', 'neon_buzz', 'wind_loop', 'fluoro_hum', 'generator_loop', 'lift_loop', 'crusher_loop', 'fight_loop', 'tape_hiss', 'vcr_hum', 'steam_loop', 'fog_loop', 'sleet_loop', 'thaw_loop', 'whiteout_loop']);
 
 export function soundNames() {
   const names = Object.keys(RECIPES);

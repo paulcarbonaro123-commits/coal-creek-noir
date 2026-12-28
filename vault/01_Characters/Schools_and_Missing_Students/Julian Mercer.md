@@ -36,4 +36,6 @@ He pulled the testing roster out of the principal's recycling, and then he put i
 
 > "Three names underlined, Detective. I grade papers. I know what an underline means."
 
+**Threads.** For an hour he is a suspect. See [[Red_Herring_Julian_Mercer]].
+
 *Under the water:* he signed off on the test day. It was a free period.

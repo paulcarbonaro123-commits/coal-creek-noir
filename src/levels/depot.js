@@ -1,6 +1,6 @@
 // Level 2: Coal Creek Bus Depot & Railyard.
 import * as THREE from 'three';
-import { ANNEX, CONDUIT, CRUISER, DEPOT, FLEET_ROUTE, HALVORSEN } from '../../data/depot.js';
+import { ANNEX, CONDUIT, CRUISER, DEPOT, FILM_CLUB, FLEET_ROUTE, HALVORSEN } from '../../data/depot.js';
 import { BUS_ARGUMENT, HALVORSEN_LINES, HARLAN_EXIT, JESS_ASIDES, JESS_BRIEFING, MERCER_ASIDES, MERCER_BRIEFING, PLATFORM_GUNSHOT } from '../../data/dialogue.js';
 import { NOTES } from '../../data/notepad.js';
 import { PALETTE } from '../../data/rituals.js';
@@ -16,6 +16,7 @@ import { FULL_PRESSURE, SteamPipe } from '../world/steampipe.js';
 import { boxcar, coach, cruiser, sedan, track, van } from '../world/vehicles.js';
 import { box, ease, Level } from './level.js';
 import { desk, floodMast, luggage, pew, tireStack, trashBag, treeline, wallPhone } from './props.js';
+import { RedHerrings } from './redHerrings.js';
 
 const F = DEPOT.floor;
 const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'C', '0', '#'];
@@ -30,6 +31,7 @@ export class Depot extends Level {
     super(game, def, gear);
     this.puzzle = new DepotPuzzle({ lamp: gear.lamp });
     this.pipe = new SteamPipe(ANNEX.dripOrder);
+    this.herrings = new RedHerrings(this);
     this.random = rng(4417);
     this.horn = 24;
     this.squeak = 0;
@@ -53,6 +55,7 @@ export class Depot extends Level {
     this.#shed();
     this.#school();
     this.#boilerRoom();
+    this.herrings.build();
     this.#cart();
     this.#people();
     this.#interactables();
@@ -507,7 +510,8 @@ export class Depot extends Level {
     dado([A.x0 + 0.3, F, A.z0 + 0.3], [A.x0 + 0.32, 1.15, A.side[0]]);
     dado([A.x0 + 0.3, F, A.side[1]], [A.x0 + 0.32, 1.15, 1.2]);
     dado([24.18, F, A.z0 + 0.3], [24.2, 1.15, A.boilerDoor[0]]);
-    dado([20.75, F, 3.98], [24.2, 1.15, 4]);
+    dado([20.75, F, 3.98], [FILM_CLUB.door[0], 1.15, 4]);
+    dado([FILM_CLUB.door[1], F, 3.98], [24.2, 1.15, 4]);
     b.box(art('pony_mural'), [A.x0 + 0.315, 2, -3.45], [0.02, 1, 2], { fit: true });
     b.box(art('poster'), [19.98, 1.75, 1.19], [0.5, 0.64, 0.012], { fit: true });
     b.box(material('wood_dark'), [24, F + 0.36, -1.55], [0.42, 0.72, 2.1], { scale: 1.2 });
@@ -767,7 +771,6 @@ export class Depot extends Level {
     look('walt_note', box(A.note[0], A.note[1], A.note[2], 0.1, 0.34, 0.44), 'walt_note');
     look('cinder', box(A.cinder.x, 1.15, A.cinder.z, 0.8, 1.7, 0.76), 'cinder', { through: ['cinder'] });
     look('trophies', box(23.95, 1.3, -1.55, 0.5, 1.5, 2), 'trophies', { through: ['trophy_case'] });
-    look('gym_door', box(A.gym, 1.25, 3.95, 1.6, 2, 0.16), 'gym_door');
     look('roster', box(24.16, 1.75, 3.05, 0.1, 0.5, 0.4), 'roster', { enabled: () => walking() && this.roster.visible });
     look('side_door', box(A.x0 + 0.15, 1.2, -1.7, 0.3, 2, 0.9), 'harlan_gone', { enabled: () => walking() && this.harlan.state === 'gone' });
     look('boiler_crates', box(19, 1.2, 0.95, 1.2, 1.9, 0.6), 'boiler_crates', { through: ['boiler_crates'], enabled: () => walking() && this.breakables.has('boiler_crates') });
@@ -778,8 +781,9 @@ export class Depot extends Level {
       this.sawPage = true;
       this.game.refreshNotepad();
     });
-    add('mercer', box(A.mercer.x, 1.3, A.mercer.z, 0.65, 1.5, 0.65), () => this.mercer.talk(), { through: ['mercer'], enabled: () => walking() && !this.mercer.busy });
+    add('mercer', box(A.mercer.x, 1.3, A.mercer.z, 0.65, 1.5, 0.65), () => this.herrings.askMercer(), { through: ['mercer'], enabled: () => walking() && !this.mercer.busy });
     add('halvorsen', box(HALVORSEN.x, 1.2, HALVORSEN.z, 0.65, 1.5, 0.65), () => this.halvorsen.talk(), { through: ['halvorsen'], enabled: () => walking() && !this.halvorsen.busy });
+    this.herrings.interactables(add, look);
     look('cruiser', box(CRUISER.x, 0.95, CRUISER.z, 4.4, 1, 1.9), 'cruiser_log', { through: ['cruiser'], reach: 1.7 });
     look('decoy_a', { min: [-6.6, 1.23, -23.1], max: [-5.7, 2.03, -22.2] }, 'decoy', { through: ['decoy_crate_a'] });
     look('decoy_b', { min: [-5.2, 1.23, -21.8], max: [-4.5, 1.93, -21.1] }, 'decoy', { through: ['decoy_crate_b'] });
@@ -812,7 +816,10 @@ export class Depot extends Level {
     if (harlan.state === 'leaving') {
       const { home } = harlan.people[0];
       const seen = this.world.lineOfSight(player.eyePosition(), [home.x, home.y + 1.3, home.z]);
-      if (home.x < 16.8 && !harlan.busy && (!seen || harlan.leg >= harlan.route.length)) harlan.leave();
+      if (home.x < 16.8 && !harlan.busy && (!seen || harlan.leg >= harlan.route.length)) {
+        harlan.leave();
+        this.game.clue('harlan_school');
+      }
       if (home.x < 17.9) this.pushed = true;
     }
     if (inLobby && !harlan.busy && harlan.leg > 1) mercer.hold = false;
@@ -836,6 +843,11 @@ export class Depot extends Level {
         this.say('weather_thaw');
       }
     }
+  }
+
+  /** He has watched Mrs. Douglas's tape. It bothers him, and he goes back to work. */
+  onFootage() {
+    this.say('vhs_after');
   }
 
   onBreak(id) {
@@ -942,6 +954,7 @@ export class Depot extends Level {
     if (p.hasManifest) carrying.push('a fleet manifest');
     if (this.roster.visible) carrying.push('a roster, three names underlined');
     if (this.sawPage) carrying.push('a page of tones');
+    carrying.push(...this.herrings.notes());
     return { carrying, slip: p.hasManifest ? NOTES.cipher : p.briefed ? NOTES.depot : null };
   }
 
@@ -951,6 +964,7 @@ export class Depot extends Level {
     const { puzzle: p, player, game } = this;
     this.#moveCart(dt);
     this.#annex(dt);
+    this.herrings.update(dt);
     if (!p.inside && player.pos.x > 4.45 && player.pos.x < 13.7 && Math.abs(player.pos.z) < 7.7) {
       this.handle(p.enterRoom(player.pos.z < 0));
       this.checkpoint = { x: 7.4, y: F, z: 3, yaw: Math.PI / 2 };

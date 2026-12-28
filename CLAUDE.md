@@ -32,12 +32,12 @@ Read `GAME_SPEC.md` for story and design. Read `HANDOFF.md` for current status b
 
 - NO floating "[Press E]" popups. NO yellow tutorial paint. NO outlines or glows on usable props.
 - Three exceptions, and no more: the small standpipe line and grip ring (`Hold [E] Climb Pipe`), the card
-  that slides in when a tape or keepsake is collected, and the card of a ringing phone (`[C] Answer`).
+  that slides in when a tape, keepsake or piece of found footage is collected, and the card of a ringing phone (`[C] Answer`).
 - The only affordance is the center crosshair dot, which shifts color/shape slightly, and only
   within physical reach of a prop, hiding spot or climbable ladder.
 - Hints live in the world: a sound, a cable you can follow, a line of Howard's inner monologue.
   Howard may describe a problem. He never states the solution.
-- The Case Notepad (`Tab`) and the subtle compass marker (`M`) are the only navigation aids, and
+- The Case Notepad (`Tab`, suspects on `K`, tapes on `J`) and the subtle compass marker (`M`) are the only navigation aids, and
   the player can turn the marker off.
 
 ## 3. Progression: evolutions, not stats
@@ -53,7 +53,11 @@ Read `GAME_SPEC.md` for story and design. Read `HANDOFF.md` for current status b
   (`src/engine/pipes.js`), and only once he owns the gloves. No main objective may need the gloves.
 - Every level hides six tapes. All six teach one move for good: `V` Boot-Kick (Level 1), `Q` Collar-Hook
   (Level 2), slot `3` Coachman (Level 3). See `MOVES` in `data/gear.js`. No main objective and no tape may need one.
+- Suspects are not stats either. `data/suspects.js` lists clues, and a name only moves forward: active suspect, cleared, new lead.
+  A red herring is always optional, and each one ends by pointing at something true.
 - Tapes also pay out at the trunk of Howard's car at 3, 9 and 18 (`MILESTONES` in `data/gear.js`).
+
+- Found footage (`data/footage.js`, `src/ui/vhsPlayer.js`) counts as a cutscene, and `Esc` stops it too. The title's cold open skips on any key.
 
 ## 4. Quality gate
 
@@ -75,6 +79,8 @@ Then update `HANDOFF.md`. Do not claim a feature works unless you have run it.
   `synth`, `surface`, `weather`, `voiceSystem`, the four puzzle files, `GuardBrain`, `SalBrain`), so `npm test` can run it in Node with no browser.
 - No module may touch `window`, `document` or `AudioContext` at import time. Only
   `src/main.js` boots the game, and only when `document` exists. The tests import every module.
+- Social-media finds start as a copy of `vault/04_Social_Scrapbook/Scrapbook_Inbox_Template.md`. Red herrings live in `vault/05_Red_Herrings/`.
+  The tests hold the scripts in both folders to the game's dialogue, word for word.
 - A level is an entry in `data/levels.js`, a map file in `data/` and a script in `src/levels/`. Visuals
   and collision are both built from the map file. Never hand-place a wall that has no entry there.
 - Every level must be finishable by the bot in `tests/campaign.test.js`, using real input.

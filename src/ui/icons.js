@@ -25,6 +25,13 @@ export function cassetteIcon(ribbon, { spin = false, number = '' } = {}) {
 /** The empty slot a missing tape leaves in the case. */
 export const emptySlot = () => svg(108, 72, 'cassette empty', '<path d="M6 4h96a4 4 0 0 1 4 4v56a4 4 0 0 1-4 4H88l-5-9H25l-5 9H6a4 4 0 0 1-4-4V8a4 4 0 0 1 4-4z" fill="none" stroke="#2a2622" stroke-width="1.6" stroke-dasharray="5 4"/>');
 
+/** A full-size video cassette, label up. */
+export const videoIcon = () => svg(108, 72, 'cassette video', [
+  '<rect x="2" y="5" width="104" height="62" rx="3" fill="#1b1a1e" stroke="#0c0b0e" stroke-width="2"/><rect x="24" y="11" width="60" height="30" fill="#e9e2cc"/><rect x="24" y="11" width="60" height="5" fill="#3f9a86"/>',
+  '<text x="28" y="26" font-family="Courier New, monospace" font-size="8" font-weight="700" fill="#2f6a4c">DEC 25</text><text x="28" y="36" font-family="Courier New, monospace" font-size="7" fill="#2f6a4c">MULBERRY ST.</text>',
+  '<rect x="14" y="46" width="26" height="15" rx="2" fill="#4a4a50"/><rect x="68" y="46" width="26" height="15" rx="2" fill="#4a4a50"/><circle cx="27" cy="53.5" r="5" fill="#d8d4c8"/><circle cx="81" cy="53.5" r="5" fill="#d8d4c8"/>',
+].join(''));
+
 const KEEPSAKE = {
   // NJ turnpike token: brass, holed, an M scratched into it.
   token: '<circle cx="32" cy="32" r="25" fill="#b8892f" stroke="#5a3d10" stroke-width="3"/><circle cx="32" cy="32" r="19" fill="none" stroke="#5a3d10" stroke-width="1.6" stroke-dasharray="3 2.4"/><path d="M22 41V23l10 11 10-11v18" fill="none" stroke="#3c280a" stroke-width="3.6" stroke-linejoin="round"/>',

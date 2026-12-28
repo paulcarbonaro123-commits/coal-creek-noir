@@ -27,6 +27,8 @@ Six of the eighteen tapes in [[Chapter_1_Tapes]] are hidden in each level. The c
 
 - **Lead.** [[Route 17 Bus Driver Luther Gaines]] has four miles that he can't account for.
 - **The call.** [[Alexandra Suarez]] and [[Maya Roarke]], New Jersey, bedtime. The capital is Canberra.
+- **The witness.** [[Devin Morales]], under the red sign at the pub. He puts two names on the board. See
+  [[Encounter_Devin_Outside_Damp_Lamp]].
 - **Harlan.** He has already opened the pharmacy. The card is in the lock, and the clove smoke is eleven
   minutes old at most.
 - **Tapes.** The One-Dollar Bank, Regular Customers, Heritage, It Taps Back, Four Miles Long, Survey Marks.
@@ -38,7 +40,10 @@ Six of the eighteen tapes in [[Chapter_1_Tapes]] are hidden in each level. The c
 gym at [[Blackridge Valley High School]], Steam Tunnel B.
 
 - **Lead.** [[Julian Mercer]] has a roster in a film can. Three names are underlined.
-- **The pipe.** [[Walt Kowalczyk]] left his wrench, his gauge and one good rule. See
+- **The board.** [[Travis Hutch Hutchins]], Mercer and Walt all look guilty, and all three are cleared by the
+  end of the lobby. See [[Red_Herring_Web]].
+- **Found footage.** [[Tape_V01_Evelyn_Douglas_Christmas_Dinner|Tape V-01]] is in the AV closet. It is nobody's lead.
+- **The pipe.** [[Walt Kowalczyk]] has his wrench, his gauge and one good rule. See
   [[The Leaky Copper Steam Pipe]].
 - **Harlan.** Seen, for once. He is leaving by the side exit as Howard comes in by the front.
 - **Outside.** [[Ricky Halvorsen]], resting the one eye.
