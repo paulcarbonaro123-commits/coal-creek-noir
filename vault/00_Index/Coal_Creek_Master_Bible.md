@@ -107,6 +107,7 @@ Things people sent us, turned into Coal Creek. Start with [[Scrapbook_Inbox_Temp
 - [[Chapter_1_Tapes|The eighteen ledger tapes]], and the one that is not on the list
 - [[Chapter_1_Episodes|The episode guide]]: leads, weather, Harlan, and what six tapes buy
 - [[Chapter_1_Opening|The opening scene]], and [[Level_1_Conversations|who Howard can talk to on Coal Street]] (review)
+- [[Hub_Street_Lines|What gets said on the desktop version of Coal Street]], and the folding map (review)
 
 - [[Chapter_2_Episodes|Chapter 2 on one page]] and [[Chapter_2_Tapes|the Retainer Tapes]], 19 to 36 (blueprint)
 
