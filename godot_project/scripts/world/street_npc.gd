@@ -8,6 +8,8 @@ const RARE: float = 0.05
 const ATTENDS: float = 4.0
 const DUCKS: float = 2.6
 const FLINCH: float = 0.35
+## The most of himself anybody turns toward Howard, and only while he is being spoken to: about forty degrees. They answer him over a shoulder.
+const GLANCE: float = 0.7
 
 @export var character_id: String = ""
 ## A set of lines in LoreDB. Whoever starts the loop carries it: the other half of an argument leaves this empty.
@@ -16,9 +18,6 @@ const FLINCH: float = 0.35
 @export var favor: String = ""
 @export var hear_radius: float = 7.0
 @export var gap: float = 6.5
-## Nobody follows him with their eyes. People face what they are doing, and look round for a moment if he speaks to them.
-@export var turns_to_look: bool = false
-
 
 ## Where the luck comes from: 0 to 1. A test can hold the dice.
 static var luck: Callable = randf
@@ -70,10 +69,10 @@ func _process(delta: float) -> void:
 	_attending = maxf(0.0, _attending - delta)
 	if DialogueDirector.of(get_tree()) != null and DialogueDirector.of(get_tree()).is_talking() and DialogueDirector.filed_under(character_id) == DialogueDirector.of(get_tree()).talking_to:
 		_attending = 1.0
-	if _attending > 0.0 or (turns_to_look and howard.global_position.distance_to(global_position) < 3.5):
-		_visual.face(howard.global_position, delta)
-	elif not turns_to_look:
-		_visual.rotation.y = lerp_angle(_visual.rotation.y, 0.0, 1.0 - exp(-2.5 * delta))
+	if CaseState.nightmare_stare_mode:
+		_visual.set_pose("idle")
+		return
+	_visual.rotation.y = lerp_angle(_visual.rotation.y, _glance_at(howard) if _attending > 0.0 else 0.0, 1.0 - exp(-2.5 * delta))
 	_talking = maxf(0.0, _talking - delta)
 	_ducking = maxf(0.0, _ducking - delta)
 	_visual.set_pose("flinch" if _ducking > 0.0 else ("talk" if _talking > 0.0 else "idle"))
@@ -86,8 +85,14 @@ func _process(delta: float) -> void:
 		_wait = gap if CaseState.say_if_quiet(loop) else 1.0
 
 
+## Some of the way round to him, and no further. What they were doing is still what they are doing.
+func _glance_at(howard: Howard) -> float:
+	var to: Vector3 = global_transform.affine_inverse() * howard.global_position
+	return clampf(atan2(to.x, to.z), -GLANCE, GLANCE)
+
+
 func _spoken_to(_by: Howard) -> void:
-	if refuses():
+	if CaseState.nightmare_stare_mode or refuses():
 		return
 	_wait = gap
 	_attending = ATTENDS

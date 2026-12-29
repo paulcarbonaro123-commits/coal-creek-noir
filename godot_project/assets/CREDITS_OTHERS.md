@@ -13,6 +13,7 @@ Fetched by `npm run godot:sketchfab`, which writes this table. **Each of these h
 | --- | --- | --- | --- |
 | `models/props/bogie.glb` | [Vintage Train Bogie.](https://sketchfab.com/3d-models/9d446fa31b4b4b7886b9f7383c928c7f) | [Sassiska](https://sketchfab.com/Sassiska) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | `models/props/brazier.glb` | [Brazier](https://sketchfab.com/3d-models/0ca02f79407448a5b37bf7983927390e) | [persnetto](https://sketchfab.com/persnetto) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| `models/props/briar_pipe.glb` | [Smoking pipe](https://sketchfab.com/3d-models/03dbb50a9b4941f1a415216705aacb6c) | [Jiko](https://sketchfab.com/weterjerome) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | `models/props/cassette.glb` | [Cassette Tape](https://sketchfab.com/3d-models/21e23f5fe0714a98a1b76b4f6ae4eb9c) | [virgodmonkey](https://sketchfab.com/virgodmonkey) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | `models/props/cinderblock.glb` | [Cinderblock/concrete brick](https://sketchfab.com/3d-models/2358b37cb7d142dca00aff66c678f5cd) | [flewfatoo](https://sketchfab.com/william.sayin) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | `models/props/dumpster.glb` | [Old Dumpster](https://sketchfab.com/3d-models/5e5dbdc9bc25410792f8d25904ba674d) | [thethieme](https://sketchfab.com/thethieme) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
@@ -26,6 +27,8 @@ Fetched by `npm run godot:sketchfab`, which writes this table. **Each of these h
 | `models/props/payphone.glb` | [Payphone](https://sketchfab.com/3d-models/69d575b1beb04b13ac4208a715319a9c) | [Big guy](https://sketchfab.com/andrej.lit) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | `models/props/pine.glb` | [Pine_Tree](https://sketchfab.com/3d-models/fbd656918d5e4126b82c7b41432aff5f) | [JAdams](https://sketchfab.com/IGamEFry88) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | `models/props/radio.glb` | [Vintage Radio](https://sketchfab.com/3d-models/df04a7c17b374a50b5290e64d8a12022) | [TroubleStudios](https://sketchfab.com/TroubleStudios) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| `models/props/raven.glb` | [Raven: Textured 3D Model](https://sketchfab.com/3d-models/acd1ecb2ea1c4dabb870be5811dacb16) | [itzKiiro](https://sketchfab.com/itzKiiro) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| `models/props/safe.glb` | [Antique Iron Safe](https://sketchfab.com/3d-models/196cf0d3d5094b50874dbf51064a7d3e) | [pixelgrapher](https://sketchfab.com/pixelgrapher) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | `models/props/sedan.glb` | [1992 Smaland 150 Sedan](https://sketchfab.com/3d-models/000b76f2b03e44e8ab44e1a1614be0f4) | [Andrew Duong](https://sketchfab.com/aduong278) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | `models/props/sedan_b.glb` | [Executive Sedan](https://sketchfab.com/3d-models/eadf0e3171d74e4999e37898f95578c8) | [RCC Design](https://sketchfab.com/rccdesign) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | `models/props/sedan_howard.glb` | [FREE 2001 Chevrolet Impala](https://sketchfab.com/3d-models/54df31d432c040849ee98d1c505292d5) | [Velrifea](https://sketchfab.com/Velrifea) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
@@ -34,6 +37,8 @@ Fetched by `npm run godot:sketchfab`, which writes this table. **Each of these h
 | `models/props/tarp_box.glb` | [Tarpaulin Box Covering](https://sketchfab.com/3d-models/3d6db5ba7bb54b358e2e13f4ce6334af) | [POLYTRICITY](https://sketchfab.com/PolytricityLtd) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | `models/props/tarp_pallets.glb` | [Tarp-Covered Palettes](https://sketchfab.com/3d-models/f0eb9522edf14d94baf9f748f3a2e843) | [dayuchuu](https://sketchfab.com/dayuchuu) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | `models/props/tent.glb` | [Nomad's Haven](https://sketchfab.com/3d-models/d401552b1f414652a6220f18cc35217f) | [mana5677](https://sketchfab.com/mana5677) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| `models/props/turntable.glb` | [Mid_ Century_ Turntable_obj](https://sketchfab.com/3d-models/f6a2118819ba43d5a2085481b6d09e01) | [Mmmighty_Atom](https://sketchfab.com/Mmmighty_Atom) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| `models/props/whiskey_barrel.glb` | [Whiskey Barrel](https://sketchfab.com/3d-models/cf0b102f7e7d4aa0a0e41f6aae2361f7) | [alekseipismennyi](https://sketchfab.com/alekseipismennyi) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 <!-- /sketchfab -->
 
 The revolver file is unchanged. In the game it is moved to fit Howard's hand, and the V2 and V3 parts are built onto it. **Its credit has to appear in anything released with it.**

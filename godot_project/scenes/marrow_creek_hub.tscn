@@ -44,6 +44,12 @@
 [ext_resource type="Script" path="res://scripts/world/voice_through_door.gd" id="m20_1"]
 [ext_resource type="Script" path="res://scripts/world/eaves_drip.gd" id="m20_2"]
 [ext_resource type="Script" path="res://scripts/world/way_out.gd" id="m20_3"]
+[ext_resource type="Script" path="res://scripts/world/gus_habitat.gd" id="m25_1"]
+[ext_resource type="Script" path="res://scripts/world/gus_food.gd" id="m25_2"]
+[ext_resource type="Script" path="res://scripts/world/honor_box.gd" id="m25_3"]
+[ext_resource type="Script" path="res://scripts/world/raven.gd" id="m25_4"]
+[ext_resource type="Script" path="res://scripts/world/sealed_door.gd" id="m25_5"]
+[ext_resource type="Script" path="res://scripts/world/lockup.gd" id="m25_6"]
 
 [node name="MarrowCreekHub" type="Node3D" unique_id=1187696515]
 script = ExtResource("1_f1g5b")
@@ -190,21 +196,21 @@ script = ExtResource("11_ch80g")
 [node name="People" type="Node3D" parent="." unique_id=1237706878]
 
 [node name="Luther" type="Node3D" parent="People" unique_id=2023632100]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.7, 0.15, -6.1)
+transform = Transform3D(0.413803, 0, 0.910366, 0, 1, 0, -0.910366, 0, 0.413803, 16.7, 0.15, -6.1)
 script = ExtResource("12_4ptcp")
 character_id = "luther_gaines"
 loop = "luther"
 favor = "manifest"
 
 [node name="Devin" type="Node3D" parent="People" unique_id=1282340416]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 35.35, 0.15, 7.55)
+transform = Transform3D(-0.0536859, 0, 0.998558, 0, 1, 0, -0.998558, 0, -0.0536859, 35.35, 0.15, 7.55)
 script = ExtResource("12_4ptcp")
 character_id = "devin_morales"
 loop = "devin"
 favor = "drop"
 
 [node name="Wes" type="Node3D" parent="People" unique_id=388797355]
-transform = Transform3D(0.8253356, 0, 0.5646425, 0, 1, 0, -0.5646425, 0, 0.8253356, 30.4, 0.15, 6.1)
+transform = Transform3D(0.768221, 0, -0.640184, 0, 1, 0, 0.640184, 0, 0.768221, 30.4, 0.15, 6.1)
 script = ExtResource("m15_11")
 character_id = "wes_trimble"
 loop = "wes"
@@ -216,14 +222,12 @@ script = ExtResource("12_4ptcp")
 character_id = "stan_wojcik"
 loop = "snowblower"
 favor = "snowblower"
-turns_to_look = false
 
 [node name="Denny" type="Node3D" parent="People" unique_id=101739035]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -8.7, 0.15, 6.6)
 script = ExtResource("12_4ptcp")
 character_id = "denny_rourke"
 favor = "snowblower"
-turns_to_look = false
 
 [node name="Hustler" type="Node3D" parent="People" unique_id=1591229329]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -23.4, 0.15, 7.45)
@@ -231,7 +235,7 @@ script = ExtResource("12_4ptcp")
 character_id = "hustler"
 
 [node name="Machinist" type="Node3D" parent="People" unique_id=1646111094]
-transform = Transform3D(0.87758255, 0, -0.47942555, 0, 1, 0, 0.47942555, 0, 0.87758255, -10.6, -3, -33.9)
+transform = Transform3D(-0.0499376, 0, -0.998752, 0, 1, 0, 0.998752, 0, -0.0499376, -10.6, -3, -33.9)
 script = ExtResource("12_4ptcp")
 character_id = "machinist"
 
@@ -537,7 +541,7 @@ hear_radius = 5.0
 gap = 16.0
 
 [node name="Watcher" type="Node3D" parent="People"]
-transform = Transform3D(-1, 0, 1.224647e-16, 0, 1, 0, -1.224647e-16, 0, -1, -11, 10, -10.4)
+transform = Transform3D(0.341743, 0, -0.939793, 0, 1, 0, 0.939793, 0, 0.341743, -11, 10, -10.4)
 script = ExtResource("m15_6")
 character_id = "rooftop_watcher"
 favor = "riddles"
@@ -821,7 +825,7 @@ transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 4.2, 0
 script = ExtResource("m17_1")
 
 [node name="Regular" type="Node3D" parent="People"]
-transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, -19.4, 0.15, 5.7)
+transform = Transform3D(-0.071247, 0, 0.997459, 0, 1, 0, -0.997459, 0, -0.071247, -19.4, 0.15, 5.7)
 script = ExtResource("m15_5")
 character_id = "diner_regular"
 loop = "local_regular"
@@ -829,7 +833,7 @@ hear_radius = 5.0
 gap = 15.0
 
 [node name="Smoker" type="Node3D" parent="People"]
-transform = Transform3D(-0.951057, 0, 0.309017, 0, 1, 0, -0.309017, 0, -0.951057, 38.6, 0.15, 6.9)
+transform = Transform3D(-0.33035, 0, 0.943858, 0, 1, 0, -0.943858, 0, -0.33035, 38.6, 0.15, 6.9)
 script = ExtResource("m15_5")
 character_id = "union_smoker"
 loop = "local_smoker"
@@ -837,7 +841,7 @@ hear_radius = 5.0
 gap = 15.0
 
 [node name="Commuter" type="Node3D" parent="People"]
-transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 10.1, 0.15, -5.8)
+transform = Transform3D(-0.425797, 0, 0.904819, 0, 1, 0, -0.904819, 0, -0.425797, 10.1, 0.15, -5.8)
 script = ExtResource("m15_5")
 character_id = "bus_commuter"
 loop = "local_commuter"
@@ -845,7 +849,7 @@ hear_radius = 5.0
 gap = 15.0
 
 [node name="Sweeper" type="Node3D" parent="People"]
-transform = Transform3D(0.939373, 0, 0.342898, 0, 1, 0, -0.342898, 0, 0.939373, -9.3, 0.15, -6.6)
+transform = Transform3D(-0.743294, 0, -0.668965, 0, 1, 0, 0.668965, 0, -0.743294, -9.3, 0.15, -6.6)
 script = ExtResource("m15_5")
 character_id = "theater_sweeper"
 loop = "local_sweeper"
@@ -861,7 +865,7 @@ hear_radius = 5.0
 gap = 15.0
 
 [node name="Caretaker" type="Node3D" parent="People"]
-transform = Transform3D(-0.951057, 0, -0.309017, 0, 1, 0, 0.309017, 0, -0.951057, -29.6, 0.15, 7.2)
+transform = Transform3D(0.222825, 0, -0.974859, 0, 1, 0, 0.974859, 0, 0.222825, -29.6, 0.15, 7.2)
 script = ExtResource("m15_5")
 character_id = "rink_caretaker"
 loop = "local_caretaker"
@@ -926,3 +930,80 @@ script = ExtResource("m20_3")
 [node name="BusStop" type="Node3D" parent="WaysOut"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.6, 1.5, -5.4)
 script = ExtResource("m20_3")
+
+[node name="GusHabitat" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31.45, 0.78, 3.98)
+script = ExtResource("m25_1")
+
+[node name="HonorBox" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 0.15, 5.52)
+script = ExtResource("m25_3")
+
+[node name="SealedDoor" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.65, 0.15, -7.86)
+script = ExtResource("m25_5")
+
+[node name="Lockup" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+script = ExtResource("m25_6")
+
+[node name="LockupLight" type="Node3D" parent="."]
+transform = Transform3D(2.67949e-08, 0, 1, 0, 1, 0, -1, 0, 2.67949e-08, 19.5, 3.35, 25.4)
+script = ExtResource("23_xxetu")
+color = Color(1, 0.62, 0.36, 1)
+energy = 4.0
+reach = 8.0
+
+[node name="GusFood" type="Node3D" parent="."]
+
+[node name="Food1" type="Node3D" parent="GusFood"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27.6, 0.16, 6.3)
+script = ExtResource("m25_2")
+kind = "seeds"
+
+[node name="Food2" type="Node3D" parent="GusFood"]
+transform = Transform3D(0.62161, 0, 0.783327, 0, 1, 0, -0.783327, 0, 0.62161, -6.6, 0.17, 6.9)
+script = ExtResource("m25_2")
+kind = "apple"
+
+[node name="Food3" type="Node3D" parent="GusFood"]
+transform = Transform3D(-0.227202, 0, 0.973848, 0, 1, 0, -0.973848, 0, -0.227202, 4.8, 0.17, -6.4)
+script = ExtResource("m25_2")
+kind = "seeds"
+
+[node name="Food4" type="Node3D" parent="GusFood"]
+transform = Transform3D(-0.904072, 0, 0.42738, 0, 1, 0, -0.42738, 0, -0.904072, 21, 0.02, 9.6)
+script = ExtResource("m25_2")
+kind = "apple"
+
+[node name="Food5" type="Node3D" parent="GusFood"]
+transform = Transform3D(-0.896758, 0, -0.44252, 0, 1, 0, 0.44252, 0, -0.896758, -6.9, 4.01, -20.5)
+script = ExtResource("m25_2")
+kind = "seeds"
+
+[node name="Food6" type="Node3D" parent="GusFood"]
+transform = Transform3D(-0.210796, 0, -0.97753, 0, 1, 0, 0.97753, 0, -0.210796, 9, 1.11, 10.7)
+script = ExtResource("m25_2")
+kind = "seeds"
+
+[node name="Ravens" type="Node3D" parent="."]
+
+[node name="Raven1" type="Node3D" parent="Ravens"]
+transform = Transform3D(-0.90, 0, 0.436, 0, 1, 0, -0.436, 0, -0.90, -5.6, 4.76, 7.72)
+script = ExtResource("m25_4")
+
+[node name="Raven2" type="Node3D" parent="Ravens"]
+transform = Transform3D(0.980067, 0, 0.198669, 0, 1, 0, -0.198669, 0, 0.980067, 8.5, 8.62, -7.9)
+script = ExtResource("m25_4")
+
+[node name="Raven3" type="Node3D" parent="Ravens"]
+transform = Transform3D(-0.989992, 0, 0.14112, 0, 1, 0, -0.14112, 0, -0.989992, 27.6, 8.86, 7.95)
+script = ExtResource("m25_4")
+
+[node name="Raven4" type="Node3D" parent="Ravens"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 3.5, -36.1)
+script = ExtResource("m25_4")
+
+[node name="Raven5" type="Node3D" parent="Ravens"]
+transform = Transform3D(0.000796327, 0, 1, 0, 1, 0, -1, 0, 0.000796327, 19.35, 5.54, 31.5)
+script = ExtResource("m25_4")

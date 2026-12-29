@@ -2622,6 +2622,198 @@
     "text": "Excuse me."
    }
   ],
+  "intro": [
+   {
+    "who": "HOWARD",
+    "text": "They say a town dies all at once. It doesn't, it closes one window at a time and leaves the sign on."
+   },
+   {
+    "who": "HOWARD",
+    "text": "Liquor's the only light still paid for. A man can owe on his house in there, by the glass."
+   },
+   {
+    "who": "HOWARD",
+    "text": "The pipes knock all night. I used to think that they were asking for something."
+   },
+   {
+    "who": "HOWARD",
+    "text": "Nobody's coming to say what it was all for. I stopped waiting on that around forty."
+   },
+   {
+    "who": "HOWARD",
+    "text": "So you pick a thing and you carry it up the hill, and in the morning you go and find it again."
+   },
+   {
+    "who": "HOWARD",
+    "text": "There are families here still setting a place at the table. That's my hill."
+   }
+  ],
+  "gus_note": [
+   {
+    "who": "HOWARD",
+    "text": "Maya's printing, on the cage. 'This is Gus, he's coming so you're not by yourself.'"
+   },
+   {
+    "who": "HOWARD",
+    "text": "'Do NOT forget to feed him.' She's underlined it twice."
+   },
+   {
+    "who": "HOWARD",
+    "text": "Alexandra wrote under it. 'She means it, and so do I.'"
+   }
+  ],
+  "gus_fed": [
+   {
+    "who": "HOWARD",
+    "text": "Both cheeks. That's a man planning for a winter."
+   },
+   {
+    "who": "HOWARD",
+    "text": "Slow down. Nobody's going to repossess it."
+   },
+   {
+    "who": "HOWARD",
+    "text": "There you are. I'll tell her that you asked for seconds."
+   }
+  ],
+  "gus_full": [
+   {
+    "who": "HOWARD",
+    "text": "He's full. He's looking at me as if I'm the one who needs it."
+   }
+  ],
+  "gus_no_food": [
+   {
+    "who": "HOWARD",
+    "text": "I've got gum and a lighter. Neither of us wants that."
+   }
+  ],
+  "gus_seeds": [
+   {
+    "who": "HOWARD",
+    "text": "Sunflower seeds. I know a fellow."
+   }
+  ],
+  "gus_apple": [
+   {
+    "who": "HOWARD",
+    "text": "Apple, sliced. He eats better than I do, and he ought to."
+   }
+  ],
+  "gus_hungry": [
+   {
+    "who": "HOWARD",
+    "text": "Gus hasn't eaten. I promised somebody, and she keeps score in pen."
+   },
+   {
+    "who": "HOWARD",
+    "text": "There's a small fellow in a cold car, waiting on me. I know how that goes."
+   },
+   {
+    "who": "HOWARD",
+    "text": "I can work all night on nothing. He never signed up for that."
+   }
+  ],
+  "gus_taken": [
+   {
+    "who": "HOWARD",
+    "text": "Come on, partner. Inside pocket, it's the warm one."
+   }
+  ],
+  "gus_back": [
+   {
+    "who": "HOWARD",
+    "text": "Back in the booster seat. He's earned the good shavings."
+   }
+  ],
+  "vent_no_gus": [
+   {
+    "who": "HOWARD",
+    "text": "A vent, eight inches by eight. I'm not eight inches by anything."
+   }
+  ],
+  "vent_in": [
+   {
+    "who": "HOWARD",
+    "text": "Three wires, one of each color. You're the only one on this case who can fit."
+   }
+  ],
+  "vent_done": [
+   {
+    "who": "HOWARD",
+    "text": "That's the bolts. Three wires, no warrant, and he's washing his face."
+   }
+  ],
+  "lockup_bolted": [
+   {
+    "who": "HOWARD",
+    "text": "Magnetic bolts, top and bottom. Somebody spent real money keeping people away from cheap gin."
+   }
+  ],
+  "lockup_in": [
+   {
+    "who": "HOWARD",
+    "text": "Forty barrels, and a ledger with street numbers for names. He isn't selling drinks, he's buying houses."
+   }
+  ],
+  "call_gus": [
+   {
+    "who": "MAYA",
+    "text": "Did he eat? Tell the truth, I can hear it in your breathing."
+   },
+   {
+    "who": "HOWARD",
+    "text": "Both cheeks. He sends his regards."
+   },
+   {
+    "who": "MAYA",
+    "text": "He's a hamster, Dad, he can't talk. Capital of Peru."
+   },
+   {
+    "who": "HOWARD",
+    "text": "Give me a minute."
+   },
+   {
+    "who": "MAYA",
+    "text": "Lima. That's one for me and one for Gus."
+   }
+  ],
+  "coffee": [
+   {
+    "who": "HOWARD",
+    "text": "Black, and hot enough to have an opinion. I can feel my hands again."
+   },
+   {
+    "who": "HOWARD",
+    "text": "Dottie closed in the fall, and somebody still fills the urn. I've stopped asking who."
+   }
+  ],
+  "honor_box": [
+   {
+    "who": "HOWARD",
+    "text": "Apple slices, a dollar in the tin. The honor box works because nobody's watching it."
+   }
+  ],
+  "honor_poor": [
+   {
+    "who": "HOWARD",
+    "text": "It says pay what it says. I'll come back when I can."
+   }
+  ],
+  "sealed_door": [
+   {
+    "who": "HOWARD",
+    "text": "Locked. The light under it is the exact yellow of a kitchen I used to come home to."
+   },
+   {
+    "who": "HOWARD",
+    "text": "Locked twice, and somebody's home. I know that floorboard, and I've never been in there."
+   },
+   {
+    "who": "HOWARD",
+    "text": "I've knocked on a thousand doors. This is the only one that I hope nobody answers."
+   }
+  ],
   "call_ledger": [
    {
     "who": "MILES",
@@ -3593,6 +3785,11 @@
    "id": "capital",
    "from": "Alexandra Suarez",
    "when": "tapes:8"
+  },
+  {
+   "id": "gus",
+   "from": "Alexandra Suarez",
+   "when": "fed:1"
   }
  ],
  "pockets": [
@@ -3680,6 +3877,57 @@
   "maeve_callahan": "Hasn't opened the door. Has fed me through it.",
   "wes_trimble": "Films everything, watches none of it. He isn't a joke, and he knows people think so."
  },
+ "territory": {
+  "world": "WORLD 1",
+  "place": "Marrow Creek",
+  "vice": "Gluttony and the Bottle",
+  "boss": "Ambrose Tunn",
+  "alias": "The Bottle Foreman",
+  "trade": "Liquor by the pallet, on credit, against the deed",
+  "habit": "Never leaves the lockup. Never finishes a glass",
+  "step1": "Canvass the street. Drink something hot",
+  "step2": "Hear the right record. Open the safe",
+  "step3": "Get somebody small to the wiring",
+  "step4": "Walk into the lockup and introduce myself"
+ },
+ "spine": [
+  {
+   "id": "canvass",
+   "act": 1,
+   "title": "Canvas and Coffee",
+   "step": "Ask around. Two people will do."
+  },
+  {
+   "id": "coffee",
+   "act": 1,
+   "title": "Canvas and Coffee",
+   "step": "Something hot, outside Dottie's."
+  },
+  {
+   "id": "gus_fed",
+   "act": 1,
+   "title": "Canvas and Coffee",
+   "step": "There's somebody in the car who hasn't eaten."
+  },
+  {
+   "id": "gus_pocket",
+   "act": 3,
+   "title": "Small Hands",
+   "step": "The lockup is wired from under the floor. Fetch Gus from the car."
+  },
+  {
+   "id": "wires",
+   "act": 3,
+   "title": "Small Hands",
+   "step": "There's a vent by the lockup door, on the side road."
+  },
+  {
+   "id": "lockup",
+   "act": 4,
+   "title": "The Bottle Foreman",
+   "step": "It's open. Go and see what he keeps in there."
+  }
+ ],
  "regions": [
   {
    "id": "marrow_creek",

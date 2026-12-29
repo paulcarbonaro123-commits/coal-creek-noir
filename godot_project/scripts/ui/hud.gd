@@ -16,6 +16,7 @@ var _dot: Reticle
 var _dark: ColorRect
 var _matchbook: Matchbook
 var _notebook: Notebook
+var _cheeks: Cheeks
 var _speech: RichTextLabel
 var _speech_left: float = 0.0
 ## Whoever is saying it, if he is standing somewhere.
@@ -38,6 +39,7 @@ var line: Dictionary = {}
 
 func _ready() -> void:
 	layer = 5
+	add_to_group(&"hud")
 	_dot = Reticle.new()
 	_dot.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -76,6 +78,9 @@ func _ready() -> void:
 	_notebook = Notebook.new()
 	add_child(_notebook)
 	SaveManager.saved.connect(_notebook.turn_a_page)
+	_cheeks = Cheeks.new()
+	add_child(_cheeks)
+	CaseState.gus_changed.connect(_cheeks.look_up)
 	_dark = ColorRect.new()
 	_dark.color = Color(0.005, 0.005, 0.007, 0.0)
 	_dark.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -264,6 +269,49 @@ class Matchbook:
 			draw_circle(Vector2(23 + side * 10.6, 28.5), 3.8, AMBER, true, -1.0, true)
 		var font: Font = get_theme_default_font()
 		draw_string(font, Vector2(0, CARD.y + 17), "[H]", HORIZONTAL_ALIGNMENT_CENTER, CARD.x, 13, Color(AMBER, 0.9))
+
+
+## Gus, bottom left, about the size of a stamp. Round when he has eaten, and thin and there to stay when he hasn't.
+class Cheeks:
+	extends Control
+
+	const SHOWS: float = 4.0
+	const GOLD: Color = Color("c98a45")
+	const PALE: Color = Color("eadfc8")
+
+	var left: float = 0.0
+
+	func _ready() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+		offset_left = 98
+		offset_top = -52
+		modulate.a = 0.0
+
+	func look_up() -> void:
+		left = SHOWS
+
+	func _process(delta: float) -> void:
+		left = maxf(0.0, left - delta)
+		var wanted: float = 0.85 if left > 0.0 else (0.5 if CaseState.is_gus_hungry() and not CaseState.marks.is_empty() else 0.0)
+		modulate.a = move_toward(modulate.a, wanted, delta * 1.4)
+		visible = modulate.a > 0.0
+		if visible:
+			queue_redraw()
+
+	func _draw() -> void:
+		var full: float = clampf(1.0 - CaseState.gus_hunger, 0.0, 1.0)
+		var wide: float = lerpf(5.0, 9.5, full)
+		for side: float in [-1.0, 1.0]:
+			draw_circle(Vector2(side * 9.5, -11), 4.6, GOLD.darkened(0.25), true, -1.0, true)
+			draw_circle(Vector2(side * 9.5, -10.5), 2.6, Color("b47a6c"), true, -1.0, true)
+		draw_circle(Vector2.ZERO, 14.0, GOLD, true, -1.0, true)
+		for side: float in [-1.0, 1.0]:
+			draw_circle(Vector2(side * lerpf(6.0, 9.5, full), 5.5), wide, PALE, true, -1.0, true)
+			draw_circle(Vector2(side * 5.6, -3.4), 2.2, Color("0b0908"), true, -1.0, true)
+			draw_circle(Vector2(side * 5.6 + 0.7, -4.2), 0.7, Color.WHITE, true, -1.0, true)
+		draw_circle(Vector2(0, 1.4), 1.5, Color("a4605c"), true, -1.0, true)
+		draw_arc(Vector2(0, 7.5 if full < 0.35 else 2.6), 2.8, PI * 1.15 if full < 0.35 else 0.3, PI * 1.85 if full < 0.35 else PI - 0.3, 10, Color("3a2620"), 1.2, true)
 
 
 ## A small notebook, bottom left, for a second and a half: he has written it down.

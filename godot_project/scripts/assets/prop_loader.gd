@@ -114,6 +114,9 @@ static func _repaint(model: Node3D, paints: Dictionary) -> void:
 				fresh.albedo_color = coat[0]
 				fresh.metallic = coat[1]
 				fresh.roughness = coat[2]
+				if fresh.albedo_color.a < 1.0:
+					fresh.albedo_texture = null
+					fresh.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 				_painted[key] = fresh
 			part.set_surface_override_material(i, _painted[key])
 

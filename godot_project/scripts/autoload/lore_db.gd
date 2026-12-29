@@ -27,6 +27,10 @@ var board: Dictionary[String, Dictionary] = {}
 var calls: Array[Dictionary] = []
 var pockets: Array[Dictionary] = []
 var field_notes: Dictionary[String, String] = {}
+## What it says on World 1's card.
+var territory: Dictionary[String, String] = {}
+## The steps of the case, in order: { id, act, title, step }.
+var spine: Array[Dictionary] = []
 
 var _lines: Dictionary[String, Array] = {}
 var _cursor: Dictionary[String, int] = {}
@@ -55,6 +59,8 @@ func _ready() -> void:
 	calls.assign(lore["calls"])
 	pockets.assign(lore["pockets"])
 	field_notes.assign(lore["field_notes"])
+	territory.assign(lore["territory"])
+	spine.assign(lore["spine"])
 	var lines: Dictionary = lore["lines"]
 	for key: String in lines:
 		_lines[key] = lines[key]

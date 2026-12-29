@@ -13,6 +13,7 @@ const NAMES: Array[String] = [
 	"fire", "neon", "hiss", "wind", "tape_hum", "drip", "knock", "coin", "cup", "cassette", "learn",
 	"kick", "splinter", "land", "shot", "dry_fire", "lock_break", "clang", "lathe", "paper",
 	"wire_creak", "wood_clatter", "glass_clink", "tin", "dice_shake", "dice_wood", "shot_silenced", "phone_ring", "phone_buzz", "sleet", "creek", "weld",
+	"raven", "door_rattle", "door_clunk", "crunch", "squeak", "chew", "steam_puff", "pour",
 	"muzak_rexall", "muzak_liquor", "muzak_hall", "muzak_doctor", "murmur_ah", "murmur_eh", "murmur_oh", "murmur_oo", "murmur_uh",
 ]
 
@@ -148,6 +149,14 @@ func _make(sound: String) -> AudioStreamWAV:
 		"sleet": return _needles()
 		"creek": return _creek()
 		"weld": return _weld()
+		"raven": return _caw()
+		"door_rattle": return _twice(_rattled(), 0.27)
+		"door_clunk": return _twice(_ring([92.0, 205.0, 610.0], 0.24, 15.0, 0.8, 0.8), 0.16)
+		"crunch": return _burst(0.09, 0.75, 16.0, 260.0, 0.6)
+		"chew": return _burst(0.16, 0.5, 9.0, 150.0, 0.7)
+		"squeak": return _squeak()
+		"steam_puff": return _puff()
+		"pour": return _pour()
 		"murmur_ah": return _murmur(700.0, 1150.0)
 		"murmur_eh": return _murmur(530.0, 1700.0)
 		"murmur_oh": return _murmur(480.0, 850.0)
@@ -255,6 +264,93 @@ func _weld() -> AudioStreamWAV:
 			spit = _rng.randf_range(0.3, 1.0)
 		spit *= 0.985
 		out[i] = (_rng.randf_range(-1.0, 1.0) * (0.12 + spit * 0.5) + signf(sin(TAU * 120.0 * t)) * 0.12) * minf(1.0, t * 40.0) * minf(1.0, (1.6 - t) * 8.0)
+	return _pack(out, false)
+
+
+## The same thing twice, the second a little harder. Doors, mostly.
+func _twice(once: AudioStreamWAV, apart: float) -> AudioStreamWAV:
+	var first: PackedByteArray = once.data
+	var gap: int = int(apart * RATE)
+	var count: int = first.size() / 2
+	var out: PackedFloat32Array = PackedFloat32Array()
+	out.resize(gap + count)
+	for i: int in count:
+		var v: float = first.decode_s16(i * 2) / 32000.0
+		out[i] += v * 0.75
+		out[i + gap] += v
+	return _pack(out, false)
+
+
+## A knob that turns as far as it's allowed, and a deadbolt that was expecting it.
+func _rattled() -> AudioStreamWAV:
+	var out: PackedFloat32Array = _silence(0.22)
+	for i: int in out.size():
+		var t: float = float(i) / RATE
+		var v: float = 0.0
+		for hit: Array in [[0.0, 1.0], [0.035, 0.6], [0.075, 0.8]]:
+			var after: float = t - float(hit[0])
+			if after > 0.0:
+				v += (sin(TAU * 240.0 * after) * exp(-after * 45.0) * 0.8 + sin(TAU * 1530.0 * after) * exp(-after * 80.0) * 0.4 + _rng.randf_range(-1.0, 1.0) * exp(-after * 190.0) * 0.6) * float(hit[1])
+		out[i] = v * 0.6
+	return _pack(out, false)
+
+
+## Two hard syllables from something that has seen this before.
+func _caw() -> AudioStreamWAV:
+	var out: PackedFloat32Array = _silence(1.05)
+	var phase: float = 0.0
+	var rasp: float = 0.0
+	for i: int in out.size():
+		var t: float = float(i) / RATE
+		var beat: float = t if t < 0.5 else t - 0.52
+		var long: float = 0.34 if t < 0.5 else 0.42
+		var shape: float = pow(sin(clampf(beat / long, 0.0, 1.0) * PI), 0.45)
+		phase += (430.0 - 130.0 * beat / long + sin(t * 180.0) * 34.0) / RATE
+		rasp = lerpf(rasp, _rng.randf_range(-1.0, 1.0), 0.45)
+		var saw: float = fmod(phase, 1.0) * 2.0 - 1.0
+		out[i] = (saw * 0.42 + sin(TAU * phase * 3.0) * 0.22) * (0.62 + rasp * 0.9) * shape
+	return _pack(out, false)
+
+
+func _squeak() -> AudioStreamWAV:
+	var out: PackedFloat32Array = _silence(0.2)
+	var phase: float = 0.0
+	for i: int in out.size():
+		var t: float = float(i) / RATE
+		phase += (3100.0 + 900.0 * sin(t * 60.0) - 2200.0 * t) / RATE
+		out[i] = (sin(TAU * phase) + 0.3 * sin(TAU * phase * 2.0)) * 0.3 * sin(clampf(t / 0.2, 0.0, 1.0) * PI) * (0.4 if t > 0.09 and t < 0.12 else 1.0)
+	return _pack(out, false)
+
+
+## A tick of the valve, and then the breath.
+func _puff() -> AudioStreamWAV:
+	var out: PackedFloat32Array = _silence(1.9)
+	var low: float = 0.0
+	for i: int in out.size():
+		var t: float = float(i) / RATE
+		low = lerpf(low, _rng.randf_range(-1.0, 1.0), 0.72)
+		var breath: float = smoothstep(0.42, 0.52, t) * (1.0 - smoothstep(1.5, 1.9, t))
+		out[i] = low * breath * 0.42 + sin(TAU * 1900.0 * t) * exp(-t * 70.0) * 0.35
+	return _pack(out, false)
+
+
+## Coffee, from a height, into paper. Then one careful sip.
+func _pour() -> AudioStreamWAV:
+	var out: PackedFloat32Array = _silence(2.3)
+	var low: float = 0.0
+	var tone: float = 0.0
+	var phase: float = 0.0
+	for i: int in out.size():
+		var t: float = float(i) / RATE
+		var noise: float = _rng.randf_range(-1.0, 1.0)
+		if _rng.randf() < 60.0 / RATE:
+			tone = _rng.randf_range(0.3, 1.0)
+		tone *= 0.996
+		phase += (420.0 + 520.0 * t) / RATE
+		var stream_of_it: float = (smoothstep(0.0, 0.1, t) - smoothstep(1.25, 1.4, t))
+		low = lerpf(low, noise, 0.2)
+		var sip: float = sin(clampf((t - 1.75) / 0.4, 0.0, 1.0) * PI)
+		out[i] = (low * 0.5 + sin(TAU * phase) * tone * 0.18) * stream_of_it + noise * sip * 0.12 * (0.6 + 0.4 * sin(t * 260.0))
 	return _pack(out, false)
 
 

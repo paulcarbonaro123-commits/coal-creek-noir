@@ -132,6 +132,16 @@ Origin on the ground, in the middle, unless it says otherwise. Collision stays a
 - [ ] `grip_liners.glb` : Glove liners and a tin of resin
 - [ ] `decoy_token.glb` : Weighted brass slug, 5 cm across
 - [ ] `loupe.glb` : An usher's brass loupe on a cord
+- [ ] `hamster.glb` : A golden hamster, 11 cm, facing +Z, feet at the origin. Idle and walk clips if it has them
+- [ ] `gus_cage.glb` : Wire travel cage in a child's booster seat, 0.5 m wide, door toward +Z
+- [ ] `gus_seeds.glb` : A twist of sunflower seeds, 9 cm
+- [ ] `gus_apple.glb` : Three slices of apple on wax paper, 15 cm
+- [ ] `coffee_trolley.glb` : Steel trolley, 0.96 m along X: a coffee urn on the left, a tray and a cash tin on the right, front along +Z
+- [x] `raven.glb` : A raven, standing, about 0.45 m, facing +Z
+- [x] `whiskey_barrel.glb` : Oak barrel with steel hoops, 0.9 m, standing
+- [x] `turntable.glb` : Record player, about 0.5 m, lid open, front along +Z
+- [x] `safe.glb` : Old iron floor safe, 0.98 m, dial on the front, facing +Z
+- [x] `briar_pipe.glb` : Smoking pipe, 15 cm, bowl toward -Z
 
 ## Surfaces: `godot_project/assets/textures/<slot>/`
 
@@ -167,4 +177,4 @@ One folder a slot, 1K. Inside, any names that contain `Color` (or `albedo`, `dif
 
 Each has a synthesized stand-in. `.ogg` or `.wav`, mono, by these names:
 
-`step_asphalt`, `step_concrete`, `step_dirt`, `step_snow`, `step_tile`, `step_metal`, `step_wood`, `fire`, `neon`, `hiss`, `wind`, `tape_hum`, `drip`, `knock`, `coin`, `cup`, `cassette`, `learn`, `kick`, `splinter`, `land`, `shot`, `dry_fire`, `lock_break`, `clang`, `lathe`, `paper`, `wire_creak`, `wood_clatter`, `glass_clink`, `tin`, `dice_shake`, `dice_wood`, `shot_silenced`, `phone_ring`, `phone_buzz`, `sleet`, `creek`, `weld`, `muzak_rexall`, `muzak_liquor`, `muzak_hall`, `muzak_doctor`, `murmur_ah`, `murmur_eh`, `murmur_oh`, `murmur_oo`, `murmur_uh`
+`step_asphalt`, `step_concrete`, `step_dirt`, `step_snow`, `step_tile`, `step_metal`, `step_wood`, `fire`, `neon`, `hiss`, `wind`, `tape_hum`, `drip`, `knock`, `coin`, `cup`, `cassette`, `learn`, `kick`, `splinter`, `land`, `shot`, `dry_fire`, `lock_break`, `clang`, `lathe`, `paper`, `wire_creak`, `wood_clatter`, `glass_clink`, `tin`, `dice_shake`, `dice_wood`, `shot_silenced`, `phone_ring`, `phone_buzz`, `sleet`, `creek`, `weld`, `raven`, `door_rattle`, `door_clunk`, `crunch`, `squeak`, `chew`, `steam_puff`, `pour`, `muzak_rexall`, `muzak_liquor`, `muzak_hall`, `muzak_doctor`, `murmur_ah`, `murmur_eh`, `murmur_oh`, `murmur_oo`, `murmur_uh`

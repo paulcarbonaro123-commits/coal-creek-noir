@@ -125,7 +125,7 @@ ambient_mode = 0
 [node name="People" type="Node3D" parent="."]
 
 [node name="Cook" type="Node3D" parent="People"]
-transform = Transform3D(-0.856889, 0, 0.515501, 0, 1, 0, -0.515501, 0, -0.856889, -10.9, 0.008935, -9.7)
+transform = Transform3D(0.910366, 0, 0.413803, 0, 1, 0, -0.413803, 0, 0.910366, -10.9, 0.008935, -9.7)
 script = ExtResource("c9")
 character_id = "camp_cook"
 loop = "camp_cook"
@@ -142,7 +142,7 @@ gap = 14.0
 favor = "hatchet"
 
 [node name="Nana" type="Node3D" parent="People"]
-transform = Transform3D(-0.416147, 0, 0.909297, 0, 1, 0, -0.909297, 0, -0.416147, -6.2, 0.007591, 8.7)
+transform = Transform3D(-0.612572, 0, 0.790415, 0, 1, 0, -0.790415, 0, -0.612572, -6.2, 0.007591, 8.7)
 script = ExtResource("c9")
 character_id = "camp_nana"
 loop = "camp_nana"
@@ -159,7 +159,7 @@ hear_radius = 6.0
 gap = 14.0
 
 [node name="Ham" type="Node3D" parent="People"]
-transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, -3.6, 0.1013, -12)
+transform = Transform3D(-0.933346, 0, 0.358979, 0, 1, 0, -0.358979, 0, -0.933346, -3.6, 0.1013, -12)
 script = ExtResource("c9")
 character_id = "camp_ham"
 loop = "camp_ham"
@@ -173,7 +173,7 @@ script = ExtResource("c9")
 character_id = "tailgate_dealer"
 
 [node name="Welder" type="Node3D" parent="People"]
-transform = Transform3D(0.29552, 0, -0.955336, 0, 1, 0, 0.955336, 0, 0.29552, 29.9, 0.95, -5)
+transform = Transform3D(0.775623, 0, -0.631197, 0, 1, 0, 0.631197, 0, 0.775623, 29.9, 0.95, -5)
 script = ExtResource("c9")
 character_id = "field_welder"
 

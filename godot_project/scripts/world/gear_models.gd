@@ -273,3 +273,110 @@ static func loupe(into: Node3D) -> void:
 	_put(into, MeshKit.lathe(PackedVector2Array([Vector2(0.02, 0), Vector2(0.024, 0), Vector2(0.024, 0.03), Vector2(0.019, 0.034), Vector2(0.017, 0.034), Vector2(0.018, 0.004)]), 28), _brass())
 	_put(into, MeshKit.lathe(PackedVector2Array([Vector2(0.018, 0.004), Vector2(0.009, 0.009), Vector2(0, 0.0105)]), 28), PBRMaterialLibrary.plain(Color("a9c6d8"), 0.03, 0.4))
 	_put(into, MeshKit.bar(Vector3(0.024, 0.015, 0), Vector3(0.034, 0.015, 0), 0.003, 10), _brass())
+
+
+# ----------------------------------------------------------- Gus, and coffee
+## A child's booster seat with a wire cage strapped into it, a wheel, a water bottle and a card tied on.
+static func gus_cage(into: Node3D) -> void:
+	var red: Material = PBRMaterialLibrary.worn(Color("7d2b2e"), 0.8)
+	var wire: Material = PBRMaterialLibrary.worn(Color("c9ccd0"), 0.35, 0.8)
+	var tray: Material = PBRMaterialLibrary.worn(Color("2f6f86"), 0.4)
+	_box(into, Vector3(-0.24, -0.14, -0.2), Vector3(0.24, -0.02, 0.2), red, 0.04)
+	_box(into, Vector3(-0.24, -0.05, -0.24), Vector3(0.24, 0.3, -0.18), red, 0.04)
+	_box(into, Vector3(-0.21, -0.02, -0.15), Vector3(0.21, 0.03, 0.15), tray, 0.015)
+	_put(into, MeshKit.mound(0.2, 0.14, 0.022, 9), PBRMaterialLibrary.worn(Color("c9a56b"), 0.95), Vector3(0, 0.026, 0))
+	for y: float in [0.03, 0.31]:
+		for z: float in [-0.145, 0.145]:
+			_put(into, MeshKit.bar(Vector3(-0.205, y, z), Vector3(0.205, y, z), 0.004, 6), wire)
+		for x: float in [-0.205, 0.205]:
+			_put(into, MeshKit.bar(Vector3(x, y, -0.145), Vector3(x, y, 0.145), 0.004, 6), wire)
+	for i: int in 15:
+		var x: float = lerpf(-0.205, 0.205, i / 14.0)
+		for z: float in [-0.145, 0.145]:
+			_put(into, MeshKit.bar(Vector3(x, 0.03, z), Vector3(x, 0.31, z), 0.0018, 5), wire)
+		_put(into, MeshKit.bar(Vector3(x, 0.31, -0.145), Vector3(x, 0.31, 0.145), 0.0018, 5), wire)
+	for i: int in 9:
+		var z: float = lerpf(-0.145, 0.145, i / 8.0)
+		for x: float in [-0.205, 0.205]:
+			_put(into, MeshKit.bar(Vector3(x, 0.03, z), Vector3(x, 0.31, z), 0.0018, 5), wire)
+	# The wheel.
+	for i: int in 18:
+		var a: float = TAU * i / 18.0
+		var b: float = TAU * (i + 1) / 18.0
+		_put(into, MeshKit.bar(Vector3(-0.14, 0.14 + cos(a) * 0.085, sin(a) * 0.085), Vector3(-0.14, 0.14 + cos(b) * 0.085, sin(b) * 0.085), 0.004, 5), red)
+		_put(into, MeshKit.bar(Vector3(-0.165, 0.14 + cos(a) * 0.085, sin(a) * 0.085), Vector3(-0.115, 0.14 + cos(a) * 0.085, sin(a) * 0.085), 0.002, 4), wire)
+	_put(into, MeshKit.lathe(PackedVector2Array([Vector2(0, 0), Vector2(0.02, 0.01), Vector2(0.02, 0.1), Vector2(0, 0.11)]), 14), PBRMaterialLibrary.plain(Color("a9c4cf"), 0.1), Vector3(0.17, 0.16, 0.165))
+	# Maya's card, on a bit of red wool.
+	_box(into, Vector3(-0.1, 0.05, 0.152), Vector3(0.04, 0.15, 0.156), PBRMaterialLibrary.plain(Color("efe6cf"), 0.9), 0.001)
+	for i: int in 4:
+		_box(into, Vector3(-0.088, 0.066 + i * 0.02, 0.1562), Vector3(0.026 - (i % 2) * 0.03, 0.07 + i * 0.02, 0.1566), PBRMaterialLibrary.plain(Color("4a55a0"), 0.9), 0.0)
+
+
+static func gus_seeds(into: Node3D) -> void:
+	_put(into, MeshKit.lathe(PackedVector2Array([Vector2(0, 0), Vector2(0.04, 0.004), Vector2(0.046, 0.03), Vector2(0.03, 0.055), Vector2(0.036, 0.062), Vector2(0.03, 0.055), Vector2(0, 0.05)]), 14), PBRMaterialLibrary.worn(Color("b89a62"), 0.9))
+	for i: int in 9:
+		var turn: float = i * 2.4
+		_put(into, MeshKit.box(Vector3(0.007, 0.004, 0.013), 0.0015), PBRMaterialLibrary.plain(Color("1c1a18") if i % 2 else Color("d8d2c2"), 0.6), Vector3(cos(turn) * (0.055 + i * 0.004), 0.003, sin(turn) * (0.055 + i * 0.004)), Vector3(0, turn * 1.7, 0))
+
+
+static func gus_apple(into: Node3D) -> void:
+	_box(into, Vector3(-0.075, 0.0, -0.075), Vector3(0.075, 0.002, 0.075), PBRMaterialLibrary.plain(Color("e8e4d8"), 0.4), 0.0)
+	for i: int in 3:
+		var turn: Basis = Basis(Vector3.UP, i * 0.7 - 0.6)
+		var slice: MeshInstance3D = MeshKit.instance(MeshKit.cutout(PackedVector2Array([Vector2(-0.045, 0.0), Vector2(0.045, 0.0), Vector2(0.032, 0.022), Vector2(0.0, 0.032), Vector2(-0.032, 0.022)]), 0.016), PBRMaterialLibrary.plain(Color("efe0b0"), 0.5))
+		slice.transform = Transform3D(turn, Vector3(-0.03 + i * 0.028, 0.003, 0))
+		into.add_child(slice)
+		var skin: MeshInstance3D = MeshKit.instance(MeshKit.box(Vector3(0.0165, 0.005, 0.088), 0.002), PBRMaterialLibrary.plain(Color("8e1f22"), 0.3))
+		skin.transform = Transform3D(turn, Vector3(-0.03 + i * 0.028, 0.003, 0))
+		into.add_child(skin)
+
+
+## An urn, cups, and a tin for the money.
+static func coffee_trolley(into: Node3D) -> void:
+	var steel: Material = PBRMaterialLibrary.worn(Color("c4c6c8"), 0.22, 0.85, 0.4)
+	var dark: Material = PBRMaterialLibrary.plain(Color("151312"), 0.4)
+	for y: float in [0.28, 0.86]:
+		_box(into, Vector3(-0.48, y, -0.23), Vector3(0.48, y + 0.03, 0.23), steel, 0.008)
+	for x: float in [-0.46, 0.46]:
+		for z: float in [-0.21, 0.21]:
+			_put(into, MeshKit.bar(Vector3(x, 0.07, z), Vector3(x, 0.92, z), 0.012, 8), steel)
+			_put(into, MeshKit.lathe(PackedVector2Array([Vector2(0, -0.015), Vector2(0.035, -0.015), Vector2(0.035, 0.015), Vector2(0, 0.015)]), 12), dark, Vector3(x, 0.035, z), Vector3(0, 0, PI * 0.5))
+	_put(into, MeshKit.lathe(PackedVector2Array([Vector2(0, 0), Vector2(0.15, 0), Vector2(0.15, 0.03), Vector2(0.135, 0.05), Vector2(0.14, 0.4), Vector2(0.145, 0.42), Vector2(0.145, 0.44), Vector2(0.1, 0.5), Vector2(0.03, 0.52), Vector2(0.03, 0.55), Vector2(0, 0.56)]), 32), steel, Vector3(-0.24, 0.89, 0))
+	_put(into, MeshKit.bar(Vector3(-0.24, 0.98, 0.13), Vector3(-0.24, 0.98, 0.2), 0.012, 10), dark)
+	_put(into, MeshKit.bar(Vector3(-0.24, 0.99, 0.18), Vector3(-0.24, 1.05, 0.19), 0.006, 8), dark)
+	_box(into, Vector3(-0.29, 1.1, 0.138), Vector3(-0.19, 1.15, 0.142), PBRMaterialLibrary.glow(Color("ff9a3c"), 0.8), 0.002)
+	var paper: Material = PBRMaterialLibrary.plain(Color("e4ddca"), 0.7)
+	for i: int in 5:
+		_put(into, MeshKit.lathe(PackedVector2Array([Vector2(0.027, 0), Vector2(0.038, 0.09), Vector2(0.036, 0.09), Vector2(0.026, 0.004), Vector2(0, 0.004)]), 16), paper, Vector3(0.0, 0.89 + i * 0.014, 0.08))
+	_put(into, MeshKit.lathe(PackedVector2Array([Vector2(0.045, 0), Vector2(0.045, 0.12), Vector2(0.03, 0.125), Vector2(0, 0.125)]), 20), PBRMaterialLibrary.worn(Color("7d2b2e"), 0.4, 0.3), Vector3(0.16, 0.89, 0.02))
+	_box(into, Vector3(0.24, 0.89, -0.1), Vector3(0.44, 0.94, 0.16), PBRMaterialLibrary.worn(Color("d9cfb8"), 0.6), 0.01)
+	for i: int in 4:
+		var wrapped: Node3D = Node3D.new()
+		wrapped.position = Vector3(0.34, 0.942, -0.06 + i * 0.055)
+		wrapped.scale = Vector3.ONE * 0.8
+		into.add_child(wrapped)
+		gus_apple(wrapped)
+	_box(into, Vector3(0.1, 1.05, -0.2), Vector3(0.44, 1.32, -0.18), PBRMaterialLibrary.plain(Color("26211d"), 0.9), 0.004)
+	var words: Label3D = Label3D.new()
+	words.text = "COFFEE  free\nAPPLE  1\nHONOR BOX"
+	words.font_size = 64
+	words.pixel_size = 0.00095
+	words.modulate = Color("e6ddc4")
+	words.position = Vector3(0.27, 1.19, -0.176)
+	into.add_child(words)
+
+
+## A bird cut out of black card, for when the real one isn't there.
+static func raven(into: Node3D) -> void:
+	var black: Material = PBRMaterialLibrary.plain(Color("0b0c10"), 0.35)
+	_put(into, MeshKit.cutout(PackedVector2Array([Vector2(0.24, 0.3), Vector2(0.15, 0.34), Vector2(0.1, 0.33), Vector2(0.02, 0.26), Vector2(-0.12, 0.16), Vector2(-0.3, 0.05), Vector2(-0.28, 0.02), Vector2(-0.08, 0.08), Vector2(0.06, 0.1), Vector2(0.13, 0.2), Vector2(0.16, 0.27)]), 0.07), black)
+	for x: float in [-0.02, 0.02]:
+		_put(into, MeshKit.bar(Vector3(x, 0, 0), Vector3(x, 0.1, 0), 0.005, 6), black)
+
+
+static func barrel_shape() -> ArrayMesh:
+	return MeshKit.lathe(PackedVector2Array([Vector2(0, 0), Vector2(0.27, 0), Vector2(0.33, 0.25), Vector2(0.35, 0.45), Vector2(0.33, 0.65), Vector2(0.27, 0.9), Vector2(0, 0.9)]), 24)
+
+
+static func whiskey_barrel(into: Node3D) -> void:
+	_put(into, barrel_shape(), PBRMaterialLibrary.material("wood"))

@@ -45,6 +45,8 @@ function characters() {
 
 const KIT = 'vault/03_Cassettes_and_Episodes/Desktop_Case_Kit.md';
 const CAMP = 'vault/03_Cassettes_and_Episodes/New_Marrow_Creek.md';
+const BOTTLE = 'vault/03_Cassettes_and_Episodes/World_1_The_Bottle.md';
+const BOTTLE_LINES = ['The opening', 'Gus', 'Coffee, and the honor box', 'The door with a light on'];
 const CAMP_LINES = ['Around the camp', 'The supply crew', 'The tailgate', 'The welder', 'Camp favors', 'The night desk', 'What Howard thinks'];
 const known = (cell) => (cell === '-' ? [] : cell.split(', '));
 /** Every table under a heading, without the row of names on top. `first` is what that row starts with. */
@@ -91,7 +93,9 @@ export function buildLore() {
   }
   const camp = read(CAMP);
   for (const heading of CAMP_LINES) for (const [loop, who, text] of table(camp, heading, 'Loop')) (lines[loop] ??= []).push({ who, text: unquote(text) });
-  const kit = [read(KIT), camp];
+  const bottle = read(BOTTLE);
+  for (const heading of BOTTLE_LINES) for (const [loop, who, text] of table(bottle, heading, 'Loop')) (lines[loop] ??= []).push({ who, text: unquote(text) });
+  const kit = [read(KIT), camp, bottle];
   for (const text of kit) {
     for (const heading of ['Phone calls', 'Ringing them', 'Small things']) {
       for (const [loop, who, said] of rows(section(text, heading)).filter((row) => row.length === 3 && /^[A-Z]+$/.test(row[1]))) (lines[loop] ??= []).push({ who, text: unquote(said) });
@@ -119,6 +123,8 @@ export function buildLore() {
     calls: kit.flatMap((text) => rows(section(text, 'Phone calls')).filter((row) => row.length === 3 && !['Call', 'Loop'].includes(row[0]) && !/^[A-Z]+$/.test(row[1])).map(([id, from, when]) => ({ id, from, when }))),
     pockets: kit.flatMap((text) => table(text, 'What is in his pockets', 'Id').map(([id, name, when, line]) => ({ id, name, when, line: unquote(line) }))),
     field_notes: Object.fromEntries(kit.flatMap((text) => table(text, 'Field notes', 'Id').map(([id, line]) => [id, unquote(line)]))),
+    territory: Object.fromEntries(table(bottle, 'The territory', 'Key').map(([key, words]) => [key, words])),
+    spine: table(bottle, 'The case, step by step', 'Id').map(([id, act, title, step]) => ({ id, act: Number(act), title, step })),
     regions: rows(section(hub, 'The folding map')).slice(1).map(([id, name, kind, note]) => ({ id, name, kind, note: unquote(note) })),
     favors: [['marrow_creek', hub], ['new_marrow_creek', camp]].flatMap(([zone, note]) => rows(section(note, 'In the margin of the map')).slice(1).map(([id, title, who, asked, ready]) => ({ id, title, who, zone, asked: unquote(asked), ready: unquote(ready) }))),
   };

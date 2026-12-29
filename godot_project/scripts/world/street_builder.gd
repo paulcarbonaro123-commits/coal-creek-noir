@@ -591,10 +591,14 @@ func _edges() -> void:
 	_batch.solid(Vector3(40, 0, -8), Vector3(40.3, 4.2, 8), "metal")
 	_batch.box(Vector3(40.6, 0, -8), Vector3(42.6, 1.1, 8), _mat("metal", Color("6a6460")))
 	# The side road: fence, then trees that go up the ridge.
-	_fence(Vector3(19.5, 0, 20), Vector3(19.5, 0, 36), 2.4)
+	# The lockup's front stands where most of the west fence was.
+	_fence(Vector3(19.5, 0, 20), Vector3(19.5, 0, 21), 2.4)
+	_fence(Vector3(19.5, 0, 35), Vector3(19.5, 0, 36), 2.4)
 	_fence(Vector3(27, 0, 20), Vector3(27, 0, 36), 2.4)
 	_fence(Vector3(19.5, 0, 36), Vector3(27, 0, 36), 2.4)
-	_batch.box(Vector3(-60, -0.4, 20), Vector3(19.4, -0.02, 70), _mat("dirt"), 0.0)
+	_batch.box(Vector3(-60, -0.4, 20), Vector3(3.0, -0.02, 70), _mat("dirt"), 0.0)
+	_batch.box(Vector3(3.0, -0.4, 20), Vector3(19.4, -0.02, 21), _mat("dirt"), 0.0)
+	_batch.box(Vector3(3.0, -0.4, 35), Vector3(19.4, -0.02, 70), _mat("dirt"), 0.0)
 	_batch.box(Vector3(27.1, -0.4, 20), Vector3(80, -0.02, 70), _mat("dirt"), 0.0)
 	_batch.box(Vector3(19.4, -0.4, 36), Vector3(27.1, -0.02, 70), _mat("dirt"), 0.0)
 	_batch.commit("edges")

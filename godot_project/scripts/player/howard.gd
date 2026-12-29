@@ -326,6 +326,11 @@ func wake_at(at: Vector3, toward: Vector3) -> void:
 	_dip = -0.35
 
 
+## Both hands round a paper cup for a second.
+func drink_coffee() -> void:
+	_dip_speed -= 0.25
+
+
 ## Knees. Called when he comes down on something narrow.
 func cushion(speed: float) -> void:
 	_dip_speed -= speed
@@ -361,7 +366,7 @@ func surface_below() -> String:
 func _process(delta: float) -> void:
 	_kick_wait = maxf(0.0, _kick_wait - delta)
 	_hook_wait = maxf(0.0, _hook_wait - delta)
-	_sore = maxf(0.0, _sore - delta)
+	_sore = maxf(0.0, _sore - delta * CaseState.composure_regen())
 	if _sore <= 0.0:
 		_blows = 0
 	_fire_wait = maxf(0.0, _fire_wait - delta)

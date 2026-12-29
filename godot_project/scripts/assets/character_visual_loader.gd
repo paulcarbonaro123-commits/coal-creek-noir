@@ -26,6 +26,8 @@ const LOOPED: Array[String] = ["idle", "talk", "walk", "run", "tense"]
 @export var fallback_height: float = 1.75
 
 var pose: String = ""
+## Set by whoever is turning him for a reason of their own. See nightmare_stare_mode.
+var _haunted: bool = false
 
 var _player: AnimationPlayer
 var _tree: AnimationTree
@@ -69,8 +71,21 @@ func set_pose(wanted: String) -> void:
 			_player.play(clip, BLEND)
 
 
-## Turns to look at a spot, on the level, over time.
+## Only in a dream: whoever this is turns to Howard and keeps turning. At any other time nothing in here ever looks for him.
+func _process(delta: float) -> void:
+	if not CaseState.nightmare_stare_mode:
+		return
+	var howard: Node3D = get_tree().get_first_node_in_group(&"howard") as Node3D
+	if howard != null:
+		_haunted = true
+		face(howard.global_position, delta * 0.5)
+		_haunted = false
+
+
+## Turns toward a spot, on the level, over time.
 func face(target: Vector3, delta: float) -> void:
+	if CaseState.nightmare_stare_mode and not _haunted:
+		return
 	var to: Vector3 = target - global_position
 	if Vector2(to.x, to.z).length() < 0.05:
 		return

@@ -90,6 +90,7 @@ func _is_time(when: String) -> bool:
 		"clues": return CaseState.clues.size() >= int(what[1])
 		"knockouts": return CaseState.knockouts >= int(what[1])
 		"zone": return CaseState.zone == what[1]
+		"fed": return CaseState.gus_fed_count >= int(what[1])
 	push_error("FlipPhone: no idea when '%s' is" % when)
 	return false
 

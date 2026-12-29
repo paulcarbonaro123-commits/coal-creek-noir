@@ -1,12 +1,19 @@
 class_name MarrowCreekHub
 extends Zone
-## Coal Street, home base. The hustler's drum, the machinist's bench and the dice are here.
+## Coal Street, home base. The hustler's drum, the machinist's bench and the dice are here, and World 1 of the case: Gus in the car, and the lockup on the side road.
 
 const BESIDE_CAR: Vector3 = Vector3(-31.4, 0.05, 1.9)
 
 @onready var shell_game: ShellGame = $ShellGame
 @onready var bench: MachinistBench = $MachinistBench
 @onready var dice: BrassDice = $BrassDice
+@onready var lockup: Lockup = $Lockup
+
+var spine: CaseSpine
+var strip: SpineStrip
+var caps: BottleCaps
+var broll: IntroBroll
+var card: TerritoryCard
 
 
 func beside_car() -> Vector3:
@@ -24,3 +31,28 @@ func indoors() -> Array[AABB]:
 func _set_the_table() -> void:
 	shell_game.card_changed.connect(hud.show_card)
 	dice.card_changed.connect(hud.show_card)
+	spine = CaseSpine.new()
+	add_child(spine)
+	spine.watch(howard)
+	strip = SpineStrip.new()
+	add_child(strip)
+	strip.watch(spine, howard)
+	caps = BottleCaps.new()
+	caps.spine = spine
+	caps.howard = howard
+	add_child(caps)
+	# Not in the tests, and not for somebody coming back to a case he has already started.
+	if SaveManager.automatic and not CaseState.seen_intro:
+		play_opening.call_deferred()
+
+
+## The empty street, and then whose it is.
+func play_opening() -> void:
+	if is_instance_valid(broll) or is_instance_valid(card):
+		return
+	CaseState.seen_intro = true
+	broll = IntroBroll.play(self)
+	await broll.finished
+	card = TerritoryCard.play(self, howard)
+	await card.finished
+	SaveManager.save_soon()

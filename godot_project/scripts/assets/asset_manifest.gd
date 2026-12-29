@@ -127,17 +127,27 @@ const PROP_SLOTS: Dictionary[String, String] = {
 	"grip_liners": "Glove liners and a tin of resin",
 	"decoy_token": "Weighted brass slug, 5 cm across",
 	"loupe": "An usher's brass loupe on a cord",
+	"hamster": "A golden hamster, 11 cm, facing +Z, feet at the origin. Idle and walk clips if it has them",
+	"gus_cage": "Wire travel cage in a child's booster seat, 0.5 m wide, door toward +Z",
+	"gus_seeds": "A twist of sunflower seeds, 9 cm",
+	"gus_apple": "Three slices of apple on wax paper, 15 cm",
+	"coffee_trolley": "Steel trolley, 0.96 m along X: a coffee urn on the left, a tray and a cash tin on the right, front along +Z",
+	"raven": "A raven, standing, about 0.45 m, facing +Z",
+	"whiskey_barrel": "Oak barrel with steel hoops, 0.9 m, standing",
+	"turntable": "Record player, about 0.5 m, lid open, front along +Z",
+	"safe": "Old iron floor safe, 0.98 m, dial on the front, facing +Z",
+	"briar_pipe": "Smoking pipe, 15 cm, bowl toward -Z",
 }
 
 
 ## A model that came in at its own size and angle, by file name. The file is left as it is: this is what it takes to stand it in its slot.
-## `drop` leaves out the parts whose material has that word in its name. `paint` gives a named material [color, metallic, roughness]. `turn` comes next, then `long` (its size in meters along
+## `drop` leaves out the parts whose material has that word in its name. `paint` gives a named material [color, metallic, roughness], and a color with some alpha makes it glass. `turn` comes next, then `long` (its size in meters along
 ## the one axis that isn't zero) or `box` (all three, for something that has to fit a hole), then either `rest` (middle of it over the origin, lowest point on the ground) or `origin` (the spot that goes to the origin).
 ## `melt` makes it one mesh, for something in many pieces or many copies.
 const FITS: Dictionary[String, Dictionary] = {
 	"revolver_v1.glb": {"turn": Vector3.ZERO, "origin": Vector3(0, -0.012, 0.1)},
 	"transit_bus.glb": {"turn": Vector3.ZERO, "rest": true},
-	"sedan_howard.glb": {"turn": Vector3(0, PI * 0.5, 0), "long": Vector3(5.08, 0, 0), "rest": true, "melt": true, "paint": {"Plane1__0": [Color("1a2230"), 0.45, 0.24], "Piece110011Mtl": [Color("1a2230"), 0.4, 0.3]}},
+	"sedan_howard.glb": {"turn": Vector3(0, -PI * 0.5, 0), "long": Vector3(5.08, 0, 0), "rest": true, "melt": true, "paint": {"Plane1__0": [Color("1a2230"), 0.45, 0.24], "Piece110011Mtl": [Color("1a2230"), 0.4, 0.3], "Plane0101Mtl": [Color(0.03, 0.035, 0.04, 0.38), 0.0, 0.08]}},
 	"sedan.glb": {"turn": Vector3(0, PI * 0.5, 0), "long": Vector3(4.79, 0, 0), "rest": true, "melt": true},
 	"sedan_b.glb": {"turn": Vector3.ZERO, "long": Vector3(4.8, 0, 0), "rest": true, "melt": true, "drop": "Concrete", "paint": {"SEDAN": [Color("94524a"), 0.25, 0.34]}},
 	"dumpster.glb": {"turn": Vector3(0, PI * 0.5, 0), "box": Vector3(1.75, 1.36, 2.6), "rest": true, "melt": true},
@@ -159,6 +169,11 @@ const FITS: Dictionary[String, Dictionary] = {
 	"tent.glb": {"turn": Vector3.ZERO, "long": Vector3(0, 2.0, 0), "rest": true, "paint": {"tripo_material_354fa6c0-039c-4743-8c4e-4aa02e374278": [Color("a39c8a"), 0.0, 0.9]}},
 	"bogie.glb": {"turn": Vector3.ZERO, "long": Vector3(0, 0, 2.7), "rest": true, "paint": {"None": [Color("6d5a50"), 0.3, 0.8]}},
 	"waiting_chair.gltf": {"turn": Vector3.ZERO, "rest": true, "paint": {"painted_wooden_chair_01": [Color("7a6a52"), 0.0, 0.7]}},
+	"raven.glb": {"turn": Vector3.ZERO, "long": Vector3(0, 0.46, 0), "rest": true, "melt": true},
+	"whiskey_barrel.glb": {"turn": Vector3.ZERO, "long": Vector3(0, 0.9, 0), "rest": true, "melt": true},
+	"turntable.glb": {"turn": Vector3.ZERO, "long": Vector3(0, 0.95, 0), "rest": true, "melt": true},
+	"safe.glb": {"turn": Vector3(0, -PI * 0.5, 0), "long": Vector3(0, 0.98, 0), "rest": true, "melt": true},
+	"briar_pipe.glb": {"turn": Vector3(0, PI * 0.5, 0), "long": Vector3(0, 0, 0.15), "rest": true},
 	"cinderblock.glb": {"turn": Vector3.ZERO, "long": Vector3(0.4, 0, 0), "rest": true},
 }
 

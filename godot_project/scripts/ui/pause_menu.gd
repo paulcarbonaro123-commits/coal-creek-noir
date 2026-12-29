@@ -9,6 +9,8 @@ var save_button: Button
 var load_button: Button
 var new_button: Button
 var travel_button: Button
+var opening_button: Button
+var signposts: CheckButton
 
 var _sure: bool = false
 var _presets: OptionButton
@@ -33,7 +35,7 @@ func _ready() -> void:
 	add_child(center)
 	var stack: VBoxContainer = VBoxContainer.new()
 	stack.custom_minimum_size.x = 460
-	stack.add_theme_constant_override("separation", 9)
+	stack.add_theme_constant_override("separation", 6)
 	center.add_child(stack)
 	_heading(stack, "COAL STREET", 32, Color("e2b96a"))
 	_heading(stack, "Marrow Creek, Pennsylvania. March 2026.", 15, Color("a89f8c"))
@@ -43,6 +45,8 @@ func _ready() -> void:
 	save_button = _button(case_row, "Save Case", _save)
 	load_button = _button(case_row, "Load Last Save", _load)
 	new_button = _button(case_row, NEW_CASE, _new_case)
+	opening_button = _button(stack, "Watch the Opening Again", _watch_opening)
+	signposts = _check(stack, "Signposts here (strip, and bottle caps)", CaseState.bumpers(), _put_up_signposts)
 
 	_presets = _choice(stack, "Graphics", GraphicsSettings.PRESET_NAMES, func(i: int) -> void:
 		GraphicsSettings.preset = i as GraphicsSettings.Preset
@@ -113,6 +117,8 @@ func toggle() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if visible else Input.MOUSE_MODE_CAPTURED
 	_presets.select(GraphicsSettings.preset)
 	_smoothing.select(GraphicsSettings.smoothing)
+	opening_button.visible = CaseState.zone == "marrow_creek"
+	signposts.set_pressed_no_signal(CaseState.bumpers())
 	travel_button.text = "Drive to the creek" if CaseState.zone == "marrow_creek" else "Drive to Coal Street"
 	weather_choice.select(_rig.weather + 1 if _rig.pinned else 0)
 
@@ -122,6 +128,19 @@ func _pick_weather(i: int) -> void:
 	_rig.pinned = i > 0
 	if i > 0:
 		_rig.set_weather((i - 1) as EnvironmentRig.Weather)
+
+
+func _watch_opening() -> void:
+	toggle()
+	(get_parent() as MarrowCreekHub).play_opening()
+
+
+func _put_up_signposts(on: bool) -> void:
+	if CaseState.zone == "marrow_creek":
+		CaseState.level_1_bumpers = on
+	else:
+		CaseState.later_bumpers = on
+	SaveManager.save_soon()
 
 
 func _changed() -> void:
@@ -217,8 +236,9 @@ func _slider(into: Control, words: String, low: float, high: float, now: float, 
 	_row(into, words, out)
 
 
-func _check(into: Control, words: String, now: bool, action: Callable) -> void:
+func _check(into: Control, words: String, now: bool, action: Callable) -> CheckButton:
 	var out: CheckButton = CheckButton.new()
 	out.button_pressed = now
 	out.toggled.connect(action)
 	_row(into, words, out)
+	return out

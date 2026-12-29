@@ -1,9 +1,9 @@
 extends Node
 ## Plays the hub with real input and real physics, headless. Each part starts from a fresh scene and needs none of the others, so they can run side by side:
 ## godot --headless --fixed-fps 60 --path godot_project res://tests/smoke.tscn -- movement
-## Parts: movement, climbing, wires, tapes, kick, gate, clutter, goon, chase, gunfire, voices, clinic, locals, hints, arm, save, detective_kit, weather, table, dice, bench, favors, menus, art, and out at the creek: travel, camp_walk, camp_tapes, camp_favors, camp_crew, camp_bench, poker. No name runs them all.
+## Parts: movement, climbing, wires, tapes, kick, gate, clutter, goon, chase, gunfire, voices, clinic, locals, hints, arm, save, detective_kit, weather, table, dice, bench, favors, menus, art, spine_and_gus, and out at the creek: travel, camp_walk, camp_tapes, camp_favors, camp_crew, camp_bench, poker. No name runs them all.
 
-const PARTS: Array[String] = ["movement", "climbing", "wires", "tapes", "kick", "gate", "clutter", "goon", "chase", "gunfire", "voices", "clinic", "locals", "hints", "arm", "save", "detective_kit", "weather", "table", "dice", "bench", "favors", "menus", "art", "travel", "camp_walk", "camp_tapes", "camp_favors", "camp_crew", "camp_bench", "poker"]
+const PARTS: Array[String] = ["movement", "climbing", "wires", "tapes", "kick", "gate", "clutter", "goon", "chase", "gunfire", "voices", "clinic", "locals", "hints", "arm", "save", "detective_kit", "weather", "table", "dice", "bench", "favors", "menus", "art", "spine_and_gus", "travel", "camp_walk", "camp_tapes", "camp_favors", "camp_crew", "camp_bench", "poker"]
 
 ## Coal Street, or the camp: whichever is up. `place` is always one of them.
 var hub: MarrowCreekHub
@@ -41,6 +41,8 @@ func _ready() -> void:
 ## `talked_out` means everybody has had their long conversation already, which is what most parts want.
 func _fresh(talked_out: bool = true, where: String = "marrow_creek") -> void:
 	CaseState.reset()
+	# Some parts turn saving on, and a new case with saving on would start with the opening.
+	CaseState.seen_intro = true
 	if talked_out:
 		for person: String in LoreDB.talks:
 			CaseState.talks[person] = {"at": ""}
@@ -819,7 +821,7 @@ func _part_locals() -> void:
 	var tags: Array[String] = []
 	for node: Node in hub.get_node("People").get_children():
 		if node is StreetNPC:
-			check(not (node as StreetNPC).turns_to_look, "%s isn't following him about" % node.name)
+			check((node as StreetNPC)._glance_at(howard) <= StreetNPC.GLANCE and absf((node as StreetNPC)._visual.rotation.y) < 0.02, "%s is minding his own business" % node.name)
 			tags.append((node as StreetNPC).tag())
 			check(VoiceBox.of(get_tree(), (node as StreetNPC).tag()).get_parent() == node, "%s answers to %s" % [node.name, (node as StreetNPC).tag()])
 	for who: String in ["REGULAR", "SMOKER", "COMMUTER", "SWEEPER", "SHOPPER", "CARETAKER"]:
@@ -1093,6 +1095,7 @@ func _part_save() -> void:
 	CaseState.reset()
 	check(CaseState.tapes.is_empty() and CaseState.gear["revolver"] == 1, "wiped")
 	check(SaveManager.load_case(), "read back")
+	before.erase("gus_hunger")
 	for key: String in before:
 		check(JSON.stringify(CaseState.to_save()[key]) == JSON.stringify(before[key]), "%s, word for word" % key)
 	check(CaseState.scrip == purse and typeof(CaseState.scrip) == TYPE_INT and CaseState.gear["revolver"] == 2 and CaseState.has_mod("speedloader") and CaseState.gloves and CaseState.decoys == 2 and CaseState.knockouts == 3, "his things")
@@ -2041,7 +2044,7 @@ func _part_camp_favors() -> void:
 	check(lamp._light.light_energy > 1.0 and lamp._lamp.visible, "and the third plank has its light")
 	for npc: Node in camp.get_node("People").get_children():
 		if npc is StreetNPC and not (npc as StreetNPC).loop.is_empty():
-			check(LoreDB.has_loop((npc as StreetNPC).loop) and not (npc as StreetNPC).turns_to_look, "%s has something to say, and doesn't stare" % npc.name)
+			check(LoreDB.has_loop((npc as StreetNPC).loop) and absf((npc as StreetNPC)._visual.rotation.y) < StreetNPC.GLANCE + 0.01, "%s has something to say, and doesn't stare" % npc.name)
 	guide.stall_seconds = HintGuide.STALL - 0.5
 	await _frames(60)
 	check(guide.lit, "the radio takes calls from the night desk")
@@ -2212,6 +2215,204 @@ func _part_poker() -> void:
 	await _tap("walk_away")
 	await _frames(100)
 	check(not howard.is_busy() and game.phase == PokerDice.Phase.AWAY, "Space walks away")
+
+
+## Nobody stares, the opening plays with nobody in it, and Act One and Act Three can be walked from end to end. Gus does his own wiring.
+func _part_spine_and_gus() -> void:
+	# Round everybody on the street, and nobody's head goes with him.
+	var facing: Dictionary[StreetNPC, float] = {}
+	for node: Node in hub.get_node("People").get_children():
+		if node is StreetNPC:
+			facing[node as StreetNPC] = (node as StreetNPC)._visual.global_rotation.y
+	for who: StreetNPC in facing:
+		if absf(who.global_position.y) > 1.0:
+			continue
+		for step: int in 10:
+			howard.global_position = who.global_position + Vector3(cos(step * 0.63), 0.03, sin(step * 0.63)) * 1.6
+			await _frames(1)
+	check(facing.keys().all(func(who: StreetNPC) -> bool: return absf(angle_difference(facing[who], who._visual.global_rotation.y)) < 0.005), "he walks round every one of them, and none of them turns")
+	CaseState.nightmare_stare_mode = true
+	await _stand(Vector3(-2, 0.05, 0))
+	await _frames(240)
+	var watching: int = 0
+	for who: StreetNPC in facing:
+		var to: Vector3 = howard.global_position - who.global_position
+		if absf(angle_difference(who._visual.global_rotation.y, atan2(to.x, to.z))) < 0.12:
+			watching += 1
+	check(watching == facing.size(), "in the dream, all of them do (%d of %d)" % [watching, facing.size()])
+	var said: Array[String] = []
+	CaseState.line_spoken.connect(func(_who: String, text: String) -> void: said.append(text))
+	await _bother(hub.get_node("People/Shopper") as StreetNPC)
+	check(said.is_empty(), "and nobody says a word")
+	CaseState.nightmare_stare_mode = false
+	await _frames(240)
+	check(facing.keys().all(func(who: StreetNPC) -> bool: return absf(angle_difference(facing[who], who._visual.global_rotation.y)) < 0.05), "then he wakes up, and they go back to it")
+
+	# The opening.
+	hub.play_opening()
+	await _frames(4)
+	check(is_instance_valid(hub.broll) and not (hub.get_node("People") as Node3D).visible and howard.is_busy() and not hub.hud.visible, "the opening has the street to itself")
+	var cameras: int = 0
+	for i: int in IntroBroll.SHOTS.size() - 1:
+		var shot: int = hub.broll.shot
+		await _until(func() -> bool: return hub.broll.shot != shot, 700)
+		cameras += 1
+	check(cameras == LoreDB.all_lines("intro").size() - 1, "one shot for every line (%d)" % (cameras + 1))
+	await _tap("walk_away")
+	await _frames(4)
+	check(is_instance_valid(hub.card) and (hub.get_node("People") as Node3D).visible, "Space ends it, and the card comes up")
+	await _frames(int(TerritoryCard.TYPES * 60.0) + 10)
+	await _tap("walk_away")
+	await _frames(6)
+	check(not howard.is_busy() and hub.hud.visible and get_viewport().get_camera_3d() == howard.camera(), "and then he's on the street")
+
+	# Act One.
+	await _stand(Vector3(-2, 0.05, 0))
+	await _frames(30)
+	check(hub.spine.step["id"] == "canvass" and hub.strip.is_up() and hub.spine.where() != Vector3.INF, "first, ask around")
+	check(hub.caps.multimesh.visible_instance_count > 0, "with bottle caps on the ground (%d)" % hub.caps.multimesh.visible_instance_count)
+	hub.menu.signposts.toggled.emit(false)
+	await _frames(40)
+	check(not hub.strip.is_up() and hub.caps.multimesh.visible_instance_count == 0, "the signposts can be taken down")
+	hub.menu.signposts.toggled.emit(true)
+	await _bother(hub.get_node("People/Shopper") as StreetNPC)
+	await _bother(hub.get_node("People/Regular") as StreetNPC)
+	await _frames(30)
+	check(hub.spine.step["id"] == "coffee", "two people will do")
+	var urn: Node3D = hub.get_node("HonorBox") as Node3D
+	await _reach_for(urn.global_transform * Vector3(-0.24, 1.15, 0.2), urn.global_transform * Vector3(-0.24, 0.05, 1.1))
+	await _tap("interact")
+	await _frames(30)
+	check(CaseState.marks.has("coffee") and hub.spine.step["id"] == "gus_fed", "coffee, and somebody in the car")
+
+	var sounds: Array[String] = []
+	var ear: Callable = func(sound: String, _at: Vector3) -> void: sounds.append(sound)
+	SoundBank.played.connect(ear)
+	var sealed: SealedDoor = hub.get_node("SealedDoor") as SealedDoor
+	await _reach_for(sealed.global_position + Vector3(0.25, 1.1, 0.1), sealed.global_position + Vector3(0.1, 0.1, 1.3))
+	said.clear()
+	await _tap("interact")
+	check(sounds.count("door_rattle") == 1 and _was_said(said, ["sealed_door"]) and sealed.tries == 1, "the door with the light on rattles twice and stays shut")
+
+	# Gus.
+	var cage: GusHabitat = hub.get_node("GusHabitat") as GusHabitat
+	var by_window: Vector3 = cage.global_position + Vector3(0.0, -0.6, 1.75)
+	var into_cage: Vector3 = cage.global_position + Vector3(0, 0.12, 0.16)
+	await _reach_for(into_cage, by_window)
+	check(howard.in_reach() != null, "he can be reached through the window")
+	await _tap("interact")
+	check(CaseState.marks.has("gus_note"), "her note comes first")
+	await _tap("interact")
+	check(CaseState.gus_fed_count == 0, "nothing to give him")
+	await _reach_for((hub.get_node("GusFood/Food1") as Node3D).global_position + Vector3.UP * 0.05, (hub.get_node("GusFood/Food1") as Node3D).global_position + Vector3(0.6, 0.05, -0.5))
+	await _tap("interact")
+	check(CaseState.gus_food.get("seeds", 0) == 1, "seeds on the sidewalk")
+	CaseState.gus_hunger = 0.9
+	check(CaseState.is_gus_hungry() and CaseState.composure_regen() < 0.5, "while he's hungry, Howard can't settle")
+	sounds.clear()
+	await _reach_for(into_cage, by_window)
+	await _tap("interact")
+	await _frames(60)
+	check(CaseState.gus_fed_count == 1 and CaseState.gus_hunger < 0.5 and is_equal_approx(CaseState.composure_regen(), 1.0), "both cheeks")
+	check(sounds.count("crunch") >= 3, "and you can hear it (%d)" % sounds.count("crunch"))
+	check(hub.hud._cheeks.visible, "with his face in the corner")
+
+	# The lockup.
+	check(hub.spine.step["id"] == "gus_pocket", "next, he's wanted (%s)" % hub.spine.step["id"])
+	var crawl: GusCrawl = hub.lockup.crawl
+	var by_vent: Vector3 = GusCrawl.MOUTH + Vector3(1.3, -0.15, 0)
+	await _reach_for(GusCrawl.MOUTH + Vector3(0.1, 0.05, 0), by_vent)
+	await _tap("interact")
+	check(crawl.player == null, "nobody else fits")
+	await _reach_for(into_cage, by_window)
+	await _tap("interact")
+	check(CaseState.gus_in_pocket and not cage.gus.visible, "inside pocket")
+	hub.lockup.door.take_kick(Vector3.LEFT, 9.0)
+	check(not hub.lockup.door.open, "a boot does nothing to the door")
+	(hub.get_node("People/Enforcer") as StreetGoon).global_position = Vector3(23.6, 0.05, 11.5)
+	await _reach_for(GusCrawl.MOUTH + Vector3(0.1, 0.05, 0), by_vent)
+	await _tap("interact")
+	await _frames(4)
+	check(crawl.player != null and howard.is_busy() and get_viewport().get_camera_3d() == crawl.player._camera, "and down he goes")
+	if crawl.player == null:
+		return
+	await _tap("walk_away")
+	await _frames(4)
+	check(crawl.player == null and not howard.is_busy(), "Space whistles him back")
+	await _tap("interact")
+	await _frames(20)
+	var puff: SteamPuff = get_tree().get_nodes_in_group(&"steam_puffs")[1] as SteamPuff
+	await _scamper(Vector2(17.4, 28.6))
+	await _scamper(Vector2(17.4, 30.9))
+	await _until(func() -> bool: return puff.is_blowing(), 300)
+	crawl.player.look(PI)
+	Input.action_press("move_forward")
+	await _until(func() -> bool: return crawl.player._stunned > 0.0, 200)
+	Input.action_release("move_forward")
+	check(crawl.player._stunned > 0.0, "steam blows him back")
+	await _frames(60)
+	check(crawl.player.global_position.z < 31.3, "the way he came (%s)" % crawl.player.global_position)
+	var took: int = Engine.get_physics_frames()
+	for leg: Array in [[17.4, 33.4], [18.5, 34.0, 0], [17.4, 33.4], [18.35, 31.0], [18.35, 22.0], [17.4, 21.8], [15.0, 21.8], [14.4, 23.4], [13.98, 27.1, 1], [14.3, 30.8], [15.2, 32.2], [15.0, 34.2], [12.4, 34.2], [11.6, 30.0], [11.9, 24.0], [12.1, 21.9], [9.0, 21.8], [8.6, 24.4], [9.2, 28.2], [8.5, 31.4], [8.2, 33.8, 2]]:
+		await _scamper(Vector2(leg[0], leg[1]))
+		if leg.size() > 2:
+			for i: int in GusCrawl.BITES:
+				await _tap("interact")
+			check(crawl.is_cut(leg[2]), "%s goes in four bites (%s)" % [GusCrawl.WIRES[leg[2]][2], crawl.player.global_position if crawl.player != null else Vector3.INF])
+			if not crawl.is_cut(leg[2]):
+				return
+	var seconds: float = (Engine.get_physics_frames() - took) / 60.0
+	check(seconds > 35.0 and seconds < 100.0, "about a minute's work (%.0f s)" % seconds)
+	await _until(func() -> bool: return crawl.player == null, 200)
+	check(CaseState.marks.has("wires") and hub.lockup.door.open and not howard.is_busy() and get_viewport().get_camera_3d() == howard.camera(), "and the bolts let go")
+	await _frames(150)
+	await _walk(Vector3(21.2, 0.05, 25.4), Vector3(-1, 0, 0), 150)
+	check(howard.global_position.x < 17.5 and howard.surface_below() == "wood", "he walks in (%s)" % howard.global_position)
+	await _reach_for(Vector3(4.6, 0.86, 32.3), Vector3(6.1, 0.05, 32.3))
+	await _tap("interact")
+	await _frames(30)
+	check(CaseState.marks.has("lockup") and hub.spine.step.is_empty(), "and reads the ledger")
+	SoundBank.played.disconnect(ear)
+
+	# All of it is there the next night.
+	var kept: Dictionary = CaseState.to_save()
+	CaseState.reset()
+	CaseState.from_save(JSON.parse_string(JSON.stringify(kept)))
+	check(CaseState.marks.has("wires") and CaseState.gus_fed_count == 1 and CaseState.gus_in_pocket, "and it keeps")
+
+
+## Gus, that way, waiting for the steam.
+func _scamper(to: Vector2) -> void:
+	var crawl: GusCrawl = hub.lockup.crawl
+	for i: int in 1500:
+		if crawl.player == null:
+			break
+		var at: Vector3 = crawl.player.global_position
+		var left: Vector2 = to - Vector2(at.x, at.z)
+		if left.length() < 0.14:
+			break
+		crawl.player.look(atan2(-left.x, -left.y))
+		var held: bool = false
+		for node: Node in get_tree().get_nodes_in_group(&"steam_puffs"):
+			var puff: SteamPuff = node as SteamPuff
+			var ahead: float = (puff.global_position.z - at.z) * signf(left.y)
+			var t: float = fmod(puff._time, SteamPuff.EVERY)
+			if absf(puff.global_position.x - at.x) < 1.45 and absf(left.y) > ahead and ahead > 0.3 and ahead < 0.55 and (t < SteamPuff.WARNS + SteamPuff.BLOWS or t > SteamPuff.EVERY - 1.0):
+				held = true
+		if held:
+			Input.action_release("move_forward")
+		else:
+			Input.action_press("move_forward")
+		await get_tree().physics_frame
+	Input.action_release("move_forward")
+	await _frames(4)
+
+
+## Stands him at `from` with whatever is at `thing` under the dot.
+func _reach_for(thing: Vector3, from: Vector3) -> void:
+	await _stand(from)
+	howard.look_at_point(thing)
+	await _frames(3)
 
 
 # ------------------------------------------------------------------- helpers

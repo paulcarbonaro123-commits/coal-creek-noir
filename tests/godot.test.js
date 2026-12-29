@@ -164,7 +164,9 @@ test('every model from Sketchfab is here, fitted, and credited by name, author, 
 
 test('nobody stares, the odd line is one in twenty, and every hint has words', () => {
   const npc = text('scripts/world/street_npc.gd');
-  assert.match(npc, /@export var turns_to_look: bool = false/);
+  assert.ok(!npc.includes('turns_to_look'));
+  assert.match(npc, /const GLANCE: float = 0\.7\n/);
+  assert.match(text('scripts/autoload/case_state.gd'), /var nightmare_stare_mode: bool = false/);
   assert.match(npc, /const RARE: float = 0\.05/);
   const hub = text('scenes/marrow_creek_hub.tscn');
   assert.ok(!hub.includes('turns_to_look = true'));
@@ -285,6 +287,19 @@ test('the camp: tapes 07 to 12, the crew, the tailgate and the welder, all under
   assert.match(text('scripts/scene_travel.gd'), /"new_marrow_creek": "res:/);
   for (const scene of ['marrow_creek_hub', 'new_marrow_creek']) assert.ok(text(`scenes/${scene}.tscn`).includes('scripts/world/way_out.gd'), scene);
   assert.match(text('project.godot'), /^disarm=\{/m);
+});
+
+test('World 1: the opening, the card and the steps are the vault\'s, all of it under review', () => {
+  const note = readFileSync(fileURLToPath(new URL('../vault/03_Cassettes_and_Episodes/World_1_The_Bottle.md', import.meta.url)), 'utf8');
+  assert.match(note, /^status: review$/m);
+  const shots = text('scripts/ui/intro_broll.gd').match(/const SHOTS[^=]*= \[\n([\s\S]*?)\n\]/)[1].split('\n').length;
+  assert.equal(lore.lines.intro.length, shots);
+  assert.ok(lore.lines.intro.every((l) => l.who === 'HOWARD'));
+  for (const key of ['world', 'place', 'vice', 'boss', 'alias', 'trade', 'habit', 'step1', 'step2', 'step3', 'step4']) assert.ok(lore.territory[key], key);
+  assert.deepEqual([...lore.spine].sort((a, b) => a.act - b.act), lore.spine, 'the acts are in order');
+  const code = readdirSync(join(project, 'scripts'), { recursive: true }).filter((f) => f.endsWith('.gd')).map((f) => text(join('scripts', f))).join('\n');
+  for (const { id, step } of lore.spine) { assert.ok(step.length <= 90, id); assert.ok(id === 'canvass' || new RegExp(`mark\\([^)]*"${id}"`).test(code), `${id} can be done`); }
+  assert.ok(!Object.values(lore.lines).flat().some((l) => l.who === 'GUS'), 'he is a hamster');
 });
 
 test('poker dice: played perfectly, the card on the tailgate keeps two or three in the hundred', () => {

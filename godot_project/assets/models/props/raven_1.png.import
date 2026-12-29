@@ -1,0 +1,26 @@
+[remap]
+
+importer="streamed_texture_2d"
+type="StreamedTexture2D"
+uid="uid://7x4qsv1x3wgi"
+path.s3tc="res://.godot/imported/raven_1.png-b24fa27064cc3d9da2363e36cbd7cfa1.s3tc.stex"
+metadata={
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
+}
+
+[deps]
+
+source_file="res://assets/models/props/raven_1.png"
+dest_files=["res://.godot/imported/raven_1.png-b24fa27064cc3d9da2363e36cbd7cfa1.s3tc.stex"]
+
+[params]
+
+compress/high_quality=false
+compress/hdr_compression=1
+compress/normal_map=0
+compress/channel_pack=0
+roughness/mode=0
+roughness/src_normal=""
+streaming/min_lod_override=0
+streaming/max_lod_override=0

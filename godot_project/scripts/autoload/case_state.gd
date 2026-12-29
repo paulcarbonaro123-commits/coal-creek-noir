@@ -22,6 +22,10 @@ signal lines_queued(lines: Array[Dictionary])
 signal tape_played(id: String)
 ## Something new in the notepad: a clue, a lead, or a thing in his pocket.
 signal noted(what: String)
+## A step of the case is done: an id in LoreDB.spine, or anything else that only happens once.
+signal marked(id: String)
+## Gus has eaten, or gone into a pocket, or there's something to give him.
+signal gus_changed
 
 ## A favor is asked, then what it wants is done, then it is handed in and paid for.
 enum Favor { NONE, ASKED, READY, DONE }
@@ -39,6 +43,12 @@ const DECOYS: int = 3
 ## Off the price of anything on the bench, once Stan has put in a word.
 const GOOD_WORD: int = 5
 const LINE_GAP: float = 3.4
+## Gus goes from full to hungry in about a quarter of an hour. Past this he says so, with his whole face.
+const GUS_EMPTIES: float = 900.0
+const GUS_HUNGRY: float = 0.7
+const GUS_AT_FIRST: float = 0.55
+## What each thing is worth to him.
+const GUS_FOOD: Dictionary[String, float] = {"seeds": 0.45, "apple": 0.6}
 
 var scrip: int = STARTING_SCRIP
 var tapes: Array[String] = []
@@ -80,6 +90,20 @@ var met: Array[String] = []
 var calls: Dictionary[String, String] = {}
 ## True while a line is coming off a cassette, so nobody on the street moves his lips to it.
 var on_tape: bool = false
+## Steps of the case that are behind him, and anything else that only happens once.
+var marks: Array[String] = []
+## 0 is full, and 1 is a hamster who has written to Maya about it.
+var gus_hunger: float = GUS_AT_FIRST
+var gus_fed_count: int = 0
+## What is in Howard's other pocket for him: seeds and apple.
+var gus_food: Dictionary[String, int] = {}
+var gus_in_pocket: bool = false
+var seen_intro: bool = false
+## The strip along the top and the bottle caps on the ground. Coal Street has them from the start, and nowhere else does.
+var level_1_bumpers: bool = true
+var later_bumpers: bool = false
+## For a dream, later: everybody on the street stops what they are doing and watches him, and nobody says a word.
+var nightmare_stare_mode: bool = false
 ## True during a conversation. His own thoughts keep till afterward.
 var in_company: bool = false
 
@@ -111,6 +135,15 @@ func reset() -> void:
 	circled = Vector3.INF
 	_thoughts_had.clear()
 	_last_line_at = -10.0
+	marks.clear()
+	gus_hunger = GUS_AT_FIRST
+	gus_fed_count = 0
+	gus_food.clear()
+	gus_in_pocket = false
+	seen_intro = false
+	level_1_bumpers = true
+	later_bumpers = false
+	nightmare_stare_mode = false
 
 
 ## Everything worth keeping, as plain JSON values.
@@ -120,6 +153,8 @@ func to_save() -> Dictionary:
 		"favors": favors.duplicate(), "found": found.duplicate(), "riddle": riddle, "thoughts_had": _thoughts_had.duplicate(),
 		"talks": talks.duplicate(true), "memories": memories.duplicate(), "clues": clues.duplicate(), "items": items.duplicate(), "met": met.duplicate(), "calls": calls.duplicate(),
 		"zone": zone, "road": road, "weather": weather, "spots": spots.duplicate(true), "gone": gone.duplicate(true),
+		"marks": marks.duplicate(), "gus_hunger": gus_hunger, "gus_fed_count": gus_fed_count, "gus_food": gus_food.duplicate(), "gus_in_pocket": gus_in_pocket,
+		"seen_intro": seen_intro, "level_1_bumpers": level_1_bumpers, "later_bumpers": later_bumpers,
 	}
 
 
@@ -133,10 +168,17 @@ func from_save(from: Dictionary) -> void:
 	zone = str(from.get("zone", zone))
 	weather = str(from.get("weather", weather))
 	road = bool(from.get("road", road))
+	gus_hunger = float(from.get("gus_hunger", gus_hunger))
+	gus_fed_count = int(from.get("gus_fed_count", gus_fed_count))
+	gus_in_pocket = bool(from.get("gus_in_pocket", gus_in_pocket))
+	# Somebody already halfway through the case doesn't need it introduced.
+	seen_intro = bool(from.get("seen_intro", true))
+	level_1_bumpers = bool(from.get("level_1_bumpers", level_1_bumpers))
+	later_bumpers = bool(from.get("later_bumpers", later_bumpers))
 	for list: Array in [[tapes, "tapes"], [moves, "moves"], [found, "found"], [_thoughts_had, "thoughts_had"],
-			[memories, "memories"], [clues, "clues"], [items, "items"], [met, "met"]]:
+			[memories, "memories"], [clues, "clues"], [items, "items"], [met, "met"], [marks, "marks"]]:
 		(list[0] as Array).assign(_words(from.get(list[1], [])))
-	for count: Array in [[gear, "gear"], [favors, "favors"]]:
+	for count: Array in [[gear, "gear"], [favors, "favors"], [gus_food, "gus_food"]]:
 		var kept: Dictionary = from.get(count[1], {})
 		for key: String in kept:
 			(count[0] as Dictionary)[key] = int(kept[key])
@@ -156,6 +198,57 @@ func from_save(from: Dictionary) -> void:
 
 func _words(from: Array) -> Array:
 	return from.map(func(word: Variant) -> String: return str(word))
+
+
+## Done, once and for all.
+func mark(id: String) -> void:
+	if marks.has(id):
+		return
+	marks.append(id)
+	marked.emit(id)
+	SaveManager.save_soon()
+
+
+func bumpers() -> bool:
+	return level_1_bumpers if zone == "marrow_creek" else later_bumpers
+
+
+# ----------------------------------------------------------------------- Gus
+func is_gus_hungry() -> bool:
+	return gus_hunger >= GUS_HUNGRY
+
+
+func find_gus_food(what: String) -> void:
+	gus_food[what] = gus_food.get(what, 0) + 1
+	gus_changed.emit()
+	SaveManager.save_soon()
+
+
+## The best thing he has on him. What was eaten, or "" if there was nothing, or nobody wanted it.
+func feed_gus() -> String:
+	if gus_hunger < 0.12:
+		return ""
+	for what: String in ["apple", "seeds"]:
+		if gus_food.get(what, 0) > 0:
+			gus_food[what] -= 1
+			gus_hunger = maxf(0.0, gus_hunger - GUS_FOOD[what])
+			gus_fed_count += 1
+			gus_changed.emit()
+			mark("gus_fed")
+			return what
+	return ""
+
+
+func take_gus(along: bool) -> void:
+	gus_in_pocket = along
+	gus_changed.emit()
+	if along:
+		mark("gus_pocket")
+
+
+## How fast Howard shakes things off. He can't settle while somebody small is waiting on him.
+func composure_regen() -> float:
+	return 0.35 if is_gus_hungry() else 1.0
 
 
 func remember(what: String) -> void:

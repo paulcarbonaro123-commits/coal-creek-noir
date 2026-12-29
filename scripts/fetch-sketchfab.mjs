@@ -31,6 +31,9 @@ export const PICKS = {
   fallen_log: 'c65a00ca4a174653beb4c59cb42b9143', shack: '4698d6d9b2c444dca5cc78637e0dfd90', tarp_pallets: 'f0eb9522edf14d94baf9f748f3a2e843',
   tarp_box: '3d6db5ba7bb54b358e2e13f4ce6334af', tent: 'd401552b1f414652a6220f18cc35217f', bogie: '9d446fa31b4b4b7886b9f7383c928c7f',
   lathe: 'eb9675abf3594d17b9a3d3729844c3c1', howard_arm: 'a34b6d0ddc774744bc3567d6afc0878f',
+  // Milestone 2.5
+  raven: 'acd1ecb2ea1c4dabb870be5811dacb16', turntable: 'f6a2118819ba43d5a2085481b6d09e01', safe: '196cf0d3d5094b50874dbf51064a7d3e',
+  briar_pipe: '03dbb50a9b4941f1a415216705aacb6c', whiskey_barrel: 'cf0b102f7e7d4aa0a0e41f6aae2361f7',
 };
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));

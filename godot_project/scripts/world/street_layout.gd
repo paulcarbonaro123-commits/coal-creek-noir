@@ -44,8 +44,12 @@ const REXALL: Dictionary = {"x0": 7.6, "x1": 14.4, "z1": 14.8, "h": 3.2, "door0"
 ## The other half of the shoe store: a waiting room, and a surgery behind it. `wall` is the partition, and `gap0` to `gap1` the way through it.
 const CLINIC: Dictionary = {"x0": -34.2, "x1": -29.2, "z1": -15.6, "h": 3.1, "door0": -32.3, "door1": -31.2, "wall": -11.0, "gap0": -31.7, "gap1": -30.5}
 
+## The bonded warehouse on the side road, behind the drug store. `racks` are barrels: [x, z, how many, along x, how high].
+const LOCKUP: Dictionary = {"x0": 3.0, "x1": 19.5, "z0": 21.0, "z1": 35.0, "h": 5.2, "door0": 24.2, "door1": 26.6, "door_h": 2.8, "racks": [
+	[3.8, 21.8, 10, true, 2], [3.8, 23.4, 9, false, 2], [6.4, 34.2, 9, true, 2], [14.6, 34.2, 5, true, 1], [13.6, 21.8, 4, true, 1], [8.6, 26.6, 3, true, 1], [12.6, 30.6, 3, true, 1], [15.4, 28.8, 2, false, 1]]}
+
 ## Places with a ceiling, where the wind drops.
-const INDOORS: Array[AABB] = [AABB(Vector3(7.6, 0, 8.05), Vector3(6.8, 3.3, 6.75)), AABB(Vector3(-34.2, 0, -15.6), Vector3(5.0, 3.2, 7.55)), AABB(Vector3(-16.6, -3.2, -35.6), Vector3(8.6, 2.9, 9.1))]
+const INDOORS: Array[AABB] = [AABB(Vector3(7.6, 0, 8.05), Vector3(6.8, 3.3, 6.75)), AABB(Vector3(-34.2, 0, -15.6), Vector3(5.0, 3.2, 7.55)), AABB(Vector3(-16.6, -3.2, -35.6), Vector3(8.6, 2.9, 9.1)), AABB(Vector3(3.3, -0.7, 21.3), Vector3(16.0, 5.9, 13.4))]
 
 const LAMPS: Array[Vector3] = [Vector3(-31, 0, -5.35), Vector3(-13.5, 0, -5.35), Vector3(8.5, 0, -5.35), Vector3(31, 0, -5.35), Vector3(-21, 0, 5.35), Vector3(18.6, 0, 5.35)]
 const POLES: Array[float] = [-36.0, -16.5, 10.6, 32.0]
