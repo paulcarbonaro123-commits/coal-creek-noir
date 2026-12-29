@@ -584,7 +584,8 @@ func take_kick(direction: Vector3, shove: float) -> void:
 	sleeping = false
 	linear_velocity = Vector3.ZERO
 	apply_central_impulse((direction + Vector3.UP * 0.25) * shove * mass)
-	SoundBank.play_at("land", global_position + Vector3.UP, 0.0)
+	SoundBank.play_at("punch", global_position + Vector3.UP, 2.0, 0.82)
+	SoundBank.play_at("land", global_position + Vector3.UP, -3.0)
 	_say("hit")
 	CaseState.spectacle.emit(global_position, "lookout")
 

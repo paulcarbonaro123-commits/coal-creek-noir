@@ -422,3 +422,19 @@ static func wrench(into: Node3D) -> void:
 static func bottle_green(into: Node3D) -> void:
 	_put(into, MeshKit.lathe(PackedVector2Array([Vector2(0, 0), Vector2(0.042, 0), Vector2(0.044, 0.17), Vector2(0.018, 0.23), Vector2(0.016, 0.3), Vector2(0.019, 0.305), Vector2(0, 0.31)]), 16), PBRMaterialLibrary.plain(Color("16331f"), 0.08), Vector3(0, -0.2, 0.02))
 	_put(into, MeshKit.lathe(PackedVector2Array([Vector2(0.0448, 0.05), Vector2(0.0452, 0.06), Vector2(0.0452, 0.13), Vector2(0.0448, 0.14)]), 16), PBRMaterialLibrary.plain(Color("cbb98e"), 0.8), Vector3(0, -0.2, 0.02))
+
+
+# ------------------------------------------- the snug, for when it's empty
+static func turntable(into: Node3D) -> void:
+	var wood: Material = PBRMaterialLibrary.material("wood", Color("7a5238"))
+	_box(into, Vector3(-0.3, 0.5, -0.22), Vector3(0.3, 0.62, 0.22), wood, 0.012)
+	for x: float in [-0.25, 0.25]:
+		for z: float in [-0.17, 0.17]:
+			_put(into, MeshKit.bar(Vector3(x, 0, z), Vector3(x, 0.5, z), 0.016, 8), wood)
+	_put(into, MeshKit.lathe(PackedVector2Array([Vector2(0, 0), Vector2(0.145, 0), Vector2(0.145, 0.01), Vector2(0, 0.01)]), 32), _steel(), Vector3(0, 0.62, -0.055))
+
+
+static func safe(into: Node3D) -> void:
+	var iron: Material = PBRMaterialLibrary.worn(Color("22282c"), 0.5, 0.6)
+	_box(into, Vector3(-0.32, 0.06, -0.36), Vector3(0.32, 0.98, 0.34), iron, 0.02)
+	_put(into, MeshKit.lathe(PackedVector2Array([Vector2(0, 0), Vector2(0.07, 0), Vector2(0.06, 0.03), Vector2(0, 0.035)]), 24), _brass(), Vector3(0, 0.62, 0.34), Vector3(PI * 0.5, 0, 0))

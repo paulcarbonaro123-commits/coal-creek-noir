@@ -16,6 +16,8 @@ const NAMES: Array[String] = [
 	"raven", "door_rattle", "door_clunk", "crunch", "squeak", "chew", "steam_puff", "pour",
 	"grip", "pant", "bone_thud", "sinking", "heartbeat", "match", "stone_crack", "stone_fall", "glass_break",
 	"whistle", "punch", "evolve_jingle", "laser_sweep",
+	"dial_tick", "tumbler", "cutlery", "slit", "needle",
+	"record_cellar", "record_tram", "record_snow", "record_stools", "jingle_wmcp", "jingle_savings", "jingle_weather",
 	"muzak_rexall", "muzak_liquor", "muzak_hall", "muzak_doctor", "murmur_ah", "murmur_eh", "murmur_oh", "murmur_oo", "murmur_uh",
 ]
 
@@ -172,13 +174,18 @@ func _make(sound: String) -> AudioStreamWAV:
 		"punch": return _punch()
 		"evolve_jingle": return _jingle([392.0, 523.3, 659.3, 1046.5], 0.13, 1.7)
 		"laser_sweep": return _laser()
+		"dial_tick": return _ring([1850.0, 3300.0], 0.035, 120.0, 0.4, 0.8)
+		"tumbler": return _ring([410.0, 1240.0, 2300.0], 0.13, 42.0, 0.75, 0.7)
+		"cutlery": return _twice(_ring([3150.0, 4720.0, 6900.0], 0.14, 26.0, 0.32, 0.4), 0.11)
+		"slit": return _burst(0.16, 0.6, 7.0, 90.0, 0.7)
+		"needle": return _burst(0.9, 0.7, 1.8, 34.0, 0.35)
 		"murmur_ah": return _murmur(700.0, 1150.0)
 		"murmur_eh": return _murmur(530.0, 1700.0)
 		"murmur_oh": return _murmur(480.0, 850.0)
 		"murmur_oo": return _murmur(320.0, 780.0)
 		"murmur_uh": return _murmur(600.0, 1250.0)
 		# The real ones are files, from `npm run godot:muzak`. Without them the set is on and nothing's playing.
-		"muzak_rexall", "muzak_liquor", "muzak_hall", "muzak_doctor": return _hum([110.0, 165.0], 0.03, 0.03)
+		"muzak_rexall", "muzak_liquor", "muzak_hall", "muzak_doctor", "record_cellar", "record_tram", "record_snow", "record_stools", "jingle_wmcp", "jingle_savings", "jingle_weather": return _hum([110.0, 165.0], 0.03, 0.03)
 		"fire": return _fire()
 		"neon": return _hum([120.0, 240.0, 360.0, 600.0], 0.1, 0.02)
 		"tape_hum": return _hum([98.0, 196.0], 0.16, 0.01)

@@ -41,9 +41,21 @@ func _set_the_table() -> void:
 	caps.spine = spine
 	caps.howard = howard
 	add_child(caps)
+	spine.step_changed.connect(func(step: Dictionary) -> void:
+		if step.is_empty() and not CaseState.marks.has("world_1"):
+			_close_the_file())
 	# Not in the tests, and not for somebody coming back to a case he has already started.
 	if SaveManager.automatic and not CaseState.seen_intro:
 		play_opening.call_deferred()
+
+
+## The last page of it. Once what he's saying about the ledger has been said.
+func _close_the_file() -> void:
+	CaseState.mark("world_1")
+	await get_tree().create_timer(6.5, false).timeout
+	while howard.is_busy():
+		await get_tree().process_frame
+	card = TerritoryCard.play(self, howard, true)
 
 
 ## The empty street, and then whose it is.

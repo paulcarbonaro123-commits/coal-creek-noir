@@ -3280,6 +3280,114 @@
     "text": "Maybe tomorrow. Night, Dad."
    }
   ],
+  "slot_ask": [
+   {
+    "who": "DOORMAN",
+    "text": "Local's closed. What do we say?"
+   }
+  ],
+  "slot_wrong": [
+   {
+    "who": "DOORMAN",
+    "text": "Everybody's with the brewery. Go home."
+   },
+   {
+    "who": "DOORMAN",
+    "text": "No. My dead uncle's done better than that, and he was a company man."
+   }
+  ],
+  "slot_right": [
+   {
+    "who": "DOORMAN",
+    "text": "That we don't. Mind the step, brother."
+   }
+  ],
+  "plate_motto": [
+   {
+    "who": "HOWARD",
+    "text": "'No tag overnight,' says the plate. Nobody goes home till everybody goes home."
+   }
+  ],
+  "vera_riddle": [
+   {
+    "who": "VERA",
+    "text": "It comes down like a man on a stair with his shoes in his hand. He gets to the bottom, and he dances anyway."
+   }
+  ],
+  "vera_wrong": [
+   {
+    "who": "VERA",
+    "text": "That's a nice one, honey. It isn't mine."
+   },
+   {
+    "who": "VERA",
+    "text": "I got divorced to that. Try another."
+   },
+   {
+    "who": "VERA",
+    "text": "Too many feet in it. Mine's one man and a staircase."
+   }
+  ],
+  "vera_right": [
+   {
+    "who": "VERA",
+    "text": "There he goes. Listen to him, he never once looks where he's putting his feet."
+   },
+   {
+    "who": "VERA",
+    "text": "Tom used to work the safe to that, and I'd count along. Nineteen, nine, fourteen."
+   },
+   {
+    "who": "HOWARD",
+    "text": "Nineteen, nine, fourteen. I'll put it back how I found it."
+   }
+  ],
+  "record_none": [
+   {
+    "who": "HOWARD",
+    "text": "A turntable with nothing on it. That's most of my weekends."
+   }
+  ],
+  "safe_look": [
+   {
+    "who": "HOWARD",
+    "text": "Three numbers and a good ear. The ear would do, if I had all night."
+   }
+  ],
+  "safe_open": [
+   {
+    "who": "HOWARD",
+    "text": "A carbon of the lockup's wiring, and a note. 'Bolts are fed from under the floor.'"
+   },
+   {
+    "who": "HOWARD",
+    "text": "There's a vent beside the door, eight inches by eight. I know a fellow about that size."
+   }
+  ],
+  "hack_look": [
+   {
+    "who": "HOWARD",
+    "text": "It's all done with mirrors. Turn the rings till the light gets where it's going."
+   }
+  ],
+  "hack_done": [
+   {
+    "who": "HOWARD",
+    "text": "Every light where it belongs. That's more than I can say for the street."
+   }
+  ],
+  "hack_late": [
+   {
+    "who": "HOWARD",
+    "text": "It's shuffled itself. Somebody paid extra for that."
+   }
+  ],
+  "deposit": [
+   {
+    "who": "HOWARD",
+    "text": "First Anthracite's night drop, still taking deposits two years after it stopped giving them back."
+   }
+  ],
   "call_ledger": [
    {
     "who": "MILES",
@@ -4027,8 +4135,8 @@
     "ask": {
      "replies": [
       {
-       "text": "Who gets to sit back here?",
-       "to": "room"
+       "text": "What's your song, Vera?",
+       "to": "song"
       },
       {
        "text": "I'd remember if I'd heard you sing. I'd still be there.",
@@ -4039,6 +4147,10 @@
        "to": "home"
       },
       {
+       "text": "Who gets to sit back here?",
+       "to": "room"
+      },
+      {
        "text": "Mind the ice, Vera.",
        "to": "bye",
        "again": true
@@ -4046,9 +4158,10 @@
      ],
      "next": "bye"
     },
-    "room": {
+    "song": {
      "say": [
-      "Anybody who's paid their dues, or remembers the words. I never paid a thing."
+      "It comes down like a man on a stair with his shoes in his hand. He gets to the bottom, and he dances anyway.",
+      "Lonnie cut it in somebody's cellar in '61. It's on that shelf, if the moths can't read."
      ],
      "next": "ask"
     },
@@ -4061,6 +4174,12 @@
     "home": {
      "say": [
       "Then don't. Whoever picks up is luckier than she lets on."
+     ],
+     "next": "ask"
+    },
+    "room": {
+     "say": [
+      "Anybody who's paid their dues, or remembers the words. I never paid a thing."
      ],
      "next": "ask"
     },
@@ -4436,6 +4555,24 @@
    "step": "There's somebody in the car who hasn't eaten."
   },
   {
+   "id": "password",
+   "act": 2,
+   "title": "The Right Record",
+   "step": "There's a door past the pipe, on the side road, with a slot in it."
+  },
+  {
+   "id": "record",
+   "act": 2,
+   "title": "The Right Record",
+   "step": "Vera has a song. Find it on the shelf."
+  },
+  {
+   "id": "safe",
+   "act": 2,
+   "title": "The Right Record",
+   "step": "The local's safe, in the corner of the snug."
+  },
+  {
    "id": "gus_pocket",
    "act": 3,
    "title": "Small Hands",
@@ -4460,10 +4597,56 @@
    "step": "Let him talk. Then don't."
   },
   {
+   "id": "cage",
+   "act": 4,
+   "title": "The Bottle Foreman",
+   "step": "The desk at the back is behind a cage, with a light lock on it."
+  },
+  {
    "id": "ledger",
    "act": 4,
    "title": "The Bottle Foreman",
-   "step": "He kept a book on the desk at the back."
+   "step": "He kept a book on that desk."
+  }
+ ],
+ "password": [
+  {
+   "say": "Maeve sent me.",
+   "right": false
+  },
+  {
+   "say": "No tag overnight.",
+   "right": true
+  },
+  {
+   "say": "I'm with the brewery.",
+   "right": false
+  }
+ ],
+ "records": [
+  {
+   "id": "record_cellar",
+   "title": "The Cellar Stairs",
+   "by": "The Lonnie Marsh Trio",
+   "hers": true
+  },
+  {
+   "id": "record_tram",
+   "title": "A Nickel for the Tram",
+   "by": "Bunny Orlando",
+   "hers": false
+  },
+  {
+   "id": "record_snow",
+   "title": "Snow on the Breaker",
+   "by": "Miss Adele Finch",
+   "hers": false
+  },
+  {
+   "id": "record_stools",
+   "title": "Eleven Stools",
+   "by": "The Dues-Paid Five",
+   "hers": false
   }
  ],
  "regions": [

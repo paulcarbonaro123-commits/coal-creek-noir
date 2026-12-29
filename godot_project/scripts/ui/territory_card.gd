@@ -13,10 +13,13 @@ var _howard: Howard
 var _sheet: Sheet
 var _time: float = 0.0
 var _over: bool = false
+var _closed: bool = false
 
 
-static func play(host: Node, howard: Howard) -> TerritoryCard:
+## `closed` is the same sheet at the other end of the case, with a different stamp on it.
+static func play(host: Node, howard: Howard, closed: bool = false) -> TerritoryCard:
 	var out: TerritoryCard = TerritoryCard.new()
+	out._closed = closed
 	out._howard = howard
 	host.add_child(out)
 	return out
@@ -30,6 +33,7 @@ func _ready() -> void:
 	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(shade)
 	_sheet = Sheet.new()
+	_sheet.closed = _closed
 	_sheet.set_anchors_preset(Control.PRESET_CENTER)
 	_sheet.rotation = -0.014
 	add_child(_sheet)
@@ -73,6 +77,7 @@ class Sheet:
 
 	var typed: float = 0.0
 	var time: float = 0.0
+	var closed: bool = false
 
 	func _ready() -> void:
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -102,14 +107,14 @@ class Sheet:
 		draw_line(o + Vector2(x, 298), o + Vector2(PAPER.x - 44, 298), Color(INK, 0.4), 1.0)
 		_type(font, o + Vector2(x, 326), "HOW HE COMES OUT", 13, Color(OXBLOOD, 0.9), 0.55)
 		for i: int in 4:
-			_type(font, o + Vector2(x, 358 + i * 36), "%d.   %s." % [i + 1, words["step%d" % (i + 1)]], 19, INK, 0.6 + i * 0.09)
+			_type(font, o + Vector2(x, 358 + i * 36), "%d.   %s." % [i + 1, words["step%d" % (i + 1)]], 19, INK, 0.6 + i * 0.08)
 		if typed >= 1.0:
 			# Rubber, pressed on by somebody who enjoyed it.
 			draw_set_transform(o + Vector2(PAPER.x - 210, 214), 0.17, Vector2.ONE)
 			draw_rect(Rect2(-92, -26, 184, 46), Color(OXBLOOD, 0.75), false, 3.0)
-			draw_string(font, Vector2(-92, 8), "GLUTTONY", HORIZONTAL_ALIGNMENT_CENTER, 184, 28, Color(OXBLOOD, 0.75))
+			draw_string(font, Vector2(-92, 8), "CLOSED" if closed else "GLUTTONY", HORIZONTAL_ALIGNMENT_CENTER, 184, 28, Color(OXBLOOD, 0.75))
 			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-			draw_string(font, o + Vector2(PAPER.x - 336, PAPER.y - 26), "[SPACE] Go to work", HORIZONTAL_ALIGNMENT_RIGHT, 300, 15, Color(INK, 0.55 + 0.25 * sin(time * 2.4)))
+			draw_string(font, o + Vector2(PAPER.x - 336, PAPER.y - 26), "[SPACE] Six to go" if closed else "[SPACE] Go to work", HORIZONTAL_ALIGNMENT_RIGHT, 300, 15, Color(INK, 0.55 + 0.25 * sin(time * 2.4)))
 
 	func _type(font: Font, at: Vector2, words: String, size: int, color: Color, from: float) -> void:
 		var count: int = int(clampf((typed - from) / 0.14, 0.0, 1.0) * words.length())

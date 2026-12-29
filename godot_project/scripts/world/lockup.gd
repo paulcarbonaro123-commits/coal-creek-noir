@@ -16,6 +16,7 @@ func _ready() -> void:
 	add_child(_batch)
 	_shell()
 	_stock()
+	_cage()
 	_batch.commit("lockup")
 	var plan: Dictionary = StreetLayout.LOCKUP
 	door = BoltedDoor.new()
@@ -91,6 +92,60 @@ func _shell() -> void:
 	add_child(words)
 
 
+## Bars round the desk in the corner, and a light lock on the gate.
+func _cage() -> void:
+	var iron: Material = PBRMaterialLibrary.material("metal", Color("6d747a"))
+	const X: float = 5.9
+	const Z: float = 30.6
+	const HIGH: float = 2.6
+	var gate: Vector2 = Vector2(31.8, 32.95)
+	for side: Array in [[Vector3(3.3, 0, Z), Vector3(X, 0, Z)], [Vector3(X, 0, Z), Vector3(X, 0, gate.x)], [Vector3(X, 0, gate.y), Vector3(X, 0, 34.7)]]:
+		var from: Vector3 = side[0]
+		var to: Vector3 = side[1]
+		var count: int = int(from.distance_to(to) / 0.13)
+		for i: int in count + 1:
+			var at: Vector3 = from.lerp(to, float(i) / count)
+			_batch.bar(at, at + Vector3.UP * HIGH, 0.011, iron)
+		for y: float in [0.05, 1.3, HIGH]:
+			_batch.box(from + Vector3(-0.02, y - 0.02, -0.02), to + Vector3(0.02, y + 0.02, 0.02), iron, 0.004)
+		_batch.solid(from - Vector3(0.03, 0, 0.03), to + Vector3(0.03, HIGH, 0.03), "metal")
+	_batch.box(Vector3(X - 0.02, HIGH - 0.02, gate.x), Vector3(X + 0.02, HIGH + 0.02, gate.y), iron, 0.004)
+	var leaf: StaticBody3D = StaticBody3D.new()
+	leaf.name = "CageGate"
+	leaf.collision_layer = StreetClutter.HEAVY
+	leaf.collision_mask = 0
+	leaf.set_meta(&"surface", "metal")
+	leaf.position = Vector3(X, 0, gate.x)
+	add_child(leaf)
+	var wide: float = gate.y - gate.x
+	var bars: StaticBatch = StaticBatch.new()
+	leaf.add_child(bars)
+	for i: int in 9:
+		bars.bar(Vector3(0, 0.05, 0.03 + i * (wide - 0.06) / 8.0), Vector3(0, HIGH - 0.06, 0.03 + i * (wide - 0.06) / 8.0), 0.011, iron)
+	for y: float in [0.06, 1.2, HIGH - 0.07]:
+		bars.box(Vector3(-0.02, y - 0.025, 0.02), Vector3(0.02, y + 0.025, wide - 0.02), iron, 0.004)
+	bars.commit("gate")
+	var shape: BoxShape3D = BoxShape3D.new()
+	shape.size = Vector3(0.06, HIGH, wide)
+	var collider: CollisionShape3D = CollisionShape3D.new()
+	collider.shape = shape
+	collider.position = Vector3(0, HIGH * 0.5, wide * 0.5)
+	leaf.add_child(collider)
+	var eye: LightLock = LightLock.new()
+	eye.name = "CageLock"
+	eye.step = "cage"
+	eye.position = Vector3(X + 0.03, 1.3, 33.35)
+	eye.rotation.y = PI * 0.5
+	add_child(eye)
+	# In, toward the wall behind it, and never onto him.
+	var swing: Callable = func(seconds: float) -> void:
+		leaf.collision_layer = 0
+		create_tween().tween_property(leaf, "rotation:y", -1.6, seconds).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	eye.opened.connect(func() -> void: swing.call(0.9))
+	if CaseState.marks.has("cage"):
+		swing.call(0.01)
+
+
 ## Barrels, and more barrels. What they stand on is solid, and so is the desk.
 func _stock() -> void:
 	var spots: Array[Transform3D] = []
@@ -107,10 +162,10 @@ func _stock() -> void:
 		for spot: Transform3D in spots:
 			_batch.add(GearModels.barrel_shape(), PBRMaterialLibrary.material("wood"), spot)
 	var wood: Material = PBRMaterialLibrary.material("wood")
-	_batch.block(Vector3(4.0, 0.0, 31.4), Vector3(5.0, 0.76, 33.6), wood, "wood", 0.03)
-	_batch.turned_box(Vector3(4.5, 0.785, 32.3), Vector3(0.34, 0.04, 0.46), Vector3(0, 0.2, 0), PBRMaterialLibrary.worn(Color("4a1f1c"), 0.6))
-	_batch.turned_box(Vector3(4.5, 0.81, 32.3), Vector3(0.31, 0.012, 0.43), Vector3(0, 0.2, 0), PBRMaterialLibrary.worn(Color("d6cba8"), 0.9))
-	CloseLook.at(self, "ledger", Vector3(4.6, 0.86, 32.3), 0.4).looked_at.connect(func(_line: String) -> void: CaseState.mark("ledger"))
+	_batch.block(Vector3(3.6, 0.0, 31.4), Vector3(4.6, 0.76, 33.6), wood, "wood", 0.03)
+	_batch.turned_box(Vector3(4.1, 0.785, 32.3), Vector3(0.34, 0.04, 0.46), Vector3(0, 0.2, 0), PBRMaterialLibrary.worn(Color("4a1f1c"), 0.6))
+	_batch.turned_box(Vector3(4.1, 0.81, 32.3), Vector3(0.31, 0.012, 0.43), Vector3(0, 0.2, 0), PBRMaterialLibrary.worn(Color("d6cba8"), 0.9))
+	CloseLook.at(self, "ledger", Vector3(4.2, 0.86, 32.3), 0.4).looked_at.connect(func(_line: String) -> void: CaseState.mark("ledger"))
 	# A step inside is all it takes.
 	var inside: Area3D = Area3D.new()
 	inside.collision_layer = 0

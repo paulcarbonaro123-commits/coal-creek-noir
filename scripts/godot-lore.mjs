@@ -46,7 +46,7 @@ function characters() {
 const KIT = 'vault/03_Cassettes_and_Episodes/Desktop_Case_Kit.md';
 const CAMP = 'vault/03_Cassettes_and_Episodes/New_Marrow_Creek.md';
 const BOTTLE = 'vault/03_Cassettes_and_Episodes/World_1_The_Bottle.md';
-const BOTTLE_LINES = ['The opening', 'Gus', 'Coffee, and the honor box', 'The door with a light on', 'Keeping body and soul together', 'The men in the maroon jackets', 'Vera, in the back room', 'What home sounds like'];
+const BOTTLE_LINES = ['The opening', 'Gus', 'Coffee, and the honor box', 'The door with a light on', 'Keeping body and soul together', 'The men in the maroon jackets', 'Vera, in the back room', 'What home sounds like', 'The slot in the door', 'The shelf', 'Locks'];
 const CAMP_LINES = ['Around the camp', 'The supply crew', 'The tailgate', 'The welder', 'Camp favors', 'The night desk', 'What Howard thinks'];
 const known = (cell) => (cell === '-' ? [] : cell.split(', '));
 /** Every table under a heading, without the row of names on top. `first` is what that row starts with. */
@@ -125,6 +125,8 @@ export function buildLore() {
     field_notes: Object.fromEntries(kit.flatMap((text) => table(text, 'Field notes', 'Id').map(([id, line]) => [id, unquote(line)]))),
     territory: Object.fromEntries(table(bottle, 'The territory', 'Key').map(([key, words]) => [key, words])),
     spine: table(bottle, 'The case, step by step', 'Id').map(([id, act, title, step]) => ({ id, act: Number(act), title, step })),
+    password: table(bottle, 'The slot in the door', 'Say').filter((row) => row.length === 2).map(([say, right]) => ({ say: unquote(say), right: right === 'yes' })),
+    records: table(bottle, 'The shelf', 'Id').filter(([id]) => id.startsWith('record_')).filter((row) => row.length === 4).map(([id, title, by, hers]) => ({ id, title, by, hers: hers === 'yes' })),
     regions: rows(section(hub, 'The folding map')).slice(1).map(([id, name, kind, note]) => ({ id, name, kind, note: unquote(note) })),
     favors: [['marrow_creek', hub], ['new_marrow_creek', camp]].flatMap(([zone, note]) => rows(section(note, 'In the margin of the map')).slice(1).map(([id, title, who, asked, ready]) => ({ id, title, who, zone, asked: unquote(asked), ready: unquote(ready) }))),
   };

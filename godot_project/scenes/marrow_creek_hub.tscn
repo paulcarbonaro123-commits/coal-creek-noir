@@ -55,6 +55,11 @@
 [ext_resource type="Script" path="res://scripts/world/hide_spot.gd" id="m25_9"]
 [ext_resource type="Script" path="res://scripts/world/bottle_foreman.gd" id="m25_10"]
 [ext_resource type="Script" path="res://scripts/world/snug.gd" id="m25_11"]
+[ext_resource type="Script" path="res://scripts/world/peephole_door.gd" id="m25_12"]
+[ext_resource type="Script" path="res://scripts/play/record_player_puzzle.gd" id="m25_13"]
+[ext_resource type="Script" path="res://scripts/world/floor_safe.gd" id="m25_14"]
+[ext_resource type="Script" path="res://scripts/world/light_lock.gd" id="m25_15"]
+[ext_resource type="Script" path="res://scripts/world/room_tone.gd" id="m25_16"]
 
 [node name="MarrowCreekHub" type="Node3D" unique_id=1187696515]
 script = ExtResource("1_f1g5b")
@@ -1171,7 +1176,7 @@ comes_after = "wires"
 gone_after = "foreman"
 
 [node name="Foreman" type="RigidBody3D" parent="People"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.4, 0.05, 30.2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.4, 0.05, 29.4)
 script = ExtResource("m25_10")
 territory = AABB(3, -1, 21, 24, 5, 14.5)
 watch_direction = Vector3(1, 0, -0.4)
@@ -1191,3 +1196,40 @@ character_id = "vera"
 loop = "vera"
 hear_radius = 4.5
 gap = 17.0
+
+[node name="SnugDoor" type="StaticBody3D" parent="."]
+transform = Transform3D(1.7949e-09, 0, -1, 0, 1, 0, 1, 0, 1.7949e-09, 27.12, 0.08, 18.05)
+script = ExtResource("m25_12")
+
+[node name="Records" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 29.9, 0.15, 11.72)
+script = ExtResource("m25_13")
+
+[node name="LocalSafe" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34.75, 0.15, 11.72)
+script = ExtResource("m25_14")
+
+[node name="NightDeposit" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.6, 1.25, -7.83)
+script = ExtResource("m25_15")
+level = 1
+inside = 20
+line = "deposit"
+
+[node name="Supper" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.8, 1.25, 5.6)
+script = ExtResource("m25_16")
+
+[node name="SnugTone" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33.4, 1.3, 16.4)
+script = ExtResource("m25_16")
+sounds = Array[String](["glass_clink", "cup", "cutlery"])
+every = 8.0
+volume_db = -19.0
+
+[node name="SnugLight" type="Node3D" parent="."]
+transform = Transform3D(2.67949e-08, 0, -1, 0, 1, 0, 1, 0, 2.67949e-08, 27, 2.78, 18.05)
+script = ExtResource("23_xxetu")
+color = Color(1, 0.66, 0.36, 1)
+energy = 2.6
+reach = 5.5

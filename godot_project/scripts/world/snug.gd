@@ -13,7 +13,21 @@ func _ready() -> void:
 	_bar()
 	_tables()
 	_batch.commit("snug")
-	for lamp: Array in [[Vector3(32.4, 2.35, 16.9), 1.7, 5.5], [Vector3(29.6, 2.35, 13.6), 1.3, 5.0], [Vector3(34.6, 1.75, 15.0), 0.8, 3.0]]:
+	# The plate is round the front, where anybody can read it.
+	var plate: StaticBatch = StaticBatch.new()
+	add_child(plate)
+	plate.box(Vector3(32.2, 1.35, 7.8), Vector3(32.62, 1.68, 7.86), PBRMaterialLibrary.worn(Color("a07c3c"), 0.32, 0.9, 0.1), 0.006)
+	plate.commit("plate")
+	var words: Label3D = Label3D.new()
+	words.text = "LOCAL 214\n1909\nNO TAG OVERNIGHT"
+	words.font_size = 64
+	words.pixel_size = 0.00062
+	words.modulate = Color("f0dca0")
+	words.position = Vector3(32.41, 1.515, 7.796)
+	words.rotation.y = PI
+	add_child(words)
+	CloseLook.at(self, "plate_motto", Vector3(32.41, 1.5, 7.78), 0.3)
+	for lamp: Array in [[Vector3(32.4, 2.35, 16.9), 1.7, 5.5], [Vector3(29.6, 2.35, 13.6), 1.3, 5.0], [Vector3(34.6, 1.75, 15.0), 0.8, 3.0], [Vector3(34.2, 2.0, 12.7), 0.9, 3.0]]:
 		var light: OmniLight3D = OmniLight3D.new()
 		light.light_color = Color("ffae62")
 		light.light_energy = lamp[1]
@@ -47,7 +61,7 @@ func _paper() -> void:
 		x += 2.1
 	# The banner. The moths got the second word.
 	_batch.turned_box(Vector3(30.6, 2.3, z0 + 0.05), Vector3(3.0, 0.62, 0.02), Vector3(0, 0, -0.012), PBRMaterialLibrary.worn(Color("5c1c20"), 0.95), 0.002)
-	for word: Array in [["NO", 29.5, 0.0030], ["OVERNIGHT", 31.35, 0.0030], ["LOCAL 214", 30.6, 0.0014]]:
+	for word: Array in [["NO", 29.45, 0.0027], ["OVERNIGHT", 31.2, 0.0027], ["LOCAL 214", 30.6, 0.0014]]:
 		var sewn: Label3D = Label3D.new()
 		sewn.text = word[0]
 		sewn.font_size = 96

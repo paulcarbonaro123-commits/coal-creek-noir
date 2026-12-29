@@ -31,6 +31,9 @@ var field_notes: Dictionary[String, String] = {}
 var territory: Dictionary[String, String] = {}
 ## The steps of the case, in order: { id, act, title, step }.
 var spine: Array[Dictionary] = []
+## What he can say to the slot in the local's door: { say, right }. And what's on Vera's shelf: { id, title, by, hers }.
+var password: Array[Dictionary] = []
+var records: Array[Dictionary] = []
 
 var _lines: Dictionary[String, Array] = {}
 var _cursor: Dictionary[String, int] = {}
@@ -61,6 +64,8 @@ func _ready() -> void:
 	field_notes.assign(lore["field_notes"])
 	territory.assign(lore["territory"])
 	spine.assign(lore["spine"])
+	password.assign(lore["password"])
+	records.assign(lore["records"])
 	var lines: Dictionary = lore["lines"]
 	for key: String in lines:
 		_lines[key] = lines[key]

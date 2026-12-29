@@ -1,8 +1,8 @@
 # Handoff
 
-## Desktop version: Godot 4.8 milestone 2.0. A saved case, conversations with choices, weather, and a second place to drive to
+## Desktop version: Godot 4.8 milestone 2.5. World 1 from the opening to the last page: Gus, the Foreman, and what Howard does to himself on the way
 
-**Status:** `npm test` and `npm run godot:check` pass. Nobody has played 1.7 or 2.0 by hand yet.
+**Status:** `npm test` and `npm run godot:check` pass. Nobody has played 1.7, 2.0 or 2.5 by hand yet.
 
 The game is moving to Godot 4.8, in `godot_project/`. The browser version below still works and is still what gets published. The rules are in `CLAUDE.md` section 5.
 
@@ -15,10 +15,83 @@ npm run godot:muzak    # only after changing a tune in scripts/godot-muzak.mjs: 
 npm run godot:check    # headless gate, one to two minutes. Set GODOT to Godot_v4.8-stable_win64_console.exe first
 ```
 
+### World 1, start to finish (spoilers)
+
+*New Case* in `Esc` starts it, or *Watch the Opening Again*. An older save picks up where it was, without the opening. The strip along the top says what's next and which way, and bottle caps on the ground lead there. Both are
+*Signposts* in `Esc`: on for Coal Street, off everywhere else.
+
+| Step | Where | What |
+| --- | --- | --- |
+| Canvas and Coffee | Anywhere | Talk to two people |
+| | Trolley outside Dottie's, x -18 | `E` on the urn. Free. Apple slices are 1 scrip in the tin |
+| | Howard's car, passenger window | Read Maya's note, then feed Gus. Seeds and apple are lying about in six places |
+| The Right Record | Plate by the union hall's front door | The password: *No tag overnight* |
+| | Slot door on the side road, just past the leaky pipe | `E`, then `2` |
+| | The snug | Ask Vera for her song. *The Cellar Stairs* is the first sleeve on the shelf. `E` on it, `E` at the turntable |
+| | Safe, far corner of the snug | 19, 9, 14. `A` `D` turn, `E` tries. The right number clicks heavier, so it can be done by ear |
+| Small Hands | The car | Gus gets in the inside pocket |
+| | Vent by the lockup door, side road | About a minute as Gus: red is at the south end of the first lane, green halfway along the second, blue at the south end of the fourth. `E` bites, four to a wire. Wait for the steam |
+| The Bottle Foreman | Valley Bottle and Bond | A spotter, a bruiser, then Ambrose Tunn. Let him finish talking and Howard sees the bad knee: kicks count triple |
+| | Cage at the back | The mirror lock. `W` `S` pick a ring, `A` `D` turn it |
+| | His desk | The ledger, and the card comes back stamped |
+
+*Open the lockup* in the *Playtest* rows skips to the last act.
+
+**Optional, off the path**
+
+- **The water tank** on the liquor store's roof: 25 scrip. The wire from the west pole is iced and longer than a rested man can manage. Get a coffee first (45 seconds), climb the pole at x -36, and go. The ladder is only for coming down.
+- **The night deposit** on First Anthracite: a three-beam lock with geared rings, 20 scrip.
+- **Glass cases** on the 5 and 10 and the bakery: a brick, a boot or a bullet, 5 scrip in each. One in the alley is only a poster, and a good way to move the lookout.
+- **Two crumbling ledges** over the alley, from the bank's roof back up to the picture house. They hold for 0.85 s, and mend after seven.
+- **Three tarps** to crouch under: behind the bank, by the lockup, and inside it.
+- **The door by the hardware store.** It doesn't open. It's for the end.
+
+### New keys
+
+| Key | |
+| --- | --- |
+| `P` | Smoke the pipe: standing still, with nobody after him. Health and nerves come back. Moving puts it away |
+| Left mouse, with a brick or stick in hand | Throw it. `E` picks one up |
+| `A` `D` `E` | Safe dial, and rings on a mirror lock (`W` `S` to change ring) |
+| `Shift`, `E`, `Space` as Gus | Hurry, chew, whistle him back |
+
+### How it works now
+
+- **Health and composure**, out of 100, with no number on screen: the edges go dark red, and under a third there's a heartbeat. He gets his breath back to half by himself. The pipe does the rest. Composure is how steady his hands are.
+- **Falls** are free to 4.5 m and then cost 9 a meter. Grip liners halve that. At nothing, a hand reaches out, and he wakes by the car.
+- **Stamina** is the ring round the dot while he climbs or walks a wire. Perches give it all back in under a second.
+- **Gus** gets hungry in about ten minutes. Then Howard recovers at a third of the speed, and says so. His face is bottom left.
+- **Tunn's men** wear maroon. A whistle from a spotter brings every bigger one within 26 m. A plain round does next to nothing to a bruiser: V2, a boot, or a brick. Numbers are `TIERS` in `street_goon.gd`.
+- **Three ledgers** in the save that he never sees. Over 60 scrip off the tables, and more than he has earned, gives Tunn 40% more health, faster hands and an extra spotter. Shooting a man mid-sentence is counted for World 7, and costs
+  him the weakness now. Flirting with Vera makes Alexandra and Maya short with him on the phone, and being straight with her makes them warmer.
+- **Evolutions** have a calibration beam, a jingle, bars for what got better, and a named move: *Deadbolt Buster* (V2: armor and padlocks), *Whisper Tap* (V3: triple on a man who hasn't noticed), *Arc Overload* (double on a dazzled one).
+- **Nobody turns to look at him.** People answer over a shoulder, forty degrees at most. `CaseState.nightmare_stare_mode = true` makes everybody do it, for later. Flat markers used to look like staring too, because the card always faces
+  the camera: they now have a front, a side and a back.
+
+**Measured in 2.5** on the RTX 3050 laptop at 1920x1080, one run, GPU at 42 to 58 C. High: 9 to 10 ms a frame in seven places, and 1.47 to 1.50 GB of video memory. Low: 5 to 7 ms and 1.3 GB. The ceiling is about 1.6 GB, so the next big model on
+Coal Street needs something else to go.
+
+**For the user to decide**
+
+- **Who is behind the door with the light on.** The vault hasn't said, and `Campaign_Vice_Roadmap` leaves it open.
+- `Desktop_Case_Kit` says Howard quit the day Maya was born. The pipe was his father's, and he says it's a different thing. Is it?
+- Section 3 of `CLAUDE.md` says no stats. The evolution card has bars on it now, because this milestone asked for them. They are only a picture: nothing else in the game shows a number like that.
+- Kyle, the twelve-dollar lookout, has the maroon jacket under his hood, so every enemy reads the same way. The wiki doesn't say so.
+- The snug uses the Damp Lamp's back room. In canon the pub is shut at that hour. Maeve isn't in it.
+- Gus shares a name with Gus Laskaris in `Earl and Gus`.
+- The only good hamster on Sketchfab looked like it came out of a commercial game, so Gus is made in code. The `hamster` slot is there for a better one.
+- Howard's Impala was parked back to front, with the trunk lockbox in the hood. It has been turned round.
+
+**Not in 2.5:** recorded voices, and models for the new people: `spotter`, `bruiser`, `foreman` and `vera` are markers, and so are most of the others. The five set pieces in `Campaign_Vice_Roadmap` are a plan and nothing more.
+
+**Not checked by a person in 2.5:** how the boss fight feels, whether four bites is too many, how any of the new sounds and records sound, and whether the prices still make sense with about 120 more scrip in World 1.
+
+---
+
 **From milestone 1:** the block with its back lot, Gable's shop, the union hall roof and a cellar. Tapes 01 to 06, the gloves at three, the Boot-Kick at six. The shell game, the folding
 map, the pause menu.
 
-**Morning playtest, about half an hour**
+**Playtest of 2.0, about half an hour**
 
 1. F5. It starts on Coal Street, or wherever the last save left him. `Esc` has *New Case*, which asks twice.
 2. Talk to Luther, Devin or Maeve (through the pub door) with `E`. Answer with `1` to `4`, and `Space` walks away. Then `N` for the notepad and `C` for the phone.
@@ -34,6 +107,7 @@ map, the pause menu.
 | --- | --- |
 | `N` or `Tab` | Notepad: tapes, people, leads, pockets |
 | `C` | Phone |
+| `P` | Pipe |
 | `Q` | Collar-Hook, once it's learned |
 | `M` | Map. `1` drives to Coal Street, `2` to the creek, or click |
 | `Ctrl` / `X` | Crouch, held / toggled. It used to be on `C` |
@@ -67,7 +141,7 @@ map, the pause menu.
   and cans, bottles, a clipboard, a broom, an encyclopedia and the doctor's furniture from Poly Haven (CC0). **The game must credit everybody in `CREDITS_OTHERS.md`.**
 - **His arm.** The .357 is in a gloved hand, on the end of a dark coat sleeve with some cuff showing. It breathes, sways, kicks and comes up from below when drawn (`1`). The lamp is in his other hand while it's lit (`F`).
 - **Nobody stares.** People face what they're doing. Six new locals with four dull lines each, and one time in twenty (`E`) anybody says something odd instead.
-- **Being beaten.** Three shoves close together and Howard goes down, and wakes beside his car with everything he had.
+- **Being beaten.** Three shoves close together and Howard goes down, and wakes beside his car with everything he had. (2.5 has health behind that.)
 - **The night desk.** After four knockouts, or 210 seconds without getting anywhere, the payphone outside Gable's rings and a matchbook comes up in the corner. `E` at the phone, or `H` anywhere, gets one line about what he's
   stuck on and an amber circle on a sketch of the street on the map (`M`). Leaving it costs nothing.
 

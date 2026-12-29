@@ -1,9 +1,9 @@
 extends Node
 ## Plays the hub with real input and real physics, headless. Each part starts from a fresh scene and needs none of the others, so they can run side by side:
 ## godot --headless --fixed-fps 60 --path godot_project res://tests/smoke.tscn -- movement
-## Parts: movement, climbing, wires, tapes, kick, gate, clutter, goon, chase, gunfire, voices, clinic, locals, hints, arm, save, detective_kit, weather, table, dice, bench, favors, menus, art, spine_and_gus, stamina_and_physics, tiers_and_ledgers, and out at the creek: travel, camp_walk, camp_tapes, camp_favors, camp_crew, camp_bench, poker. No name runs them all.
+## Parts: movement, climbing, wires, tapes, kick, gate, clutter, goon, chase, gunfire, voices, clinic, locals, hints, arm, save, detective_kit, weather, table, dice, bench, favors, menus, art, spine_and_gus, stamina_and_physics, tiers_and_ledgers, bar_and_locks, and out at the creek: travel, camp_walk, camp_tapes, camp_favors, camp_crew, camp_bench, poker. No name runs them all.
 
-const PARTS: Array[String] = ["movement", "climbing", "wires", "tapes", "kick", "gate", "clutter", "goon", "chase", "gunfire", "voices", "clinic", "locals", "hints", "arm", "save", "detective_kit", "weather", "table", "dice", "bench", "favors", "menus", "art", "spine_and_gus", "stamina_and_physics", "tiers_and_ledgers", "travel", "camp_walk", "camp_tapes", "camp_favors", "camp_crew", "camp_bench", "poker"]
+const PARTS: Array[String] = ["movement", "climbing", "wires", "tapes", "kick", "gate", "clutter", "goon", "chase", "gunfire", "voices", "clinic", "locals", "hints", "arm", "save", "detective_kit", "weather", "table", "dice", "bench", "favors", "menus", "art", "spine_and_gus", "stamina_and_physics", "tiers_and_ledgers", "bar_and_locks", "travel", "camp_walk", "camp_tapes", "camp_favors", "camp_crew", "camp_bench", "poker"]
 
 ## Coal Street, or the camp: whichever is up. `place` is always one of them.
 var hub: MarrowCreekHub
@@ -2319,6 +2319,9 @@ func _part_spine_and_gus() -> void:
 
 	# The lockup, with nobody in it: that's another part.
 	CaseState.mark("foreman")
+	for step: String in ["password", "record", "safe"]:
+		CaseState.mark(step)
+	await _frames(30)
 	check(hub.spine.step["id"] == "gus_pocket", "next, he's wanted (%s)" % hub.spine.step["id"])
 	var crawl: GusCrawl = hub.lockup.crawl
 	var by_vent: Vector3 = GusCrawl.MOUTH + Vector3(1.3, -0.15, 0)
@@ -2369,10 +2372,21 @@ func _part_spine_and_gus() -> void:
 	await _frames(150)
 	await _walk(Vector3(21.2, 0.05, 25.4), Vector3(-1, 0, 0), 150)
 	check(howard.global_position.x < 17.5 and howard.surface_below() == "wood" and CaseState.marks.has("lockup"), "he walks in (%s)" % howard.global_position)
-	await _reach_for(Vector3(4.6, 0.86, 32.3), Vector3(6.1, 0.05, 32.3))
+	var lock: LightLock = hub.lockup.get_node("CageLock") as LightLock
+	await _reach_for(lock.global_position + Vector3(0.12, 0, 0), lock.global_position + Vector3(1.2, -1.25, 0))
+	await _tap("interact")
+	await _solve(lock)
+	await _frames(70)
+	check(CaseState.marks.has("cage") and not howard.is_busy(), "the cage lets go")
+	await _walk(Vector3(7.2, 0.05, 32.4), Vector3(-1, 0, 0), 70)
+	check(howard.global_position.x < 5.6, "and he can get to the desk (%s)" % howard.global_position)
+	await _reach_for(Vector3(4.2, 0.86, 32.3), Vector3(5.2, 0.05, 32.35))
 	await _tap("interact")
 	await _frames(30)
 	check(CaseState.marks.has("ledger") and hub.spine.step.is_empty(), "and reads the ledger")
+	await _until(func() -> bool: return is_instance_valid(hub.card), 600)
+	check(is_instance_valid(hub.card) and hub.card._closed, "the file gets closed")
+	hub.card.end()
 	SoundBank.played.disconnect(ear)
 
 	# All of it is there the next night.
@@ -2758,6 +2772,139 @@ func _ring_home() -> void:
 	await _tap("phone")
 	await _tap("choice_1")
 	await _frames(40)
+
+
+## The password, Vera's song, the safe and the mirrors.
+func _part_bar_and_locks() -> void:
+	# Every lock can be opened, and none of them starts open.
+	for level: int in 2:
+		var longest: int = 0
+		for seeded: int in 12:
+			var logic: LaserHackLogic = LaserHackLogic.new(level, seeded)
+			var way: Array[Array] = logic.way_out()
+			check(not logic.is_open() and not way.is_empty(), "lock %d, shuffle %d, has a way out (%d turns)" % [level, seeded, way.size()])
+			longest = maxi(longest, way.size())
+			for step: Array in way:
+				logic.turn(step[0], step[1])
+			check(logic.is_open(), "and that's it")
+		check(longest <= 14, "in no more than %d turns" % longest)
+
+	var said: Array[String] = []
+	CaseState.line_spoken.connect(func(_who: String, text: String) -> void: said.append(text))
+	await _reach_for(Vector3(32.41, 1.5, 7.76), Vector3(32.41, 0.2, 6.5))
+	await _tap("interact")
+	check(_was_said(said, ["plate_motto"]), "the words are on a plate round the front")
+	var door: PeepholeDoor = hub.get_node("SnugDoor") as PeepholeDoor
+	var knock_from: Vector3 = Vector3(25.8, 0.05, 18.0)
+	await _reach_for(door.global_position + Vector3(0, 1.2, -0.1), knock_from)
+	await _tap("interact")
+	await _frames(110)
+	check(door.asking and door._box.visible and door._box.rows.size() == 3 and _was_said(said, ["slot_ask"]), "somebody asks, and he can say three things")
+	await _tap("choice_1")
+	await _frames(100)
+	check(not door.open and not howard.is_busy() and _was_said(said, ["slot_wrong"]), "Maeve didn't send him")
+	await _tap("interact")
+	await _frames(110)
+	await _tap("choice_2")
+	await _frames(150)
+	check(door.open and CaseState.marks.has("password") and not howard.is_busy(), "no tag overnight")
+	await _walk(Vector3(25.8, 0.05, 18.05), Vector3(1, 0, 0), 90)
+	check(howard.global_position.x > 28.4 and howard.global_position.y > 0.1 and howard.surface_below() == "wood", "and he's in the warm (%s)" % howard.global_position)
+	check(hub.indoors().any(func(room: AABB) -> bool: return room.has_point(howard.eye_position())), "out of the wind")
+
+	# The shelf.
+	var records: RecordPlayerPuzzle = hub.get_node("Records") as RecordPlayerPuzzle
+	var vera: StreetNPC = hub.get_node("People/Vera") as StreetNPC
+	check(vera.loop == "vera_riddle" and LoreDB.records.size() == 4, "four records, and she has one on her mind")
+	check(LoreDB.records.filter(func(r: Dictionary) -> bool: return r["hers"]).size() == 1, "only one of them is hers")
+	var tunes: Array[float] = []
+	for record: Dictionary in LoreDB.records:
+		tunes.append(SoundBank.stream(record["id"]).get_length())
+	check(tunes.all(func(t: float) -> bool: return t > 6.0 and tunes.count(t) == 1), "and they're four different tunes (%s)" % str(tunes))
+	var shelf: Vector3 = records.global_position + RecordPlayerPuzzle.SHELF + Vector3(0, 0.16, 0.05)
+	var table: Vector3 = records.global_position + Vector3(0, 0.72, 0.12)
+	var at_table: Vector3 = records.global_position + Vector3(0.0, 0.05, 1.15)
+	await _reach_for(shelf + Vector3(RecordPlayerPuzzle.APART, 0, 0), shelf + Vector3(RecordPlayerPuzzle.APART, -1.25, 1.2))
+	await _tap("interact")
+	check(records.holding == 1, "he takes one down")
+	await _reach_for(table, at_table)
+	await _tap("interact")
+	check(records.playing == 1 and records.holding < 0 and records._disc.visible and records._speaker.playing, "puts it on")
+	var turned: float = records._disc.rotation.y
+	await _frames(30)
+	check(absf(records._disc.rotation.y - turned) > 1.0, "and round it goes")
+	said.clear()
+	await _frames(int(RecordPlayerPuzzle.LISTENS * 60.0))
+	check(_was_said(said, ["vera_wrong"]) and not CaseState.marks.has("record"), "it isn't hers")
+	await _reach_for(shelf, shelf + Vector3(0, -1.25, 1.2))
+	await _tap("interact")
+	await _reach_for(table, at_table)
+	var purse: int = CaseState.scrip
+	await _tap("interact")
+	await _frames(int(RecordPlayerPuzzle.LISTENS * 60.0) + 20)
+	check(CaseState.marks.has("record") and CaseState.scrip == purse + RecordPlayerPuzzle.PAYS and vera.loop == "vera", "the cellar stairs is")
+
+	# The safe, by the numbers.
+	var safe: FloorSafe = hub.get_node("LocalSafe") as FloorSafe
+	await _reach_for(safe.global_position + Vector3(0, 0.62, 0.4), safe.global_position + Vector3(-0.2, 0.05, 1.25))
+	await _tap("interact")
+	check(safe.panel != null and howard.is_busy(), "he gets down on one knee")
+	if safe.panel == null:
+		return
+	safe.panel.turn(1)
+	await _tap("interact")
+	check(safe.panel.pins == 0, "one isn't it")
+	for number: int in FloorSafe.COMBINATION:
+		while safe.panel.at != number:
+			safe.panel.turn(1)
+		await _tap("interact")
+	check(safe.panel.pins == 3, "nineteen, nine, fourteen")
+	purse = CaseState.scrip
+	await _until(func() -> bool: return safe.panel == null, 120)
+	check(CaseState.marks.has("safe") and CaseState.scrip == purse + FloorSafe.INSIDE and not howard.is_busy(), "and it opens")
+	await _frames(30)
+	check(not hub.spine.step.is_empty() and CaseSpine.is_done("safe"), "that's Act Two")
+
+	# The night drop, which nobody has to do.
+	var drop: LightLock = hub.get_node("NightDeposit") as LightLock
+	await _reach_for(drop.global_position + Vector3(0, 0, 0.12), drop.global_position + Vector3(0, -1.05, 1.3))
+	await _tap("interact")
+	check(drop.hack != null and drop.hack.logic.beams.size() == 3, "the bank's has three beams")
+	await _tap("walk_away")
+	await _frames(3)
+	check(drop.hack == null and not howard.is_busy() and not CaseState.is_used_up(drop), "Space leaves it")
+	await _tap("interact")
+	purse = CaseState.scrip
+	await _solve(drop)
+	await _until(func() -> bool: return drop.hack == null, 120)
+	check(CaseState.is_used_up(drop) and CaseState.scrip == purse + 20, "and the light gets where it's going")
+
+	# The air.
+	var sounds: Array[String] = []
+	var ear: Callable = func(sound: String, _at: Vector3) -> void: sounds.append(sound)
+	SoundBank.played.connect(ear)
+	await _stand(Vector3(-19.0, 0.2, 7.0))
+	await _frames(1500)
+	check(sounds.any(func(sound: String) -> bool: return sound in ["cutlery", "cup", "chew"]), "somebody is having supper")
+	get_tree().call_group(&"ravens", &"caw")
+	check(sounds.has("raven") and get_tree().get_nodes_in_group(&"ravens").size() >= 4, "and there are ravens")
+	var radio: StoreRadio = hub.get_node("Radios/RexallRadio") as StoreRadio
+	radio.station()
+	await _frames(10)
+	check(radio._station.playing and radio._player.stream_paused, "the station says who it is")
+	SoundBank.played.disconnect(ear)
+
+
+## Works out the way and turns the rings with the keys.
+func _solve(lock: LightLock) -> void:
+	await _frames(2)
+	check(lock.hack != null, "the lock comes up close")
+	if lock.hack == null:
+		return
+	for step: Array in lock.hack.logic.way_out():
+		while lock.hack.ring != int(step[0]):
+			await _tap("move_forward" if lock.hack.ring < int(step[0]) else "move_back")
+		await _tap("move_right" if int(step[1]) > 0 else "move_left")
 
 
 func _get_on_perch(perch: SpirePerch) -> void:

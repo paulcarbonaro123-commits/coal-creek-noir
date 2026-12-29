@@ -10,7 +10,7 @@ const LOOKS_EVERY: float = 0.3
 const PEOPLE: int = 2
 const ON_THE_PHONE: Array[String] = ["alexandra", "maya", "miles", "jess"]
 ## Step to node, from the top of the hub. The rest are worked out in `where`.
-const PLACES: Dictionary[String, String] = {"coffee": "HonorBox", "gus_pocket": "GusHabitat", "wires": "Lockup/Vent", "lockup": "Lockup/Door", "foreman": "People/Foreman", "ledger": "Lockup/Ledger"}
+const PLACES: Dictionary[String, String] = {"coffee": "HonorBox", "password": "SnugDoor", "safe": "LocalSafe", "cage": "Lockup/CageLock", "gus_pocket": "GusHabitat", "wires": "Lockup/Vent", "lockup": "Lockup/Door", "foreman": "People/Foreman", "ledger": "Lockup/Ledger"}
 
 ## The step on the strip now, or {} when there's nothing left.
 var step: Dictionary = {}
@@ -61,6 +61,8 @@ func where() -> Vector3:
 				return _spot("GusHabitat")
 			return _nearest(hub.get_node("GusFood").get_children().filter(func(n: Node) -> bool: return not n.is_queued_for_deletion()) + [hub.get_node("HonorBox")])
 		"wires": return GusCrawl.MOUTH
+		# Her first, and then the shelf.
+		"record": return _spot("Records" if (CaseState.talks.get("vera", {}) as Dictionary).get("at", "-") == "" else "People/Vera")
 	return _spot(PLACES.get(id, ""))
 
 

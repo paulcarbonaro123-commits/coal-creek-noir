@@ -298,7 +298,7 @@ test('World 1: the opening, the card and the steps are the vault\'s, all of it u
   for (const key of ['world', 'place', 'vice', 'boss', 'alias', 'trade', 'habit', 'step1', 'step2', 'step3', 'step4']) assert.ok(lore.territory[key], key);
   assert.deepEqual([...lore.spine].sort((a, b) => a.act - b.act), lore.spine, 'the acts are in order');
   const code = readdirSync(join(project, 'scripts'), { recursive: true }).filter((f) => f.endsWith('.gd')).map((f) => text(join('scripts', f))).join('\n');
-  for (const { id, step } of lore.spine) { assert.ok(step.length <= 90, id); assert.ok(id === 'canvass' || new RegExp(`mark\\([^)]*"${id}"`).test(code), `${id} can be done`); }
+  for (const { id, step } of lore.spine) { assert.ok(step.length <= 90, id); assert.ok(id === 'canvass' || new RegExp(`(mark\\([^)]*|step = )"${id}"`).test(code), `${id} can be done`); }
   assert.ok(!Object.values(lore.lines).flat().some((l) => l.who === 'GUS'), 'he is a hamster');
 });
 
@@ -334,6 +334,29 @@ test('four tiers in maroon, each with something to say, and ledgers that go in t
   for (const key of ['gambling_scrip_earned', 'honest_scrip_earned', 'shot_first_ledger', 'family_loyalty', 'lust_boss_advantage', 'health', 'composure', 'gus_hunger', 'marks']) assert.ok(saved.includes(`"${key}"`), key);
   const cut = text('scripts/play/evolution_cutscene.gd');
   for (const move of ['Deadbolt Buster', 'Whisper Tap', 'Arc Overload']) assert.ok(cut.includes(move), move);
+});
+
+test('the snug: one password, one right record, and a safe that opens to what Vera says', () => {
+  assert.equal(lore.password.length, 3);
+  assert.equal(lore.password.filter((p) => p.right).length, 1);
+  assert.ok(lore.lines.plate_motto[0].text.includes('No tag overnight'), 'the plate has the password on it');
+  assert.equal(lore.records.length, 4);
+  assert.equal(lore.records.filter((r) => r.hers).length, 1);
+  for (const { id } of lore.records) assert.ok(existsSync(join(project, `assets/audio/${id}.wav`)), id);
+  for (const id of ['jingle_wmcp', 'jingle_savings', 'jingle_weather']) assert.ok(existsSync(join(project, `assets/audio/${id}.wav`)), id);
+  const words = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
+  const numbers = text('scripts/world/floor_safe.gd').match(/COMBINATION: Array\[int\] = \[([^\]]+)\]/)[1].split(',').map((n) => words[Number(n)]);
+  assert.ok(lore.lines.vera_right.some((l) => l.who === 'VERA' && l.text.toLowerCase().includes(numbers.join(', '))), numbers.join());
+  for (const id of ['flirt', 'home']) assert.ok(lore.talks.vera.beats[id], id);
+  assert.match(text('scripts/autoload/case_state.gd'), /"vera:flirt":[\s\S]*lust_boss_advantage = true/);
+});
+
+test('the road map is a plan: seven vices, five set pieces, all of it under review', () => {
+  const note = readFileSync(fileURLToPath(new URL('../vault/03_Cassettes_and_Episodes/Campaign_Vice_Roadmap.md', import.meta.url)), 'utf8');
+  assert.match(note, /^status: review$/m);
+  for (const vice of ['Gluttony', 'Sloth', 'Greed', 'Pride', 'Lust', 'Envy', 'Wrath']) assert.ok(note.includes(`| ${vice} |`), vice);
+  assert.equal([...note.matchAll(/^### \d\. /gm)].length, 5);
+  assert.ok(!/hannah|nora|tessa/i.test(note));
 });
 
 test('poker dice: played perfectly, the card on the tailgate keeps two or three in the hundred', () => {

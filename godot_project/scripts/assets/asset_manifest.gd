@@ -182,7 +182,7 @@ const FITS: Dictionary[String, Dictionary] = {
 	"raven.glb": {"turn": Vector3.ZERO, "long": Vector3(0, 0.46, 0), "rest": true, "melt": true},
 	"whiskey_barrel.glb": {"turn": Vector3.ZERO, "long": Vector3(0, 0.9, 0), "rest": true, "melt": true},
 	"turntable.glb": {"turn": Vector3.ZERO, "long": Vector3(0, 0.95, 0), "rest": true, "melt": true},
-	"safe.glb": {"turn": Vector3(0, -PI * 0.5, 0), "long": Vector3(0, 0.98, 0), "rest": true, "melt": true},
+	"safe.glb": {"turn": Vector3.ZERO, "long": Vector3(0, 0.98, 0), "rest": true, "melt": true},
 	"briar_pipe.glb": {"turn": Vector3(0, -PI * 0.5, 0), "long": Vector3(0, 0, 0.15), "rest": true},
 	"cinderblock.glb": {"turn": Vector3.ZERO, "long": Vector3(0.4, 0, 0), "rest": true},
 }
