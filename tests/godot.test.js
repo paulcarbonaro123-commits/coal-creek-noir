@@ -528,6 +528,22 @@ test('what a fall costs, what mends it, and the doctor\'s small print are the sa
   assert.deepEqual([key('medkit'), key('hint'), key('smoke_pipe')], [[72, 66], [84], [80]]);
 });
 
+test('the Style Lab: five presets, one wall to try them on, and the originals never far away', async () => {
+  const root = (path) => readFileSync(fileURLToPath(new URL(`../${path}`, import.meta.url)), 'utf8').replace(/\r\n/g, '\n');
+  const { PRESETS, differences } = await import('../scripts/render-style-trials.mjs');
+  assert.deepEqual(PRESETS, ['0_raw', 'A_bleach_grit', 'B_sculpted_planes', 'C_inked_cavity', 'D_ps2_crunch']);
+  const lab = root('scripts/style_lab.py');
+  for (const name of [...PRESETS, 'CUSTOM']) assert.ok(lab.includes(`"${name}"`), name);
+  for (const line of ['godot_project/assets/.raw_backup/', 'style_trials/']) assert.ok(root('.gitignore').split('\n').includes(line), line);
+  assert.equal(JSON.parse(root('package.json')).scripts['godot:style-trials'], 'node scripts/render-style-trials.mjs');
+  assert.match(root('CLAUDE.md'), /scripts\/style_lab\.py/);
+  const wall = text('tools/style_lineup.gd');
+  for (const slot of ['sedan', 'covered_car', 'crate', 'revolver_v1', 'lamp_v1']) assert.ok(wall.includes(`PropLoader.spawn("${slot}"`), slot);
+  for (const piece of ['PBRMaterialLibrary.wet("asphalt"', 'material("brick_red")', 'material("clapboard")', 'StreetLamp.new()', 'BurnBarrel.new()', 'driver.character_id = "luther_gaines"']) assert.ok(wall.includes(piece), piece);
+  assert.match(text('tools/style_lineup.tscn'), /marrow_creek_night\.tres/);
+  assert.deepEqual(differences(new Map([['a', '1'], ['b', '1'], ['c', '1']]), new Map([['a', '1'], ['b', '2'], ['d', '1']])), ['b', 'c', 'd']);
+});
+
 test('the syndicate: a ladder, seven cards and the ledgers go to the game, and the ending stays in the vault', () => {
   const fields = { villains: ['id', 'rung', 'tier', 'name', 'world', 'wants', 'weak', 'knows'], territories: ['world', 'vice', 'place', 'boss', 'alias', 'trade', 'habit', 'blurb', 'built'] };
   for (const [list, keys] of Object.entries(fields)) for (const one of lore[list]) for (const key of keys) assert.ok(one[key] !== undefined && one[key] !== '' && !Number.isNaN(one[key]), `${list} ${one.id ?? one.world}: ${key}`);

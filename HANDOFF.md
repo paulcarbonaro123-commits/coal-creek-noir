@@ -1,5 +1,24 @@
 # Handoff
 
+## The Style Lab: five looks, side by side
+
+```
+python scripts/style_lab.py --list          # the presets, and every number in them
+npm run godot:style-trials                  # all five on the real art, into style_trials/CONTACT_SHEET_WIDE.jpg and CONTACT_SHEET_CLOSEUP.jpg
+python scripts/style_lab.py --preset CUSTOM # put one on. Then open the project, or run --import
+python scripts/style_lab.py --restore       # take it off again
+```
+
+- **`scripts/style_lab.py`** is the user's: our deterministic offline PBR and GLB texture stylizer, with no generative AI in it. It writes over `godot_project/assets/` and keeps the originals in `assets/.raw_backup/`. Restore before committing or adding any art.
+- **Three small fixes to it**, none of them to a preset or an operator: each texture's cavities now come from its own normal map (every loose prop picture used to get the first one in the folder, which was a barrel's), and a normal map with no name for it, like
+  Luther's, is known by its color.
+- **`godot_project/tools/style_lineup.tscn`** is the test wall. F6 opens it, `Space` changes camera.
+- **`scripts/render-style-trials.mjs`** won't start if the art has uncommitted changes, brings an old backup up to date, and checks every file's fingerprint at the end.
+- **OpenCV** isn't installed here, so the despeckling is the script's own simpler fallback. With `pip install opencv-python` B and C would come out a little smoother, and all five would need shooting again.
+- **For the user to decide:** which look, if any. Nothing in the game has changed.
+
+---
+
 ## Prompt 04: what a fall costs, going down, the counter and the pipe
 
 **Two keys moved.** `H` is first aid now (`B` still works). The night desk, when the payphone rings, is `T`.

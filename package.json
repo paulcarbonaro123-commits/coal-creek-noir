@@ -19,6 +19,7 @@
     "godot:muzak": "node scripts/godot-muzak.mjs",
     "godot:voices": "node scripts/godot-voices.mjs",
     "godot:foley": "node scripts/fetch-audio-cc0.mjs",
+    "godot:style-trials": "node scripts/render-style-trials.mjs",
     "test": "node --test \"tests/*.test.js\""
   },
   "dependencies": {

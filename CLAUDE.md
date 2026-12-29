@@ -192,6 +192,9 @@ Godot 4.8, Forward+, Direct3D 12, Jolt. The target is a 4 GB RTX 3050 laptop at 
 - **A model that doesn't fit its slot** gets a line in `AssetManifest.FITS`. The file itself is never edited.
 - **Sketchfab models** go through `scripts/fetch-sketchfab.mjs`: search, **look at the thumbnails**, read the author's description, then add the id to `PICKS`. CC0 and CC-BY only, under 35,000 triangles, realistic.
   Skip anything ripped from a commercial game, whatever license the uploader ticked. The token is in `.env`, which is never in git.
+- **The Style Lab** is `scripts/style_lab.py`: a deterministic, offline stylizer for textures and the pictures inside `.glb` files. Numbers in, pixels out, no generative AI. Keep it, and keep new props and surfaces coming through `PropLoader` and `PBRMaterialLibrary`,
+  because it can only reach art in `assets/`. It writes over the art and keeps the originals in `assets/.raw_backup/` (not in git). Put them back with `--restore` before committing or adding art: git should only ever hold `0_raw`, until the user picks a look.
+  `npm run godot:style-trials` photographs every preset on `tools/style_lineup.tscn` into `style_trials/`, and puts the art back itself.
 - **Licenses:** only CC0 and CC-BY models go in git, and a CC-BY one is credited in `assets/CREDITS_OTHERS.md`. Mixamo and non-commercial files stay local (`.gitignore`).
 - **The gate:** `npm run godot:check` (set `GODOT` to the console exe). It imports, loads every file, and plays the hub with real input. It must end with no
   failures. `--check-only` is no use here: it can't see autoloads.

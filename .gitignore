@@ -30,3 +30,7 @@ godot_project/assets/audio/vo/*
 !godot_project/assets/audio/vo/.gitkeep
 
 __pycache__/
+
+# The Style Lab: untouched copies of the art while a preset is on it, and the pictures that came of it.
+godot_project/assets/.raw_backup/
+style_trials/
