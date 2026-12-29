@@ -27,6 +27,9 @@ changed to fit it.
 | Gus the hamster. Maya sent him so that Howard wouldn't be on his own. He is no relation to the Gus in [[Earl and Gus]] | review |
 | Gus rides on the passenger side of [[Howard's Sedan]], in the booster seat that Howard keeps forgetting to take out | review |
 | Howard gets hurt, gets his breath back, and smokes his father's briar pipe. [[Desktop_Case_Kit]] says he quit cigarettes the day Maya was born, and he did | review |
+| Vera, who sits in the snug behind [[The Damp Lamp Pub]]. Flirting with her makes the calls home shorter, and is remembered later, in the world whose vice is Lust | review |
+| Good money and bad money: too much of it from the tables, and the Foreman has fed well | review |
+| Letting a man finish his sentence | review |
 | The door by [[Kessler Hardware]] with a light on behind it | review. What is behind it is for the end of the story |
 
 ## The opening
@@ -71,7 +74,9 @@ What the strip along the top of the screen says, while the signposts are on. Onl
 | gus_fed | 1 | Canvas and Coffee | There's somebody in the car who hasn't eaten. |
 | gus_pocket | 3 | Small Hands | The lockup is wired from under the floor. Fetch Gus from the car. |
 | wires | 3 | Small Hands | There's a vent by the lockup door, on the side road. |
-| lockup | 4 | The Bottle Foreman | It's open. Go and see what he keeps in there. |
+| lockup | 4 | The Bottle Foreman | It's open. Walk in. |
+| foreman | 4 | The Bottle Foreman | Let him talk. Then don't. |
+| ledger | 4 | The Bottle Foreman | He kept a book on the desk at the back. |
 
 ## Gus
 
@@ -98,7 +103,7 @@ Gus is a hamster. He has no lines. What Howard says to him is more than he says 
 | vent_in | HOWARD | "Three wires, one of each color. You're the only one on this case who can fit." |
 | vent_done | HOWARD | "That's the bolts. Three wires, no warrant, and he's washing his face." |
 | lockup_bolted | HOWARD | "Magnetic bolts, top and bottom. Somebody spent real money keeping people away from cheap gin." |
-| lockup_in | HOWARD | "Forty barrels, and a ledger with street numbers for names. He isn't selling drinks, he's buying houses." |
+| lockup_smell | HOWARD | "Forty barrels, and a ledger with street numbers for names. He isn't selling drinks, he's buying houses." |
 | call_gus | MAYA | "Did he eat? Tell the truth, I can hear it in your breathing." |
 | call_gus | HOWARD | "Both cheeks. He sends his regards." |
 | call_gus | MAYA | "He's a hamster, Dad, he can't talk. Capital of Peru." |
@@ -115,6 +120,124 @@ Outside Dottie's, for whoever is still up. It's on a trolley with a tin for the 
 | coffee | HOWARD | "Dottie closed in the fall, and somebody still fills the urn. I've stopped asking who." |
 | honor_box | HOWARD | "Apple slices, a dollar in the tin. The honor box works because nobody's watching it." |
 | honor_poor | HOWARD | "It says pay what it says. I'll come back when I can." |
+
+## The men in the maroon jackets
+
+Tunn buys the jackets by the dozen, for the kind of men who like a uniform. A small goat's head on the neck, because somebody told him that it looked serious. There are four sizes of trouble:
+
+| Tier | Who | What he is |
+| --- | --- | --- |
+| 1 | The spotter | Young, quick, and has a whistle. He isn't a fighter. The whistle is |
+| 2 | The enforcer | A wall with opinions. The one on the side road is the one in [[Hub_Street_Lines]] |
+| 3 | The bruiser | Moves barrels. Moves people the same way |
+| 4 | The Foreman | Ambrose Tunn |
+
+[[The Twelve-Dollar Lookout]] isn't one of them. They gave him the jacket anyway, and he wears his hood over it.
+
+| Loop | Who | Line |
+| --- | --- | --- |
+| grunt_spotter_mutter | SPOTTER | "Jacket's nice, pay's nice. Nobody's said what happened to the last guy." |
+| grunt_spotter_mutter | SPOTTER | "I got a whistle. That's the whole job, I got a whistle." |
+| grunt_spotter_suspicious | SPOTTER | "Who's that? Say something, or I blow this." |
+| grunt_spotter_warn1 | SPOTTER | "Street's closed to coats. Keep it moving." |
+| grunt_spotter_warn2 | SPOTTER | "I'm putting it in my mouth, mister. That's the whistle." |
+| grunt_spotter_aggro | SPOTTER | "Coat! We got a coat!" |
+| grunt_spotter_hunt | SPOTTER | "He's old, how'd he get that far?" |
+| grunt_spotter_shot | SPOTTER | "That was a gun. They never said gun." |
+| grunt_spotter_hush | SPOTTER | "Somebody sneeze?" |
+| grunt_spotter_lost | SPOTTER | "Gone. I'm writing down that I scared him." |
+| grunt_spotter_dark | SPOTTER | "My eyes! I need those, that's the job!" |
+| grunt_spotter_hit | SPOTTER | "That's a new jacket!" |
+| grunt_spotter_down | SPOTTER | "Okay. Okay, I quit." |
+| grunt_bruiser_mutter | BRUISER | "Forty barrels. I've lifted every one of them twice." |
+| grunt_bruiser_suspicious | BRUISER | "Something small's moving. I don't like small." |
+| grunt_bruiser_warn1 | BRUISER | "You're between me and a barrel." |
+| grunt_bruiser_warn2 | BRUISER | "Last chance to be over there." |
+| grunt_bruiser_aggro | BRUISER | "Good. I was getting cold." |
+| grunt_bruiser_hunt | BRUISER | "Come out. I'll only do it once." |
+| grunt_bruiser_shot | BRUISER | "That supposed to hurt?" |
+| grunt_bruiser_shot | BRUISER | "You're putting holes in a rental." |
+| grunt_bruiser_hush | BRUISER | "Mouse." |
+| grunt_bruiser_lost | BRUISER | "He'll get tired. I don't." |
+| grunt_bruiser_dark | BRUISER | "I can't see you. I can still hear your shoes." |
+| grunt_bruiser_hit | BRUISER | "Huh. Felt that." |
+| grunt_bruiser_down | BRUISER | "Tell him I want my deposit." |
+| bruiser_parley | BRUISER | "Boss says you get one sentence. Then I get mine." |
+| bruiser_parley | HOWARD | "It'd be a shame about the jacket." |
+| bruiser_tell | HOWARD | "Lead in the back brace, all down the front. A plain round's just going to annoy him." |
+| grunt_foreman_mutter | FOREMAN | "Eleven more doors on this street. Eleven, and then I retire somewhere with a lemon tree." |
+| grunt_foreman_suspicious | FOREMAN | "Is somebody on my floor?" |
+| grunt_foreman_warn1 | FOREMAN | "That's near enough, Detective." |
+| grunt_foreman_warn2 | FOREMAN | "I said it nicely. I don't keep a lot of nicely." |
+| grunt_foreman_aggro | FOREMAN | "Put him in with the empties!" |
+| grunt_foreman_hunt | FOREMAN | "I know every barrel in this room. You're not one of them." |
+| grunt_foreman_shot | FOREMAN | "That's a four-hundred-dollar barrel!" |
+| grunt_foreman_hush | FOREMAN | "Did a cork go?" |
+| grunt_foreman_lost | FOREMAN | "Run along. You'll want a drink after that, they all do." |
+| grunt_foreman_dark | FOREMAN | "Lights! Who's on the lights?" |
+| grunt_foreman_hit | FOREMAN | "The knee! Every one of you goes for the knee!" |
+| grunt_foreman_down | FOREMAN | "All right. All right, let me sit, I'm sitting." |
+| foreman_parley | FOREMAN | "Detective. Have a drink, it's on the house, and I mean that, it's on somebody's house." |
+| foreman_parley | FOREMAN | "I never made anybody thirsty. I only write down who is." |
+| foreman_parley | HOWARD | "You wrote down Mulberry Street." |
+| foreman_parley | FOREMAN | "Nobody ever read it back to me before. Boys, he can read." |
+| foreman_tell | HOWARD | "He stood through all that on the right leg. The left knee's bad, and a boot would remember it for him." |
+| foreman_shot_first | FOREMAN | "In the middle of a sentence! My people will hear about that!" |
+| foreman_bottles | FOREMAN | "Fine! We'll drink standing up!" |
+| foreman_last | FOREMAN | "Do you know what I owe on these jackets?" |
+| foreman_fed | FOREMAN | "I know you! You're my best customer, you've been at the drum all night!" |
+| foreman_after | HOWARD | "He's sitting down. He'll sit there until somebody with a warrant and a chair comes for him." |
+| ledger | HOWARD | "It's all here, street by street. He'd put a little glass next to the ones who'd signed." |
+| ledger | HOWARD | "Seven names at the back, for seven places. He's only the first one, and he's the friendly one." |
+
+## Vera, in the back room
+
+The snug behind the bar at [[The Damp Lamp Pub]]. Vera is fifty-four, sings weddings, and has buried two husbands she liked. She isn't in on anything. She is lonely, and good at it.
+
+What Howard says to her is his own business, and it follows him home. Being decent to her costs nothing either way.
+
+| Loop | Who | Line |
+| --- | --- | --- |
+| vera | VERA | "I sang at half the weddings on this street. I'd give half of those back." |
+| vera | VERA | "Maeve lets me sit where the heat comes up. Mind the pipe, it's got opinions." |
+| vera | VERA | "It's a good room. Nobody in it's pretending it's earlier than it is." |
+| shot_vera | VERA | "Not in here, honey. The glasses are older than I am." |
+| heat_vera | VERA | "Put it away, and then come and tell me about it." |
+
+## Questions
+
+| Who | Id | Needs | Howard | They say | Lead |
+| --- | --- | --- | --- | --- | --- |
+| vera | room | - | "Who gets to sit back here?" | "Anybody who's paid their dues, or remembers the words. I never paid a thing." | - |
+| vera | flirt | - | "I'd remember if I'd heard you sing. I'd still be there." | "Oh, that's an old one. It still works, sit closer." | - |
+| vera | home | - | "I make a call on Fridays. I like to have nothing to leave out of it." | "Then don't. Whoever picks up is luckier than she lets on." | - |
+| vera | bye | - | "Mind the ice, Vera." | "Honey, I've been minding it since 1989." | - |
+
+## Before and after
+
+| Who | When | Line |
+| --- | --- | --- |
+| vera | hello | "You look like a man who's been talking to a door all night. Sit, I'm better company." |
+| vera | back | "There he is. I kept it warm." |
+| vera | left | "They all say they'll be back. You might be, though." |
+
+## What home sounds like
+
+What he gets if he rings home after that. Most nights it's the one in [[Desktop_Case_Kit]]. Alexandra never says what she heard, and she always hears it.
+
+| Loop | Who | Line |
+| --- | --- | --- |
+| dial_alexandra_cold | HOWARD | "It's me." |
+| dial_alexandra_cold | ALEXANDRA | "I know who it is. There's music behind you." |
+| dial_alexandra_cold | HOWARD | "It's a pub. It's work." |
+| dial_alexandra_cold | ALEXANDRA | "Then I'll let you work. She's asleep, Howard, I won't wake her." |
+| dial_alexandra_warm | HOWARD | "It's me. I was thinking about the porch light." |
+| dial_alexandra_warm | ALEXANDRA | "It's on. You sound like yourself tonight, what did you do?" |
+| dial_alexandra_warm | HOWARD | "Told somebody that I had a call to make." |
+| dial_alexandra_warm | ALEXANDRA | "Friday, then. Six, and she's saved you Mongolia." |
+| call_gus_cold | MAYA | "Mom says that you're busy. Did he eat?" |
+| call_gus_cold | HOWARD | "He ate. Ask me a capital." |
+| call_gus_cold | MAYA | "Maybe tomorrow. Night, Dad." |
 
 ## The door with a light on
 
