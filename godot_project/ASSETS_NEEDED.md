@@ -37,6 +37,9 @@ Rigged, facing +Z (the glTF default), feet at the origin. Any size: each one is 
 - [ ] `scooper.glb` : Twenties. Pink striped apron over a parka
 - [ ] `foyer_usher.glb` : Fifties. Maroon-free usher's jacket in navy and gold, pillbox hat
 - [ ] `madame_zora.glb` : Sixties. Shawl, rings, a cold
+- [ ] `night_clerk.glb` : Dale, fifties. Red vest, name badge, a boating magazine
+- [ ] `porch_neighbor.glb` : Seventies. Housecoat over a parka, broom
+- [ ] `yardman.glb` : Sixties. Railroad jacket with the badge picked off, lantern
 - [ ] `diner_regular.glb` : No age on record. Canvas work coat, wool cap. Sits or stands at a curb
 - [ ] `union_smoker.glb` : No age on record. Donkey jacket, one hand up with a cigarette
 - [ ] `bus_commuter.glb` : No age on record. Long parka, bag over a shoulder. Looks up the street
@@ -163,6 +166,7 @@ Origin on the ground, in the middle, unless it says otherwise. Collision stays a
 - [ ] `bat.glb` : Wooden bat, 0.8 m. Hangs down from the grip
 - [ ] `wrench.glb` : Pipe wrench, 0.9 m. Hangs down from the grip
 - [ ] `bottle_green.glb` : Full green bottle, 0.31 m, held by the neck
+- [ ] `hubcap.glb` : Chrome hubcap with a key wired to it, 0.36 m, upright, facing +Z
 - [ ] `county_history.glb` : Thick green cloth-bound book, 0.24 m, lying flat, spine toward -X
 - [ ] `medkit.glb` : Olive canvas first-aid pouch with a red cross, 0.2 m
 - [ ] `insoles.glb` : A pair of gel insoles, blue, 0.29 m, side by side

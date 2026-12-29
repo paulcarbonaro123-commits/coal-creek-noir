@@ -13,6 +13,18 @@ class Heap:
 	var spots: PackedVector2Array = PackedVector2Array()
 	var faces: PackedInt32Array = PackedInt32Array()
 
+	## Ready for an ArrayMesh.
+	func arrays() -> Array:
+		var out: Array = []
+		out.resize(Mesh.ARRAY_MAX)
+		out[Mesh.ARRAY_VERTEX] = points
+		out[Mesh.ARRAY_NORMAL] = normals
+		out[Mesh.ARRAY_INDEX] = faces
+		if not spots.is_empty():
+			spots.resize(points.size())
+			out[Mesh.ARRAY_TEX_UV] = spots
+		return out
+
 var _heaps: Dictionary[Material, Heap] = {}
 var _bodies: Dictionary[String, StaticBody3D] = {}
 
@@ -89,20 +101,16 @@ func block(low: Vector3, high: Vector3, material: Material, surface: String = "c
 	solid(low, high, surface)
 
 
+## What has been gathered and not yet committed.
+func heaps() -> Dictionary[Material, Heap]:
+	return _heaps
+
+
 ## `range_end` is how far off it's still drawn, in meters. 0 is always.
 func commit(label: String, range_end: float = 0.0) -> void:
 	for material: Material in _heaps:
-		var heap: Heap = _heaps[material]
-		var arrays: Array = []
-		arrays.resize(Mesh.ARRAY_MAX)
-		arrays[Mesh.ARRAY_VERTEX] = heap.points
-		arrays[Mesh.ARRAY_NORMAL] = heap.normals
-		arrays[Mesh.ARRAY_INDEX] = heap.faces
-		if not heap.spots.is_empty():
-			heap.spots.resize(heap.points.size())
-			arrays[Mesh.ARRAY_TEX_UV] = heap.spots
 		var whole: ArrayMesh = ArrayMesh.new()
-		whole.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+		whole.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, _heaps[material].arrays())
 		var out: MeshInstance3D = MeshInstance3D.new()
 		out.name = "%s_%s" % [label, material.resource_name if not material.resource_name.is_empty() else "mesh"]
 		out.mesh = whole

@@ -6,6 +6,7 @@ extends SubViewport
 const COLUMNS: int = 2
 const ROWS: int = 36
 const SHEET: int = 1024
+const TYPE: int = 24
 
 static var _ink: StandardMaterial3D
 static var _quads: Dictionary[Vector3i, Array] = {}
@@ -20,7 +21,7 @@ static func ink() -> StandardMaterial3D:
 		_ink.resource_name = "gilt"
 		_ink.albedo_color = Color(1, 1, 1, 0)
 		_ink.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
-		_ink.alpha_scissor_threshold = 0.4
+		_ink.alpha_scissor_threshold = 0.28
 		_ink.roughness = 0.45
 		_ink.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 		var press: SpineAtlas = SpineAtlas.new()
@@ -43,7 +44,7 @@ func _ready() -> void:
 		title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		title.clip_text = true
-		var type: int = 24
+		var type: int = TYPE
 		while type > 10 and font.get_string_size(title.text, HORIZONTAL_ALIGNMENT_LEFT, -1, type).x > cell.x - 12.0:
 			type -= 1
 		title.add_theme_font_size_override("font_size", type)
@@ -60,6 +61,10 @@ func _process(_delta: float) -> void:
 		image.generate_mipmaps()
 		_ink.albedo_texture = ImageTexture.create_from_image(image)
 		_ink.albedo_color = Color.WHITE
+		# Gilt finds what light there is.
+		_ink.emission_enabled = true
+		_ink.emission_texture = _ink.albedo_texture
+		_ink.emission_energy_multiplier = 0.22
 	queue_free()
 
 
@@ -69,7 +74,10 @@ static func strip(i: int, tall: float, long: float) -> Array:
 	if _quads.has(key):
 		return _quads[key]
 	var cell: Vector2 = Vector2(1.0 / COLUMNS, 1.0 / ROWS)
-	var from: Vector2 = Vector2((i % COLUMNS) * cell.x, (i / COLUMNS) * cell.y)
+	# Only as much of its row as the words take up, so a short title is a big one.
+	var words: float = minf(cell.x, (ThemeDB.fallback_font.get_string_size(TownSigns.TITLES[i], HORIZONTAL_ALIGNMENT_LEFT, -1, TYPE).x + 14.0) / SHEET)
+	var from: Vector2 = Vector2((i % COLUMNS + 0.5) * cell.x - words * 0.5, (i / COLUMNS) * cell.y)
+	cell.x = words
 	var wide: float = minf(long, tall * cell.x / cell.y)
 	var half: Vector2 = Vector2(wide, wide * cell.y / cell.x) * 0.5
 	var arrays: Array = []

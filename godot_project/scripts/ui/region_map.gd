@@ -260,7 +260,7 @@ class Sheet:
 		var words: String = "Coal Street"
 		var mid: Vector3 = middle_for(CaseState.circled)
 		if mid != Vector3.ZERO:
-			words = "Breaker Street"
+			words = "Mulberry Row" if mid.x < TownLayout.WEST else ("Breaker Street" if mid.x < TownLayout.EAST else "Past the Keystone")
 			_breaker(pencil, mid)
 		elif zone != null and not zone.sketch().is_empty():
 			words = "The creek"
@@ -291,7 +291,10 @@ class Sheet:
 	## The other street, as much of it as fits round where she said to look.
 	func _breaker(pencil: Color, mid: Vector3) -> void:
 		var paper: Rect2 = Rect2(Vector2.ZERO, CHECK).grow(-3.0)
-		for building: Dictionary in TownLayout.BUILDINGS:
+		var there: Array[Dictionary] = TownLayout.BUILDINGS + TownLayout.STATION
+		for house: Dictionary in TownLayout.HOUSES:
+			there.append({"x0": float(house["x"]) - 4.3, "x1": float(house["x"]) + 4.3, "face": 63.4 if house.get("south", false) else 43.6, "deep": 8.0, "south": house.get("south", false)})
+		for building: Dictionary in there:
 			var face: float = building["face"]
 			var z: float = face if building.get("south", false) else face - float(building["deep"])
 			var box: Rect2 = Rect2(on_check(Vector3(building["x0"], 0, z), mid), Vector2((float(building["x1"]) - float(building["x0"])) * PER_METER, float(building["deep"]) * PER_METER)).intersection(paper)
@@ -301,7 +304,7 @@ class Sheet:
 
 	## What the sketch is a sketch of: the middle of Coal Street, or of wherever else in town that is.
 	static func middle_for(at: Vector3) -> Vector3:
-		return Vector3.ZERO if at.z < 36.0 else Vector3(at.x, 0.0, TownLayout.MIDDLE)
+		return Vector3.ZERO if at.z < 36.0 and absf(at.x) < 41.0 else Vector3(at.x, 0.0, TownLayout.MIDDLE)
 
 	static func on_check(at: Vector3, mid: Vector3 = Vector3.ZERO) -> Vector2:
 		return CHECK * 0.5 + Vector2(at.x - mid.x, at.z - mid.z) * PER_METER

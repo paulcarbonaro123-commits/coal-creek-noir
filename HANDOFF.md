@@ -1,8 +1,67 @@
 # Handoff
 
-## Desktop version: Godot 4.8 milestone 2.5. World 1 from the opening to the last page: Gus, the Foreman, and what Howard does to himself on the way
+## Desktop version: Godot 4.8 milestone 3.0. Recorded voices, a station to start from, three bars of health, and a town past the end of the side road
 
-**Status:** `npm test` and `npm run godot:check` pass. Nobody has played 1.7, 2.0 or 2.5 by hand yet.
+**Status:** `npm test` and `npm run godot:check` pass. Nobody has played 1.7, 2.0, 2.5 or 3.0 by hand yet. A new case has been run by script from the first screen through the opening and the station to Coal Street.
+
+```
+npm run godot:voices   # speaks every line on this computer, into assets/audio/vo/ (not in git). Do this first on a new machine: about fifteen minutes, and then only what's new
+```
+
+Without the recordings the game is the same with subtitles. Nothing beeps in their place any more.
+
+### Where to go (spoilers)
+
+| Where | How | What |
+| --- | --- | --- |
+| The station | *New Case*, after the opening | The Captain, the file on the middle desk, the door. One name |
+| Dr. Squip | Next to Hollis Shoes, behind the frosted glass | First-aid packs (8), gel insoles (35), padded vest (30) |
+| The machinist's fifth tray | Behind the picture house | Prybar (16), bolt cutters (22), bypass pick (26) |
+| Breaker Street | Down the side road, past the lockup | Library, computer lab, Sal's, the Frosty Cone, Madame Zora |
+| Theo, at the back of Bean and Byte | Ask who the gray dot is, and then what she typed | The step after Gus. It opens Mulberry Row |
+| Miss Ansel | The library desk | Volume Two is under Zora's table. She pays with a bypass pick |
+| Sal's counter | Floury end | `E` three times to throw, hold `E` for sauce, two keys for toppings, `E` when it's gold. Five tickets |
+| Madame Zora | The ball | 5 scrip: a hint at something unfound, and a card that changes his next hand at a table |
+| The Majestic's lobby | Coal Street, under the marquee | Tickets to nothing |
+| Dottie's | Behind the boards. Prybar | The jukebox, the pie, the eel |
+| Pigeons | The picture house roof, behind the watcher | `E` at the coop |
+| Mulberry Row | West end of Breaker Street | Eight houses to look into, one to pick open (410), and a hubcap on the last porch on the south side |
+| The Keystone | East end. Prybar for the crossing arm | Dale wants the hubcap. He pays with bolt cutters |
+| The bridge and the siding | Past the Keystone. Bolt cutters, twice | The two-ten doesn't stop here |
+| Storm grates | The alley, and the side road by the lockup. Prybar | They're the same drain |
+
+`B` uses a first-aid pack. `P` still smokes the pipe.
+
+### How it works now
+
+- **Voices** are Kokoro, run locally by `scripts/generate-voices.py`, with Piper as the fallback. Who sounds like whom is `scripts/voice-cast.json`. `VoiceBank` plays one at a time, from where the person is standing.
+- **Health** is three bars, and a vest is a fourth. A roof costs two. He gets back the rest of the bar he's in, and no more, without a pipe or a pack.
+- **Every enemy takes more**, plain rounds barely chip a bruiser, and anybody in a fight has a bar over his hat.
+- **A loud shot in public** brings the Captain: 2 scrip a round, 3 more for each time she has already rung, 20 at most. Quiet rounds, the lockup, the cellar and the camp are free.
+- **Kids** go indoors at a loud shot and come out after 40 seconds. Howard's gun goes back in his coat within 18 m of any who can see him.
+- **Shops and districts** are only drawn when he's near. See `ShopRoom.OPENS` and `TownSector.SEEN`.
+- **Video memory** went down, not up: the builder used to leave thousands of tiny meshes on the graphics card, at 64 KB a buffer. `StaticBatch` now works in ordinary memory.
+
+**Measured in 3.0** on the RTX 3050 laptop at 1920x1080, fourteen places, one run each. High: 7 to 12 ms a frame and 1.60 to 1.62 GB by Godot's count (Windows says 1.74). Low: 4 to 6 ms and 1.40 to 1.43 GB.
+
+**For the user to decide**
+
+- **Captain Lorraine Stokes** is new. The wiki says that nobody is in charge of the task force. Somebody has now filled in the form.
+- **How the bootlegger ties in** is in `Villain_Hierarchy_and_Bootleg_Link`: Tunn's vans make a white van at two in the morning look ordinary, and he doesn't know it. It ends with three questions.
+- **Whose last message it was** isn't said. It's one of the three, and the game never names her.
+- **The doctor** has a name now, Lionel Squip. The vault had left that open.
+- **Miss Ansel** is canon, and has lines for the first time.
+- Dottie closed "in the fall" in one line and "six years" ago in another. Both were there already. The diner could settle it either way.
+- Howard's bars of health are always on screen, which is a change from 2.5.
+
+**Not checked by a person in 3.0:** how the voices sound. A speech recognizer understood about 95 words in 100, and it can't tell good acting from bad. Also the groans, the six new shop tunes, whether the pizza is fun, whether prices still make sense, and
+how the fights feel now that everybody takes more.
+
+**Not in 3.0:** models. Everybody new is a flat silhouette. There's a slot for each in `ASSETS_NEEDED.md`.
+
+---
+
+## Desktop version: Godot 4.8 milestone 2.5. World 1 from the opening to the last page: Gus, the Foreman, and what Howard does to himself on the way
 
 The game is moving to Godot 4.8, in `godot_project/`. The browser version below still works and is still what gets published. The rules are in `CLAUDE.md` section 5.
 
@@ -11,14 +70,13 @@ The game is moving to Godot 4.8, in `godot_project/`. The browser version below 
 npm run lore:godot     # after editing the vault: rewrites godot_project/data/lore.json
 npm run godot:assets   # fetches the starter CC0 art. Keeps what is already there. --force to fetch it all again
 npm run godot:sketchfab # fetches the CC-BY models in PICKS. Needs SKETCHFAB_TOKEN in .env. -- --search "words" --out folder to look for more
-npm run godot:muzak    # only after changing a tune in scripts/godot-muzak.mjs: rewrites the four radio loops
+npm run godot:muzak    # only after changing a tune in scripts/godot-muzak.mjs: rewrites the ten radio loops, the records and the jingles
 npm run godot:check    # headless gate, one to two minutes. Set GODOT to Godot_v4.8-stable_win64_console.exe first
 ```
 
 ### World 1, start to finish (spoilers)
 
-*New Case* in `Esc` starts it, or *Watch the Opening Again*. An older save picks up where it was, without the opening. The strip along the top says what's next and which way, and bottle caps on the ground lead there. Both are
-*Signposts* in `Esc`: on for Coal Street, off everywhere else.
+*New Case* in `Esc` starts it, or *Watch the Opening Again*. An older save picks up where it was, without the opening. The strip along the top says what's next. (It used to say which way, too. 3.0 took the arrow and the bottle caps away.)
 
 | Step | Where | What |
 | --- | --- | --- |

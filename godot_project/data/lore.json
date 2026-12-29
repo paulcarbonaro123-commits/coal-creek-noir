@@ -4134,6 +4134,218 @@
     "text": "You're holding a library book. She's still up, and she'd like it back."
    }
   ],
+  "road_closed": [
+   {
+    "who": "HOWARD",
+    "text": "'Road closed till further road.' Sandbags, sawhorses, and nobody working on anything."
+   }
+  ],
+  "mulberry_open": [
+   {
+    "who": "HOWARD",
+    "text": "Somebody's moved the sawhorses. Mulberry Row's open, what there is of it."
+   }
+  ],
+  "needs_prybar_arm": [
+   {
+    "who": "HOWARD",
+    "text": "The crossing arm's seized right across the road. It wants persuading, and all I've got is manners."
+   }
+  ],
+  "arm_up": [
+   {
+    "who": "HOWARD",
+    "text": "There. It only wanted somebody to lean on it, and that's most of us."
+   }
+  ],
+  "house_1": [
+   {
+    "who": "HOWARD",
+    "text": "Three coats on the hooks by the door. The smallest one hasn't been moved in a while."
+   }
+  ],
+  "house_2": [
+   {
+    "who": "HOWARD",
+    "text": "A television talking to nobody, and a plate with another plate on top of it. Somebody's late."
+   }
+  ],
+  "house_3": [
+   {
+    "who": "HOWARD",
+    "text": "Half a house. O'Connell rents the half with the porch, and pays for it in favors."
+   }
+  ],
+  "house_414": [
+   {
+    "who": "HOWARD",
+    "text": "Four places laid, at this hour. The napkins are folded like swans, and every swan's facing the door."
+   }
+  ],
+  "house_5": [
+   {
+    "who": "HOWARD",
+    "text": "Somebody's ironing, near midnight, with the radio off. That's a person with a good deal to say."
+   }
+  ],
+  "house_6": [
+   {
+    "who": "HOWARD",
+    "text": "Boxes to the ceiling, and every one's labeled 'kitchen.' They've packed nine kitchens and gone nowhere."
+   }
+  ],
+  "house_7": [
+   {
+    "who": "HOWARD",
+    "text": "Salt on the step, and the porch light's on. I won't knock, she'd think that it was news."
+   }
+  ],
+  "look_vacant": [
+   {
+    "who": "HOWARD",
+    "text": "Cleared to the nails. There's a height chart on the door frame that they couldn't take with them."
+   }
+  ],
+  "look_deed": [
+   {
+    "who": "HOWARD",
+    "text": "One dollar, three signatures and a rubber stamp. They left it on the mantel, like a card."
+   }
+  ],
+  "found_hubcap": [
+   {
+    "who": "HOWARD",
+    "text": "A hubcap with a key on it, hung on a porch rail like a wreath. There's somebody waiting on that."
+   }
+  ],
+  "neighbor": [
+   {
+    "who": "NEIGHBOR",
+    "text": "I sweep the step at night. In the day people want to talk about the step."
+   },
+   {
+    "who": "NEIGHBOR",
+    "text": "Both sides of 414 moved out. Nobody said it was the gravy, but it was a lot of gravy."
+   },
+   {
+    "who": "NEIGHBOR",
+    "text": "My grandson hung that flag upside down. It's not a distress signal, he's six."
+   }
+  ],
+  "clerk": [
+   {
+    "who": "CLERK",
+    "text": "Pump three's honest. Pump one's an optimist."
+   },
+   {
+    "who": "CLERK",
+    "text": "I've read every magazine in here. I know a lot about boats, now, and nothing about water."
+   },
+   {
+    "who": "CLERK",
+    "text": "That truck comes in at ten to two, and buys nothing. He only checks what time it is."
+   }
+  ],
+  "favor_hubcap_ask": [
+   {
+    "who": "CLERK",
+    "text": "Somebody walked off with the restroom key. It's chained to a hubcap, so it wasn't by accident."
+   },
+   {
+    "who": "CLERK",
+    "text": "He went up Mulberry Row with it. I've been holding a line back with polite conversation since Tuesday."
+   }
+  ],
+  "favor_hubcap_wait": [
+   {
+    "who": "CLERK",
+    "text": "It's a hubcap. You'll know it by it being a hubcap."
+   }
+  ],
+  "favor_hubcap_done": [
+   {
+    "who": "CLERK",
+    "text": "There she is. You've no idea what you've done for this community."
+   },
+   {
+    "who": "CLERK",
+    "text": "Railroad left these, and never came back for them. They'll go through a chain like it's gossip."
+   }
+  ],
+  "look_truck": [
+   {
+    "who": "HOWARD",
+    "text": "'Valley Bottle and Bond,' and the crates are strapped down so they don't clink. That's the first one that doesn't."
+   }
+  ],
+  "look_air": [
+   {
+    "who": "HOWARD",
+    "text": "'Free air.' Somebody's written 'for now' underneath."
+   }
+  ],
+  "look_pumps": [
+   {
+    "who": "HOWARD",
+    "text": "Regular, premium, and one that only says 'ask Dale.'"
+   }
+  ],
+  "hint_hubcap_asked": [
+   {
+    "who": "OPERATOR",
+    "text": "It's shiny, it's round, and somebody's hung it on a porch. South side of Mulberry Row, near the far end."
+   }
+  ],
+  "hint_hubcap_ready": [
+   {
+    "who": "OPERATOR",
+    "text": "You've got the only key to the only restroom for nine miles. Dale's at the counter."
+   }
+  ],
+  "look_river": [
+   {
+    "who": "HOWARD",
+    "text": "It's loud, and it's in a hurry. It's the only thing in town that's leaving."
+   }
+  ],
+  "look_plaque": [
+   {
+    "who": "HOWARD",
+    "text": "Built by eleven men whose names are on it. There's a twelfth, scratched in underneath, by somebody who minded."
+   }
+  ],
+  "look_boxcar": [
+   {
+    "who": "HOWARD",
+    "text": "Chalk on the door, in a neat hand. '4417,' wiped off and written again."
+   }
+  ],
+  "look_timetable": [
+   {
+    "who": "HOWARD",
+    "text": "A freight at ten past two, every night, that isn't on the county's list. It's on this one, in pencil."
+   }
+  ],
+  "look_signal": [
+   {
+    "who": "HOWARD",
+    "text": "Green, for a line that's been closed since 2004. Somebody's changing that bulb."
+   }
+  ],
+  "yardman": [
+   {
+    "who": "YARDMAN",
+    "text": "Two-ten doesn't stop here. She slows down for the curve, is all, if a man was wondering."
+   },
+   {
+    "who": "YARDMAN",
+    "text": "They told me the line was shut. They told the train something else."
+   },
+   {
+    "who": "YARDMAN",
+    "text": "Seven cars, some nights. I count them, and then I tell nobody, and that's the job."
+   }
+  ],
   "call_ledger": [
    {
     "who": "MILES",
@@ -5679,6 +5891,14 @@
    "zone": "marrow_creek",
    "asked": "County history, green cloth. Somebody signed for it with a Z and a hand.",
    "ready": "Got it. Back to the library, quietly."
+  },
+  {
+   "id": "hubcap",
+   "title": "The Only Key",
+   "who": "Dale, at the Keystone",
+   "zone": "marrow_creek",
+   "asked": "Restroom key, on a hubcap. Went up Mulberry Row on somebody's arm.",
+   "ready": "Got it. Back to the Keystone, before the line does."
   }
  ]
 }

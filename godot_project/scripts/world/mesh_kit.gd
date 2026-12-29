@@ -10,11 +10,19 @@ static var _shown: Dictionary[String, WeakRef] = {}
 ## A box with its edges taken off and smoothed, so it catches a highlight.
 static func box(size: Vector3, bevel: float = 0.02) -> ArrayMesh:
 	var key: String = "%.3f,%.3f,%.3f,%.3f" % [size.x, size.y, size.z, bevel]
-	var there: ArrayMesh = (_shown[key] as WeakRef).get_ref() as ArrayMesh if _shown.has(key) else null
-	if there == null:
-		there = _from_arrays(box_arrays(size, bevel))
-		_shown[key] = weakref(there)
-	return there
+	var there: ArrayMesh = _still_shown(key)
+	return there if there != null else _show(key, box_arrays(size, bevel))
+
+
+## Two of the same shape share one mesh, as long as either of them is about.
+static func _still_shown(key: String) -> ArrayMesh:
+	return (_shown[key] as WeakRef).get_ref() as ArrayMesh if _shown.has(key) else null
+
+
+static func _show(key: String, arrays: Array) -> ArrayMesh:
+	var out: ArrayMesh = _from_arrays(arrays)
+	_shown[key] = weakref(out)
+	return out
 
 
 ## The same box as mesh arrays, for a StaticBatch.
@@ -56,7 +64,9 @@ static func box_arrays(size: Vector3, bevel: float = 0.02) -> Array:
 
 ## Turned on a lathe: `profile` is (radius, height) from the bottom up. Repeat a point to get a hard edge.
 static func lathe(profile: PackedVector2Array, sides: int = 24) -> ArrayMesh:
-	return _from_arrays(lathe_arrays(profile, sides))
+	var key: String = "lathe%d,%d,%d" % [hash(profile), profile.size(), sides]
+	var there: ArrayMesh = _still_shown(key)
+	return there if there != null else _show(key, lathe_arrays(profile, sides))
 
 
 static func lathe_arrays(profile: PackedVector2Array, sides: int = 24) -> Array:

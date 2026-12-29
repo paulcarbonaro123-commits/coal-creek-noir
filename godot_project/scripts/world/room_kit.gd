@@ -100,13 +100,22 @@ static func words(parent: Node3D, text: String, at: Vector3, turn: float, tall: 
 static func poster(batch: StaticBatch, at: Vector3, turn: float, size: Vector2, lines: Array, sheet: Color = Color("c9bd9c"), ink: Color = INK, tilt: float = 0.0) -> void:
 	var face: Basis = Basis(Vector3.UP, turn) * Basis(Vector3.BACK, tilt)
 	batch.add_arrays(MeshKit.box_arrays(Vector3(size.x, size.y, 0.006), 0.0), PBRMaterialLibrary.worn(sheet, 0.9), Transform3D(face, at))
+	# The big line, and then the rest of it as one piece of lettering.
 	var rows: float = 1.6 + (lines.size() - 1)
 	var row: float = size.y * 0.86 / rows
-	var y: float = size.y * 0.43 - row * 0.8
-	for i: int in lines.size():
-		var letters: Label3D = words(batch, str(lines[i]), at + face * Vector3(0, y, 0.007), turn, minf(row * (0.95 if i == 0 else 0.62), size.x * 1.7 / maxf(4.0, str(lines[i]).length())), ink)
-		letters.rotation.z = tilt
-		y -= row * (1.3 if i == 0 else 1.0)
+	var top: float = size.y * 0.43 - row * 0.8
+	var heading: String = str(lines[0])
+	if not heading.is_empty():
+		words(batch, heading, at + face * Vector3(0, top, 0.007), turn, minf(row * 0.95, size.x * 1.7 / maxf(4.0, heading.length())), ink).rotation.z = tilt
+	if lines.size() < 2:
+		return
+	var longest: int = 4
+	for line: Variant in lines.slice(1):
+		longest = maxi(longest, str(line).length())
+	var small: float = minf(row * 0.62, size.x * 1.7 / longest)
+	var rest: Label3D = words(batch, "\n".join(PackedStringArray(lines.slice(1))), at + face * Vector3(0, top - row * (1.3 + (lines.size() - 2) * 0.5), 0.007), turn, small, ink)
+	rest.rotation.z = tilt
+	rest.line_spacing = (row / small - 1.36) * 72.0
 
 
 ## A framed picture. `which` picks the view: the ridge, the breaker, a bowl of something, the creek, a horse. All of them were done by the same lady at the same class.

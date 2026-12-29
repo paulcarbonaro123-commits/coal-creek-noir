@@ -28,6 +28,7 @@ func fit(shop: String) -> void:
 		"byte": _byte()
 		"majestic": _majestic()
 		"diner": _diner()
+		"gas": _gas()
 
 
 ## Paper everywhere but the front.
@@ -398,3 +399,35 @@ func _diner() -> void:
 	_lamp(-21.0, 11.6, 2.3, Color("ffb880"), 0.6, 4.0, Color("7a2f28"))
 	RoomKit.picture(_b, Vector3(_a.x + 0.03, 1.9, 10.4), PI * 0.5, Vector2(0.8, 0.54), 2)
 	RoomKit.clock(_b, Vector3(-22.8, 2.4, _e.z - 0.04), PI)
+
+
+# ------------------------------------------------------------- the Keystone
+func _gas() -> void:
+	_walls(Color("c8c8bc"), Color("8a2a22"), Color("c0c4c0"), "s")
+	var white: Material = RoomKit.paint(Color("b8b8ac"), 0.5)
+	RoomKit.counter(_b, Vector3(79.6, F, 32.6), Vector3(82.8, F + 1.0, 33.2), RoomKit.paint(Color("8a2a22"), 0.5), white)
+	_b.box(Vector3(81.7, F + 1.0, 32.7), Vector3(82.2, F + 1.32, 33.05), PBRMaterialLibrary.plain(Color("2a2c2e"), 0.5), 0.03)
+	# Two aisles of things with a long shelf life, and a cold case along the back.
+	for x: float in [74.4, 76.4]:
+		for y: float in [0.25, 0.62, 0.99]:
+			_b.box(Vector3(x - 0.24, F + y, 31.6), Vector3(x + 0.24, F + y + 0.02, 35.2), RoomKit.steel(), 0.0)
+			for i: int in 16:
+				var at: Vector3 = Vector3(x + (0.1 if i % 2 else -0.1), F + y + 0.02, 31.75 + i * 0.215)
+				var tall: float = 0.16 + (absi(hash(at)) % 5) * 0.025
+				_b.box(at - Vector3(0.07, 0, 0.085), at + Vector3(0.07, tall, 0.085), RoomKit.paint(RoomKit.CLOTHS[absi(hash(at)) % 10].lightened(0.12), 0.6), 0.0)
+		_b.solid(Vector3(x - 0.24, F, 31.6), Vector3(x + 0.24, F + 1.25, 35.2), "metal")
+		for z: float in [31.6, 35.18]:
+			_b.box(Vector3(x - 0.24, F, z), Vector3(x + 0.24, F + 1.25, z + 0.02), RoomKit.steel(), 0.0)
+	_b.block(Vector3(73.1, F, _a.z), Vector3(78.6, F + 2.1, _a.z + 0.6), white, "metal", 0.02)
+	_b.box(Vector3(73.25, F + 0.25, _a.z + 0.6), Vector3(78.45, F + 1.95, _a.z + 0.61), PBRMaterialLibrary.glow(Color("a8d0e8"), 0.55), 0.0)
+	for i: int in 40:
+		var at: Vector3 = Vector3(73.45 + (i % 10) * 0.53, F + 0.3 + (i / 10) * 0.42, _a.z + 0.63)
+		_b.box(at - Vector3(0.08, 0, 0.02), at + Vector3(0.08, 0.24, 0.02), RoomKit.paint(RoomKit.CLOTHS[(i * 3) % 10], 0.4), 0.0)
+	for bar: int in 5:
+		_b.box(Vector3(73.22 + bar * 1.3, F + 0.2, _a.z + 0.62), Vector3(73.28 + bar * 1.3, F + 2.0, _a.z + 0.68), RoomKit.steel(), 0.004)
+	RoomKit.poster(_b, Vector3(_e.x - 0.03, 1.9, 34.6), -PI * 0.5, Vector2(0.7, 0.9), ["HOT DOGS", "2", "Tuesday's  1", "Which Tuesday?"], Color("d8c060"))
+	RoomKit.poster(_b, Vector3(80.9, 2.0, _a.z + 0.03), 0.0, Vector2(1.0, 0.6), ["RESTROOM KEY", "ask, and then hope"], TownSigns.PAPER)
+	RoomKit.clock(_b, Vector3(82.2, 2.3, _a.z + 0.03), 0.0)
+	for x: float in [75.4, 80.4]:
+		_b.box(Vector3(x - 0.7, _e.y - 0.09, 33.6), Vector3(x + 0.7, _e.y - 0.05, 33.8), PBRMaterialLibrary.glow(Color("e4f2ff"), 3.6), 0.0)
+		RoomKit.pendant(_b, Vector3(x, 2.6, 33.7), _e.y, Color("dcecff"), 1.7, 5.4, Color(0, 0, 0, 0))

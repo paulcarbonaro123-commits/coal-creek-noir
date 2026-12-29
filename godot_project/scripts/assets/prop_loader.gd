@@ -2,6 +2,9 @@ class_name PropLoader
 extends RefCounted
 ## Puts a dropped-in model in a slot, or the stand-in that `fallback` builds.
 
+## Stand-ins made of a lot of small pieces that never move by themselves. They're gathered into one mesh for each material, and every one of them in the scene shares it.
+const GATHERED: Array[String] = ["brass_scrip", "gus_cage", "coffee_trolley", "medkit", "insoles", "vest"]
+
 static var _painted: Dictionary[String, BaseMaterial3D] = {}
 static var _melts: Dictionary[String, ArrayMesh] = {}
 
@@ -35,10 +38,49 @@ static func spawn(slot: String, parent: Node3D, fallback: Callable, at: Transfor
 	if node == null:
 		node = Node3D.new()
 		fallback.call(node)
+		if slot in GATHERED:
+			_gather(node, slot)
 	node.name = slot.to_pascal_case()
 	node.transform = at
 	parent.add_child(node, true)
 	return node
+
+
+static var _gathered: Dictionary[String, WeakRef] = {}
+
+
+static func _gather(node: Node3D, slot: String) -> void:
+	var before: Mesh = (_gathered[slot] as WeakRef).get_ref() as Mesh if _gathered.has(slot) else null
+	var materials: Array[Material] = []
+	var whole: ArrayMesh = ArrayMesh.new()
+	var heaps: Dictionary[Material, StaticBatch.Heap] = {}
+	var batch: StaticBatch = StaticBatch.new()
+	for each: Node in node.find_children("*", "MeshInstance3D", true, false):
+		var part: MeshInstance3D = each as MeshInstance3D
+		var at: Transform3D = part.transform
+		var up: Node3D = part.get_parent() as Node3D
+		while up != node:
+			at = up.transform * at
+			up = up.get_parent() as Node3D
+		if not materials.has(part.material_override):
+			materials.append(part.material_override)
+		if before == null:
+			batch.add(part.mesh, part.material_override, at)
+	heaps = batch.heaps()
+	if before == null:
+		for material: Material in materials:
+			whole.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, heaps[material].arrays())
+			whole.surface_set_material(whole.get_surface_count() - 1, material)
+		_gathered[slot] = weakref(whole)
+	batch.free()
+	for each: Node in node.get_children():
+		if each is MeshInstance3D or not each.find_children("*", "MeshInstance3D", true, false).is_empty():
+			node.remove_child(each)
+			each.free()
+	var out: MeshInstance3D = MeshInstance3D.new()
+	out.name = "Whole"
+	out.mesh = before if before != null else whole
+	node.add_child(out)
 
 
 ## Stands somebody else's model in a slot: at the slot's angle, on the slot's origin.

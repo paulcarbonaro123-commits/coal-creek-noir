@@ -16,7 +16,7 @@ func _ready() -> void:
 	if CaseState.is_used_up(self) and not is_box:
 		queue_free()
 		return
-	var builders: Dictionary[String, Callable] = {"carburetor": GearModels.carburetor, "clipboard": GearModels.clipboard, "grease_trap": GearModels.grease_trap, "toolbox": GearModels.grease_trap, "county_history": ToolModels.county_history}
+	var builders: Dictionary[String, Callable] = {"carburetor": GearModels.carburetor, "clipboard": GearModels.clipboard, "grease_trap": GearModels.grease_trap, "toolbox": GearModels.grease_trap, "county_history": ToolModels.county_history, "hubcap": ToolModels.hubcap}
 	PropLoader.spawn(slot, self, builders.get(slot, StandIns.nothing))
 	if slot == "clipboard" and not AssetManifest.find_model(AssetManifest.PROPS, slot).is_empty():
 		var sheet: Node3D = Node3D.new()

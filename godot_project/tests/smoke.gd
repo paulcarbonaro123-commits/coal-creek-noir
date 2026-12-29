@@ -1,9 +1,9 @@
 extends Node
 ## Plays the hub with real input and real physics, headless. Each part starts from a fresh scene and needs none of the others, so they can run side by side:
 ## godot --headless --fixed-fps 60 --path godot_project res://tests/smoke.tscn -- movement
-## Parts: movement, climbing, wires, tapes, kick, gate, clutter, goon, chase, gunfire, voices, precinct_and_heat, health_and_tools, town_life, clinic, locals, hints, arm, save, detective_kit, weather, table, dice, bench, favors, menus, art, spine_and_gus, stamina_and_physics, tiers_and_ledgers, bar_and_locks, and out at the creek: travel, camp_walk, camp_tapes, camp_favors, camp_crew, camp_bench, poker. No name runs them all.
+## Parts: movement, climbing, wires, tapes, kick, gate, clutter, goon, chase, gunfire, voices, precinct_and_heat, health_and_tools, town_life, outer_districts, clinic, locals, hints, arm, save, detective_kit, weather, table, dice, bench, favors, menus, art, spine_and_gus, stamina_and_physics, tiers_and_ledgers, bar_and_locks, and out at the creek: travel, camp_walk, camp_tapes, camp_favors, camp_crew, camp_bench, poker. No name runs them all.
 
-const PARTS: Array[String] = ["movement", "climbing", "wires", "tapes", "kick", "gate", "clutter", "goon", "chase", "gunfire", "voices", "precinct_and_heat", "health_and_tools", "town_life", "clinic", "locals", "hints", "arm", "save", "detective_kit", "weather", "table", "dice", "bench", "favors", "menus", "art", "spine_and_gus", "stamina_and_physics", "tiers_and_ledgers", "bar_and_locks", "travel", "camp_walk", "camp_tapes", "camp_favors", "camp_crew", "camp_bench", "poker"]
+const PARTS: Array[String] = ["movement", "climbing", "wires", "tapes", "kick", "gate", "clutter", "goon", "chase", "gunfire", "voices", "precinct_and_heat", "health_and_tools", "town_life", "outer_districts", "clinic", "locals", "hints", "arm", "save", "detective_kit", "weather", "table", "dice", "bench", "favors", "menus", "art", "spine_and_gus", "stamina_and_physics", "tiers_and_ledgers", "bar_and_locks", "travel", "camp_walk", "camp_tapes", "camp_favors", "camp_crew", "camp_bench", "poker"]
 
 ## Coal Street, or the camp: whichever is up. `place` is always one of them.
 var hub: MarrowCreekHub
@@ -1091,7 +1091,7 @@ func _part_town_life() -> void:
 	var rooms: Dictionary[String, ShopRoom] = {}
 	for node: Node in hub.get_node("Shops").get_children():
 		rooms[(node as ShopRoom).shop] = node as ShopRoom
-	check(rooms.size() == 7 and TownLayout.SHOPS.all(func(s: String) -> bool: return rooms.has(s)), "seven rooms behind seven fronts")
+	check(rooms.size() == 8 and TownLayout.SHOPS.all(func(s: String) -> bool: return rooms.has(s)), "eight rooms behind eight fronts")
 	for shop: String in TownLayout.SHOPS:
 		var r: Dictionary = TownLayout.room(shop)
 		var space: AABB = TownLayout.space(shop)
@@ -1286,6 +1286,114 @@ func _part_town_life() -> void:
 	cone._quiet = 0.05
 	await _frames(8)
 	check(not cone.hiding and cone.kids.all(func(k: StreetNPC) -> bool: return k.visible), "till it's been quiet a good while")
+	CaseState.line_spoken.disconnect(note)
+
+
+## Past both ends of Breaker Street, on foot: what shuts each way, what opens it, and that none of it costs anything from somewhere else.
+func _part_outer_districts() -> void:
+	var said: Array[String] = []
+	var note: Callable = func(_who: String, text: String) -> void: said.append(text)
+	CaseState.line_spoken.connect(note)
+	var sectors: Dictionary[String, TownSector] = {}
+	for node: Node in get_tree().get_nodes_in_group(&"sectors"):
+		sectors[(node as TownSector).sector] = node as TownSector
+	await _stand(Vector3(-31, 0.05, 1.9))
+	await _frames(20)
+	check(sectors.size() == 3 and sectors.values().all(func(s: TownSector) -> bool: return not s.visible), "from Coal Street, none of the three is drawn")
+
+	# Mulberry Row.
+	var horses: RoadBarrier = hub.get_node("Gates/MulberryBarrier") as RoadBarrier
+	await _walk(Vector3(-7.0, 0.05, 53.5), Vector3(-1, 0, 0), 150)
+	check(howard.global_position.x > -10.0 and sectors["mulberry"].visible and not sectors["river"].visible, "the sawhorses stop him, and he can see past them (%s)" % howard.global_position)
+	howard.look_at_point(horses.global_position + Vector3.UP * 1.3)
+	await _frames(3)
+	await _tap("interact")
+	check(_was_said(said, ["road_closed"]), "till further road")
+	CaseState.mark("chat")
+	await _frames(6)
+	await _walk(Vector3(-7.0, 0.05, 53.5), Vector3(-1, 0, 0), 240)
+	check(howard.global_position.x < -13.0, "after the boy at the lab, somebody has moved them (%s)" % howard.global_position)
+	for look: Array in [["House1", 1.0], ["House414", 1.0], ["House6", 1.0], ["House2", -1.0], ["House3", -1.0], ["House5", -1.0], ["House7", -1.0]]:
+		var door: CloseLook = hub.get_node("Look" + str(look[0])) as CloseLook
+		await _stand(Vector3(door.global_position.x, 0.65, door.global_position.z + float(look[1]) * 1.0))
+		howard.look_at_point(door.global_position)
+		await _frames(3)
+		check(howard.is_on_floor() and howard.in_reach() == door and LoreDB.has_loop(door.line), "from the porch he can see into %s" % door.line)
+	# Up the steps from the street, on his own feet.
+	await _walk(Vector3(-44, 0.2, 47.6), Vector3(0, 0, -1), 80)
+	check(howard.global_position.y > 0.55 and howard.global_position.z < 45.2, "two steps up to 414 (%s)" % howard.global_position)
+	CaseState.gear["bypass_pick"] = 1
+	var vacant: PickedDoor = hub.get_node("VacantDoor") as PickedDoor
+	await _reach_for(vacant.global_position + Vector3(0.92, 1.1, 0.08), vacant.global_position + Vector3(0.7, 0.05, 1.2))
+	await _tap("interact")
+	await _frames(150)
+	await _walk(vacant.global_position + Vector3(0.52, 0.05, 1.0), Vector3(0, 0, -1), 110)
+	check(vacant.lock.is_open and howard.global_position.z < 41.8, "the pick, and an empty front room (%s)" % howard.global_position)
+	var cap: Node3D = hub.get_node("Favors/Hubcap") as Node3D
+	await _reach_for(cap.global_position + Vector3.UP * 0.1, Vector3(-71.7, 0.2, 60.0))
+	check(howard.in_reach() != null, "a hubcap on a porch rail, from the sidewalk")
+	await _tap("interact")
+	check(_was_said(said, ["found_hubcap"]) and CaseState.found.has("hubcap"), "with a key on it")
+	var brick: StreetClutter = hub.get_node("Clutter/MulberryBrick2") as StreetClutter
+	await _reach_for(brick.global_position + Vector3.UP * 0.03, brick.global_position + Vector3(0.4, 0.05, 0.8))
+	await _tap("interact")
+	check(howard.carrying >= 0 and howard.throw_it(), "and there are bricks to throw")
+
+	# The Keystone.
+	var arm: CrossingArm = hub.get_node("Gates/CrossingArm") as CrossingArm
+	await _walk(Vector3(61.0, 0.05, 53.5), Vector3(1, 0, 0), 150)
+	check(howard.global_position.x < 64.0, "the arm's down across the road (%s)" % howard.global_position)
+	await _reach_for(arm.lock.global_position, Vector3(62.8, 0.05, 50.4))
+	said.clear()
+	await _tap("interact")
+	check(_was_said(said, ["needs_prybar_arm"]), "and it wants leaning on")
+	CaseState.gear["prybar"] = 1
+	await _tap("interact")
+	await _frames(150)
+	await _walk(Vector3(61.0, 0.05, 53.5), Vector3(1, 0, 0), 200)
+	check(arm.lock.is_open and howard.global_position.x > 66.0 and sectors["keystone"].visible, "the prybar has it up (%s)" % howard.global_position)
+	var clerk: StreetNPC = hub.get_node("People/Clerk") as StreetNPC
+	await _bother(clerk)
+	check(CaseState.favor("hubcap") == CaseState.Favor.READY, "Dale's missing a key, and he's got it on him")
+	await _bother(clerk)
+	check(CaseState.favor("hubcap") == CaseState.Favor.DONE and CaseState.has_mod("bolt_cutters"), "and that's a pair of bolt cutters")
+
+	# Over the river.
+	var gate: PadlockedGate = hub.get_node("Gates/BridgeGate") as PadlockedGate
+	await _walk(Vector3(97.0, 0.05, 53.5), Vector3(1, 0, 0), 120)
+	check(howard.global_position.x < 99.6, "the bridge is chained (%s)" % howard.global_position)
+	await _reach_for(gate.global_transform * Vector3(2.5, 1.1, 0), Vector3(98.4, 0.05, 54.4))
+	await _tap("interact")
+	await _frames(170)
+	check(gate.open, "one snip")
+	await _walk(Vector3(97.6, 0.05, 53.5), Vector3(1, 0, 0), 640)
+	check(howard.global_position.x > 115.0 and absf(howard.global_position.y) < 0.1, "and he can walk out over it (%s)" % howard.global_position)
+	check(sectors["river"].visible and not sectors["mulberry"].visible and sectors["river"]._hums.any(func(s: AudioStreamPlayer3D) -> bool: return s.playing), "it's loud, and the other end of town has gone dark")
+	var yard: PadlockedGate = hub.get_node("Gates/YardGate") as PadlockedGate
+	await _reach_for(yard.global_transform * Vector3(2.5, 1.1, 0), Vector3(128.5, 0.05, 54.2))
+	await _tap("interact")
+	await _frames(170)
+	await _walk(Vector3(128.0, 0.05, 53.5), Vector3(1, 0, 0), 270)
+	check(yard.open and howard.global_position.x > 138.0 and howard.global_position.y > 0.9, "through the yard and up onto the siding (%s)" % howard.global_position)
+	for look: String in ["Truck", "Air", "Pumps", "River", "Plaque", "Boxcar", "Timetable", "Signal", "Vacant", "Deed"]:
+		check(LoreDB.has_loop((hub.get_node("Look" + look) as CloseLook).line), "he has something to say about the %s" % look.to_lower())
+	# In the water he's only put back where he was standing.
+	var stood: Vector3 = Vector3(112, 0.05, 53.5)
+	await _stand(stood)
+	await _frames(40)
+	howard.global_position = Vector3(113, -3.0, 70)
+	await _until(func() -> bool: return howard.global_position.y > -0.5, 200)
+	check(howard.global_position.distance_to(stood) < 1.5, "nobody drowns in it (%s)" % howard.global_position)
+
+	# All of it stays open.
+	var kept: Dictionary = JSON.parse_string(JSON.stringify(CaseState.to_save()))
+	hub.queue_free()
+	await _frames(3)
+	CaseState.reset()
+	CaseState.from_save(kept)
+	_open(SceneTravel.SCENES["marrow_creek"])
+	await _frames(20)
+	check((hub.get_node("Gates/MulberryBarrier") as RoadBarrier).open and (hub.get_node("Gates/CrossingArm") as CrossingArm).lock.is_open and (hub.get_node("Gates/BridgeGate") as PadlockedGate).open and (hub.get_node("Gates/YardGate") as PadlockedGate).open, "and it's all open the next night")
 	CaseState.line_spoken.disconnect(note)
 
 

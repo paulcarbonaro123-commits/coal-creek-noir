@@ -7,6 +7,7 @@ const SIZE: Vector2 = Vector2(1.0, 1.4)
 const LAMPS: Array[Color] = [Color("ffb45e"), Color("ffc98a"), Color("ff9c4a"), Color("d8e0c8"), Color("ffb0a0")]
 
 static var _look: ShaderMaterial
+static var _pane: QuadMesh
 
 
 static func put(parent: Node3D, at: Vector3, turn: float, roll: int) -> UpstairsWindow:
@@ -14,9 +15,10 @@ static func put(parent: Node3D, at: Vector3, turn: float, roll: int) -> Upstairs
 	if _look == null:
 		_look = ShaderMaterial.new()
 		_look.shader = load("res://shaders/upstairs_window.gdshader")
-	var pane: QuadMesh = QuadMesh.new()
-	pane.size = SIZE
-	out.mesh = pane
+	if _pane == null:
+		_pane = QuadMesh.new()
+		_pane.size = SIZE
+	out.mesh = _pane
 	out.material_override = _look
 	out.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	out.position = at

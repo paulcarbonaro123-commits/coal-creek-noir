@@ -76,6 +76,10 @@
 [ext_resource type="Script" path="res://scripts/world/close_look.gd" id="m30_14"]
 [ext_resource type="Script" path="res://scripts/world/pickups.gd" id="m30_15"]
 [ext_resource type="Script" path="res://scripts/world/favor_item.gd" id="m30_16"]
+[ext_resource type="Script" path="res://scripts/world/road_barrier.gd" id="m30_17"]
+[ext_resource type="Script" path="res://scripts/world/crossing_arm.gd" id="m30_18"]
+[ext_resource type="Script" path="res://scripts/world/padlocked_gate.gd" id="m30_19"]
+[ext_resource type="Script" path="res://scripts/world/street_clutter.gd" id="m30_20"]
 
 [node name="MarrowCreekHub" type="Node3D" unique_id=1187696515]
 script = ExtResource("1_f1g5b")
@@ -1581,3 +1585,249 @@ transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -20.6, 0.95, 15.0)
 script = ExtResource("m30_15")
 kind = 1
 scrip_value = 10
+
+[node name="KeystoneShop" type="Node3D" parent="Shops"]
+script = ExtResource("m30_5")
+shop = "gas"
+
+[node name="Gates" type="Node3D" parent="."]
+
+[node name="MulberryBarrier" type="StaticBody3D" parent="Gates"]
+transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -1.0, 0, 0.0, -10, 0, 53.5)
+script = ExtResource("m30_17")
+
+[node name="CrossingArm" type="StaticBody3D" parent="Gates"]
+transform = Transform3D(0.0, 0, -1.0, 0, 1, 0, 1.0, 0, 0.0, 64.0, 0, 49.6)
+script = ExtResource("m30_18")
+length = 7.8
+
+[node name="BridgeGate" type="StaticBody3D" parent="Gates"]
+transform = Transform3D(0.0, 0, -1.0, 0, 1, 0, 1.0, 0, 0.0, 99.5, 0, 52.2)
+script = ExtResource("m30_19")
+width = 2.6
+tall = 2.5
+line = "needs_bolt_cutters"
+
+[node name="YardGate" type="StaticBody3D" parent="Gates"]
+transform = Transform3D(0.0, 0, -1.0, 0, 1, 0, 1.0, 0, 0.0, 129.6, 0, 52.2)
+script = ExtResource("m30_19")
+width = 2.6
+tall = 2.5
+line = "needs_bolt_cutters"
+
+[node name="VacantDoor" type="StaticBody3D" parent="."]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -31.52, 0.6, 43.52)
+script = ExtResource("m30_11")
+width = 1.04
+tall = 2.14
+
+[node name="Clerk" type="Node3D" parent="People"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 81.2, 0.15, 31.9)
+script = ExtResource("m15_5")
+character_id = "night_clerk"
+loop = "clerk"
+hear_radius = 5.0
+gap = 16.0
+odd = false
+favor = "hubcap"
+
+[node name="Neighbor" type="Node3D" parent="People"]
+transform = Transform3D(-0.939693, 0, -0.34202, 0, 1, 0, 0.34202, 0, -0.939693, -41.6, 0.15, 58.9)
+script = ExtResource("m15_5")
+character_id = "porch_neighbor"
+loop = "neighbor"
+hear_radius = 5.0
+gap = 16.0
+odd = false
+
+[node name="Yardman" type="Node3D" parent="People"]
+transform = Transform3D(-0.173648, 0, -0.984808, 0, 1, 0, 0.984808, 0, -0.173648, 134.6, 0, 59.6)
+script = ExtResource("m15_5")
+character_id = "yardman"
+loop = "yardman"
+hear_radius = 5.0
+gap = 16.0
+odd = false
+
+[node name="Hubcap" type="Node3D" parent="Favors"]
+transform = Transform3D(-1.0, 0, 0.0, 0, 1, 0, -0.0, 0, -1.0, -71.7, 1.02, 61.72)
+script = ExtResource("m30_16")
+favor = "hubcap"
+slot = "hubcap"
+
+[node name="GasRadio" type="Node3D" parent="Radios"]
+transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, 79.9, 1.16, 32.9)
+script = ExtResource("m16_2")
+tune = "muzak_gas"
+room = AABB(73, 0, 30.4, 10, 3.2, 6.6)
+mouth = Vector3(78, 1.6, 37.7)
+leak = 0.5
+
+[node name="ScripVacant" type="Node3D" parent="Scrip"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -31.6, 1.72, 39.42)
+script = ExtResource("m30_15")
+kind = 1
+scrip_value = 8
+
+[node name="ScripRiver" type="Node3D" parent="Scrip"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 143.9, 1.12, 53.0)
+script = ExtResource("m30_15")
+kind = 1
+scrip_value = 10
+
+[node name="CrateSiding" type="Node3D" parent="Tools"]
+transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -1.0, 0, 0.0, 137.0, 0, 64.0)
+script = ExtResource("m30_3")
+inside = 12
+
+[node name="LookHouse1" type="Area3D" parent="."]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -18, 1.75, 43.75)
+script = ExtResource("m30_14")
+line = "house_1"
+reach_radius = 0.5
+
+[node name="LookHouse414" type="Area3D" parent="."]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -44, 1.75, 43.75)
+script = ExtResource("m30_14")
+line = "house_414"
+reach_radius = 0.5
+
+[node name="LookHouse6" type="Area3D" parent="."]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -70, 1.75, 43.75)
+script = ExtResource("m30_14")
+line = "house_6"
+reach_radius = 0.5
+
+[node name="LookHouse2" type="Area3D" parent="."]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -18, 1.75, 63.25)
+script = ExtResource("m30_14")
+line = "house_2"
+reach_radius = 0.5
+
+[node name="LookHouse3" type="Area3D" parent="."]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -31, 1.75, 63.25)
+script = ExtResource("m30_14")
+line = "house_3"
+reach_radius = 0.5
+
+[node name="LookHouse5" type="Area3D" parent="."]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -44, 1.75, 63.25)
+script = ExtResource("m30_14")
+line = "house_5"
+reach_radius = 0.5
+
+[node name="LookHouse7" type="Area3D" parent="."]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -57, 1.75, 63.25)
+script = ExtResource("m30_14")
+line = "house_7"
+reach_radius = 0.5
+
+[node name="LookVacant" type="Area3D" parent="."]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -30.4, 1.65, 43.35)
+script = ExtResource("m30_14")
+line = "look_vacant"
+reach_radius = 0.22
+
+[node name="LookDeed" type="Area3D" parent="."]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -30.65, 1.75, 39.45)
+script = ExtResource("m30_14")
+line = "look_deed"
+reach_radius = 0.24
+
+[node name="LookTruck" type="Area3D" parent="."]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 90.7, 1.7, 42.4)
+script = ExtResource("m30_14")
+line = "look_truck"
+reach_radius = 0.6
+
+[node name="LookAir" type="Area3D" parent="."]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 89.2, 1.0, 38.65)
+script = ExtResource("m30_14")
+line = "look_air"
+reach_radius = 0.35
+
+[node name="LookPumps" type="Area3D" parent="."]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 82.2, 1.2, 43.8)
+script = ExtResource("m30_14")
+line = "look_pumps"
+reach_radius = 0.35
+
+[node name="LookRiver" type="Area3D" parent="."]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 113, 1.1, 50.5)
+script = ExtResource("m30_14")
+line = "look_river"
+reach_radius = 0.6
+
+[node name="LookPlaque" type="Area3D" parent="."]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 101.2, 1.55, 50.55)
+script = ExtResource("m30_14")
+line = "look_plaque"
+reach_radius = 0.35
+
+[node name="LookBoxcar" type="Area3D" parent="."]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 141.0, 2.9, 42.0)
+script = ExtResource("m30_14")
+line = "look_boxcar"
+reach_radius = 0.6
+
+[node name="LookTimetable" type="Area3D" parent="."]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 131.5, 1.6, 61.3)
+script = ExtResource("m30_14")
+line = "look_timetable"
+reach_radius = 0.45
+
+[node name="LookSignal" type="Area3D" parent="."]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 140.2, 2.4, 51.1)
+script = ExtResource("m30_14")
+line = "look_signal"
+reach_radius = 0.35
+
+[node name="MulberryBrick1" type="RigidBody3D" parent="Clutter"]
+transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, -35.6, 0.19, 47.4)
+script = ExtResource("m30_20")
+kind = 6
+
+[node name="MulberryBrick2" type="RigidBody3D" parent="Clutter"]
+transform = Transform3D(0.34202, 0, 0.939693, 0, 1, 0, -0.939693, 0, 0.34202, -35.2, 0.19, 47.6)
+script = ExtResource("m30_20")
+kind = 5
+
+[node name="MulberryBrick3" type="RigidBody3D" parent="Clutter"]
+transform = Transform3D(0.866025, 0, -0.5, 0, 1, 0, 0.5, 0, 0.866025, -35.5, 0.19, 47.9)
+script = ExtResource("m30_20")
+kind = 5
+
+[node name="MulberryBrick4" type="RigidBody3D" parent="Clutter"]
+transform = Transform3D(0.984808, 0, 0.173648, 0, 1, 0, -0.173648, 0, 0.984808, -61.8, 0.19, 59.4)
+script = ExtResource("m30_20")
+kind = 6
+
+[node name="MulberryBrick5" type="RigidBody3D" parent="Clutter"]
+transform = Transform3D(0.642788, 0, 0.766044, 0, 1, 0, -0.766044, 0, 0.642788, -62.2, 0.19, 59.0)
+script = ExtResource("m30_20")
+kind = 5
+
+[node name="MulberryBrick6" type="RigidBody3D" parent="Clutter"]
+transform = Transform3D(0.5, 0, -0.866025, 0, 1, 0, 0.866025, 0, 0.5, -62.0, 0.19, 59.7)
+script = ExtResource("m30_20")
+kind = 5
+
+[node name="MulberryBrick7" type="RigidBody3D" parent="Clutter"]
+transform = Transform3D(0.866025, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866025, 95.2, 0.04, 47.8)
+script = ExtResource("m30_20")
+kind = 6
+
+[node name="MulberryBrick8" type="RigidBody3D" parent="Clutter"]
+transform = Transform3D(0.173648, 0, 0.984808, 0, 1, 0, -0.984808, 0, 0.173648, 94.8, 0.04, 48.2)
+script = ExtResource("m30_20")
+kind = 5
+
+[node name="MulberryBrick9" type="RigidBody3D" parent="Clutter"]
+transform = Transform3D(0.965926, 0, 0.258819, 0, 1, 0, -0.258819, 0, 0.965926, 133.2, 0.04, 56.0)
+script = ExtResource("m30_20")
+kind = 5
+
+[node name="MulberryBrick10" type="RigidBody3D" parent="Clutter"]
+transform = Transform3D(0.5, 0, 0.866025, 0, 1, 0, -0.866025, 0, 0.5, 133.6, 0.04, 56.3)
+script = ExtResource("m30_20")
+kind = 6

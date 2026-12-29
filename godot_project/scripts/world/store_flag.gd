@@ -5,6 +5,7 @@ extends MeshInstance3D
 const SIZE: Vector2 = Vector2(0.95, 0.62)
 
 static var _cloth: Shader
+static var _plane: PlaneMesh
 
 
 ## `turn` is the way the shopfront faces.
@@ -12,14 +13,17 @@ static func hang(parent: Node3D, at: Vector3, turn: float, color: Color, pattern
 	var out: StoreFlag = StoreFlag.new()
 	var face: Basis = Basis(Vector3.UP, turn)
 	var pole: Vector3 = face * Vector3(0, 0.55, 1.15)
-	parent.add_child(MeshKit.instance(MeshKit.bar(Vector3.ZERO, pole, 0.014, 8), PBRMaterialLibrary.material("wood", Color("a08a6a")), at))
+	var staff: MeshInstance3D = MeshKit.instance(MeshKit.lathe(PackedVector2Array([Vector2(0, 0), Vector2(0.014, 0), Vector2(0.014, 1.27), Vector2(0, 1.27)]), 8), PBRMaterialLibrary.material("wood", Color("a08a6a")))
+	staff.transform = Transform3D(MeshKit._basis_along(pole), at)
+	parent.add_child(staff)
 	parent.add_child(MeshKit.instance(MeshKit.lathe(PackedVector2Array([Vector2(0, -0.03), Vector2(0.026, 0), Vector2(0, 0.03)]), 10), RoomKit.brass(), at + pole))
-	var plane: PlaneMesh = PlaneMesh.new()
-	plane.size = SIZE
-	plane.subdivide_width = 14
-	plane.subdivide_depth = 4
-	plane.orientation = PlaneMesh.FACE_Z
-	out.mesh = plane
+	if _plane == null:
+		_plane = PlaneMesh.new()
+		_plane.size = SIZE
+		_plane.subdivide_width = 14
+		_plane.subdivide_depth = 4
+		_plane.orientation = PlaneMesh.FACE_Z
+	out.mesh = _plane
 	if _cloth == null:
 		_cloth = load("res://shaders/cloth_flag.gdshader")
 	var look: ShaderMaterial = ShaderMaterial.new()

@@ -157,7 +157,7 @@ Godot 4.8, Forward+, Direct3D 12, Jolt. The target is a 4 GB RTX 3050 laptop at 
 - **The case is saved** by `SaveManager`, in one versioned JSON file, whenever a tape, a mod, a move or a favor changes. New state goes in `CaseState.to_save()` and `from_save()`, with a starting value for old saves.
   Anything that can only be taken, broken or opened once calls `CaseState.use_up(self)` and looks at `is_used_up(self)` in `_ready`. Never rename a placed node without thinking about saves.
 - **A place is a `Zone`.** Shared things (hud, map, phone, knockouts) are in `scripts/zone.gd`. The game starts at `scenes/boot.tscn`. Tests and tools run with `-- --fresh`, which never touches the player's save.
-- **A new place** needs a scene with a `Zone` script, a line in `SceneTravel.SCENES`, a `WayOut` by the car, its own `ground()` for `StreetNav`, a vault note marked `review`, and parts in `smoke.gd`.
+- **A new place** of its own needs a scene with a `Zone` script, a line in `SceneTravel.SCENES`, a `WayOut` by the car, its own `ground()` for `StreetNav`, a vault note marked `review`, and parts in `smoke.gd`.
   A favor belongs to the place whose note it is in, and `HintGuide` only talks about the place he's standing in.
 - **Tapes teach by level:** `CaseState.MOVES`. Six from `street` is the kick, six from `depot` is the hook. The depot's six are at the creek in this version.
 - **Dice are real.** `DiceCrate` has the crate, the cup and the Jolt dice. The rules of a game on it are in a separate file with no nodes, and a test works out what the house keeps.
@@ -167,8 +167,10 @@ Godot 4.8, Forward+, Direct3D 12, Jolt. The target is a 4 GB RTX 3050 laptop at 
 - **A man in a fight has a bar over his hat** (`EnemyBar`). Nobody else ever has anything over his head. Tunn uses the hud's own line.
 - **Shops** are a `room` on a building in `TownLayout` or `StreetLayout` (walls: `StreetBuilder._hollow`), furniture in `ShopFittings`, and a `ShopRoom` node that only draws it when he's near. Words on walls are in `TownSigns`.
   Each shop has a `StoreRadio` with a tune nobody else has. **The library has none**, ever: a clock, a page, and the weather (`LibraryHush`).
+- **The outer districts** are `TownSector`s, built by `DistrictBuilder` from `TownLayout`: Mulberry Row, the Keystone, the river. Each is drawn only from within `SEEN`. What shuts a way is a node under `Gates`, and says so in the vault.
+  Big new walls get an occluder. A new district gets a `TownSector`, never more on Coal Street itself.
 - **Children and teenagers** (`KidPack`) are never near a grunt, never hurt, and never threatened. A loud shot sends them indoors, and Howard's gun goes back in his coat within 18 m of any who can see him. Keep it that way.
-- **Small shapes stay off the graphics card.** `StaticBatch` takes mesh arrays (`MeshKit.box_arrays`, `lathe_arrays`): on Direct3D every separate mesh costs 64 KB a buffer. Never cache an `ArrayMesh` in a static.
+- **Small shapes stay off the graphics card.** `StaticBatch` takes mesh arrays (`MeshKit.box_arrays`, `lathe_arrays`): on Direct3D every separate mesh costs 64 KB a buffer. Never cache an `ArrayMesh` in a static. A stand-in made of many small pieces that don't move goes in `PropLoader.GATHERED`.
 - **Three tools** open the town: `prybar`, `bolt_cutters`, `bypass_pick` in `CaseState.gear`. Anything that needs one has a `ToolLock` on it, and says what's wrong in a `needs_<tool>` line. Nothing on the main line may need one.
 - **Stamina** is in `HighMoves`. Every wire and pipe has to be possible on a full one, except the iced wire, which is a coffee puzzle. `godot.test.js` works that out from `StreetLayout`.
 - **The case** is `CaseSpine`: steps in the vault note `World_1_The_Bottle`, done by `CaseState.mark(id)`. A new step needs a row there, something that marks it, and a place in `CaseSpine.where()`.

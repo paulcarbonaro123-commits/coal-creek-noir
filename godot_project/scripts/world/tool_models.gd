@@ -91,3 +91,10 @@ static func county_history(into: Node3D) -> void:
 	_box(into, Vector3(0.155, 0.036, 0.23), Vector3(0.008, 0.0225, 0), PBRMaterialLibrary.plain(Color("d2c8aa"), 0.95), Vector3.ZERO, 0.001)
 	var spine: Label3D = RoomKit.words(into, "MARROW CREEK  II", Vector3(-0.0862, 0.0225, 0), -PI * 0.5, 0.02, Color("d9b565"))
 	spine.pixel_size = 0.0003
+
+
+static func hubcap(into: Node3D) -> void:
+	var chrome: Material = PBRMaterialLibrary.worn(Color("c8ccce"), 0.18, 1.0, 0.2)
+	into.add_child(MeshKit.instance(MeshKit.lathe(PackedVector2Array([Vector2(0.18, 0), Vector2(0.185, 0.015), Vector2(0.15, 0.03), Vector2(0.1, 0.022), Vector2(0.055, 0.045), Vector2(0, 0.05)]), 32), chrome, Vector3(0, 0.18, 0), Vector3(PI * 0.5, 0, 0)))
+	_bar(into, Vector3(0.05, 0.1, 0.05), Vector3(0.07, -0.02, 0.05), 0.0025, _steel())
+	_box(into, Vector3(0.02, 0.05, 0.003), Vector3(0.072, -0.045, 0.05), PBRMaterialLibrary.material("gunsteel", Color("e0a94e")), Vector3.ZERO, 0.001)

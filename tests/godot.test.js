@@ -408,6 +408,42 @@ test('Breaker Street: shops with their own tunes, a quiet library, and kids nowh
   assert.ok(!/static var \w+: Dictionary\[[^\]]*ArrayMesh\]/.test(text('scripts/world/mesh_kit.gd') + text('scripts/world/room_kit.gd') + text('scripts/world/spine_atlas.gd')), 'no small meshes kept on the card');
 });
 
+test('every business has a tune of its own, and the library has none', () => {
+  const hub = text('scenes/marrow_creek_hub.tscn');
+  const radios = [...hub.matchAll(/^tune = "(\w+)"\n(?:room = AABB\(([^)]+)\)\n)?/gm)].map(([, tune, room]) => ({ tune, room: room?.split(',').map(Number) }));
+  const wanted = { diner: 'muzak_diner', rexall: 'muzak_rexall', doctor: 'muzak_doctor', pizza: 'muzak_pizza', cone: 'muzak_cone', byte: 'muzak_byte', zora: 'muzak_zora', gas: 'muzak_gas' };
+  const sums = new Set();
+  for (const [shop, tune] of Object.entries(wanted)) {
+    const mine = radios.filter((r) => r.tune === tune);
+    assert.equal(mine.length, 1, shop);
+    assert.ok(mine[0].room, `${shop}'s set knows what room it's in, so walls muffle it`);
+    const wav = readFileSync(join(project, `assets/audio/${tune}.wav`));
+    assert.ok(wav.length > 300_000, `${tune} is a real loop`);
+    sums.add(wav.subarray(44, 40_000).toString('base64'));
+  }
+  assert.equal(sums.size, 8, 'eight different recordings');
+  assert.equal(new Set(radios.map((r) => r.tune)).size, radios.length, 'and nobody shares');
+  // The library runs from x 28.4 to 44.6 and z 37.5 to 46.5. No set is in it.
+  for (const { tune, room } of radios.filter((r) => r.room)) assert.ok(room[0] >= 44.6 || room[0] + room[3] <= 28.4 || room[2] >= 46.5 || room[2] + room[5] <= 37.5, tune);
+  assert.match(text('scripts/world/store_radio.gd'), /muffled_bus/);
+  assert.ok(!/muzak|record_|jingle/.test(text('scripts/world/library_hush.gd')));
+});
+
+test('past the ends of the street: what shuts each way, what opens it, and nothing on the main line behind a tool', () => {
+  assert.match(readFileSync(fileURLToPath(new URL('../vault/03_Cassettes_and_Episodes/Mulberry_and_the_River.md', import.meta.url)), 'utf8'), /^status: review$/m);
+  const hub = text('scenes/marrow_creek_hub.tscn');
+  for (const gate of ['MulberryBarrier', 'CrossingArm', 'BridgeGate', 'YardGate']) assert.ok(hub.includes(`[node name="${gate}" type="StaticBody3D" parent="Gates"]`), gate);
+  assert.match(text('scripts/world/road_barrier.gd'), /after: String = "chat"/);
+  assert.match(text('scripts/world/crossing_arm.gd'), /"prybar"/);
+  const places = text('scripts/play/case_spine.gd').match(/const PLACES[^=]*= \{([^}]+)\}/)[1];
+  for (const locked of ['Gates/', 'ArchiveDoor', 'VacantDoor', 'DinerBoards', 'Tools/']) assert.ok(!places.includes(locked), locked);
+  const layout = text('scripts/world/town_layout.gd');
+  for (const sector of ['mulberry', 'keystone', 'river']) assert.match(layout, new RegExp(`"${sector}": AABB`), sector);
+  assert.ok(text('project.godot').includes('occlusion_culling/use_occlusion_culling=true'));
+  for (const house of ['house_1', 'house_2', 'house_3', 'house_414', 'house_5', 'house_6', 'house_7']) assert.ok(lore.lines[house].every((l) => l.who === 'HOWARD') && hub.includes(`line = "${house}"`), house);
+  assert.ok(lore.favors.length >= 10);
+});
+
 test('the snug: one password, one right record, and a safe that opens to what Vera says', () => {
   assert.equal(lore.password.length, 3);
   assert.equal(lore.password.filter((p) => p.right).length, 1);

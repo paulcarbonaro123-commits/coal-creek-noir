@@ -1,6 +1,6 @@
 class_name DistrictBuilder
 extends StreetBuilder
-## Past the lockup: Breaker Street, which nobody told about the rest. The same builder as Coal Street, reading TownLayout instead. Everything that does something is a node in the scene.
+## Past the lockup: Breaker Street, which nobody told about the rest, and the three TownSectors off either end of it. The same builder as Coal Street, reading TownLayout instead. Everything that does something is a node in the scene.
 ## The big shapes are occluders too, so from one street the other one isn't drawn.
 
 
@@ -18,6 +18,8 @@ func _ready() -> void:
 		for building: Dictionary in list:
 			_occlude(building)
 	add_child(TownDressing.new())
+	for sector: String in TownLayout.SECTORS:
+		add_child(TownSector.make(sector))
 
 
 func _paving(ground: Array[Array], snow: Array[Array]) -> void:
@@ -56,11 +58,12 @@ func _curbs() -> void:
 	_batch.commit("curbs")
 
 
-## Where the street stops, for now.
+## The sidewalks stop at either end. What's across the road itself is a node in the scene: sawhorses at one end, and a crossing arm at the other.
 func _ends() -> void:
 	_begin("Ends")
 	for x: float in [TownLayout.WEST, TownLayout.EAST]:
-		_fence(Vector3(x, 0, 46.5), Vector3(x, 0, 60.5), 2.6)
+		_fence(Vector3(x, 0, 46.5), Vector3(x, 0, 49.5), 2.6)
+		_fence(Vector3(x, 0, 57.5), Vector3(x, 0, 60.5), 2.6)
 	_batch.commit("ends")
 
 

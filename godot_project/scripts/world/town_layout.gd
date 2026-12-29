@@ -45,11 +45,35 @@ const BUILDINGS: Array[Dictionary] = [
 	{"id": "video", "x0": 54.0, "x1": 64.0, "h": 6.4, "south": true, "wall": "clapboard", "sign": "BE KIND VIDEO", "paint": "90b0d8", "front": "soaped", "lived_in": true, "face": SOUTH_FACE, "deep": DEEP},
 ]
 
+## The districts past either end, and how far each of them goes. See TownSector.
+const SECTORS: Dictionary[String, AABB] = {
+	"mulberry": AABB(Vector3(-78, -1, 35), Vector3(68, 12, 37)),
+	"keystone": AABB(Vector3(64, -1, 28), Vector3(36, 10, 33)),
+	"river": AABB(Vector3(99, -6, 36), Vector3(57, 14, 40)),
+}
+## Mulberry Row, from the corner. `x` is the middle of the house. The families on both sides of 414 have moved out.
+const HOUSES: Array[Dictionary] = [
+	{"id": "house_1", "x": -18.0, "number": 406, "paint": "b8c0b8", "flag": "3a5a8a", "door": "2f4a3c"},
+	{"id": "house_vacant", "x": -31.0, "number": 410, "paint": "a8a294", "dark": true, "hall": true},
+	{"id": "house_414", "x": -44.0, "number": 414, "paint": "eceae0", "trim": "f0ece0", "shutters": "2f5a3c", "flag": "2f5a3c", "door": "2f5a3c"},
+	{"id": "house_boarded", "x": -57.0, "number": 418, "paint": "98948a", "dark": true, "boarded": true},
+	{"id": "house_6", "x": -70.0, "number": 422, "paint": "c8b090", "flag": "c89a3a"},
+	{"id": "house_2", "x": -18.0, "number": 405, "south": true, "paint": "c8a890", "flag": "8a2f28"},
+	{"id": "house_3", "x": -31.0, "number": 409, "south": true, "paint": "90a0b0", "flag": "5a3a6a", "door": "7a2a22"},
+	{"id": "house_5", "x": -44.0, "number": 413, "south": true, "paint": "b0b890", "flag": "3a6a6a"},
+	{"id": "house_7", "x": -57.0, "number": 417, "south": true, "paint": "d0c8b8", "flag": "8a8a94", "door": "3a3a4a"},
+	{"id": "house_last", "x": -70.0, "number": 421, "south": true, "paint": "a09888", "dark": true},
+]
+const STATION: Array[Dictionary] = [
+	{"id": "gas", "x0": 70.0, "x1": 88.0, "h": 4.4, "wall": "stucco", "sign": "KEYSTONE ALL-NIGHT", "paint": "e8c0a0", "front": "room", "face": 37.0, "deep": 8.0,
+		"room": {"x0": 73.0, "x1": 83.0, "deep": 6.6, "h": 3.05, "door0": 77.4, "door1": 78.6, "floor": "tile", "tint": "d8d4c8", "trim": "8a2a22", "lit": "dcecff"}},
+]
+
 const LAMPS: Array[Vector3] = [Vector3(2.0, 0, 49.15), Vector3(31.0, 0, 49.15), Vector3(50.0, 0, 49.15), Vector3(14.0, 0, 57.85), Vector3(42.0, 0, 57.85)]
 
 
 static func room(id: String) -> Dictionary:
-	for list: Array[Dictionary] in [BUILDINGS, StreetLayout.BUILDINGS]:
+	for list: Array[Dictionary] in [BUILDINGS, STATION, StreetLayout.BUILDINGS]:
 		for b: Dictionary in list:
 			if b["id"] == id:
 				return b["room"]
@@ -59,7 +83,7 @@ static func room(id: String) -> Dictionary:
 
 ## The inside of a shop, in world space. `id` is its building's.
 static func space(id: String) -> AABB:
-	for list: Array[Dictionary] in [BUILDINGS, StreetLayout.BUILDINGS]:
+	for list: Array[Dictionary] in [BUILDINGS, STATION, StreetLayout.BUILDINGS]:
 		for b: Dictionary in list:
 			if b["id"] != id:
 				continue
@@ -71,4 +95,4 @@ static func space(id: String) -> AABB:
 	return AABB()
 
 
-const SHOPS: Array[String] = ["majestic", "diner", "pizza", "zora", "library", "cone", "byte"]
+const SHOPS: Array[String] = ["majestic", "diner", "pizza", "zora", "library", "cone", "byte", "gas"]

@@ -1,4 +1,4 @@
-// npm run godot:muzak: writes the four shop radios, the four records on the shelf in the snug and three station jingles to godot_project/assets/audio/. Original tunes, played by
+// npm run godot:muzak: writes the ten shop radios, the four records on the shelf in the snug and three station jingles to godot_project/assets/audio/. Original tunes, played by
 // arithmetic, so there is nothing to credit.
 // Elevator music, a little too slow, off a tape that has been round too often. Every note wraps past the end, so each one loops with no seam.
 import { mkdirSync, writeFileSync } from 'node:fs';
