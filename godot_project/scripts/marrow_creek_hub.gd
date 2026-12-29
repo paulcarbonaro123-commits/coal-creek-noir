@@ -12,7 +12,7 @@ const BESIDE_CAR: Vector3 = Vector3(-31.4, 0.05, 1.9)
 var spine: CaseSpine
 var _indoors: Array[AABB] = []
 var strip: SpineStrip
-var broll: IntroBroll
+var broll: BrollIntro
 var card: TerritoryCard
 
 
@@ -53,10 +53,14 @@ func _set_the_table() -> void:
 		if step.is_empty() and not CaseState.marks.has("world_1"):
 			_close_the_file())
 	# Not in the tests, and not for somebody coming back to a case he has already started.
-	if SaveManager.automatic and not CaseState.seen_intro:
+	if not SceneTravel.opening_for.is_empty():
+		_show_it_again.call_deferred()
+	elif SaveManager.automatic and not CaseState.seen_intro:
 		play_opening.call_deferred()
 	elif SaveManager.automatic and not CaseState.marks.has("dossier"):
 		_to_the_station.call_deferred()
+	elif CaseState.marks.has("card_due_1") and not CaseState.marks.has("card_1"):
+		_show_him_the_card.call_deferred()
 
 
 ## The last page of it. Once what he's saying about the ledger has been said.
@@ -68,6 +72,16 @@ func _close_the_file() -> void:
 	card = TerritoryCard.play(self, howard, true)
 
 
+## First time out of the station's door with the file. The street gets a moment to be seen, and then it stops.
+func _show_him_the_card() -> void:
+	CaseState.mark("card_1")
+	howard.hold(true)
+	hud.visible = false
+	await get_tree().create_timer(0.7, false).timeout
+	howard.hold(false)
+	card = TerritoryCard.play(self, howard)
+
+
 ## Nobody has handed him the file yet.
 func _to_the_station() -> void:
 	howard.hold(true)
@@ -76,16 +90,25 @@ func _to_the_station() -> void:
 	SceneTravel.arrive(get_tree())
 
 
-## The empty street, and then the station, where he's told whose it is. Somebody who has been given the file already gets the first page of it again.
+## Asked for, from the menu, somewhere else on the map. Then back to where he was standing.
+func _show_it_again() -> void:
+	broll = BrollIntro.play(self)
+	await broll.finished
+	howard.hold(true)
+	hud.fade_out(0.05)
+	CaseState.zone = SceneTravel.opening_for
+	SceneTravel.opening_for = ""
+	SceneTravel.arrive(get_tree())
+
+
+## The empty street, and then the station, if nobody has handed him the file.
 func play_opening() -> void:
 	if is_instance_valid(broll) or is_instance_valid(card):
 		return
 	CaseState.seen_intro = true
-	broll = IntroBroll.play(self)
+	broll = BrollIntro.play(self)
 	await broll.finished
 	if not CaseState.marks.has("dossier"):
 		_to_the_station()
 		return
-	card = TerritoryCard.play(self, howard)
-	await card.finished
 	SaveManager.save_soon()

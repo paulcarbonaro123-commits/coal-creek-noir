@@ -11,6 +11,8 @@ var new_button: Button
 var travel_button: Button
 var opening_button: Button
 var signposts: CheckButton
+## What the line at the top says, whether or not it's switched on.
+var objective: Label
 
 var _sure: bool = false
 var _presets: OptionButton
@@ -39,6 +41,7 @@ func _ready() -> void:
 	center.add_child(stack)
 	_heading(stack, "COAL STREET", 32, Color("e2b96a"))
 	_heading(stack, "Marrow Creek, Pennsylvania. March 2026.", 15, Color("a89f8c"))
+	objective = _heading(stack, "", 17, Color("d8d2c2"))
 	_button(stack, "Resume", toggle)
 	var case_row: HBoxContainer = HBoxContainer.new()
 	stack.add_child(case_row)
@@ -46,7 +49,7 @@ func _ready() -> void:
 	load_button = _button(case_row, "Load Last Save", _load)
 	new_button = _button(case_row, NEW_CASE, _new_case)
 	opening_button = _button(stack, "Watch the Opening Again", _watch_opening)
-	signposts = _check(stack, "Story line at the top", CaseState.bumpers(), _put_up_signposts)
+	signposts = _check(stack, "Objective at the top of the screen", CaseState.bumpers(), _put_up_signposts)
 
 	_presets = _choice(stack, "Graphics", GraphicsSettings.PRESET_NAMES, func(i: int) -> void:
 		GraphicsSettings.preset = i as GraphicsSettings.Preset
@@ -122,7 +125,8 @@ func toggle() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if visible else Input.MOUSE_MODE_CAPTURED
 	_presets.select(GraphicsSettings.preset)
 	_smoothing.select(GraphicsSettings.smoothing)
-	opening_button.visible = CaseState.zone == "marrow_creek"
+	objective.text = SpineStrip.words()
+	objective.visible = not objective.text.is_empty()
 	signposts.set_pressed_no_signal(CaseState.bumpers())
 	travel_button.visible = CaseState.zone != "precinct"
 	travel_button.text = "Drive to the creek" if CaseState.zone == "marrow_creek" else "Drive to Coal Street"
@@ -138,7 +142,11 @@ func _pick_weather(i: int) -> void:
 
 func _watch_opening() -> void:
 	toggle()
-	(get_parent() as MarrowCreekHub).play_opening()
+	var hub: MarrowCreekHub = get_parent() as MarrowCreekHub
+	if hub != null:
+		hub.play_opening()
+	else:
+		SceneTravel.show_opening(get_tree())
 
 
 func _put_up_signposts(on: bool) -> void:

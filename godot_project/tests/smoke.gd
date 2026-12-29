@@ -1,9 +1,9 @@
 extends Node
 ## Plays the hub with real input and real physics, headless. Each part starts from a fresh scene and needs none of the others, so they can run side by side:
 ## godot --headless --fixed-fps 60 --path godot_project res://tests/smoke.tscn -- movement
-## Parts: movement, climbing, wires, tapes, kick, gate, clutter, goon, chase, gunfire, voices, foley, precinct_and_heat, health_and_tools, town_life, outer_districts, syndicate, clinic, locals, hints, arm, save, detective_kit, weather, table, dice, bench, favors, menus, art, spine_and_gus, stamina_and_physics, tiers_and_ledgers, bar_and_locks, and out at the creek: travel, camp_walk, camp_tapes, camp_favors, camp_crew, camp_bench, poker. No name runs them all.
+## Parts: movement, climbing, wires, tapes, kick, gate, clutter, goon, chase, gunfire, voices, foley, own_business, opening, precinct_and_heat, health_and_tools, town_life, outer_districts, syndicate, clinic, locals, hints, arm, save, detective_kit, weather, table, dice, bench, favors, menus, art, spine_and_gus, stamina_and_physics, tiers_and_ledgers, bar_and_locks, and out at the creek: travel, camp_walk, camp_tapes, camp_favors, camp_crew, camp_bench, poker. No name runs them all.
 
-const PARTS: Array[String] = ["movement", "climbing", "wires", "tapes", "kick", "gate", "clutter", "goon", "chase", "gunfire", "voices", "foley", "precinct_and_heat", "health_and_tools", "town_life", "outer_districts", "syndicate", "clinic", "locals", "hints", "arm", "save", "detective_kit", "weather", "table", "dice", "bench", "favors", "menus", "art", "spine_and_gus", "stamina_and_physics", "tiers_and_ledgers", "bar_and_locks", "travel", "camp_walk", "camp_tapes", "camp_favors", "camp_crew", "camp_bench", "poker"]
+const PARTS: Array[String] = ["movement", "climbing", "wires", "tapes", "kick", "gate", "clutter", "goon", "chase", "gunfire", "voices", "foley", "own_business", "opening", "precinct_and_heat", "health_and_tools", "town_life", "outer_districts", "syndicate", "clinic", "locals", "hints", "arm", "save", "detective_kit", "weather", "table", "dice", "bench", "favors", "menus", "art", "spine_and_gus", "stamina_and_physics", "tiers_and_ledgers", "bar_and_locks", "travel", "camp_walk", "camp_tapes", "camp_favors", "camp_crew", "camp_bench", "poker"]
 
 ## Coal Street, or the camp: whichever is up. `place` is always one of them.
 var hub: MarrowCreekHub
@@ -917,14 +917,144 @@ func _puffs(near: Node) -> int:
 	return out
 
 
+## Everybody has something else to look at. Being spoken to gets a head, and never a pair of shoulders. The one model has a neck, and it works.
+func _part_own_business() -> void:
+	var people: Array[StreetNPC] = []
+	for node: Node in hub.get_node("People").get_children():
+		if node is StreetNPC:
+			people.append(node as StreetNPC)
+	check(people.size() > 20, "a street full (%d)" % people.size())
+	# Nobody behind a counter is waiting at the door for him.
+	var minded: int = 0
+	for shop: String in TownLayout.SHOPS:
+		var room: Dictionary = TownLayout.room(shop)
+		var space: AABB = TownLayout.space(shop)
+		var north: bool = shop != "byte" and shop != "diner"
+		var door: Vector3 = Vector3((float(room["door0"]) + float(room["door1"])) * 0.5, 0.0, space.end.z if north else space.position.z)
+		for who: StreetNPC in people:
+			if not space.grow(0.3).has_point(who.global_position + Vector3.UP):
+				continue
+			minded += 1
+			check(absf(rad_to_deg(who._visual.bearing(door))) > 45.0, "%s isn't watching the door (%d degrees)" % [who.name, roundi(rad_to_deg(who._visual.bearing(door)))])
+	check(minded >= 6, "in %d places" % minded)
+
+	# Spoken to, and then left alone.
+	for path: String in ["People/Shopper", "People/Regular", "People/Luther"]:
+		var who: StreetNPC = hub.get_node(path) as StreetNPC
+		var was: Transform3D = who._visual.global_transform
+		howard.global_position = who.global_transform * Vector3(1.3, 0.05, -0.6)
+		await _frames(30)
+		check(who._visual.head_turn == 0.0, "%s doesn't look up because somebody's there" % who.name)
+		who._spoken_to(howard)
+		await _frames(100)
+		check(who._visual.head_turn > 0.8 and who._visual.head_turn <= StreetNPC.GLANCE + 0.001, "%s turns his head when he's spoken to (%.2f)" % [who.name, who._visual.head_turn])
+		check(who._visual.global_transform.is_equal_approx(was), "and nothing else")
+		if who._visual.has_model():
+			var bones: Skeleton3D = who._visual._skeleton
+			var seen: Array[float] = [0.0]
+			var look: Callable = func() -> void: seen[0] = (bones.global_transform * bones.get_bone_global_pose(who._visual._head)).basis.get_euler().y
+			bones.skeleton_updated.connect(look)
+			await _frames(3)
+			var turned: float = seen[0]
+			who._visual._neck.turn = 0.0
+			who._visual.set_process(false)
+			await _frames(3)
+			bones.skeleton_updated.disconnect(look)
+			check(absf(angle_difference(seen[0], turned)) > 0.6, "and there's a neck in the model that does it (%.2f)" % angle_difference(seen[0], turned))
+			who._visual.set_process(true)
+		else:
+			check(absf(float((who._visual._marker.material_override as ShaderMaterial).get_shader_parameter("head_turn")) - who._visual.head_turn) < 0.01, "on the silhouette too")
+		CaseState.lines_queued.emit([] as Array[Dictionary])
+		await _until(func() -> bool: return who._visual.head_turn == 0.0, 700)
+		check(who._visual.head_turn == 0.0, "and goes back to it")
+	check(not CaseState.nightmare_stare_mode, "nobody is dreaming")
+
+
+## New Case, from the film to the street: the station, the card when he gets there, once, and the film again from somewhere else.
+func _part_opening() -> void:
+	check(not is_instance_valid(hub.card), "nobody's owed a card who hasn't been to the station")
+	place.queue_free()
+	await _frames(3)
+	CaseState.marks.assign(["dossier", "signed_out", "card_due_1"])
+	_open(SceneTravel.SCENES["marrow_creek"])
+	await _until(func() -> bool: return is_instance_valid(hub.card), 200)
+	check(is_instance_valid(hub.card) and howard.is_busy() and CaseState.marks.has("card_1"), "out of the car, and the street stops")
+	await _tap("walk_away")
+	await _frames(30)
+	await _tap("walk_away")
+	await _frames(4)
+	await _tap("walk_away")
+	await _frames(20)
+	check(not howard.is_busy() and hub.hud.visible and not is_instance_valid(hub.card), "Space, and it starts again")
+	var kept: Dictionary = JSON.parse_string(JSON.stringify(CaseState.to_save()))
+	check((kept["marks"] as Array).has("card_1"), "he's only shown it the once")
+
+	# The line at the top.
+	var strip: SpineStrip = hub.strip
+	await _until(func() -> bool: return strip.showing() >= 1.0, 200)
+	check(strip.showing() >= 1.0 and not SpineStrip.words().contains("\n"), "one line: %s" % SpineStrip.words())
+	await _until(func() -> bool: return strip.showing() <= 0.0, 1000)
+	check(strip.showing() <= 0.0 and strip.is_up(), "it goes when he's read it")
+	await _frames(60)
+	check(strip.showing() <= 0.0, "and stays gone")
+	await _tap("notepad")
+	await _frames(40)
+	check(hub.notepad.opened and strip.showing() >= 1.0, "N brings it back")
+	await _tap("notepad")
+	await _until(func() -> bool: return strip.showing() <= 0.0, 400)
+	check(strip.showing() <= 0.0, "and it goes again")
+	hub.menu.toggle()
+	check(hub.menu.objective.visible and hub.menu.objective.text == SpineStrip.words(), "Esc has it too")
+	hub.menu.toggle()
+	CaseState.mark("coffee")
+	for who: String in ["shopper", "regular"]:
+		CaseState.meet(who)
+	await _until(func() -> bool: return strip.showing() >= 1.0, 120)
+	check(strip.showing() >= 1.0, "and a new one comes up by itself")
+	for node: Node in hub.find_children("*", "", true, false):
+		var called: String = str(node.name).to_lower()
+		if called.begins_with("arrow") or called.contains("bumper") or called.contains("waypoint"):
+			check(false, "%s points at something" % node.name)
+
+	# From the station, and back to it.
+	place.queue_free()
+	await _frames(3)
+	await _fresh(true, "precinct")
+	await _stand(Vector3(0.4, 0.05, 1.2))
+	await _frames(10)
+	var went: Array[String] = []
+	SceneTravel.put_up = func(path: String) -> void: went.append(path)
+	howard.last_safe()
+	place.menu.toggle()
+	check(place.menu.opening_button.visible, "the film can be asked for anywhere")
+	place.menu.opening_button.pressed.emit()
+	check(went == [SceneTravel.SCENES["marrow_creek"]] and SceneTravel.opening_for == "precinct" and not SaveManager.save_case(), "it's shown on Coal Street, and that isn't written down as somewhere he went")
+	place.queue_free()
+	await _frames(3)
+	_open(SceneTravel.SCENES["marrow_creek"])
+	await _frames(6)
+	check(is_instance_valid(hub.broll) and howard.is_busy(), "there it is")
+	await _tap("walk_away")
+	await _frames(6)
+	check(went.size() == 2 and went[1] == SceneTravel.SCENES["precinct"] and CaseState.zone == "precinct" and SceneTravel.opening_for.is_empty(), "and back he goes")
+	place.queue_free()
+	await _frames(3)
+	_open(SceneTravel.SCENES["precinct"])
+	await _frames(5)
+	check(Vector2(howard.global_position.x - 0.4, howard.global_position.z - 1.2).length() < 0.3, "to the same spot")
+	SceneTravel.put_up = Callable()
+
+
 ## The station, from the thought at the door to the car, and then what the Captain has to say about a loud night.
 func _part_precinct_and_heat() -> void:
 	var station: Precinct = place as Precinct
 	var said: Array[String] = []
 	var note: Callable = func(_who: String, text: String) -> void: said.append(text)
 	CaseState.line_spoken.connect(note)
-	check(howard.is_on_floor() and station.spine.step["id"] == "briefed" and station.strip.is_up(), "he starts in the coat-check, and the strip says who wants him")
-	check(PublicPeace.bill(1, 0) == 2 and PublicPeace.bill(30, 5) == PublicPeace.MOST, "glass has a price, and the price has a top")
+	check(howard.is_on_floor() and station.spine.step["id"] == "dossier" and station.strip.is_up() and SpineStrip.words().contains("maroon"), "he starts in the coat-check, and the line at the top is about a maroon file")
+	check(station.get_node("People").get_child_count() == 2 and station.get_node_or_null("People/Captain") != null and station.get_node_or_null("People/Miles") != null, "the Captain, and one man at a desk. Nobody else to remember")
+	await _until(func() -> bool: return _was_said(said, ["captain_desk"]), 1400)
+	check(_was_said(said, ["precinct_start"]) and _was_said(said, ["captain_desk"]), "she tells him which file is his, without being asked")
 	howard.draw_revolver()
 	check(not howard.fire(), "nobody draws in here")
 	await _stand(Vector3(4.6, 0.05, 3.4))
@@ -944,18 +1074,17 @@ func _part_precinct_and_heat() -> void:
 	check(CaseState.clues.has("captain_file"), "one name, and an hour")
 	await _tap("walk_away")
 	await _frames(20)
-	check(CaseState.marks.has("briefed") and station.spine.step["id"] == "dossier", "which is all of it")
-	check(CaseSpine.PLACES.keys().all(func(id: String) -> bool: return id not in ["briefed", "dossier", "signed_out"] or station.get_node_or_null(CaseSpine.PLACES[id]) != null), "everything it points at is there")
+	check(CaseState.marks.has("briefed") and station.spine.step["id"] == "dossier", "which is all of it, and he still hasn't got the file")
+	check(CaseSpine.PLACES.keys().all(func(id: String) -> bool: return id not in ["dossier", "signed_out"] or station.get_node_or_null(CaseSpine.PLACES[id]) != null), "everything it points at is there")
 	await _stand(Vector3(1.2, 0.05, 0.2))
 	howard.look_at_point(station.file.global_position)
 	await _frames(3)
 	await _tap("interact")
-	check(CaseState.marks.has("dossier"), "he picks up the file")
-	await _until(func() -> bool: return is_instance_valid(station.card), 600)
-	check(is_instance_valid(station.card), "and reads the top sheet")
-	await _frames(int(TerritoryCard.TYPES * 60.0) + 10)
-	await _tap("walk_away")
-	await _frames(10)
+	check(CaseState.marks.has("dossier") and _was_said(said, ["dossier"]), "he picks up the file, and reads out the name on it")
+	check(CaseState.clues.has("captain_file"), "and the hours are in it, whoever he talked to")
+	await _until(func() -> bool: return _was_said(said, ["captain_rules"]), 900)
+	check(_was_said(said, ["captain_rules"]), "she tells him what noise costs, before it does")
+	await _until(func() -> bool: return station.spine.step["id"] == "signed_out", 60)
 	check(not howard.is_busy() and station.spine.step["id"] == "signed_out", "then there's only the door")
 	SceneTravel.put_up = func(_path: String) -> void: pass
 	await _stand(Vector3(4.6, 0.05, 3.4))
@@ -963,7 +1092,7 @@ func _part_precinct_and_heat() -> void:
 	await _frames(3)
 	await _tap("interact")
 	await _until(func() -> bool: return CaseState.zone == "marrow_creek", 200)
-	check(CaseState.zone == "marrow_creek" and CaseState.marks.has("signed_out") and SceneTravel.by_car, "and Coal Street, by car")
+	check(CaseState.zone == "marrow_creek" and CaseState.marks.has("signed_out") and CaseState.marks.has("card_due_1") and SceneTravel.by_car, "and Coal Street, with a card owing")
 	SceneTravel.by_car = false
 	SceneTravel.put_up = Callable()
 
@@ -972,6 +1101,8 @@ func _part_precinct_and_heat() -> void:
 	await _frames(3)
 	await _fresh()
 	hub.peace.set_process(true)
+	CaseState.public_shots_fired = 0
+	var devin: StreetNPC = hub.get_node("People/Devin") as StreetNPC
 	CaseState.scrip = 40
 	var phone: FlipPhone = hub.phone
 	phone._quiet = 9999.0
@@ -981,7 +1112,7 @@ func _part_precinct_and_heat() -> void:
 	await _tap("fire")
 	check(hub.peace.shots == 1 and phone.mode == FlipPhone.Mode.SHUT, "one loud one, and she lets him finish")
 	await _until(func() -> bool: return phone.mode == FlipPhone.Mode.RINGING, 400)
-	check(phone.call_id == "reprimand_1" and CaseState.scrip == 38 and CaseState.precinct_heat == 1, "then she rings, and it's come off his scrip (%d)" % CaseState.scrip)
+	check(phone.call_id == "reprimand_1" and CaseState.scrip == 40 - PublicPeace.FINE and CaseState.public_shots_fired == 1 and CaseState.precinct_heat == 1, "then she rings, and it's come off his scrip (%d)" % CaseState.scrip)
 	said.clear()
 	await _tap("phone")
 	await _frames(6)
@@ -992,21 +1123,29 @@ func _part_precinct_and_heat() -> void:
 	CaseState.make_gunfire(howard.global_position, 50.0, false)
 	CaseState.make_gunfire(howard.global_position, 50.0, false)
 	await _until(func() -> bool: return phone.mode == FlipPhone.Mode.RINGING, 400)
-	check(phone.call_id == "reprimand_2" and CaseState.scrip == 31, "twice more, and it costs more each (%d)" % CaseState.scrip)
+	check(phone.call_id == "reprimand_2" and CaseState.scrip == 20 and CaseState.public_shots_fired == 3, "two together are one call, and another ten (%d)" % CaseState.scrip)
 	await _until(func() -> bool: return phone.mode == FlipPhone.Mode.SHUT, 1300)
-	check(CaseState.scrip == 31 and not phone.missed(3), "not answering doesn't make it cheaper, or dearer")
+	check(CaseState.scrip == 20 and not phone.missed(3), "not answering doesn't make it cheaper, or dearer")
 	CaseState.make_gunfire(howard.global_position, 3.5, true)
 	CaseState.make_gunfire(Vector3(11, 1, 28), 50.0, false)
 	CaseState.make_gunfire(Vector3(-12, -2, -30), 50.0, false)
 	await _frames(300)
-	check(hub.peace.shots == 0 and CaseState.precinct_heat == 2, "a quiet one, the lockup and the cellar are nobody's business")
+	check(hub.peace.shots == 0 and CaseState.precinct_heat == 2 and CaseState.public_shots_fired == 3 and CaseState.scrip == 20, "a quiet one, the lockup and the cellar are nobody's business")
+	check(hub.is_public(TownLayout.space("pizza").get_center()) and hub.is_public(TownLayout.space("library").get_center()), "a shop is as public as a street")
+	CaseState.scrip = 4
+	CaseState.make_gunfire(devin.global_position + Vector3(2, 0, 0), 50.0, false)
+	await _frames(3)
+	check(devin.is_rattled() and devin._visual.pose == "flinch", "whoever is near it ducks")
+	await _until(func() -> bool: return phone.mode == FlipPhone.Mode.RINGING, 3200)
+	check(phone.call_id == "reprimand_3" and CaseState.scrip == 0, "she takes what he has, and never more than that")
+	CaseState.precinct_heat = 2
 	hub.peace._calm = PublicPeace.COOLS
 	await _frames(3)
 	check(CaseState.precinct_heat == 1, "and she cools off")
 	var kept: Dictionary = JSON.parse_string(JSON.stringify(CaseState.to_save()))
 	CaseState.reset()
 	CaseState.from_save(kept)
-	check(CaseState.precinct_heat == 1 and CaseState.fined == 9, "all of it goes in the save")
+	check(CaseState.precinct_heat == 1 and CaseState.fined == 24 and CaseState.public_shots_fired == 4, "all of it goes in the save")
 	kept.erase("precinct_heat")
 	kept["marks"] = []
 	CaseState.from_save(kept)
@@ -1538,10 +1677,13 @@ func _part_syndicate() -> void:
 		check(first[key] == LoreDB.territory[key], "both notes agree about his %s" % key)
 	var card: TerritoryCard = TerritoryCard.play(hub, howard)
 	await _frames(int(TerritoryCard.TYPES * 60.0) + 10)
-	check(howard.is_busy() and card._sheet.typed >= 1.0, "the card types itself out")
+	check(howard.is_busy() and card._sheet.typed >= 1.0 and not hub.hud.visible, "the card types itself out")
+	check(LoreDB.all_lines("territory_1").any(func(l: Dictionary) -> bool: return l["text"] == card._words.text), "and he reads it to himself")
+	await _until(func() -> bool: return card._lines.is_empty() and card._words.text.is_empty(), 1500)
+	check(card._words.text.is_empty(), "to the end of it")
 	await _tap("walk_away")
 	await _frames(4)
-	check(not howard.is_busy(), "and goes away")
+	check(not howard.is_busy() and hub.hud.visible, "and goes away")
 
 	# The job, at the top of the leads.
 	hub.notepad.toggle()
@@ -3018,7 +3160,7 @@ func _part_spine_and_gus() -> void:
 	# Round everybody on the street, and nobody's head goes with him.
 	var facing: Dictionary[StreetNPC, float] = {}
 	for node: Node in hub.get_node("People").get_children():
-		if node is StreetNPC:
+		if node is StreetNPC and is_equal_approx((node as StreetNPC)._visual.head_turn, 0.0):
 			facing[node as StreetNPC] = (node as StreetNPC)._visual.global_rotation.y
 	for who: StreetNPC in facing:
 		if absf(who.global_position.y) > 1.0:
@@ -3026,41 +3168,37 @@ func _part_spine_and_gus() -> void:
 		for step: int in 10:
 			howard.global_position = who.global_position + Vector3(cos(step * 0.63), 0.03, sin(step * 0.63)) * 1.6
 			await _frames(1)
-	check(facing.keys().all(func(who: StreetNPC) -> bool: return absf(angle_difference(facing[who], who._visual.global_rotation.y)) < 0.005), "he walks round every one of them, and none of them turns")
+	check(facing.keys().all(func(who: StreetNPC) -> bool: return absf(angle_difference(facing[who], who._visual.global_rotation.y)) < 0.0005 and who._visual.head_turn == 0.0), "he walks round every one of them, and none of them turns")
 	CaseState.nightmare_stare_mode = true
 	await _stand(Vector3(-2, 0.05, 0))
 	await _frames(240)
 	var watching: int = 0
 	for who: StreetNPC in facing:
-		var to: Vector3 = howard.global_position - who.global_position
-		if absf(angle_difference(who._visual.global_rotation.y, atan2(to.x, to.z))) < 0.12:
+		if absf(who._visual.head_turn - clampf(who._visual.bearing(howard.global_position), -CharacterVisualLoader.NECK, CharacterVisualLoader.NECK)) < 0.05 and absf(angle_difference(facing[who], who._visual.global_rotation.y)) < 0.0005:
 			watching += 1
-	check(watching == facing.size(), "in the dream, all of them do (%d of %d)" % [watching, facing.size()])
+	check(watching == facing.size(), "in the dream every head does, and only the heads (%d of %d)" % [watching, facing.size()])
 	var said: Array[String] = []
 	CaseState.line_spoken.connect(func(_who: String, text: String) -> void: said.append(text))
 	await _bother(hub.get_node("People/Shopper") as StreetNPC)
 	check(said.is_empty(), "and nobody says a word")
 	CaseState.nightmare_stare_mode = false
 	await _frames(240)
-	check(facing.keys().all(func(who: StreetNPC) -> bool: return absf(angle_difference(facing[who], who._visual.global_rotation.y)) < 0.05), "then he wakes up, and they go back to it")
+	check(facing.keys().all(func(who: StreetNPC) -> bool: return absf(who._visual.head_turn) < 0.05), "then he wakes up, and they go back to it")
 
 	# The opening.
 	hub.play_opening()
 	await _frames(4)
 	check(is_instance_valid(hub.broll) and not (hub.get_node("People") as Node3D).visible and howard.is_busy() and not hub.hud.visible, "the opening has the street to itself")
+	check(BrollIntro.running_time() >= 25.0 and BrollIntro.running_time() <= 35.0, "about half a minute of it (%.1f)" % BrollIntro.running_time())
 	var cameras: int = 0
-	for i: int in IntroBroll.SHOTS.size() - 1:
+	for i: int in BrollIntro.SHOTS.size() - 1:
 		var shot: int = hub.broll.shot
 		await _until(func() -> bool: return hub.broll.shot != shot, 700)
 		cameras += 1
 	check(cameras == LoreDB.all_lines("intro").size() - 1, "one shot for every line (%d)" % (cameras + 1))
 	await _tap("walk_away")
-	await _frames(4)
-	check(is_instance_valid(hub.card) and (hub.get_node("People") as Node3D).visible, "Space ends it, and the card comes up")
-	await _frames(int(TerritoryCard.TYPES * 60.0) + 10)
-	await _tap("walk_away")
 	await _frames(6)
-	check(not howard.is_busy() and hub.hud.visible and get_viewport().get_camera_3d() == howard.camera(), "and then he's on the street")
+	check((hub.get_node("People") as Node3D).visible and not howard.is_busy() and hub.hud.visible and get_viewport().get_camera_3d() == howard.camera(), "and then he's on the street")
 
 	# Act One.
 	await _stand(Vector3(-2, 0.05, 0))

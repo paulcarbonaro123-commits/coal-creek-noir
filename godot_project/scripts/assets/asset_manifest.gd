@@ -114,6 +114,7 @@ const PROP_SLOTS: Dictionary[String, String] = {
 	"grease_trap": "Steel floor box, 0.9 x 0.4 x 0.6 m, without its lid",
 	"broom": "Push broom, 1.4 m, standing",
 	"book_set": "Twenty matching volumes, 0.55 m along X, spines along +Z",
+	"precinct_desk": "Old oak kneehole desk, 1.55 m along X, 0.74 m tall, drawers along +Z",
 	"doctor_desk": "Steel desk, 1.55 m along X, 0.61 m tall, drawers along +Z",
 	"doctor_stool": "Stool, 0.62 m",
 	"waiting_chair": "Plain wooden chair, 0.92 m, facing +Z",

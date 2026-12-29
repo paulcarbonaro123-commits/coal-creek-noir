@@ -27,7 +27,7 @@ transform = Transform3D(0.7, 0, 0.714, 0, 1, 0, -0.714, 0, 0.7, 4.6, 0.05, 3)
 [node name="People" type="Node3D" parent="."]
 
 [node name="Captain" type="Node3D" parent="People"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.9, 0, -3.35)
+transform = Transform3D(-0.275637, 0, -0.961262, 0, 1, 0, 0.961262, 0, -0.275637, -1.9, 0, -3.35)
 script = ExtResource("p6")
 character_id = "captain"
 loop = "captain"
@@ -44,17 +44,8 @@ odd = false
 hear_radius = 3.0
 gap = 18.0
 
-[node name="Jess" type="Node3D" parent="People"]
-transform = Transform3D(0.64, 0, 0.77, 0, 1, 0, -0.77, 0, 0.64, 4.9, 0, -2.5)
-script = ExtResource("p6")
-character_id = "jess_oconnell"
-loop = "precinct_jess"
-odd = false
-hear_radius = 3.0
-gap = 18.0
-
 [node name="CaseFile" type="Area3D" parent="."]
-transform = Transform3D(0.98, 0, 0.2, 0, 1, 0, -0.2, 0, 0.98, 1.2, 0.62, -0.55)
+transform = Transform3D(0.98, 0, 0.2, 0, 1, 0, -0.2, 0, 0.98, 1.2, 0.74, -0.55)
 script = ExtResource("p7")
 
 [node name="Payphone" type="Node3D" parent="."]
@@ -70,6 +61,13 @@ script = ExtResource("p9")
 [node name="Tone" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.9, 1, 1.7)
 script = ExtResource("p10")
-sounds = Array[String](["drip", "cup_down", "paper", "sip"])
+sounds = Array[String](["drip", "cup_down", "paper", "sip", "page"])
 every = 7.0
 volume_db = -22.0
+
+[node name="RadiatorKnock" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, 0.4, -4.2)
+script = ExtResource("p10")
+sounds = Array[String](["knock"])
+every = 19.0
+volume_db = -24.0

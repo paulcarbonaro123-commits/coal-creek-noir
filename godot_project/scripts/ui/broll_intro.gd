@@ -1,6 +1,6 @@
-class_name IntroBroll
+class_name BrollIntro
 extends CanvasLayer
-## The street with nobody on it, and Howard over the top. Six slow shots of the real hub, thirty-odd seconds, and Space ends it. Then the territory card.
+## The street with nobody on it, and Howard over the top. Six slow shots of the real hub, about thirty seconds, and Space ends it at any point.
 ## Everybody is out of sight while it runs, and everything is put back as it was.
 
 signal finished
@@ -8,13 +8,16 @@ signal finished
 ## [from, to, looking at first, looking at last]. One for each line of `intro` in the vault.
 const SHOTS: Array[Array] = [
 	[Vector3(-31.0, 0.32, -1.6), Vector3(-26.0, 0.4, -0.9), Vector3(-10.0, 2.6, 0.6), Vector3(-8.0, 2.8, 1.4)],
-	[Vector3(-7.4, 0.22, 2.0), Vector3(-5.2, 0.26, 1.6), Vector3(-5.6, 1.9, 7.8), Vector3(-4.8, 2.7, 7.8)],
+	[Vector3(-13.0, 0.34, -3.2), Vector3(-9.6, 0.3, -3.4), Vector3(-6.2, 1.5, 7.8), Vector3(-5.4, 1.7, 7.8)],
 	[Vector3(24.6, 1.25, 8.6), Vector3(24.9, 1.4, 10.4), Vector3(26.6, 1.7, 14.6), Vector3(26.4, 1.9, 15.0)],
 	[Vector3(-7.6, 4.5, 5.0), Vector3(-7.0, 4.7, 5.4), Vector3(-5.6, 4.95, 7.6), Vector3(-5.6, 5.0, 7.6)],
-	[Vector3(-34.0, 9.4, 9.6), Vector3(-28.0, 10.2, 9.0), Vector3(6.0, 1.0, -2.0), Vector3(14.0, 2.0, -2.0)],
+	[Vector3(-35.0, 7.4, 1.6), Vector3(-28.0, 8.8, 0.6), Vector3(4.0, 1.0, 0.0), Vector3(12.0, 2.6, 0.0)],
 	[Vector3(-22.1, 0.9, -4.4), Vector3(-22.5, 0.62, -5.9), Vector3(-22.65, 0.95, -8.0), Vector3(-22.65, 0.55, -8.0)],
 ]
-const LEAST: float = 4.6
+const LEAST: float = 4.4
+## Black on either side of what he says.
+const AIR: float = 0.35
+const READS: float = 5.6
 const BAR: float = 0.115
 
 var shot: int = -1
@@ -29,8 +32,8 @@ var _over: bool = false
 var _lines: Array[Dictionary] = []
 
 
-static func play(zone: Zone) -> IntroBroll:
-	var out: IntroBroll = IntroBroll.new()
+static func play(zone: Zone) -> BrollIntro:
+	var out: BrollIntro = BrollIntro.new()
 	out._zone = zone
 	zone.add_child(out)
 	return out
@@ -88,15 +91,32 @@ func _next() -> void:
 		return
 	var said: String = _lines[shot]["text"] if shot < _lines.size() else ""
 	_words.text = said
-	_long = maxf(LEAST, VoiceBank.seconds("HOWARD", said) + 0.7)
+	_long = _lasts(said)
 	VoiceBank.say_flat("HOWARD", said)
 	_left = _long
 	if shot == 2:
-		SoundBank.play_at("knock", Vector3(26.9, 1.9, 13.2), 2.0)
+		var pipe: Tween = create_tween()
+		for wait: float in [0.1, 0.9, 0.35]:
+			pipe.tween_interval(wait)
+			pipe.tween_callback(func() -> void: SoundBank.play_at("knock", Vector3(26.9, 1.9, 13.2), 2.0))
 	elif shot == 3:
 		get_tree().call_group(&"ravens", &"caw")
 	elif shot == 5:
 		SoundBank.play_flat("learn", -22.0, 0.5)
+
+
+static func _lasts(said: String) -> float:
+	var wanted: float = maxf(LEAST, VoiceBank.seconds("HOWARD", said) + AIR)
+	# With no recording, it only has to be long enough to read.
+	return wanted if VoiceBank.clip("HOWARD", said) != null else minf(wanted, READS)
+
+
+## All of it, if nobody touches anything.
+static func running_time() -> float:
+	var out: float = 0.0
+	for line: Dictionary in LoreDB.all_lines("intro"):
+		out += _lasts(line["text"])
+	return out
 
 
 func _process(delta: float) -> void:

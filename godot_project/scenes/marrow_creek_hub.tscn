@@ -1321,7 +1321,7 @@ script = ExtResource("m30_5")
 shop = "byte"
 
 [node name="Ansel" type="Node3D" parent="People"]
-transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 39.6, 0.15, 42.35)
+transform = Transform3D(0.173648, 0, 0.984808, 0, 1, 0, -0.984808, 0, 0.173648, 39.6, 0.15, 42.35)
 script = ExtResource("m15_5")
 character_id = "miss_ansel"
 loop = "ansel"
@@ -1331,7 +1331,7 @@ odd = false
 favor = "book"
 
 [node name="Barista" type="Node3D" parent="People"]
-transform = Transform3D(-1.0, 0, 0.0, 0, 1, 0, -0.0, 0, -1.0, 22.4, 0.15, 65.1)
+transform = Transform3D(-0.422618, 0, 0.906308, 0, 1, 0, -0.906308, 0, -0.422618, 22.4, 0.15, 65.1)
 script = ExtResource("m15_5")
 character_id = "barista"
 loop = "barista"
@@ -1349,7 +1349,7 @@ gap = 15.0
 odd = false
 
 [node name="PizzaSal" type="Node3D" parent="People"]
-transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 6.2, 0.15, 40.2)
+transform = Transform3D(-0.325568, 0, -0.945519, 0, 1, 0, 0.945519, 0, -0.325568, 6.2, 0.15, 40.2)
 script = ExtResource("m15_5")
 character_id = "pizza_sal"
 loop = "sal"
@@ -1358,7 +1358,7 @@ gap = 15.0
 odd = false
 
 [node name="Scooper" type="Node3D" parent="People"]
-transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 52.6, 0.15, 41.3)
+transform = Transform3D(0.258819, 0, 0.965926, 0, 1, 0, -0.965926, 0, 0.258819, 52.6, 0.15, 41.3)
 script = ExtResource("m15_5")
 character_id = "scooper"
 loop = "scooper"
@@ -1367,7 +1367,7 @@ gap = 15.0
 odd = false
 
 [node name="Usher" type="Node3D" parent="People"]
-transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -11.0, 0.15, -13.25)
+transform = Transform3D(-0.173648, 0, 0.984808, 0, 1, 0, -0.984808, 0, -0.173648, -11.0, 0.15, -13.25)
 script = ExtResource("m15_5")
 character_id = "foyer_usher"
 loop = "usher"
@@ -1376,7 +1376,7 @@ gap = 15.0
 odd = false
 
 [node name="Zora" type="Node3D" parent="People"]
-transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 14.6, 0.15, 42.0)
+transform = Transform3D(0.766044, 0, -0.642788, 0, 1, 0, 0.642788, 0, 0.766044, 14.6, 0.15, 42.0)
 script = ExtResource("m15_5")
 character_id = "madame_zora"
 loop = "zora"
@@ -1623,7 +1623,7 @@ width = 1.04
 tall = 2.14
 
 [node name="Clerk" type="Node3D" parent="People"]
-transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 81.2, 0.15, 31.9)
+transform = Transform3D(0.34202, 0, 0.939693, 0, 1, 0, -0.939693, 0, 0.34202, 81.2, 0.15, 31.9)
 script = ExtResource("m15_5")
 character_id = "night_clerk"
 loop = "clerk"

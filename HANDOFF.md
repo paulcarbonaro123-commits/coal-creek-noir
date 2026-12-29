@@ -1,5 +1,28 @@
 # Handoff
 
+## Prompt 03: nobody stares, a film, a station, a bill and one line
+
+No new keys. Much of this was in 3.0 already. What changed:
+
+- **Staring:** being spoken to used to turn a person's whole body, like a turntable. Now only a head turns, sixty degrees at most, and only while Howard's talking to them. It's a real neck on a model (`HeadTurn`), and the same thing on a silhouette. Eight people behind counters
+  and desks were parked facing the door: they face their work now. `CaseState.nightmare_stare_mode` turns heads, not bodies, and nothing switches it on yet.
+- **The opening** (`scripts/ui/broll_intro.gd`) is about 34 seconds. It was 38. Four of the six lines are new: two cars in every drive, New Jersey plates, an ex-wife with a point, and a rock to get up a hill. The neon shot is over a puddle now.
+  *Watch the Opening Again* in `Esc` works from the station and the creek too, and puts him back where he was.
+- **The station** has wooden desks, cork, wood paneling, a radiator that hums, a rug and a lot of paper. The first objective is the maroon file on the middle desk, and the Captain says so. Talking to her is optional: the hours are in the file. Jess has gone from the room.
+- **The territory card** moved from the desk to Coal Street. The street freezes behind it, and Howard reads three lines over it. It comes up once.
+- **Gunfire:** ten scrip a call, whatever the number of shots, or all he has if that's less. It used to be 2 a shot and rising. `CaseState.public_shots_fired` counts them, and is saved. The Captain tells him the price before he leaves the station.
+- **The objective** is one line now, with no title over it. It goes after nine seconds, `N` brings it back, and `Esc` shows it.
+- **Checks:** smoke parts `own_business` and `opening`, changes to `precinct_and_heat`, `spine_and_gus` and `syndicate`, and two tests in `godot.test.js`.
+- **New slot:** `precinct_desk`.
+- **Not checked by a person:** how the new lines sound, the radiator, and whether ten scrip is the right price when he starts with six.
+
+**For the user to decide**
+
+- The commanding officer is still Captain Lorraine Stokes. The door to Coal Street is still a drive, and not a step: the station isn't on the street's map.
+- Miles is the one other man in the room, since he's canon and it saves inventing a clerk.
+
+---
+
 ## Prompt 02: voices, blows and birds
 
 No new keys. Most of the voice work was already in 3.0 (the beeps went then, and Kokoro came in). This is what was added:
@@ -67,7 +90,7 @@ Without the recordings the game is the same with subtitles. Nothing beeps in the
 
 | Where | How | What |
 | --- | --- | --- |
-| The station | *New Case*, after the opening | The Captain, the file on the middle desk, the door. One name |
+| The station | *New Case*, after the opening | The maroon file on the middle desk, the Captain if he likes, the door. One name |
 | Dr. Squip | Next to Hollis Shoes, behind the frosted glass | First-aid packs (8), gel insoles (35), padded vest (30) |
 | The machinist's fifth tray | Behind the picture house | Prybar (16), bolt cutters (22), bypass pick (26) |
 | Breaker Street | Down the side road, past the lockup | Library, computer lab, Sal's, the Frosty Cone, Madame Zora |
@@ -90,7 +113,7 @@ Without the recordings the game is the same with subtitles. Nothing beeps in the
 - **Voices** are Kokoro, run locally by `scripts/generate-voices.py`, with Piper as the fallback. Who sounds like whom is `scripts/voice-cast.json`. `VoiceBank` plays one at a time, from where the person is standing.
 - **Health** is three bars, and a vest is a fourth. A roof costs two. He gets back the rest of the bar he's in, and no more, without a pipe or a pack.
 - **Every enemy takes more**, plain rounds barely chip a bruiser, and anybody in a fight has a bar over his hat.
-- **A loud shot in public** brings the Captain: 2 scrip a round, 3 more for each time she has already rung, 20 at most. Quiet rounds, the lockup, the cellar and the camp are free.
+- **A loud shot in public** brings the Captain: ten scrip a call (since Prompt 03). Quiet rounds, the lockup, the cellar and the camp are free.
 - **Kids** go indoors at a loud shot and come out after 40 seconds. Howard's gun goes back in his coat within 18 m of any who can see him.
 - **Shops and districts** are only drawn when he's near. See `ShopRoom.OPENS` and `TownSector.SEEN`.
 - **Video memory** went down, not up: the builder used to leave thousands of tiny meshes on the graphics card, at 64 KB a buffer. `StaticBatch` now works in ordinary memory.

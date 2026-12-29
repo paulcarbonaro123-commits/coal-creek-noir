@@ -3365,11 +3365,11 @@
   "intro": [
    {
     "who": "HOWARD",
-    "text": "They say a town dies all at once. It doesn't, it closes one window at a time and leaves the sign on."
+    "text": "It used to be two cars in every drive here. Then the mine shut, and the liquor store didn't."
    },
    {
     "who": "HOWARD",
-    "text": "Liquor's the only light still paid for. A man can owe on his house in there, by the glass."
+    "text": "What the bottle didn't take, the card table did. They still leave the porch light on."
    },
    {
     "who": "HOWARD",
@@ -3377,15 +3377,41 @@
    },
    {
     "who": "HOWARD",
-    "text": "Nobody's coming to say what it was all for. I stopped waiting on that around forty."
+    "text": "Nobody's coming to say what it's all for. I quit waiting around forty."
    },
    {
     "who": "HOWARD",
-    "text": "So you pick a thing and you carry it up the hill, and in the morning you go and find it again."
+    "text": "I've got New Jersey plates, an ex-wife with a point, and a rock to get up a hill."
    },
    {
     "who": "HOWARD",
-    "text": "There are families here still setting a place at the table. I can still knock on a door."
+    "text": "It rolls back every night, and every morning I go and find it. I can still knock on a door."
+   }
+  ],
+  "captain_desk": [
+   {
+    "who": "CAPTAIN",
+    "text": "That's yours, Roarke, the maroon one on the middle desk. I've already signed for it."
+   }
+  ],
+  "captain_rules": [
+   {
+    "who": "CAPTAIN",
+    "text": "It's a public street. Every time I have to call you about the noise, it's ten scrip."
+   }
+  ],
+  "territory_1": [
+   {
+    "who": "HOWARD",
+    "text": "Ambrose Tunn, the Bottle Foreman. They say he's never finished a glass."
+   },
+   {
+    "who": "HOWARD",
+    "text": "He sells it by the pallet, on credit. When a man can't pay, he takes the house."
+   },
+   {
+    "who": "HOWARD",
+    "text": "He won't come out for a knock. It'll take a few neighbors, the right record, and somebody small."
    }
   ],
   "captain": [
@@ -3444,20 +3470,6 @@
     "text": "The tickets go up to four hundred, so that's how we number the evidence."
    }
   ],
-  "precinct_jess": [
-   {
-    "who": "JESS",
-    "text": "One name, one street. Even my bookie lets you start with one horse."
-   },
-   {
-    "who": "JESS",
-    "text": "He's proud of that two o'clock run. A proud man keeps a timetable."
-   },
-   {
-    "who": "JESS",
-    "text": "I grew up under that union hall, Roarke. If the pipe knocks, it's only being polite."
-   }
-  ],
   "look_board": [
    {
     "who": "HOWARD",
@@ -3480,6 +3492,12 @@
    {
     "who": "HOWARD",
     "text": "It makes coffee the way that a radiator makes music."
+   }
+  ],
+  "look_radiator": [
+   {
+    "who": "HOWARD",
+    "text": "The only thing in the building that runs hot. Everybody's chair has crept an inch toward it."
    }
   ],
   "call_reprimand_1": [
@@ -5163,7 +5181,7 @@
     "ask": {
      "replies": [
       {
-       "text": "You've got the good folder out, Captain. Who's it for?",
+       "text": "Who's in the good folder, Captain?",
        "to": "file"
       },
       {
@@ -5640,22 +5658,16 @@
  },
  "spine": [
   {
-   "id": "briefed",
-   "act": 0,
-   "title": "The Coat-Check",
-   "step": "The Captain wants a word. She's under the good lamp."
-  },
-  {
    "id": "dossier",
    "act": 0,
    "title": "The Coat-Check",
-   "step": "There's a file on the middle desk."
+   "step": "There's a maroon file on the assignment desk."
   },
   {
    "id": "signed_out",
    "act": 0,
    "title": "The Coat-Check",
-   "step": "The car's outside. So is Coal Street."
+   "step": "Out of the door. Coal Street's waiting."
   },
   {
    "id": "canvass",

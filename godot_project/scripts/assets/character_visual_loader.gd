@@ -34,6 +34,10 @@ const TALL: Dictionary[String, float] = {"spotter": 1.74, "enforcer": 1.88, "bru
 ## How much of his height a silhouette's mouth is at, when he isn't standing up straight.
 const STANDS: Dictionary[String, float] = {"stagger": 0.82, "flinch": 0.66, "down": 0.3}
 
+## As far as a neck goes, and how quickly.
+const NECK: float = 1.4
+const NECK_SPEED: float = 3.0
+
 const LOOPED: Array[String] = ["idle", "talk", "walk", "run", "tense"]
 
 @export var character_id: String = ""
@@ -41,14 +45,17 @@ const LOOPED: Array[String] = ["idle", "talk", "walk", "run", "tense"]
 @export var fallback_height: float = 1.75
 
 var pose: String = ""
-## Set by whoever is turning him for a reason of their own. See nightmare_stare_mode.
-var _haunted: bool = false
+## Which way he would like his head, from straight in front of him, in radians. Whoever he belongs to sets it. The rest of him never follows.
+var glance: float = 0.0
+## Which way it is.
+var head_turn: float = 0.0
 
 var _player: AnimationPlayer
 var _tree: AnimationTree
 var _marker: MeshInstance3D
 var _skeleton: Skeleton3D
 var _head: int = -1
+var _neck: HeadTurn
 var _lean: float = 0.0
 static var _announced: Array[String] = []
 
@@ -85,6 +92,9 @@ func _find_head(model: Node3D) -> void:
 			if called.ends_with("head"):
 				_skeleton = bones
 				_head = i
+				_neck = HeadTurn.new()
+				_neck.bone = i
+				bones.add_child(_neck)
 				return
 
 
@@ -108,20 +118,33 @@ func set_pose(wanted: String) -> void:
 			_player.play(clip, BLEND)
 
 
-## Only in a dream: whoever this is turns to Howard and keeps turning. At any other time nothing in here ever looks for him.
+## A head goes where it's asked to and no further. Only in a dream does it go looking for Howard by itself, and then it doesn't let go of him.
 func _process(delta: float) -> void:
-	if not CaseState.nightmare_stare_mode:
+	var wanted: float = glance
+	if CaseState.nightmare_stare_mode:
+		var howard: Node3D = get_tree().get_first_node_in_group(&"howard") as Node3D
+		wanted = bearing(howard.global_position) if howard != null else 0.0
+	wanted = clampf(wanted, -NECK, NECK)
+	if is_equal_approx(head_turn, wanted):
 		return
-	var howard: Node3D = get_tree().get_first_node_in_group(&"howard") as Node3D
-	if howard != null:
-		_haunted = true
-		face(howard.global_position, delta * 0.5)
-		_haunted = false
+	head_turn = lerpf(head_turn, wanted, 1.0 - exp(-NECK_SPEED * delta))
+	if absf(head_turn - wanted) < 0.002:
+		head_turn = wanted
+	if _neck != null:
+		_neck.turn = head_turn
+	elif _marker != null:
+		(_marker.material_override as ShaderMaterial).set_shader_parameter("head_turn", head_turn)
 
 
-## Turns toward a spot, on the level, over time.
+## How far round from the way he's standing a spot is.
+func bearing(spot: Vector3) -> float:
+	var to: Vector3 = global_transform.affine_inverse() * spot
+	return atan2(to.x, to.z)
+
+
+## Turns all of him toward a spot, on the level, over time. For a man who is walking, or guarding something. Nobody on the street is ever asked to.
 func face(target: Vector3, delta: float) -> void:
-	if CaseState.nightmare_stare_mode and not _haunted:
+	if CaseState.nightmare_stare_mode:
 		return
 	var to: Vector3 = target - global_position
 	if Vector2(to.x, to.z).length() < 0.05:

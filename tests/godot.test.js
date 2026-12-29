@@ -167,7 +167,7 @@ test('every model from Sketchfab is here, fitted, and credited by name, author, 
 test('nobody stares, the odd line is one in twenty, and every hint has words', () => {
   const npc = text('scripts/world/street_npc.gd');
   assert.ok(!npc.includes('turns_to_look'));
-  assert.match(npc, /const GLANCE: float = 0\.7\n/);
+  assert.match(npc, /const GLANCE: float = 1\.05\n/);
   assert.match(text('scripts/autoload/case_state.gd'), /var nightmare_stare_mode: bool = false/);
   assert.match(npc, /const RARE: float = 0\.05/);
   const hub = text('scenes/marrow_creek_hub.tscn');
@@ -294,7 +294,7 @@ test('the camp: tapes 07 to 12, the crew, the tailgate and the welder, all under
 test('World 1: the opening, the card and the steps are the vault\'s, all of it under review', () => {
   const note = readFileSync(fileURLToPath(new URL('../vault/03_Cassettes_and_Episodes/World_1_The_Bottle.md', import.meta.url)), 'utf8');
   assert.match(note, /^status: review$/m);
-  const shots = text('scripts/ui/intro_broll.gd').match(/const SHOTS[^=]*= \[\n([\s\S]*?)\n\]/)[1].split('\n').length;
+  const shots = text('scripts/ui/broll_intro.gd').match(/const SHOTS[^=]*= \[\n([\s\S]*?)\n\]/)[1].split('\n').length;
   assert.equal(lore.lines.intro.length, shots);
   assert.ok(lore.lines.intro.every((l) => l.who === 'HOWARD'));
   for (const key of ['world', 'place', 'vice', 'boss', 'alias', 'trade', 'habit', 'step1', 'step2', 'step3', 'step4']) assert.ok(lore.territory[key], key);
@@ -389,13 +389,42 @@ test('foley: every groan, punch, raven and mouthful is a CC0 recording, small, c
   for (const scene of ['marrow_creek_hub', 'new_marrow_creek']) assert.ok((text(`scenes/${scene}.tscn`).match(/parent="Songbirds"/g) ?? []).length >= 3, scene);
 });
 
+test('nobody on the street is ever turned to face Howard, by a script or by a scene', () => {
+  const npc = text('scripts/world/street_npc.gd');
+  assert.ok(!/look_at|\.face\(|rotation/.test(npc.replace(/^\s*##.*$/gm, '')), 'a head, and nothing else');
+  assert.match(npc, /_visual\.glance = _glance_at\(howard\) if _attending > 0\.0 else 0\.0/);
+  // Whoever asks for a whole man to be turned is walking him, or guarding something.
+  const askers = readdirSync(join(project, 'scripts'), { recursive: true }).filter((f) => f.endsWith('.gd') && /_visual\.face\(|visual\.look_at/.test(text(join('scripts', f)))).map((f) => f.replace(/.*[\\/]/, ''));
+  assert.deepEqual(askers, ['street_goon.gd']);
+  for (const scene of ['marrow_creek_hub', 'new_marrow_creek', 'precinct']) assert.ok(!/turns_to_look|nightmare/.test(text(`scenes/${scene}.tscn`)), scene);
+  assert.match(text('scripts/autoload/case_state.gd'), /^var nightmare_stare_mode: bool = false$/m);
+  const setters = readdirSync(join(project, 'scripts'), { recursive: true }).filter((f) => f.endsWith('.gd') && /nightmare_stare_mode = true/.test(text(join('scripts', f))));
+  assert.deepEqual(setters, [], 'nothing switches the dream on yet');
+});
+
+test('the opening: a car in every drive, New Jersey, an ex-wife and a rock, and nobody in the picture', () => {
+  const said = lore.lines.intro.map((l) => l.text).join(' ');
+  for (const word of ['drive', 'liquor', 'New Jersey', 'ex-wife', 'rock', 'hill']) assert.ok(said.includes(word), word);
+  for (const { text: line } of lore.lines.intro) assert.ok(line.length <= 125 && sentences(line) <= 2, line);
+  assert.match(text('scripts/ui/broll_intro.gd'), /get_node\("People"\) as Node3D\)\.visible = false/);
+  assert.match(text('scripts/ui/pause_menu.gd'), /SceneTravel\.show_opening/);
+});
+
 test('the station: one name in the first ten minutes, a villain page under review, and a bill for the glass', () => {
   const note = (path) => readFileSync(fileURLToPath(new URL(`../vault/${path}`, import.meta.url)), 'utf8');
   for (const path of ['01_Characters/Villain_Hierarchy_and_Syndicate_Spine.md', '03_Cassettes_and_Episodes/Act1_Focused_Pacing_and_Precinct_Script.md', '03_Cassettes_and_Episodes/Precinct_and_Heat.md']) assert.match(note(path), /^status: review$/m, path);
-  const first = JSON.stringify([lore.talks.captain, ...['captain', 'precinct_start', 'precinct_miles', 'precinct_jess', 'dossier', 'look_board', 'look_statements'].map((l) => lore.lines[l])]);
+  const first = JSON.stringify([lore.talks.captain, ...['captain', 'captain_desk', 'captain_rules', 'precinct_start', 'precinct_miles', 'dossier', 'look_board', 'look_statements', 'territory_1'].map((l) => lore.lines[l])]);
   for (const name of ['Vance', 'Pike', 'Lackawan', 'Collector', 'Cross', 'Crane', 'Gable', 'Luther', 'Vera']) assert.ok(!first.includes(name), `${name} can wait`);
   assert.ok(first.includes('Tunn'));
-  assert.deepEqual(lore.spine.slice(0, 4).map((s) => s.id), ['briefed', 'dossier', 'signed_out', 'canvass']);
+  assert.deepEqual(lore.spine.slice(0, 4).map((s) => s.id), ['dossier', 'signed_out', 'canvass', 'coffee']);
+  const room = text('scenes/precinct.tscn');
+  assert.deepEqual([...room.matchAll(/character_id = "(\w+)"/g)].map(([, id]) => id), ['captain', 'miles_novak'], 'the Captain, and one man at a desk');
+  assert.match(lore.spine[0].step, /maroon file/);
+  // What the vault says it costs is what it costs.
+  assert.match(text('scripts/play/public_peace.gd'), /const FINE: int = 10\n/);
+  assert.match(lore.lines.captain_rules[0].text, /ten scrip/);
+  assert.ok(lore.lines.captain_desk[0].who === 'CAPTAIN' && lore.lines.captain_desk[0].text.includes('maroon'));
+  assert.ok(lore.lines.territory_1.length === 3 && lore.lines.territory_1.every((l) => l.who === 'HOWARD' && l.text.length <= 125 && sentences(l.text) <= 2));
   for (const n of [1, 2, 3]) assert.ok(lore.lines[`call_reprimand_${n}`] && lore.calls.some((c) => c.id === `reprimand_${n}` && c.when === 'asked'), String(n));
   assert.ok(lore.lines.call_reprimand_1[0].text.startsWith("This isn't a shooting gallery, Roarke."));
   assert.match(text('scripts/scene_travel.gd'), /"precinct": "res:/);

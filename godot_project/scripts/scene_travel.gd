@@ -11,6 +11,8 @@ const SCENES: Dictionary[String, String] = {
 
 ## True from when he gets in to when he gets out.
 static var by_car: bool = false
+## Where to go back to when the opening is over, for somebody who has asked to see it again. "" the rest of the time.
+static var opening_for: String = ""
 ## The tests put a scene up themselves. Takes the scene's path.
 static var put_up: Callable = Callable()
 
@@ -28,6 +30,14 @@ static func go(tree: SceneTree, to: String) -> void:
 	CaseState.zone = to
 	by_car = true
 	SaveManager.save_soon()
+	arrive(tree)
+
+
+## The opening is a film of Coal Street, so it's shown there, and then he's put back exactly where he was.
+static func show_opening(tree: SceneTree) -> void:
+	SaveManager.note_where()
+	opening_for = CaseState.zone
+	CaseState.zone = "marrow_creek"
 	arrive(tree)
 
 

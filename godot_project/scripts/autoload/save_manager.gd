@@ -41,11 +41,19 @@ func has_save() -> bool:
 	return FileAccess.file_exists(path) or FileAccess.file_exists(path + ".bak")
 
 
-func save_case() -> bool:
+## Where he's standing, for when this place is built again.
+func note_where() -> void:
 	var howard: Howard = get_tree().get_first_node_in_group(&"howard") as Howard
 	if howard != null and not SceneTravel.by_car:
 		var at: Vector3 = howard.last_safe()
 		CaseState.spots[CaseState.zone] = [snappedf(at.x, 0.01), snappedf(at.y, 0.01), snappedf(at.z, 0.01), snappedf(howard.rotation.y, 0.01)]
+
+
+func save_case() -> bool:
+	# In the middle of the opening he isn't really on Coal Street.
+	if not SceneTravel.opening_for.is_empty():
+		return false
+	note_where()
 	var file: FileAccess = FileAccess.open(path + ".new", FileAccess.WRITE)
 	if file == null:
 		push_warning("SaveManager: can't write %s (%s)" % [path, error_string(FileAccess.get_open_error())])

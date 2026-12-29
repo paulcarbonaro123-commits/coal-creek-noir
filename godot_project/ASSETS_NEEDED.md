@@ -119,6 +119,7 @@ Origin on the ground, in the middle, unless it says otherwise. Collision stays a
 - [ ] `grease_trap.glb` : Steel floor box, 0.9 x 0.4 x 0.6 m, without its lid
 - [x] `broom.gltf` : Push broom, 1.4 m, standing
 - [x] `book_set.gltf` : Twenty matching volumes, 0.55 m along X, spines along +Z
+- [ ] `precinct_desk.glb` : Old oak kneehole desk, 1.55 m along X, 0.74 m tall, drawers along +Z
 - [x] `doctor_desk.gltf` : Steel desk, 1.55 m along X, 0.61 m tall, drawers along +Z
 - [x] `doctor_stool.gltf` : Stool, 0.62 m
 - [x] `waiting_chair.gltf` : Plain wooden chair, 0.92 m, facing +Z
@@ -212,7 +213,7 @@ One folder a slot, 1K. Inside, any names that contain `Color` (or `albedo`, `dif
 
 Each has a synthesized stand-in. `.ogg` or `.wav`, mono, by these names:
 
-`step_asphalt`, `step_concrete`, `step_dirt`, `step_snow`, `step_tile`, `step_metal`, `step_wood`, `fire`, `neon`, `hiss`, `wind`, `tape_hum`, `drip`, `knock`, `coin`, `cup`, `cassette`, `learn`, `kick`, `splinter`, `land`, `shot`, `dry_fire`, `lock_break`, `clang`, `lathe`, `paper`, `wire_creak`, `wood_clatter`, `glass_clink`, `tin`, `dice_shake`, `dice_wood`, `shot_silenced`, `phone_ring`, `phone_buzz`, `sleet`, `creek`, `weld`, `door_rattle`, `door_clunk`, `crunch`, `squeak`, `steam_puff`, `pour`, `grip`, `pant`, `bone_thud`, `sinking`, `heartbeat`, `match`, `stone_crack`, `stone_fall`, `glass_break`, `whistle`, `evolve_jingle`, `laser_sweep`, `coo`, `flutter`, `page`, `muzak_diner`, `muzak_pizza`, `muzak_cone`, `muzak_byte`, `muzak_zora`, `muzak_gas`, `dial_tick`, `tumbler`, `slit`, `needle`, `record_cellar`, `record_tram`, `record_snow`, `record_stools`, `jingle_wmcp`, `jingle_savings`, `jingle_weather`, `muzak_rexall`, `muzak_liquor`, `muzak_hall`, `muzak_doctor`
+`step_asphalt`, `step_concrete`, `step_dirt`, `step_snow`, `step_tile`, `step_metal`, `step_wood`, `fire`, `radiator`, `neon`, `hiss`, `wind`, `tape_hum`, `drip`, `knock`, `coin`, `cup`, `cassette`, `learn`, `kick`, `splinter`, `land`, `shot`, `dry_fire`, `lock_break`, `clang`, `lathe`, `paper`, `wire_creak`, `wood_clatter`, `glass_clink`, `tin`, `dice_shake`, `dice_wood`, `shot_silenced`, `phone_ring`, `phone_buzz`, `sleet`, `creek`, `weld`, `door_rattle`, `door_clunk`, `crunch`, `squeak`, `steam_puff`, `pour`, `grip`, `pant`, `bone_thud`, `sinking`, `heartbeat`, `match`, `stone_crack`, `stone_fall`, `glass_break`, `whistle`, `evolve_jingle`, `laser_sweep`, `coo`, `flutter`, `page`, `muzak_diner`, `muzak_pizza`, `muzak_cone`, `muzak_byte`, `muzak_zora`, `muzak_gas`, `dial_tick`, `tumbler`, `slit`, `needle`, `record_cellar`, `record_tram`, `record_snow`, `record_stools`, `jingle_wmcp`, `jingle_savings`, `jingle_weather`, `muzak_rexall`, `muzak_liquor`, `muzak_hall`, `muzak_doctor`
 
 ## Recordings: `godot_project/assets/audio/foley/` and `vo/`
 

@@ -147,13 +147,14 @@ Godot 4.8, Forward+, Direct3D 12, Jolt. The target is a 4 GB RTX 3050 laptop at 
   `npm run godot:foley` fetches the packs, checks their fingerprints and cuts them (`scripts/cut-foley.py`). A new one needs a pack in `fetch-audio-cc0.mjs`, a cut, and a line in `CREDITS_OTHERS.md`.
 - **Birds** go out through `SoundBank.call_out()`, on the `Valley` bus. `ValleyRavens` are far off and everywhere there's a sky (`Zone.has_sky()`). `Songbirds` are placed by hand near trees and gardens, and stop for sleet and gunfire.
 - **A blow shows as dust** (`HitPuff`), with sparks if he's wearing lead. Never blood.
-- **The game starts at the station** (`scenes/precinct.tscn`): one conversation, one file, one name. Nobody hands Howard a second name before Coal Street. `Act1_Focused_Pacing_and_Precinct_Script` is the source for the opening, the desk and the boy at the lab, and says who learns what, and when.
+- **The opening** is `BrollIntro`: six shots with nobody in them, 25 to 35 seconds in all (a test adds it up), with `intro` over the top. It plays from anywhere through `SceneTravel.show_opening()`, which puts him back where he was.
+- **The game starts at the station** (`scenes/precinct.tscn`): the maroon file on the assignment desk, one name, and nobody in the room but the Captain and Miles. Talking to her is optional. The territory card comes up on Coal Street, once (`card_due_1`, `card_1`), with `territory_1` read over it. Nobody hands Howard a second name before Coal Street. `Act1_Focused_Pacing_and_Precinct_Script` is the source for the opening, the desk and the boy at the lab, and says who learns what, and when.
 - **The syndicate** is `Villain_Hierarchy_and_Syndicate_Spine`: `LoreDB.villains`, `territories`, `briefing` and `ledgers`. Where a ledger turns is a number in that note, read with `LoreDB.ledger()`, and never a constant in a script.
   **How the story ends is in there too, and never goes in `lore.json`, a script or a test's output.**
-- **Loud shots in public cost scrip.** `PublicPeace` rings, and `Zone.is_public()` says where that is. The suppressed one never does.
+- **Loud shots in public cost scrip.** `PublicPeace` rings, ten a call (`FINE`, and the vault says so too), and `Zone.is_public()` says where that is. `CaseState.public_shots_fired` only goes up. The suppressed one never does.
 - **Things to look at** are a `CloseLook` with a set of lines. Howard says what he sees, never what to do about it.
 - **Nothing held in his hands casts a shadow**, or goes through a wall: everything in them goes through `FirstPersonArm.hold_close()`. Nothing he holds floats: it is in a glove.
-- **Nobody stares.** `turns_to_look` is off. People face what they are doing, and look round for four seconds if he speaks to them. One time in twenty, being bothered gets a line from `rare_bother`,
+- **Nobody stares.** People face what they are doing, and never the door he comes in by. If he speaks to them a head turns (`CharacterVisualLoader.glance`, sixty degrees at most) for four seconds, and the body never does. One time in twenty, being bothered gets a line from `rare_bother`,
   and never while there is a favor to ask or pay.
 - **Help is optional and has to be asked for.** `HintGuide` rings the payphone after four knockouts or 210 seconds stuck. A new favor, riddle or tape needs a `hint_<id>` line, and a place in `where()`.
 - **Conversations** are data in `LoreDB.talks`, copied from `src/data/talks.js`, and run by `Conversation` (the rules) and `DialogueDirector` (the timing). Questions that need a tape, a clue or a thing in his pocket
@@ -180,10 +181,10 @@ Godot 4.8, Forward+, Direct3D 12, Jolt. The target is a 4 GB RTX 3050 laptop at 
 - **Three tools** open the town: `prybar`, `bolt_cutters`, `bypass_pick` in `CaseState.gear`. Anything that needs one has a `ToolLock` on it, and says what's wrong in a `needs_<tool>` line. Nothing on the main line may need one.
 - **Stamina** is in `HighMoves`. Every wire and pipe has to be possible on a full one, except the iced wire, which is a coffee puzzle. `godot.test.js` works that out from `StreetLayout`.
 - **The case** is `CaseSpine`: steps in the vault note `World_1_The_Bottle`, done by `CaseState.mark(id)`. A new step needs a row there, something that marks it, and a place in `CaseSpine.where()`.
-- **The story line** along the top (`SpineStrip`) is the only signpost: what's next, and never where. Nothing on the ground points anywhere. `Esc` turns it off. Ask `CaseState.bumpers()`.
+- **The objective** is one line at the top (`SpineStrip`), and the only signpost: what's next, and never where. It fades after nine seconds. `N` brings it back, and `Esc` shows it and turns it off. Nothing on the ground points anywhere. Ask `CaseState.bumpers()`.
 - **Tunn's men** have a `tier`, 1 to 4, in `StreetGoon.TIERS`, and an outfit in `CharacterVisualLoader.OUTFITS`. Maroon means trouble, so nobody friendly wears it. A named one gets a `parley` set, and a `tell` for hearing him out.
 - **Ledgers:** scrip off a table is `CaseState.win()`, and everything else is `CaseState.earn()`. What a reply costs him at home is in `CaseState.answered()`. He is never told a ledger moved.
-- **Nobody faces Howard** unless he is speaking to them, and then only part of the way. `CharacterVisualLoader` is the one place that turns anybody, and `nightmare_stare_mode` is the one exception.
+- **Nobody faces Howard.** `CharacterVisualLoader.face()` turns a whole man, and only `StreetGoon` may call it. `nightmare_stare_mode` turns every head, and nothing sets it yet.
 - **Gus is an animal, so he may be made in code.** People still may not.
 - **Tunes** (radios, records, jingles) are made by `scripts/godot-muzak.mjs` and committed as `.wav`. Nothing long is worked out at load.
 - **Side characters' favors** are ids in `FavorBook`, with their words in `Hub_Street_Lines.md`. Optional, always, and each pays once.

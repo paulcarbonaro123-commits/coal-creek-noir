@@ -9,7 +9,7 @@ const RATE: int = 22050
 const FOLDER: String = "res://assets/audio/"
 ## Cut by `npm run godot:foley`. CC0, all of it: see assets/CREDITS_OTHERS.md.
 const FOLEY: String = "res://assets/audio/foley/"
-const LOOPS: Array[String] = ["fire", "neon", "hiss", "wind", "sleet", "creek", "tape_hum", "muzak_rexall", "muzak_liquor", "muzak_hall", "muzak_doctor", "muzak_diner", "muzak_pizza", "muzak_cone", "muzak_byte", "muzak_zora", "muzak_gas"]
+const LOOPS: Array[String] = ["fire", "radiator", "neon", "hiss", "wind", "sleet", "creek", "tape_hum", "muzak_rexall", "muzak_liquor", "muzak_hall", "muzak_doctor", "muzak_diner", "muzak_pizza", "muzak_cone", "muzak_byte", "muzak_zora", "muzak_gas"]
 ## Real ones, out of real people. A short one for lead, the wind going out of him for a boot, what's left in him when he's pushed, a long one for the last, and what a man says who has been
 ## put down without being shot.
 const GROANS: Dictionary[String, Array] = {
@@ -25,7 +25,7 @@ const TAKES: Dictionary[String, int] = {
 }
 const NAMES: Array[String] = [
 	"step_asphalt", "step_concrete", "step_dirt", "step_snow", "step_tile", "step_metal", "step_wood",
-	"fire", "neon", "hiss", "wind", "tape_hum", "drip", "knock", "coin", "cup", "cassette", "learn",
+	"fire", "radiator", "neon", "hiss", "wind", "tape_hum", "drip", "knock", "coin", "cup", "cassette", "learn",
 	"kick", "splinter", "land", "shot", "dry_fire", "lock_break", "clang", "lathe", "paper",
 	"wire_creak", "wood_clatter", "glass_clink", "tin", "dice_shake", "dice_wood", "shot_silenced", "phone_ring", "phone_buzz", "sleet", "creek", "weld",
 	"door_rattle", "door_clunk", "crunch", "squeak", "steam_puff", "pour",
@@ -270,6 +270,7 @@ func _make(sound: String) -> AudioStreamWAV:
 		# The real ones are files, from `npm run godot:muzak`. Without them the set is on and nothing's playing.
 		"muzak_rexall", "muzak_liquor", "muzak_hall", "muzak_doctor", "muzak_diner", "muzak_pizza", "muzak_cone", "muzak_byte", "muzak_zora", "muzak_gas", "record_cellar", "record_tram", "record_snow", "record_stools", "jingle_wmcp", "jingle_savings", "jingle_weather": return _hum([110.0, 165.0], 0.03, 0.03)
 		"fire": return _fire()
+		"radiator": return _hum([98.0, 147.0, 196.0], 0.12, 0.05)
 		"neon": return _hum([120.0, 240.0, 360.0, 600.0], 0.1, 0.02)
 		"tape_hum": return _hum([98.0, 196.0], 0.16, 0.01)
 		"lathe": return _hum([58.0, 87.0, 174.0, 410.0], 0.2, 0.12)

@@ -15,6 +15,8 @@ func _furnish() -> void:
 	var man: CharacterVisualLoader = CharacterVisualLoader.new()
 	man.character_id = "dr_squip"
 	add_child(man)
+	# He's sorting the samples, and not waiting at the door.
+	man.rotation.y = 1.3
 	VoiceBox.give(self, "dr_squip")
 	var body: StaticBody3D = StaticBody3D.new()
 	body.collision_layer = 4

@@ -1,13 +1,13 @@
 class_name Precinct
 extends Zone
-## The old coat-check at the police station, where the case starts: one conversation, one file, one name, and a door. Precinct_and_Heat is the vault's note on it.
+## The old coat-check at the police station, where the case starts: one maroon file, one name, and a door. The Captain will talk to him if he likes. Precinct_and_Heat is the vault's note on it.
 ## What's in the room is PrecinctRoom. The people, the file and the door are nodes in the scene.
 
 const BY_THE_DOOR: Vector3 = Vector3(4.6, 0.05, 3.0)
 
 var spine: CaseSpine
 var strip: SpineStrip
-var card: TerritoryCard
+var _asked: bool = false
 
 @onready var file: CaseFile = $CaseFile
 
@@ -61,16 +61,27 @@ func _set_the_table() -> void:
 		if person == "captain":
 			CaseState.mark("briefed"))
 	file.taken.connect(_read_it)
+	_asked = CaseState.marks.has("dossier")
 
 
-## The sheet on top of the file. It's the same one that comes back stamped.
+## Once he's had a look at the room, she tells him which one is his. Only the once, and only if he hasn't worked it out.
+func _process(delta: float) -> void:
+	super(delta)
+	if _asked or howard.is_busy() or hud.has_lines() or not CaseState.thought(first_thought()):
+		return
+	_asked = true
+	CaseState.say("captain_desk")
+
+
+## The name on it, the hours he keeps, and what it costs to be loud down there.
 func _read_it() -> void:
-	await get_tree().create_timer(0.5, false).timeout
-	while howard.is_busy():
-		await get_tree().process_frame
-	card = TerritoryCard.play(self, howard)
-	await card.finished
+	_asked = true
 	CaseState.say("dossier")
+	CaseState.find_lead("captain_file")
+	await get_tree().create_timer(0.6, false).timeout
+	while hud.has_lines() or howard.is_busy():
+		await get_tree().process_frame
+	CaseState.say("captain_rules")
 
 
 ## Out to the car, and Coal Street. Not without the file.
@@ -81,6 +92,6 @@ func drive_to(place: String) -> void:
 		SoundBank.play_at("door_rattle", howard.eye_position(), -8.0)
 		CaseState.say("precinct_not_yet")
 		return
-	CaseState.mark("briefed")
 	CaseState.mark("signed_out")
+	CaseState.mark("card_due_1")
 	super(place)

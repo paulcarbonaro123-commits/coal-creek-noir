@@ -132,6 +132,8 @@ var lust_boss_advantage: bool = false
 var composure: float = 100.0
 ## How many times lately the Captain has had to ring about the noise, 0 to 5, and what it has cost him in all: see PublicPeace.
 var precinct_heat: int = 0
+## Every loud shot he has fired where people live. It only goes up.
+var public_shots_fired: int = 0
 var fined: int = 0
 ## The one line along the top that says what's next. Coal Street has them from the start, and nowhere else does.
 var level_1_bumpers: bool = true
@@ -194,6 +196,7 @@ func reset() -> void:
 	read_at = -LUCK_EVERY
 	pizzas = 0
 	precinct_heat = 0
+	public_shots_fired = 0
 	fined = 0
 	level_1_bumpers = true
 	later_bumpers = false
@@ -210,7 +213,7 @@ func to_save() -> Dictionary:
 		"marks": marks.duplicate(), "gus_hunger": gus_hunger, "gus_fed_count": gus_fed_count, "gus_food": gus_food.duplicate(), "gus_in_pocket": gus_in_pocket,
 		"gambling_scrip_earned": gambling_scrip_earned, "honest_scrip_earned": honest_scrip_earned, "shot_first_ledger": shot_first_ledger,
 		"family_loyalty": family_loyalty, "lust_boss_advantage": lust_boss_advantage,
-		"precinct_heat": precinct_heat, "fined": fined, "armor": snappedf(armor, 0.1), "medkits": medkits, "luck": luck, "played": snappedf(played, 1.0), "read_at": snappedf(read_at, 1.0), "pizzas": pizzas,
+		"precinct_heat": precinct_heat, "public_shots_fired": public_shots_fired, "fined": fined, "armor": snappedf(armor, 0.1), "medkits": medkits, "luck": luck, "played": snappedf(played, 1.0), "read_at": snappedf(read_at, 1.0), "pizzas": pizzas,
 		"health": snappedf(health, 0.1), "composure": snappedf(composure, 0.1), "seen_intro": seen_intro, "level_1_bumpers": level_1_bumpers, "later_bumpers": later_bumpers,
 	}
 
@@ -241,6 +244,7 @@ func from_save(from: Dictionary) -> void:
 	pizzas = int(from.get("pizzas", pizzas))
 	precinct_heat = int(from.get("precinct_heat", precinct_heat))
 	fined = int(from.get("fined", fined))
+	public_shots_fired = int(from.get("public_shots_fired", public_shots_fired))
 	gus_fed_count = int(from.get("gus_fed_count", gus_fed_count))
 	gus_in_pocket = bool(from.get("gus_in_pocket", gus_in_pocket))
 	# Somebody already halfway through the case doesn't need it introduced.
@@ -576,6 +580,11 @@ func think_once(loop: String) -> void:
 	# The card in Gable's lock is Cross's, and he knows it.
 	if loop == "rexall":
 		find_clue("harlan_card")
+
+
+## Whether he has had that one.
+func thought(loop: String) -> bool:
+	return _thoughts_had.has(loop)
 
 
 ## When somebody last spoke, on the same clock as `now()`.
