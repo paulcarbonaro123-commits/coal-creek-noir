@@ -15,6 +15,9 @@ var _parts: Array[Dictionary] = []
 
 
 func _ready() -> void:
+	if CaseState.is_used_up(self):
+		queue_free()
+		return
 	collision_layer = 1
 	set_meta(&"surface", "wood")
 	var shape: BoxShape3D = BoxShape3D.new()
@@ -50,6 +53,8 @@ func take_kick(direction: Vector3, shove: float) -> void:
 	if broken:
 		return
 	broken = true
+	CaseState.use_up(self)
+	SaveManager.save_soon()
 	SoundBank.play_at("splinter", global_position + Vector3.UP, 4.0)
 	SoundBank.play_at("lock_break", global_position + Vector3.UP, 0.0)
 	var strike: Vector3 = global_position + Vector3.UP * 1.0

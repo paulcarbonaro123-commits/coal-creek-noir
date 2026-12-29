@@ -253,6 +253,11 @@ func hold(still: bool) -> void:
 		_set_offer("")
 
 
+## Where he last had both feet on something.
+func last_safe() -> Vector3:
+	return _last_safe
+
+
 func is_busy() -> bool:
 	return _busy > 0
 
@@ -285,6 +290,14 @@ func take_shove(push: Vector3) -> void:
 	if _blows >= BLOWS:
 		_blows = 0
 		knocked_out.emit()
+
+
+## Standing at `at`, facing `turn`, as if he'd been there all along.
+func put_at(at: Vector3, turn: float) -> void:
+	velocity = Vector3.ZERO
+	global_position = at
+	rotation.y = turn
+	_last_safe = at
 
 
 ## On his feet at `at`, facing `toward`, with nothing in his hands and nothing missing from his pockets.

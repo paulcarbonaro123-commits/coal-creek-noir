@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 
 const GODOT = process.env.GODOT ?? 'godot';
 const project = fileURLToPath(new URL('../godot_project', import.meta.url));
-const PARTS = ['chase', 'hints', 'favors', 'locals', 'arm', 'goon', 'climbing', 'wires', 'gunfire', 'bench', 'dice', 'voices', 'movement', 'clinic', 'gate', 'clutter', 'tapes', 'kick', 'table', 'menus', 'art'];
+const PARTS = ['chase', 'hints', 'favors', 'locals', 'arm', 'save', 'goon', 'climbing', 'wires', 'gunfire', 'bench', 'dice', 'voices', 'movement', 'clinic', 'gate', 'clutter', 'tapes', 'kick', 'table', 'menus', 'art'];
 const AT_ONCE = 4;
 const LIMIT = 120_000;
 
@@ -27,7 +27,7 @@ function report({ label, ok, out }) {
 }
 
 let good = report(await godot('import', ['--import']));
-good = report(await godot('load every file', ['res://tests/load_all.tscn'])) && good;
+good = report(await godot('load every file', ['res://tests/load_all.tscn', '--', '--fresh'])) && good;
 if (!good) {
   console.log('Not playing it until every file loads.');
   process.exit(1);
@@ -36,7 +36,7 @@ const waiting = [...PARTS];
 await Promise.all(Array.from({ length: AT_ONCE }, async () => {
   while (waiting.length) {
     const part = waiting.shift();
-    good = report(await godot(`play: ${part}`, ['--fixed-fps', '60', 'res://tests/smoke.tscn', '--', part])) && good;
+    good = report(await godot(`play: ${part}`, ['--fixed-fps', '60', 'res://tests/smoke.tscn', '--', part, '--fresh'])) && good;
   }
 }));
 process.exit(good ? 0 : 1);

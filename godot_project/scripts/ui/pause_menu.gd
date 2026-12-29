@@ -2,6 +2,13 @@ class_name PauseMenu
 extends CanvasLayer
 ## Esc. Graphics preset, smoothing, sound and mouse, and a few things for playtesting.
 
+const NEW_CASE: String = "New Case (Reset)"
+
+var save_button: Button
+var load_button: Button
+var new_button: Button
+
+var _sure: bool = false
 var _presets: OptionButton
 var _smoothing: OptionButton
 var _readout: Label
@@ -27,6 +34,11 @@ func _ready() -> void:
 	_heading(stack, "COAL STREET", 32, Color("e2b96a"))
 	_heading(stack, "Marrow Creek, Pennsylvania. March 2026.", 15, Color("a89f8c"))
 	_button(stack, "Resume", toggle)
+	var case_row: HBoxContainer = HBoxContainer.new()
+	stack.add_child(case_row)
+	save_button = _button(case_row, "Save Case", _save)
+	load_button = _button(case_row, "Load Last Save", _load)
+	new_button = _button(case_row, NEW_CASE, _new_case)
 
 	_presets = _choice(stack, "Graphics", GraphicsSettings.PRESET_NAMES, func(i: int) -> void:
 		GraphicsSettings.preset = i as GraphicsSettings.Preset
@@ -77,6 +89,10 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func toggle() -> void:
 	visible = not visible
+	_sure = false
+	new_button.text = NEW_CASE
+	save_button.text = "Save Case"
+	load_button.disabled = not SaveManager.has_save()
 	get_tree().paused = visible
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if visible else Input.MOUSE_MODE_CAPTURED
 	_presets.select(GraphicsSettings.preset)
@@ -86,6 +102,32 @@ func toggle() -> void:
 func _changed() -> void:
 	GraphicsSettings.apply(_environment)
 	GraphicsSettings.save()
+
+
+func _save() -> void:
+	save_button.text = "Saved" if SaveManager.save_case() else "Couldn't save"
+	load_button.disabled = not SaveManager.has_save()
+
+
+func _load() -> void:
+	if SaveManager.load_case():
+		_leave_for(func() -> void: SceneTravel.arrive(get_tree()))
+
+
+## Asks once. The case it replaces is still on disk until the new one has been saved twice.
+func _new_case() -> void:
+	if not _sure:
+		_sure = true
+		new_button.text = "Sure? Press again"
+		return
+	SaveManager.new_case()
+	_leave_for(func() -> void: SceneTravel.arrive(get_tree()))
+
+
+func _leave_for(where: Callable) -> void:
+	visible = false
+	get_tree().paused = false
+	where.call()
 
 
 func _grant_kick() -> void:
@@ -103,12 +145,13 @@ func _heading(into: Control, words: String, size: int, color: Color) -> Label:
 	return out
 
 
-func _button(into: Control, words: String, action: Callable) -> void:
+func _button(into: Control, words: String, action: Callable) -> Button:
 	var out: Button = Button.new()
 	out.text = words
 	out.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	out.pressed.connect(action)
 	into.add_child(out)
+	return out
 
 
 func _row(into: Control, words: String, field: Control) -> void:

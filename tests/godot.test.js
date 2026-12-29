@@ -180,6 +180,18 @@ test('nobody stares, the odd line is one in twenty, and every hint has words', (
   assert.match(text('project.godot'), /^hint=\{/m);
 });
 
+test('the case is saved: every list and number CaseState keeps is written and read back', () => {
+  const state = text('scripts/autoload/case_state.gd');
+  const [, out] = state.match(/func to_save\(\)[^{]*\{([\s\S]*?)\n\t\}/);
+  const [, back] = state.match(/func from_save\([\s\S]*?\n([\s\S]*?)\n\nfunc _words/);
+  const keys = [...out.matchAll(/"(\w+)":/g)].map(([, k]) => k);
+  for (const key of ['scrip', 'tapes', 'moves', 'gear', 'gloves', 'decoys', 'knockouts', 'favors', 'found', 'riddle', 'thoughts_had', 'zone', 'weather', 'spots', 'gone']) assert.ok(keys.includes(key), key);
+  for (const key of keys) assert.ok(back.includes(`"${key}"`), `${key} is read back`);
+  assert.match(text('scripts/autoload/save_manager.gd'), /const VERSION: int = \d+/);
+  assert.match(text('project.godot'), /SaveManager="\*res:/);
+  assert.match(text('../scripts/godot-check.mjs'), /'--fresh'/);
+});
+
 test('git holds no model we may not pass on, and credits the ones we may', () => {
   const tracked = execFileSync('git', ['ls-files', 'godot_project'], { cwd: join(project, '..'), encoding: 'utf8' }).split('\n').filter(Boolean);
   assert.ok(tracked.length > 100);

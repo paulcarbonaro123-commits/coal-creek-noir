@@ -13,7 +13,7 @@ config_version=5
 config/name="Coal Street"
 config/description="First-person neo-noir detective game. Marrow Creek, Pennsylvania, March 2026."
 config/version="0.1.0"
-run/main_scene="res://scenes/marrow_creek_hub.tscn"
+run/main_scene="res://scenes/boot.tscn"
 config/features=PackedStringArray("4.8", "Forward Plus")
 boot_splash/bg_color=Color(0.02, 0.02, 0.025, 1)
 
@@ -23,6 +23,7 @@ LoreDB="*res://scripts/autoload/lore_db.gd"
 CaseState="*res://scripts/autoload/case_state.gd"
 GraphicsSettings="*res://scripts/autoload/graphics_settings.gd"
 SoundBank="*res://scripts/autoload/sound_bank.gd"
+SaveManager="*res://scripts/autoload/save_manager.gd"
 
 [debug]
 

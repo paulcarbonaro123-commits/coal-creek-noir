@@ -40,6 +40,22 @@ func _ready() -> void:
 	add_child(_lock)
 	_reach = Interactable.ball(self, 0.4, Vector3(width - 0.1, 1.1, 0))
 	_reach.used.connect(func(_by: Howard) -> void: CaseState.say("lock_heavy"))
+	if CaseState.is_used_up(self):
+		_stand_open()
+
+
+## Opened on some other night. The walls have to be there before it can tell how far it goes.
+func _stand_open() -> void:
+	open = true
+	_reach.enabled = false
+	_lock.visible = false
+	collision_layer = 0
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	var one: float = _room(1.0)
+	var other: float = _room(-1.0)
+	rotation.y += one if one >= other else -other
+	collision_layer = 1
 
 
 func take_kick(_direction: Vector3, _shove: float) -> void:
@@ -55,6 +71,8 @@ func take_shot(version: int, _direction: Vector3) -> void:
 		return
 	open = true
 	_reach.enabled = false
+	CaseState.use_up(self)
+	SaveManager.save_soon()
 	SoundBank.play_at("lock_break", _lock.global_position, 4.0)
 	var fallen: RigidBody3D = RigidBody3D.new()
 	fallen.mass = 0.6

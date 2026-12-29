@@ -24,6 +24,8 @@ func _ready() -> void:
 
 
 func _wake() -> void:
+	if CaseState.riddle > number or CaseState.favor("riddles") >= CaseState.Favor.READY:
+		_brick.position = Vector3(0.1, -0.05, 0.16)
 	_reach.enabled = CaseState.favor("riddles") == CaseState.Favor.ASKED and CaseState.riddle == number
 
 

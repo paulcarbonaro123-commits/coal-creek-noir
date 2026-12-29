@@ -145,6 +145,9 @@ Godot 4.8, Forward+, Direct3D 12, Jolt. The target is a 4 GB RTX 3050 laptop at 
 - **Nobody stares.** `turns_to_look` is off. People face what they are doing, and look round for four seconds if he speaks to them. One time in twenty, being bothered gets a line from `rare_bother`,
   and never while there is a favor to ask or pay.
 - **Help is optional and has to be asked for.** `HintGuide` rings the payphone after four knockouts or 210 seconds stuck. A new favor, riddle or tape needs a `hint_<id>` line, and a place in `where()`.
+- **The case is saved** by `SaveManager`, in one versioned JSON file, whenever a tape, a mod, a move or a favor changes. New state goes in `CaseState.to_save()` and `from_save()`, with a starting value for old saves.
+  Anything that can only be taken, broken or opened once calls `CaseState.use_up(self)` and looks at `is_used_up(self)` in `_ready`. Never rename a placed node without thinking about saves.
+- **A place is a `Zone`.** Shared things (hud, map, phone, knockouts) are in `scripts/zone.gd`. The game starts at `scenes/boot.tscn`. Tests and tools run with `-- --fresh`, which never touches the player's save.
 - **Being beaten costs nothing but the walk back.** Three blows and he wakes by his car with everything he had.
 - **Side characters' favors** are ids in `FavorBook`, with their words in `Hub_Street_Lines.md`. Optional, always, and each pays once.
 - **A model that doesn't fit its slot** gets a line in `AssetManifest.FITS`. The file itself is never edited.

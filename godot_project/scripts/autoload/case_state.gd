@@ -46,6 +46,14 @@ var found: Array[String] = []
 var riddle: int = 0
 ## How many times Howard has been put on the ground.
 var knockouts: int = 0
+## The place on the map he is in: a key of SceneTravel.SCENES.
+var zone: String = "marrow_creek"
+## A key of EnvironmentRig.WEATHERS.
+var weather: String = "fog"
+## Where he last stood in each place: zone to [x, y, z, which way he faced].
+var spots: Dictionary[String, Array] = {}
+## What has been taken, broken or opened for good, by place: zone to the paths of the nodes.
+var gone: Dictionary[String, Array] = {}
 ## Where the night desk said to look, if she has: in world space. INF when there is nothing pencilled in.
 var circled: Vector3 = Vector3.INF
 ## True while a line is coming off a cassette, so nobody on the street moves his lips to it.
@@ -66,9 +74,66 @@ func reset() -> void:
 	found.clear()
 	riddle = 0
 	knockouts = 0
+	zone = "marrow_creek"
+	weather = "fog"
+	spots.clear()
+	gone.clear()
 	circled = Vector3.INF
 	_thoughts_had.clear()
 	_last_line_at = -10.0
+
+
+## Everything worth keeping, as plain JSON values.
+func to_save() -> Dictionary:
+	return {
+		"scrip": scrip, "tapes": tapes.duplicate(), "moves": moves.duplicate(), "gear": gear.duplicate(), "gloves": gloves, "decoys": decoys, "knockouts": knockouts,
+		"favors": favors.duplicate(), "found": found.duplicate(), "riddle": riddle, "thoughts_had": _thoughts_had.duplicate(),
+		"zone": zone, "weather": weather, "spots": spots.duplicate(true), "gone": gone.duplicate(true),
+	}
+
+
+## The other way. JSON has one kind of number, so everything is put back to what it was. Something missing keeps its starting value.
+func from_save(from: Dictionary) -> void:
+	scrip = int(from.get("scrip", scrip))
+	gloves = bool(from.get("gloves", gloves))
+	decoys = int(from.get("decoys", decoys))
+	knockouts = int(from.get("knockouts", knockouts))
+	riddle = int(from.get("riddle", riddle))
+	zone = str(from.get("zone", zone))
+	weather = str(from.get("weather", weather))
+	for list: Array in [[tapes, "tapes"], [moves, "moves"], [found, "found"], [_thoughts_had, "thoughts_had"]]:
+		(list[0] as Array).assign(_words(from.get(list[1], [])))
+	for count: Array in [[gear, "gear"], [favors, "favors"]]:
+		var kept: Dictionary = from.get(count[1], {})
+		for key: String in kept:
+			(count[0] as Dictionary)[key] = int(kept[key])
+	var stood: Dictionary = from.get("spots", {})
+	for place: String in stood:
+		spots[place] = (stood[place] as Array).duplicate()
+	var taken: Dictionary = from.get("gone", {})
+	for place: String in taken:
+		gone[place] = _words(taken[place])
+
+
+func _words(from: Array) -> Array:
+	return from.map(func(word: Variant) -> String: return str(word))
+
+
+## This one is gone, broken or open from now on, here.
+func use_up(thing: Node) -> void:
+	var here: Array = gone.get_or_add(zone, [])
+	var name_of_it: String = _path_in_place(thing)
+	if not here.has(name_of_it):
+		here.append(name_of_it)
+
+
+func is_used_up(thing: Node) -> bool:
+	return gone.get(zone, []).has(_path_in_place(thing))
+
+
+## The path from the top of the scene it was saved in, so it is the same however the scene was put up.
+func _path_in_place(thing: Node) -> String:
+	return str(thing.owner.get_path_to(thing)) if thing.owner != null else str(thing.name)
 
 
 func add_scrip(amount: int) -> void:

@@ -1,9 +1,9 @@
 extends Node
 ## Plays the hub with real input and real physics, headless. Each part starts from a fresh scene and needs none of the others, so they can run side by side:
 ## godot --headless --fixed-fps 60 --path godot_project res://tests/smoke.tscn -- movement
-## Parts: movement, climbing, wires, tapes, kick, gate, clutter, goon, chase, gunfire, voices, clinic, locals, hints, arm, table, dice, bench, favors, menus, art. No name runs them all.
+## Parts: movement, climbing, wires, tapes, kick, gate, clutter, goon, chase, gunfire, voices, clinic, locals, hints, arm, save, table, dice, bench, favors, menus, art. No name runs them all.
 
-const PARTS: Array[String] = ["movement", "climbing", "wires", "tapes", "kick", "gate", "clutter", "goon", "chase", "gunfire", "voices", "clinic", "locals", "hints", "arm", "table", "dice", "bench", "favors", "menus", "art"]
+const PARTS: Array[String] = ["movement", "climbing", "wires", "tapes", "kick", "gate", "clutter", "goon", "chase", "gunfire", "voices", "clinic", "locals", "hints", "arm", "save", "table", "dice", "bench", "favors", "menus", "art"]
 
 var hub: MarrowCreekHub
 var howard: Howard
@@ -12,6 +12,9 @@ var _checks: int = 0
 
 
 func _ready() -> void:
+	# Whatever happens in here, nobody's own case is touched.
+	SaveManager.automatic = false
+	SaveManager.path = "user://smoke_%d.json" % OS.get_process_id()
 	var wanted: Array[String] = []
 	for arg: String in OS.get_cmdline_user_args():
 		if PARTS.has(arg):
@@ -24,6 +27,7 @@ func _ready() -> void:
 		_let_go_of_everything()
 		hub.queue_free()
 		await _frames(3)
+	_forget_saves()
 	# The sound card lets go of what was playing in its own time, and not in frames.
 	OS.delay_msec(250)
 	await _frames(3)
@@ -995,6 +999,124 @@ func _part_arm() -> void:
 	await _tap("lamp")
 	await _frames(40)
 	check(not howard._lamp_hand.visible, "until it's off")
+
+
+func _forget_saves() -> void:
+	var folder: DirAccess = DirAccess.open("user://")
+	for ending: String in ["", ".bak", ".new"]:
+		if FileAccess.file_exists(SaveManager.path + ending):
+			folder.remove(SaveManager.path + ending)
+
+
+## Puts a scene up the way SceneTravel would, with this node as the top of the tree.
+func _put_up(path: String) -> void:
+	if is_instance_valid(hub):
+		hub.queue_free()
+	await _frames(3)
+	hub = (load(path) as PackedScene).instantiate() as MarrowCreekHub
+	add_child(hub)
+	howard = hub.howard
+	await _frames(20)
+
+
+## Everything he has done is there in the morning, and nothing he has taken is.
+func _part_save() -> void:
+	SceneTravel.put_up = _put_up
+	check(not SaveManager.has_save() and not SaveManager.load_case(), "there is nothing to begin with")
+	SaveManager.automatic = true
+	var pages: Array[int] = [0]
+	SaveManager.saved.connect(func() -> void: pages[0] += 1)
+	await _stand(Vector3(12.9, 0.2, -6.3))
+	howard.look_at_point((hub.get_node("Tapes/TapeBus") as Node3D).global_position)
+	await _frames(3)
+	await _tap("interact")
+	await _frames(3)
+	check(CaseState.tapes == ["tape_bus"] and pages[0] == 1 and SaveManager.has_save(), "a tape saves itself (%d)" % pages[0])
+	check(hub.hud._notebook.visible, "and he writes it down in the corner")
+	await _frames(110)
+	check(not hub.hud._notebook.visible, "for a second and a half")
+	await _speak("Luther")
+	await _frames(3)
+	check(pages[0] >= 2, "a favor does too")
+	var written: int = pages[0]
+	CaseState.scrip = 200
+	await _at_the_bench()
+	await _tap("interact")
+	await _buy("speedloader")
+	await _frames(3)
+	await _tap("walk_away")
+	check(pages[0] > written, "and so does anything off the bench")
+
+	# A long night, by hand.
+	CaseState.evolve("revolver")
+	CaseState.gloves = true
+	CaseState.decoys = 2
+	CaseState.knockouts = 3
+	CaseState.riddle = 2
+	CaseState.set_favor("riddles", CaseState.Favor.ASKED)
+	CaseState.deliver("drop")
+	CaseState.learn_move("kick")
+	CaseState.think_once("barrel")
+	CaseState.weather = "sleet"
+	var gate: PadlockedGate = hub.get_node("BreakerGate") as PadlockedGate
+	gate.take_shot(2, Vector3.FORWARD)
+	(hub.get_node("StockroomDoor") as BreakableDoor).take_kick(Vector3(0, 0, 1), 7.0)
+	await _stand(Vector3(-24.6, 0.2, -7.0))
+	howard.look_at_point((hub.get_node("Scrip/Scrip2") as Node3D).global_position)
+	await _frames(3)
+	await _tap("interact")
+	await _until(func() -> bool: return is_instance_valid(hub.cutscene), 300)
+	await _tap("walk_away")
+	await _stand(Vector3(3.0, 0.1, 1.0))
+	howard.rotation.y = 0.7
+	await _frames(40)
+	await _tap("pause")
+	hub.menu.save_button.pressed.emit()
+	check(hub.menu.save_button.text == "Saved", "Save Case says so")
+	await _tap("pause")
+	var before: Dictionary = CaseState.to_save()
+	var purse: int = CaseState.scrip
+
+	CaseState.reset()
+	check(CaseState.tapes.is_empty() and CaseState.gear["revolver"] == 1, "wiped")
+	check(SaveManager.load_case(), "read back")
+	for key: String in before:
+		check(JSON.stringify(CaseState.to_save()[key]) == JSON.stringify(before[key]), "%s, word for word" % key)
+	check(CaseState.scrip == purse and typeof(CaseState.scrip) == TYPE_INT and CaseState.gear["revolver"] == 2 and CaseState.has_mod("speedloader") and CaseState.gloves and CaseState.decoys == 2 and CaseState.knockouts == 3, "his things")
+	check(CaseState.favor("manifest") == CaseState.Favor.ASKED and CaseState.riddle == 2 and CaseState.found.has("drop") and CaseState.moves.has("kick") and CaseState.weather == "sleet", "and what he has promised, and the weather")
+
+	await _tap("pause")
+	hub.menu.load_button.pressed.emit()
+	await _frames(40)
+	check(not get_tree().paused and not hub.menu.visible, "Load Last Save puts the street back up")
+	check(Vector2(howard.global_position.x - 3.0, howard.global_position.z - 1.0).length() < 0.4 and absf(angle_difference(howard.rotation.y, 0.7)) < 0.05, "with him where he stood (%s)" % howard.global_position)
+	check(not hub.has_node("Tapes/TapeBus") and hub.has_node("Tapes/TapeLamp"), "the tape he took isn't there twice")
+	check(not hub.has_node("Scrip/Scrip2") and hub.has_node("Scrip/Scrip1"), "nor the scrip")
+	check(not hub.has_node("StockroomDoor"), "the door is still in pieces")
+	gate = hub.get_node("BreakerGate") as PadlockedGate
+	check(gate.open and absf(gate.rotation_degrees.y - 90.0) > 40.0, "and the gate still open (%.0f)" % gate.rotation_degrees.y)
+	check(howard._held != null and PropLoader.bounds_of(howard._held).size.z > 0.2, "with the right gun in his hand")
+	CaseState.think_once("barrel")
+	check(CaseState._thoughts_had.count("barrel") == 1, "and he doesn't think the same thing twice")
+
+	# Bad luck.
+	SaveManager.save_case()
+	var file: FileAccess = FileAccess.open(SaveManager.path, FileAccess.WRITE)
+	file.store_string("{ half a sa")
+	file.close()
+	CaseState.reset()
+	check(SaveManager.load_case() and CaseState.scrip == purse, "a torn page, and the one before it does")
+	CaseState.from_save({"scrip": 4.0})
+	check(CaseState.scrip == 4 and CaseState.gear["revolver"] == 2, "a save that has never heard of something leaves it alone")
+
+	await _tap("pause")
+	hub.menu.new_button.pressed.emit()
+	check(CaseState.gloves, "New Case asks first")
+	hub.menu.new_button.pressed.emit()
+	await _frames(40)
+	check(not CaseState.gloves and CaseState.tapes.is_empty() and hub.has_node("Tapes/TapeBus") and hub.has_node("StockroomDoor"), "then it's Tuesday again")
+	SaveManager.automatic = false
+	SceneTravel.put_up = Callable()
 
 
 func _part_table() -> void:

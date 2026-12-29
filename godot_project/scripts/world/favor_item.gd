@@ -13,6 +13,9 @@ var _reach: Interactable
 
 
 func _ready() -> void:
+	if CaseState.is_used_up(self) and not is_box:
+		queue_free()
+		return
 	var builders: Dictionary[String, Callable] = {"carburetor": GearModels.carburetor, "clipboard": GearModels.clipboard, "grease_trap": GearModels.grease_trap}
 	PropLoader.spawn(slot, self, builders.get(slot, StandIns.nothing))
 	if slot == "clipboard" and not AssetManifest.find_model(AssetManifest.PROPS, slot).is_empty():
@@ -37,10 +40,14 @@ func _ready() -> void:
 		add_child(body)
 	_reach = Interactable.ball(self, 0.45 if is_box else 0.24, Vector3(0, 0.35 if is_box else 0.05, 0))
 	_reach.used.connect(_found)
+	if CaseState.is_used_up(self):
+		_reach.enabled = false
+		_lid.rotation.x = -1.9
 
 
 func _found(_by: Howard) -> void:
 	_reach.enabled = false
+	CaseState.use_up(self)
 	CaseState.say("found_" + favor)
 	CaseState.deliver(favor)
 	if not is_box:

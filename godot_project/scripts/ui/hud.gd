@@ -15,6 +15,7 @@ const TYPE_FAR: int = 16
 var _dot: Reticle
 var _dark: ColorRect
 var _matchbook: Matchbook
+var _notebook: Notebook
 var _speech: RichTextLabel
 var _speech_left: float = 0.0
 ## Whoever is saying it, if he is standing somewhere.
@@ -68,6 +69,9 @@ func _ready() -> void:
 	add_child(_toast)
 	_matchbook = Matchbook.new()
 	add_child(_matchbook)
+	_notebook = Notebook.new()
+	add_child(_notebook)
+	SaveManager.saved.connect(_notebook.turn_a_page)
 	_dark = ColorRect.new()
 	_dark.color = Color(0.005, 0.005, 0.007, 0.0)
 	_dark.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -232,3 +236,42 @@ class Matchbook:
 			draw_circle(Vector2(23 + side * 10.6, 28.5), 3.8, AMBER, true, -1.0, true)
 		var font: Font = get_theme_default_font()
 		draw_string(font, Vector2(0, CARD.y + 17), "[H]", HORIZONTAL_ALIGNMENT_CENTER, CARD.x, 13, Color(AMBER, 0.9))
+
+
+## A small notebook, bottom left, for a second and a half: he has written it down.
+class Notebook:
+	extends Control
+
+	const SHOWS: float = 1.5
+	const PAPER: Color = Color("cfc4a4")
+	const SIZE: Vector2 = Vector2(26, 34)
+
+	var left: float = 0.0
+
+	func _ready() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+		offset_left = 32
+		offset_top = -SIZE.y - 34
+		visible = false
+
+	func turn_a_page() -> void:
+		left = SHOWS
+
+	func _process(delta: float) -> void:
+		left = maxf(0.0, left - delta)
+		visible = left > 0.0
+		modulate.a = sin(minf(1.0, left / SHOWS) * PI) * 0.75
+		if visible:
+			queue_redraw()
+
+	func _draw() -> void:
+		draw_rect(Rect2(Vector2(1.5, 2), SIZE), Color(0, 0, 0, 0.35))
+		draw_rect(Rect2(Vector2.ZERO, SIZE), PAPER)
+		for i: int in 5:
+			draw_arc(Vector2(4.5 + i * 4.2, 0), 2.0, 0, TAU, 10, Color("4c4a46"), 1.2, true)
+		# A line gets written while you watch.
+		var done: float = 1.0 - left / SHOWS
+		for i: int in 4:
+			var long: float = clampf(done * 5.0 - i, 0.0, 1.0) * (18.0 if i < 3 else 10.0)
+			draw_line(Vector2(4, 10 + i * 6), Vector2(4 + long, 10 + i * 6), Color("2c3350"), 1.3, true)

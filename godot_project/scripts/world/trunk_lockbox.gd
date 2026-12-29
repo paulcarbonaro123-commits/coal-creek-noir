@@ -13,5 +13,6 @@ func _opened(_by: Howard) -> void:
 		CaseState.say("trunk_shut")
 		return
 	CaseState.gloves = true
+	SaveManager.save_soon()
 	SoundBank.play_at("cassette", global_position, 0.0, 0.7)
 	CaseState.say("gloves")

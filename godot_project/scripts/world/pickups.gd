@@ -13,6 +13,9 @@ var _hum: AudioStreamPlayer3D
 
 
 func _ready() -> void:
+	if CaseState.is_used_up(self) or (kind == Kind.CASSETTE and CaseState.tapes.has(tape_id)):
+		queue_free()
+		return
 	if kind == Kind.CASSETTE:
 		if LoreDB.tape(tape_id).is_empty():
 			push_error("Pickup: the vault has no tape called '%s'" % tape_id)
@@ -32,6 +35,7 @@ func _ready() -> void:
 
 
 func _take(_by: Howard) -> void:
+	CaseState.use_up(self)
 	if kind == Kind.CASSETTE:
 		SoundBank.play_at("cassette", global_position)
 		CaseState.collect_tape(tape_id)
