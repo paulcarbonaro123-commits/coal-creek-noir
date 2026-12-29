@@ -47,7 +47,10 @@ const GOOD_WORD: int = 5
 const LINE_GAP: float = 3.4
 ## Gus goes from full to hungry in about a quarter of an hour. Past this he says so, with his whole face.
 ## One bar of health, or of vest. There are three, and then there's the vest.
-const BAR: float = 100.0 / 3.0
+const MAX_HEALTH_BARS: int = 3
+const BAR: float = 100.0 / MAX_HEALTH_BARS
+## First-aid packets that fit in a coat with everything else that's in it.
+const KITS: int = 2
 ## Between one card and the next, and what the Moon adds.
 const LUCK_EVERY: float = 900.0
 const MOON_PAYS: int = 3
@@ -110,7 +113,7 @@ var seen_intro: bool = false
 var health: float = 100.0
 ## What's left in the vest, up to one BAR. Nothing without the vest.
 var armor: float = 0.0
-## Field kits in his pocket, three at most.
+## First-aid packets in his pocket, KITS at most.
 var medkits: int = 0
 ## Zora's card: "wheel", "moon", "tower", or "" when it's been used up. See draw_card().
 var luck: String = ""
@@ -237,7 +240,7 @@ func from_save(from: Dictionary) -> void:
 	lust_boss_advantage = bool(from.get("lust_boss_advantage", lust_boss_advantage))
 	composure = float(from.get("composure", composure))
 	armor = float(from.get("armor", armor))
-	medkits = int(from.get("medkits", medkits))
+	medkits = mini(KITS, int(from.get("medkits", medkits)))
 	luck = str(from.get("luck", luck))
 	played = float(from.get("played", played))
 	read_at = float(from.get("read_at", read_at))
@@ -288,6 +291,11 @@ func mark(id: String) -> void:
 	marks.append(id)
 	marked.emit(id)
 	SaveManager.save_soon()
+
+
+## Three, and one more with a vest under the coat.
+func health_bars() -> int:
+	return MAX_HEALTH_BARS + (1 if has_mod("vest") else 0)
 
 
 func bumpers() -> bool:

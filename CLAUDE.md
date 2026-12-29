@@ -131,7 +131,7 @@ Godot 4.8, Forward+, Direct3D 12, Jolt. The target is a 4 GB RTX 3050 laptop at 
 - Texture streaming only applies to the *Streamed Texture* importer. The `streamed_textures` addon moves everything in `assets/textures/` onto it. Keep it enabled.
 - Things that do something are nodes in `scenes/marrow_creek_hub.tscn` and `scenes/new_marrow_creek.tscn`, to be moved by hand in the editor. The ground and buildings are numbers, in `street_layout.gd` and `camp_layout.gd`.
 - On-screen exceptions, on top of the four in section 2: the story line, the health bars and enemy bars, the stamina ring, Gus's face, the Foreman's line, the safe dial, the mirror lock, the territory card, the bars on an evolution card (this version's one exception to "no stats"), Sal's pizza ticket, the wager cards at the shell game and the dice, the machinist's bench (`WorkbenchPanel`), the folding map on `M`, and the matchbook
-  in the corner while the payphone rings (`[H]`).
+  in the corner while the payphone rings (`[T]`).
 - **What can be climbed has chalk and moonlight on it**, and nothing floats, glitters or blinks. `ClimbSheen` goes on pipes, ladders, poles, perches and wires, and shows within about 12 m or along
   his line of sight. Keep it faint. This is the desktop version's one exception to "no glows on usable props".
 - **Climbing is silent.** No sound for each pull, and nothing for a grunt to hear. One soft settle of the boots at the top.
@@ -168,9 +168,10 @@ Godot 4.8, Forward+, Direct3D 12, Jolt. The target is a 4 GB RTX 3050 laptop at 
   A favor belongs to the place whose note it is in, and `HintGuide` only talks about the place he's standing in.
 - **Tapes teach by level:** `CaseState.MOVES`. Six from `street` is the kick, six from `depot` is the hook. The depot's six are at the creek in this version.
 - **Dice are real.** `DiceCrate` has the crate, the cup and the Jolt dice. The rules of a game on it are in a separate file with no nodes, and a test works out what the house keeps.
+- **Going down** is `KnockoutRig`, 2.2 seconds: a hand up toward the nearest neon, or the moon, and it doesn't get dark until he's had a look. It muffles the `Street` bus and has to put it back.
 - **Being beaten costs nothing but the walk back.** At nothing he wakes by his car with everything he had.
 - **Health is three bars** (`CaseState.BAR` each, `HealthBars` on the hud), and never a number. The vest is a fourth, `CaseState.armor`, and it goes first, except for falls. Everything that hurts goes through `Howard.hurt()`.
-  He gets back the rest of the bar he's in by himself. Whole ones come from the pipe (`P`, not while hunted) or a field kit (`B`, any time). A roof costs two bars: `Howard.falling_costs()`. The insoles make that nothing.
+  He gets back the rest of the bar he's in by himself. Whole ones come from the pipe (`P`, 4.5 seconds a bar, standing still and not hunted) or a first-aid packet (`H`, any time, two in a pocket). A drop from 3.8 m costs one bar and from 6.5 m two: `Howard.falling_costs()`, and the same numbers in `Tools_and_Medicine`. The insoles make that nothing.
 - **A man in a fight has a bar over his hat** (`EnemyBar`). Nobody else ever has anything over his head. Tunn uses the hud's own line.
 - **Shops** are a `room` on a building in `TownLayout` or `StreetLayout` (walls: `StreetBuilder._hollow`), furniture in `ShopFittings`, and a `ShopRoom` node that only draws it when he's near. Words on walls are in `TownSigns`.
   Each shop has a `StoreRadio` with a tune nobody else has. **The library has none**, ever: a clock, a page, and the weather (`LibraryHush`).

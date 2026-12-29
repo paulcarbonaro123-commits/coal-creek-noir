@@ -1,5 +1,25 @@
 # Handoff
 
+## Prompt 04: what a fall costs, going down, the counter and the pipe
+
+**Two keys moved.** `H` is first aid now (`B` still works). The night desk, when the payphone rings, is `T`.
+
+Bars, the vest, the insoles, the doctor and the pipe were all in 3.0. What changed:
+
+- **Falls:** one bar from 3.8 m (it was 4.5), two from 6.5 m (it was 5.4), three from 12.5 m. A crunch, his knees, a groan, and a remark once he's got his wind back.
+- **Going down** (`scripts/player/knockout_rig.gd`) is 2.2 seconds instead of 1.7. He tips back, turns toward the nearest neon sign if there's one within 30 m, and reaches for it with the light on his glove. Otherwise it's moonlight. The street
+  goes muffled, there's a raven, and it only gets dark for the last 0.7 seconds.
+- **The doctor** has a counter with one of everything on it. *Dr. Squip's Miracle Gel Insoles* land with a rubber thump and not a squeak. He can carry two first-aid packets and not three, and an old save with three comes back with two.
+- **The pipe** gives back a bar for each 4.5 seconds. His eyes wander while it's lit. A step, the gun or a knock puts it out at once. The smoke is a shader now (`pipe_smoke.gdshader`), in threads.
+- **The bars** have some wear on them, and the one he's on has a pulse.
+- **Vault:** a dossier for Dr. Lionel Squip (review), and a table of what hurts and what mends in `Tools_and_Medicine`. No new spoken lines.
+- **Checks:** smoke part `falls_and_pipe` (33), and a test that holds the vault, the bench and the code to the same numbers.
+- **Not checked by a person:** the new sounds (the gel, the gauze, the landing), and whether 2.2 seconds is still welcome the tenth time.
+
+**For the user to decide:** the lower roofs in town (the liquor store at 6.0 m, Skateland, the 5 and 10) are under 6.5 once the curb is taken off. Stepping off one costs a bar, and jumping off one costs two. Lowering `ROOF` to 5.4 makes every roof two bars again.
+
+---
+
 ## Prompt 03: nobody stares, a film, a station, a bill and one line
 
 No new keys. Much of this was in 3.0 already. What changed:
@@ -91,7 +111,7 @@ Without the recordings the game is the same with subtitles. Nothing beeps in the
 | Where | How | What |
 | --- | --- | --- |
 | The station | *New Case*, after the opening | The maroon file on the middle desk, the Captain if he likes, the door. One name |
-| Dr. Squip | Next to Hollis Shoes, behind the frosted glass | First-aid packs (8), gel insoles (35), padded vest (30) |
+| Dr. Squip | Next to Hollis Shoes, behind the frosted glass | First-aid packets (8), gel insoles (35), padded vest (30) |
 | The machinist's fifth tray | Behind the picture house | Prybar (16), bolt cutters (22), bypass pick (26) |
 | Breaker Street | Down the side road, past the lockup | Library, computer lab, Sal's, the Frosty Cone, Madame Zora |
 | Theo, at the back of Bean and Byte | Ask who the gray dot is, and then what she typed | The step after Gus. It opens Mulberry Row |
@@ -106,7 +126,7 @@ Without the recordings the game is the same with subtitles. Nothing beeps in the
 | The bridge and the siding | Past the Keystone. Bolt cutters, twice | The two-ten doesn't stop here |
 | Storm grates | The alley, and the side road by the lockup. Prybar | They're the same drain |
 
-`B` uses a first-aid pack. `P` still smokes the pipe.
+`H` uses a first-aid packet. `P` still smokes the pipe.
 
 ### How it works now
 
@@ -246,7 +266,7 @@ map, the pause menu.
 | `M` | Map. `1` drives to Coal Street, `2` to the creek, or click |
 | `Ctrl` / `X` | Crouch, held / toggled. It used to be on `C` |
 | `1` to `5` | Replies, trays at the bench, dice to keep |
-| `H`, `G`, `V`, `F`, right mouse | Night desk, decoy, kick, lamp, Arc-Flash |
+| `T`, `G`, `V`, `F`, right mouse | Night desk, decoy, kick, lamp, Arc-Flash |
 
 **New in 2.0**
 
@@ -276,7 +296,7 @@ map, the pause menu.
 - **His arm.** The .357 is in a gloved hand, on the end of a dark coat sleeve with some cuff showing. It breathes, sways, kicks and comes up from below when drawn (`1`). The lamp is in his other hand while it's lit (`F`).
 - **Nobody stares.** People face what they're doing. Six new locals with four dull lines each, and one time in twenty (`E`) anybody says something odd instead.
 - **Being beaten.** Three shoves close together and Howard goes down, and wakes beside his car with everything he had. (2.5 has health behind that.)
-- **The night desk.** After four knockouts, or 210 seconds without getting anywhere, the payphone outside Gable's rings and a matchbook comes up in the corner. `E` at the phone, or `H` anywhere, gets one line about what he's
+- **The night desk.** After four knockouts, or 210 seconds without getting anywhere, the payphone outside Gable's rings and a matchbook comes up in the corner. `E` at the phone, or `T` anywhere (it was `H`), gets one line about what he's
   stuck on and an amber circle on a sketch of the street on the map (`M`). Leaving it costs nothing.
 
 **From 1.6**

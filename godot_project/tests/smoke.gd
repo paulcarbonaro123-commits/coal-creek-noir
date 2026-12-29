@@ -1,9 +1,9 @@
 extends Node
 ## Plays the hub with real input and real physics, headless. Each part starts from a fresh scene and needs none of the others, so they can run side by side:
 ## godot --headless --fixed-fps 60 --path godot_project res://tests/smoke.tscn -- movement
-## Parts: movement, climbing, wires, tapes, kick, gate, clutter, goon, chase, gunfire, voices, foley, own_business, opening, precinct_and_heat, health_and_tools, town_life, outer_districts, syndicate, clinic, locals, hints, arm, save, detective_kit, weather, table, dice, bench, favors, menus, art, spine_and_gus, stamina_and_physics, tiers_and_ledgers, bar_and_locks, and out at the creek: travel, camp_walk, camp_tapes, camp_favors, camp_crew, camp_bench, poker. No name runs them all.
+## Parts: movement, climbing, wires, tapes, kick, gate, clutter, goon, chase, gunfire, voices, foley, own_business, opening, precinct_and_heat, health_and_tools, falls_and_pipe, town_life, outer_districts, syndicate, clinic, locals, hints, arm, save, detective_kit, weather, table, dice, bench, favors, menus, art, spine_and_gus, stamina_and_physics, tiers_and_ledgers, bar_and_locks, and out at the creek: travel, camp_walk, camp_tapes, camp_favors, camp_crew, camp_bench, poker. No name runs them all.
 
-const PARTS: Array[String] = ["movement", "climbing", "wires", "tapes", "kick", "gate", "clutter", "goon", "chase", "gunfire", "voices", "foley", "own_business", "opening", "precinct_and_heat", "health_and_tools", "town_life", "outer_districts", "syndicate", "clinic", "locals", "hints", "arm", "save", "detective_kit", "weather", "table", "dice", "bench", "favors", "menus", "art", "spine_and_gus", "stamina_and_physics", "tiers_and_ledgers", "bar_and_locks", "travel", "camp_walk", "camp_tapes", "camp_favors", "camp_crew", "camp_bench", "poker"]
+const PARTS: Array[String] = ["movement", "climbing", "wires", "tapes", "kick", "gate", "clutter", "goon", "chase", "gunfire", "voices", "foley", "own_business", "opening", "precinct_and_heat", "health_and_tools", "falls_and_pipe", "town_life", "outer_districts", "syndicate", "clinic", "locals", "hints", "arm", "save", "detective_kit", "weather", "table", "dice", "bench", "favors", "menus", "art", "spine_and_gus", "stamina_and_physics", "tiers_and_ledgers", "bar_and_locks", "travel", "camp_walk", "camp_tapes", "camp_favors", "camp_crew", "camp_bench", "poker"]
 
 ## Coal Street, or the camp: whichever is up. `place` is always one of them.
 var hub: MarrowCreekHub
@@ -1169,13 +1169,124 @@ func _part_precinct_and_heat() -> void:
 	CaseState.line_spoken.disconnect(note)
 
 
+## What a fall sounds like, going down with something to look at, H, and a bar for every four and a half seconds of nothing in particular.
+func _part_falls_and_pipe() -> void:
+	var sounds: Array[String] = []
+	var ear: Callable = func(sound: String, _at: Vector3) -> void: sounds.append(sound)
+	SoundBank.played.connect(ear)
+	check(CaseState.MAX_HEALTH_BARS == 3 and CaseState.health_bars() == 3, "three bars")
+	check(hub.hud._bars.pulse(2) == 0.0, "and none of them does anything while he's whole")
+
+	# A wall, and a roof.
+	for fall: Array in [[5.2, 1], [8.0, 2]]:
+		CaseState.health = 100.0
+		sounds.clear()
+		howard.velocity = Vector3.ZERO
+		howard.global_position = Vector3(-26, fall[0], 0)
+		await _frames(2)
+		await _until(func() -> bool: return howard.is_on_floor(), 200)
+		await _frames(1)
+		var lowest: Array[float] = [0.0]
+		for i: int in 20:
+			lowest[0] = minf(lowest[0], howard._dip)
+			await _frames(1)
+		check(absf(100.0 - CaseState.health - CaseState.BAR * int(fall[1])) < 0.5, "%.1f m is %d (%.0f left)" % [fall[0], fall[1], CaseState.health])
+		check(sounds.has("crunch") and sounds.has("bone_thud") and sounds.any(func(s: String) -> bool: return s.begins_with("groan_winded")) and lowest[0] < -0.1, "boots, knees, and the wind going out of him (%.2f)" % lowest[0])
+		await _frames(90)
+	var bars: Array[float] = []
+	for i: int in 90:
+		bars.append(hub.hud._bars.pulse(0))
+		await _frames(1)
+	check(bars.max() > 0.8 and bars.min() < 0.2 and hub.hud._bars.pulse(1) == 0.0, "the bar he's on has a pulse in it")
+	CaseState.gear["insoles"] = 1
+	CaseState.health = 100.0
+	sounds.clear()
+	howard.global_position = Vector3(-26, 10.0, 0)
+	await _frames(2)
+	await _until(func() -> bool: return howard.is_on_floor(), 200)
+	await _frames(3)
+	check(CaseState.health == 100.0 and sounds.has("rubber_thump") and not sounds.has("bone_thud"), "on gel, it's a thump and no bill")
+	CaseState.gear.erase("insoles")
+
+	# Down, by the liquor store, and then somewhere with no sign to look at.
+	var street: int = AudioServer.get_bus_index(&"Street")
+	var plain: int = AudioServer.get_bus_effect_count(street)
+	for spot: Array in [[Vector3(-5, 0.05, -1), true], [Vector3(-36, 0.05, 52), false]]:
+		await _stand(spot[0])
+		howard.look_at_point(howard.eye_position() + Vector3(1, 0, 0.3))
+		await _frames(2)
+		sounds.clear()
+		var downs: int = CaseState.knockouts
+		CaseState.health = 10.0
+		howard.hurt(50.0, false)
+		check(CaseState.knockouts == downs + 1 and howard.knockout.going and howard.is_busy(), "that's him")
+		await _frames(int(KnockoutRig.DARKENS * 60.0) - 6)
+		var rig: KnockoutRig = howard.knockout
+		check(hub.hud._dark.color.a < 0.02 and howard._hook_hand.visible and rig._glow.light_energy > 0.8, "there's a hand up, with some light on it, and nothing's dark yet")
+		check(howard._head.rotation.x > 0.6 and rig.sunk > 0.9 and howard._hook_hand.position.y > -0.05, "he's on his back, looking up (%.2f, %.2f)" % [howard._head.rotation.x, howard._hook_hand.position.y])
+		check(rig._glow.light_color.is_equal_approx(KnockoutRig.MOONLIGHT) != bool(spot[1]), "at the neon" if spot[1] else "at the moon")
+		check(sounds.any(func(s: String) -> bool: return s.begins_with("raven")) and AudioServer.get_bus_effect_count(street) == plain + 1, "the street's a long way off, and there's a raven in it")
+		await _frames(int((KnockoutRig.TAKES - KnockoutRig.DARKENS) * 60.0) + 14)
+		check(hub.hud._dark.color.a > 0.98, "then it's dark")
+		await _until(func() -> bool: return not howard.is_busy(), 300)
+		check(howard.global_position.distance_to(MarrowCreekHub.BESIDE_CAR) < 0.6 and CaseState.health == 100.0 and rig.tip == 0.0 and AudioServer.get_bus_effect_count(street) == plain, "and then it's the car, and he can hear")
+		await _until(func() -> bool: return hub.hud._dark.color.a <= 0.01, 200)
+
+	# Keys.
+	var keys: Callable = func(action: String) -> Array: return InputMap.action_get_events(action).map(func(e: InputEvent) -> int: return (e as InputEventKey).physical_keycode)
+	check((keys.call("medkit") as Array).has(KEY_H) and keys.call("hint") == [KEY_T], "H is for gauze, and T is for the telephone")
+	CaseState.medkits = 1
+	CaseState.health = 30.0
+	howard._sore = 99.0
+	sounds.clear()
+	await _tap("medkit")
+	await _until(func() -> bool: return howard._patching <= 0.0, 120)
+	check(sounds.has("cloth_tear") and absf(CaseState.health - 30.0 - CaseState.BAR * 2.0) < 1.0 and CaseState.medkits == 0, "off the roll, and two bars")
+	CaseState.medkits = 2
+	var old: Dictionary = JSON.parse_string(JSON.stringify(CaseState.to_save()))
+	old["medkits"] = 3
+	CaseState.from_save(old)
+	check(CaseState.medkits == CaseState.KITS, "a coat that had three in it has two")
+
+	# The pipe.
+	await _stand(Vector3(-20, 0.05, 0))
+	var from: float = 10.0
+	CaseState.health = from
+	howard._sore = 99.0
+	await _tap("smoke_pipe")
+	check(howard.smoking, "a match")
+	await _frames(int(Howard.PIPE_BAR * 60.0) - 4)
+	check(absf(CaseState.health - from - CaseState.BAR) < 1.2, "a bar, for four and a half seconds of nothing in particular (%.1f)" % (CaseState.health - from))
+	var looked: Array[float] = []
+	for i: int in 200:
+		looked.append(howard._camera.rotation.y)
+		await _frames(1)
+	check(absf(float(looked.max()) - float(looked.min())) > 0.01 and howard._briar._smoke.visible, "his eyes don't stay where he put them")
+	howard.draw_revolver()
+	check(not howard.smoking, "the gun puts it away")
+	howard._drawn = false
+	await _tap("smoke_pipe")
+	howard.take_shove(Vector3.ZERO, 5.0)
+	check(not howard.smoking, "so does being hit")
+	await _frames(90)
+	await _tap("smoke_pipe")
+	check(howard.smoking, "it'll light again")
+	Input.action_press("move_left")
+	await _frames(2)
+	Input.action_release("move_left")
+	check(not howard.smoking, "and one step is enough")
+	await _until(func() -> bool: return absf(howard._camera.rotation.y) < 0.0001, 240)
+	check(absf(howard._camera.rotation.y) < 0.0001, "his eyes come back")
+	SoundBank.played.disconnect(ear)
+
+
 ## Three bars and a vest, what a roof costs, the doctor, what's left in the other man, and the three tools.
 func _part_health_and_tools() -> void:
 	var said: Array[String] = []
 	var note: Callable = func(_who: String, text: String) -> void: said.append(text)
 	CaseState.line_spoken.connect(note)
 	check(hub.hud._bars.visible and is_equal_approx(HealthBars.part(100.0, 2), 1.0) and is_equal_approx(HealthBars.part(50.0, 1), 0.5) and HealthBars.part(50.0, 2) == 0.0, "three bars, and they empty from the right")
-	check([Howard.falling_costs(4.0), Howard.falling_costs(5.0), Howard.falling_costs(6.0), Howard.falling_costs(10.0), Howard.falling_costs(14.0)] == [0, 1, 2, 2, 3], "a step, a wall, two roofs and a water tank")
+	check([3.7, 3.9, 6.4, 6.5, 10.0, 14.0].map(func(high: float) -> int: return Howard.falling_costs(high)) == [0, 1, 1, 2, 2, 3], "a step, two walls, two roofs and a water tank")
 
 	# Off the liquor store.
 	await _stand(Vector3(-5.0, 6.1, 9.4))
@@ -1213,11 +1324,11 @@ func _part_health_and_tools() -> void:
 	check(MachinistBench.OFFERS.filter(func(o: Dictionary) -> bool: return MachinistBench.is_here(o, "doctor")).size() == 3 and not MachinistBench.is_here(MachinistBench.OFFERS[0], "doctor"), "three things on the tray, and none of them a gun barrel")
 	for i: int in 4:
 		await _buy("medkit", shop)
-	check(CaseState.medkits == 3 and CaseState.scrip == 76 and not CaseState.gear.has("medkit"), "three kits in the pocket, and there's no room for a fourth (%d, %d)" % [CaseState.medkits, CaseState.scrip])
+	check(CaseState.medkits == CaseState.KITS and CaseState.scrip == 84 and not CaseState.gear.has("medkit"), "two packets in the pocket, and there's no room for a third (%d, %d)" % [CaseState.medkits, CaseState.scrip])
 	await _buy("vest", shop)
 	check(CaseState.has_mod("vest") and is_equal_approx(CaseState.armor, CaseState.BAR), "a vest, and it's a whole bar")
 	await _buy("insoles", shop)
-	check(CaseState.has_mod("insoles") and CaseState.scrip == 11, "and the insoles")
+	check(CaseState.has_mod("insoles") and CaseState.scrip == 19, "and the insoles")
 	await _tap("walk_away")
 	await _frames(4)
 	check(not howard.is_busy(), "and he can go")
@@ -1234,10 +1345,10 @@ func _part_health_and_tools() -> void:
 	await _stand(Vector3(-2.6, 0.05, -1.0))
 	goon._lose_patience()
 	await _tap("medkit")
-	check(howard._patching > 0.0 and howard._tool_hand.visible and not howard.fire(), "B, with somebody after him, and both hands full")
+	check(howard._patching > 0.0 and howard._tool_hand.visible and not howard.fire(), "H, with somebody after him, and both hands full")
 	goon.stand_down()
 	await _until(func() -> bool: return howard._patching <= 0.0, 120)
-	check(CaseState.medkits == 2 and absf(CaseState.health - 20.0 - CaseState.BAR * 2.0) < 1.0 and is_equal_approx(CaseState.armor, CaseState.BAR), "two bars and the vest, for one kit (%.0f)" % CaseState.health)
+	check(CaseState.medkits == 1 and absf(CaseState.health - 20.0 - CaseState.BAR * 2.0) < 1.0 and is_equal_approx(CaseState.armor, CaseState.BAR), "two bars and the vest, for one kit (%.0f)" % CaseState.health)
 
 	# Fall better.
 	CaseState.health = 100.0
@@ -1330,7 +1441,7 @@ func _part_health_and_tools() -> void:
 	CaseState.from_save(kept)
 	_open(SceneTravel.SCENES["marrow_creek"])
 	await _frames(20)
-	check(CaseState.medkits == 2 and CaseState.has_mod("insoles") and CaseState.armor > 30.0 and (hub.get_node("Tools/CrateLot") as StuckCrate).lid.rotation.x < -1.0 and (hub.get_node("Tools/GrateRoad") as StormGrate).down.enabled, "and all of it is still so the next night")
+	check(CaseState.medkits == 1 and CaseState.has_mod("insoles") and CaseState.armor > 30.0 and (hub.get_node("Tools/CrateLot") as StuckCrate).lid.rotation.x < -1.0 and (hub.get_node("Tools/GrateRoad") as StormGrate).down.enabled, "and all of it is still so the next night")
 	CaseState.line_spoken.disconnect(note)
 
 
@@ -3403,9 +3514,9 @@ func _part_stamina_and_physics() -> void:
 	await _frames(2)
 	await _until(func() -> bool: return CaseState.knockouts > 0 and howard.is_busy(), 200)
 	await _frames(45)
-	check(howard._hook_hand.visible and howard._sinking > 0.2, "eighteen, and there's a hand out (%.2f)" % howard._sinking)
+	check(howard._hook_hand.visible and howard.knockout.sunk > 0.2, "eighteen, and there's a hand out (%.2f)" % howard.knockout.sunk)
 	await _until(func() -> bool: return not howard.is_busy(), 400)
-	check(howard.global_position.distance_to(MarrowCreekHub.BESIDE_CAR) < 0.6 and CaseState.health == 100.0 and is_zero_approx(howard._sinking), "then the car, and he's whole")
+	check(howard.global_position.distance_to(MarrowCreekHub.BESIDE_CAR) < 0.6 and CaseState.health == 100.0 and is_zero_approx(howard.knockout.sunk), "then the car, and he's whole")
 
 	# The pipe.
 	await _until(func() -> bool: return hub.hud._dark.color.a <= 0.01, 200)

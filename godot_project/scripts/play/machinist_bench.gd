@@ -41,12 +41,12 @@ const OFFERS: Array[Dictionary] = [
 		"name": "Insulated Bolt Cutters", "does": "Chains and padlocks, without spending a round.", "wants": ""},
 	{"tab": 4, "gear": "bypass_pick", "to": 1, "price": 26, "needs": ["revolver", 1], "says": "machinist_tool", "model": "bypass_pick",
 		"name": "Rotary Bypass Pick", "does": "Turns a deadbolt, and nobody hears it.", "wants": ""},
-	{"tab": 0, "at": DOCTOR, "gear": "medkit", "to": 3, "price": 8, "needs": ["revolver", 1], "says": "squip_medkit", "model": "medkit",
-		"name": "Field First-Aid Pack", "does": "B: two bars back in a second and a half, and the vest patched. He can carry three.", "wants": ""},
+	{"tab": 0, "at": DOCTOR, "gear": "medkit", "to": 2, "price": 8, "needs": ["revolver", 1], "says": "squip_medkit", "model": "medkit",
+		"name": "Field First-Aid Packet", "does": "H: two bars back in a second and a half, and the vest patched. He can carry two.", "wants": ""},
 	{"tab": 1, "at": DOCTOR, "gear": "insoles", "to": 1, "price": 35, "needs": ["revolver", 1], "says": "squip_insoles", "model": "insoles",
-		"name": "Dr. Squip's Gel Insoles", "does": "No fall hurts him any more. Any fall. They squeak a little.", "wants": ""},
+		"name": "Dr. Squip's Miracle Gel Insoles", "does": "Clinically cushioned for detectives who leave buildings the wrong way. No fall hurts him any more.", "wants": ""},
 	{"tab": 2, "at": DOCTOR, "gear": "vest", "to": 1, "price": 30, "needs": ["revolver", 1], "says": "squip_vest", "model": "vest",
-		"name": "Padded Under-Coat Vest", "does": "A fourth bar, that goes before the other three. No help with the ground.", "wants": ""},
+		"name": "Stitched Kevlar Under-Vest", "does": "A fourth bar, that goes before the other three. No help with the ground.", "wants": ""},
 ]
 
 ## Which place it is in, and whose voice comes out from behind it.

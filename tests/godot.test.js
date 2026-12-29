@@ -506,6 +506,28 @@ test('past the ends of the street: what shuts each way, what opens it, and nothi
 
 const spineNote = () => readFileSync(fileURLToPath(new URL('../vault/01_Characters/Villain_Hierarchy_and_Syndicate_Spine.md', import.meta.url)), 'utf8').replace(/\r\n/g, '\n');
 
+test('what a fall costs, what mends it, and the doctor\'s small print are the same in the vault and the game', () => {
+  const howard = text('scripts/player/howard.gd');
+  const n = (name) => Number(howard.match(new RegExp(`const ${name}: float = ([\\d.]+)`))[1]);
+  assert.ok(n('DROP') === 3.8 && n('ROOF') > 6.4 && n('ROOF') <= 6.5 && n('PIPE_BAR') === 4.5);
+  const state = text('scripts/autoload/case_state.gd');
+  assert.match(state, /const MAX_HEALTH_BARS: int = 3\n/);
+  const kits = Number(state.match(/const KITS: int = (\d)/)[1]);
+  assert.equal(kits, 2);
+  const bench = text('scripts/play/machinist_bench.gd');
+  assert.match(bench, new RegExp(`"gear": "medkit", "to": ${kits},`));
+  const note = readFileSync(fileURLToPath(new URL('../vault/03_Cassettes_and_Episodes/Tools_and_Medicine.md', import.meta.url)), 'utf8');
+  for (const words of ['Field First-Aid Packet', "Dr. Squip's Miracle Gel Insoles", 'Stitched Kevlar Under-Vest', 'Clinically cushioned for detectives who leave buildings the wrong way']) assert.ok(bench.includes(words) && note.includes(words), words);
+  assert.ok(note.includes('He can carry two') && note.includes('from 3.8 meters') && note.includes('from 6.5 meters'));
+  const rig = text('scripts/player/knockout_rig.gd');
+  assert.match(rig, /const TAKES: float = 2\.2\n/);
+  assert.ok(!/CapsuleMesh|BoxMesh|SphereMesh/.test(rig), 'the hand is the one he has');
+  // No two things on one key, bar the ones that are never listening together.
+  const input = text('project.godot');
+  const key = (action) => [...input.match(new RegExp(`^${action}=\\{[\\s\\S]*?^\\}`, 'm'))[0].matchAll(/"physical_keycode": (\d+)/g)].map(([, k]) => Number(k));
+  assert.deepEqual([key('medkit'), key('hint'), key('smoke_pipe')], [[72, 66], [84], [80]]);
+});
+
 test('the syndicate: a ladder, seven cards and the ledgers go to the game, and the ending stays in the vault', () => {
   const fields = { villains: ['id', 'rung', 'tier', 'name', 'world', 'wants', 'weak', 'knows'], territories: ['world', 'vice', 'place', 'boss', 'alias', 'trade', 'habit', 'blurb', 'built'] };
   for (const [list, keys] of Object.entries(fields)) for (const one of lore[list]) for (const key of keys) assert.ok(one[key] !== undefined && one[key] !== '' && !Number.isNaN(one[key]), `${list} ${one.id ?? one.world}: ${key}`);
@@ -574,7 +596,7 @@ test('everybody who speaks has a row in the voice guardrails, and the new ones h
   for (const person of Object.keys(lore.talks)) speakers.add(person.toUpperCase());
   assert.ok(speakers.size > 55, String(speakers.size));
   assert.deepEqual([...speakers].filter((who) => !tags.includes(who)).sort(), [], 'each of these needs a dossier, and then a row in Character_Voice_Guardrails');
-  for (const [tag, name] of Object.entries({ CAPTAIN: 'Captain Lorraine Stokes', FOREMAN: 'Ambrose Tunn', GAMER: 'Theo Lindqvist' })) {
+  for (const [tag, name] of Object.entries({ CAPTAIN: 'Captain Lorraine Stokes', FOREMAN: 'Ambrose Tunn', GAMER: 'Theo Lindqvist', SQUIP: 'Dr Lionel Squip' })) {
     const dossier = vault(`01_Characters/${name}.md`);
     assert.match(dossier, /^status: review$/m, name);
     for (const part of ['Quick facts', 'Early life', 'Working life', 'Things (she|he) says', 'Trivia']) assert.match(dossier, new RegExp(`^## ${part}`, 'm'), `${name}: ${part}`);

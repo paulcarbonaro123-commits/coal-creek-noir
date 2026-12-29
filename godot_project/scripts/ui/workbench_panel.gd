@@ -219,7 +219,7 @@ func _can_pay(spec: Dictionary) -> bool:
 
 func _state(spec: Dictionary) -> String:
 	if MachinistBench.is_done(spec):
-		return "Three in his pocket" if spec["gear"] in ["decoy", "medkit"] else ("Bought" if spec["tab"] == 4 or place == MachinistBench.DOCTOR else "Fitted")
+		return "%s in his pocket" % ("Three" if spec["gear"] == "decoy" else "Two") if spec["gear"] in ["decoy", "medkit"] else ("Bought" if spec["tab"] == 4 or place == MachinistBench.DOCTOR else "Fitted")
 	if not MachinistBench.is_open(spec):
 		return spec["wants"]
 	return "%d scrip%s" % [MachinistBench.price_of(spec), "     (%d in his pocket)" % CaseState.medkits if spec["gear"] == "medkit" and CaseState.medkits > 0 else ""]

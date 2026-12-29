@@ -21,6 +21,7 @@ var _out_until: float = 0.0
 
 
 func _ready() -> void:
+	add_to_group(&"neon")
 	var font: FontVariation = FontVariation.new()
 	font.base_font = ThemeDB.fallback_font
 	font.spacing_glyph = 3

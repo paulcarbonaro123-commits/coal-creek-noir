@@ -319,7 +319,7 @@ class Matchbook:
 		for side: float in [-1.0, 1.0]:
 			draw_circle(Vector2(23 + side * 10.6, 28.5), 3.8, AMBER, true, -1.0, true)
 		var font: Font = get_theme_default_font()
-		draw_string(font, Vector2(0, CARD.y + 17), "[H]", HORIZONTAL_ALIGNMENT_CENTER, CARD.x, 13, Color(AMBER, 0.9))
+		draw_string(font, Vector2(0, CARD.y + 17), "[T]", HORIZONTAL_ALIGNMENT_CENTER, CARD.x, 13, Color(AMBER, 0.9))
 
 
 ## Gus, bottom left, about the size of a stamp. Round when he has eaten, and thin and there to stay when he hasn't.

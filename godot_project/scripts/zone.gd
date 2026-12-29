@@ -213,16 +213,25 @@ func _on_knocked_out() -> void:
 	CaseState.knockouts += 1
 	howard.hold(true)
 	SoundBank.play_flat("land", 0.0, 0.6)
-	hud.fade_out(Howard.GOES_DOWN * 1.02)
+	hud.stop_lines()
+	hud.set_dot_visible(false)
+	_lights_out()
 	await howard.go_down()
 	await hud.fade_out(0.1)
 	get_tree().call_group(&"lookouts", &"stand_down")
 	howard.wake_at(beside_car(), from_car_he_sees())
+	hud.set_dot_visible(true)
 	await get_tree().create_timer(1.1, false).timeout
 	SoundBank.play_flat("clang", -22.0, 0.5)
 	howard.hold(false)
 	CaseState.say("knockout")
 	await hud.fade_in(1.4)
+
+
+## Not until he's had a look at whatever he's reaching for.
+func _lights_out() -> void:
+	await get_tree().create_timer(KnockoutRig.DARKENS, false).timeout
+	await hud.fade_out(KnockoutRig.TAKES - KnockoutRig.DARKENS)
 
 
 func _on_move_learned(move: String) -> void:

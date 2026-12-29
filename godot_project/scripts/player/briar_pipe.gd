@@ -3,10 +3,15 @@ extends Node3D
 ## The pipe, low in the picture: a match, an ember that breathes with him, and smoke that has nowhere to be. Bowl toward -Z.
 
 const BOWL: Vector3 = Vector3(0.0, 0.03, -0.055)
+## The sheet that the smoke is on.
+const TALL: Vector2 = Vector2(0.16, 0.3)
 
 var _light: OmniLight3D
 var _ember: MeshInstance3D
-var _smoke: GPUParticles3D
+var _smoke: MeshInstance3D
+var _wisps: ShaderMaterial
+## 0 is a pipe that has just been lit, and 1 is one that has got going.
+var _drawing: float = 0.0
 var _time: float = 0.0
 var _lights_in: float = 0.0
 var _on: bool = false
@@ -34,27 +39,18 @@ func _ready() -> void:
 	_light.omni_range = 1.4
 	_light.position = BOWL + Vector3.UP * 0.05
 	add_child(_light)
-	_smoke = GPUParticles3D.new()
-	_smoke.amount = 26
-	_smoke.lifetime = 3.4
-	_smoke.position = BOWL + Vector3.UP * 0.02
-	_smoke.emitting = false
-	_smoke.local_coords = false
-	var move: ParticleProcessMaterial = ParticleProcessMaterial.new()
-	move.direction = Vector3.UP
-	move.spread = 8.0
-	move.initial_velocity_min = 0.04
-	move.initial_velocity_max = 0.09
-	move.gravity = Vector3(0.015, 0.05, 0)
-	move.turbulence_enabled = true
-	move.turbulence_noise_strength = 0.35
-	move.turbulence_noise_scale = 3.0
-	move.turbulence_influence_min = 0.03
-	move.turbulence_influence_max = 0.09
-	move.scale_curve = BurnBarrel._curve([0.12, 0.6, 1.5])
-	move.color_ramp = BurnBarrel._ramp([Color(0.72, 0.74, 0.78, 0.0), Color(0.72, 0.74, 0.78, 0.2), Color(0.72, 0.74, 0.78, 0.0)])
-	_smoke.process_material = move
-	_smoke.draw_pass_1 = BurnBarrel._card(0.1, 0.5)
+	_wisps = ShaderMaterial.new()
+	_wisps.shader = load("res://shaders/pipe_smoke.gdshader")
+	var sheet: QuadMesh = QuadMesh.new()
+	sheet.size = TALL
+	sheet.center_offset = Vector3(0.0, TALL.y * 0.5, 0.0)
+	_smoke = MeshInstance3D.new()
+	_smoke.mesh = sheet
+	_smoke.material_override = _wisps
+	_smoke.extra_cull_margin = 0.5
+	_smoke.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_smoke.position = BOWL + Vector3.UP * 0.008
+	_smoke.visible = false
 	add_child(_smoke)
 
 
@@ -74,7 +70,8 @@ func light_up(seconds: float) -> void:
 
 func put_away() -> void:
 	_on = false
-	_smoke.emitting = false
+	_smoke.visible = false
+	_drawing = 0.0
 	_light.light_energy = 0.0
 	visible = false
 
@@ -86,9 +83,12 @@ func _process(delta: float) -> void:
 	var before: float = _lights_in
 	_lights_in = maxf(0.0, _lights_in - delta)
 	if before > 0.0 and _lights_in <= 0.0:
-		_smoke.emitting = true
+		_smoke.visible = true
 	# The match first, and after that a long slow draw every five seconds.
 	var draw: float = pow(maxf(0.0, sin(_time * 1.25)), 3.0)
+	if _lights_in <= 0.0:
+		_drawing = minf(1.0, _drawing + delta * 0.6)
+		_wisps.set_shader_parameter("amount", _drawing * (0.75 + draw * 0.25))
 	var bright: float = 1.6 * (1.0 - _lights_in * 0.3) if _lights_in > 0.0 else 0.25 + draw * 0.75
 	_light.light_energy = bright * 0.55 + randf() * 0.03
 	_glow.albedo_color = Color(2.6, 0.75, 0.18) * bright

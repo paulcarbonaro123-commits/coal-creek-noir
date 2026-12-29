@@ -25,7 +25,7 @@ const TAKES: Dictionary[String, int] = {
 }
 const NAMES: Array[String] = [
 	"step_asphalt", "step_concrete", "step_dirt", "step_snow", "step_tile", "step_metal", "step_wood",
-	"fire", "radiator", "neon", "hiss", "wind", "tape_hum", "drip", "knock", "coin", "cup", "cassette", "learn",
+	"rubber_thump", "cloth_tear", "fire", "radiator", "neon", "hiss", "wind", "tape_hum", "drip", "knock", "coin", "cup", "cassette", "learn",
 	"kick", "splinter", "land", "shot", "dry_fire", "lock_break", "clang", "lathe", "paper",
 	"wire_creak", "wood_clatter", "glass_clink", "tin", "dice_shake", "dice_wood", "shot_silenced", "phone_ring", "phone_buzz", "sleet", "creek", "weld",
 	"door_rattle", "door_clunk", "crunch", "squeak", "steam_puff", "pour",
@@ -270,6 +270,8 @@ func _make(sound: String) -> AudioStreamWAV:
 		# The real ones are files, from `npm run godot:muzak`. Without them the set is on and nothing's playing.
 		"muzak_rexall", "muzak_liquor", "muzak_hall", "muzak_doctor", "muzak_diner", "muzak_pizza", "muzak_cone", "muzak_byte", "muzak_zora", "muzak_gas", "record_cellar", "record_tram", "record_snow", "record_stools", "jingle_wmcp", "jingle_savings", "jingle_weather": return _hum([110.0, 165.0], 0.03, 0.03)
 		"fire": return _fire()
+		"rubber_thump": return _rubber()
+		"cloth_tear": return _tear()
 		"radiator": return _hum([98.0, 147.0, 196.0], 0.12, 0.05)
 		"neon": return _hum([120.0, 240.0, 360.0, 600.0], 0.1, 0.02)
 		"tape_hum": return _hum([98.0, 196.0], 0.16, 0.01)
@@ -408,6 +410,35 @@ func _squeak() -> AudioStreamWAV:
 		var t: float = float(i) / RATE
 		phase += (3100.0 + 900.0 * sin(t * 60.0) - 2200.0 * t) / RATE
 		out[i] = (sin(TAU * phase) + 0.3 * sin(TAU * phase * 2.0)) * 0.3 * sin(clampf(t / 0.2, 0.0, 1.0) * PI) * (0.4 if t > 0.09 and t < 0.12 else 1.0)
+	return _pack(out, false)
+
+
+## Gel, under a grown man: a fat low thump that comes back up a little, twice.
+func _rubber() -> AudioStreamWAV:
+	var out: PackedFloat32Array = _silence(0.55)
+	var phase: float = 0.0
+	var low: float = 0.0
+	for i: int in out.size():
+		var t: float = float(i) / RATE
+		phase += (74.0 + 46.0 * exp(-t * 9.0) * cos(t * 44.0)) / RATE
+		low = lerpf(low, _rng.randf_range(-1.0, 1.0), 0.12)
+		out[i] = (sin(TAU * phase) * 0.95 + sin(TAU * phase * 2.0) * 0.22) * exp(-t * 8.0) + low * exp(-t * 60.0) * 0.8
+	return _pack(out, false)
+
+
+## Gauze, off the roll and against the weave: threads going, faster and faster.
+func _tear() -> AudioStreamWAV:
+	var out: PackedFloat32Array = _silence(0.42)
+	var low: float = 0.0
+	var snap: float = 0.0
+	for i: int in out.size():
+		var t: float = float(i) / RATE
+		var hiss: float = _rng.randf_range(-1.0, 1.0)
+		low = lerpf(low, hiss, 0.35)
+		if _rng.randf() < (160.0 + 900.0 * t) / RATE:
+			snap = 1.0
+		snap *= 0.972
+		out[i] = (hiss - low) * (0.12 + snap * 0.8) * minf(1.0, t * 30.0) * minf(1.0, (0.42 - t) * 14.0)
 	return _pack(out, false)
 
 
