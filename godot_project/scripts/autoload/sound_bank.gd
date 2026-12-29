@@ -5,14 +5,14 @@ extends Node
 
 const RATE: int = 22050
 const FOLDER: String = "res://assets/audio/"
-const LOOPS: Array[String] = ["fire", "neon", "hiss", "wind", "sleet", "tape_hum", "muzak_rexall", "muzak_liquor", "muzak_hall", "muzak_doctor"]
+const LOOPS: Array[String] = ["fire", "neon", "hiss", "wind", "sleet", "creek", "tape_hum", "muzak_rexall", "muzak_liquor", "muzak_hall", "muzak_doctor"]
 ## Five murmured syllables. VoiceBox strings them into somebody talking.
 const MURMURS: Array[String] = ["murmur_ah", "murmur_eh", "murmur_oh", "murmur_oo", "murmur_uh"]
 const NAMES: Array[String] = [
 	"step_asphalt", "step_concrete", "step_dirt", "step_snow", "step_tile", "step_metal", "step_wood",
 	"fire", "neon", "hiss", "wind", "tape_hum", "drip", "knock", "coin", "cup", "cassette", "learn",
 	"kick", "splinter", "land", "shot", "dry_fire", "lock_break", "clang", "lathe", "paper",
-	"wire_creak", "wood_clatter", "glass_clink", "tin", "dice_shake", "dice_wood", "shot_silenced", "phone_ring", "phone_buzz", "sleet",
+	"wire_creak", "wood_clatter", "glass_clink", "tin", "dice_shake", "dice_wood", "shot_silenced", "phone_ring", "phone_buzz", "sleet", "creek", "weld",
 	"muzak_rexall", "muzak_liquor", "muzak_hall", "muzak_doctor", "murmur_ah", "murmur_eh", "murmur_oh", "murmur_oo", "murmur_uh",
 ]
 
@@ -146,6 +146,8 @@ func _make(sound: String) -> AudioStreamWAV:
 		"phone_ring": return _bells()
 		"phone_buzz": return _buzz()
 		"sleet": return _needles()
+		"creek": return _creek()
+		"weld": return _weld()
 		"murmur_ah": return _murmur(700.0, 1150.0)
 		"murmur_eh": return _murmur(530.0, 1700.0)
 		"murmur_oh": return _murmur(480.0, 850.0)
@@ -219,6 +221,41 @@ func _needles() -> AudioStreamWAV:
 		out[i] = lerpf(noise - last, noise, 1.0 - tone) * (hit * 0.42 + 0.05)
 		last = noise
 	return _pack(out, true)
+
+
+## Cold water in a hurry: a low push, and a great many small bubbles.
+func _creek() -> AudioStreamWAV:
+	var out: PackedFloat32Array = _silence(4.0)
+	var low: float = 0.0
+	var mid: float = 0.0
+	var bubble: float = 0.0
+	var tone: float = 500.0
+	var phase: float = 0.0
+	for i: int in out.size():
+		var noise: float = _rng.randf_range(-1.0, 1.0)
+		low = lerpf(low, noise, 0.025)
+		mid = lerpf(mid, noise, 0.16)
+		if _rng.randf() < 38.0 / RATE:
+			bubble = _rng.randf_range(0.2, 0.8)
+			tone = _rng.randf_range(320.0, 980.0)
+		bubble *= 0.9975
+		tone *= 1.00006
+		phase += tone / RATE
+		out[i] = low * 1.3 + mid * 0.34 + sin(TAU * phase) * bubble * 0.085
+	return _pack(out, true)
+
+
+## The blue bit.
+func _weld() -> AudioStreamWAV:
+	var out: PackedFloat32Array = _silence(1.6)
+	var spit: float = 0.0
+	for i: int in out.size():
+		var t: float = float(i) / RATE
+		if _rng.randf() < 95.0 / RATE:
+			spit = _rng.randf_range(0.3, 1.0)
+		spit *= 0.985
+		out[i] = (_rng.randf_range(-1.0, 1.0) * (0.12 + spit * 0.5) + signf(sin(TAU * 120.0 * t)) * 0.12) * minf(1.0, t * 40.0) * minf(1.0, (1.6 - t) * 8.0)
+	return _pack(out, false)
 
 
 ## A phone on silent, in a wool pocket.

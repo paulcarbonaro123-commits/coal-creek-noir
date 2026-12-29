@@ -10,6 +10,8 @@ const SLOTS: Dictionary[String, Dictionary] = {
 	"asphalt": {"use": "The street", "aliases": ["asphalt", "road"], "size": 3.0, "pattern": Pattern.NOISE, "a": Color("26282b"), "b": Color("3b3d40"), "rough": 0.82, "bump": 5.0},
 	"concrete": {"use": "Sidewalks, sills, cornices", "aliases": ["concrete", "pavingstones", "pavement"], "size": 3.00, "pattern": Pattern.PLASTER, "a": Color("5d5c59"), "b": Color("7c7a74"), "rough": 0.86, "bump": 2.5},
 	"dirt": {"use": "The side road and the back lot", "aliases": ["ground", "dirt", "mud", "gravel"], "size": 2.00, "pattern": Pattern.NOISE, "a": Color("33291f"), "b": Color("544636"), "rough": 0.93, "bump": 8.0},
+	"forest": {"use": "The floor of the woods at the creek", "aliases": ["forest", "leaves", "groundleaves"], "size": 2.4, "pattern": Pattern.NOISE, "a": Color("2a2219"), "b": Color("4b3d2a"), "rough": 0.95, "bump": 7.0},
+	"bark": {"use": "Tree trunks, bridge stringers", "aliases": ["bark", "treebark"], "size": 0.9, "pattern": Pattern.BOARDS, "a": Color("2c231c"), "b": Color("4d4034"), "rough": 0.95, "bump": 9.0},
 	"snow": {"use": "Slush and last week's snow", "aliases": ["snow", "ice"], "size": 2.0, "pattern": Pattern.NOISE, "a": Color("8b939c"), "b": Color("c3cad1"), "rough": 0.72, "bump": 4.0},
 	"brick_red": {"use": "Liquor store, union hall, shoe store", "aliases": ["bricks", "brick", "red_brick"], "size": 1.00, "pattern": Pattern.BRICK, "a": Color("5b2f26"), "b": Color("7a4334"), "rough": 0.88, "bump": 7.0},
 	"brick_dark": {"use": "Picture house, bakery, rink", "aliases": ["brick_dark", "dark_brick", "castle_brick"], "size": 1.50, "pattern": Pattern.BRICK, "a": Color("352c2b"), "b": Color("4d403c"), "rough": 0.88, "bump": 7.0},
@@ -113,6 +115,41 @@ static func wet(slot: String, puddles: float) -> ShaderMaterial:
 	out.set_shader_parameter("puddle_shape", shape)
 	_materials[key] = out
 	return out
+
+
+## Wet ground that turns into something else where its mesh is painted black.
+static func wet_into(slot: String, other: String, puddles: float) -> ShaderMaterial:
+	var key: String = "wet_%s_%s_%.2f" % [slot, other, puddles]
+	if not _materials.has(key):
+		var out: ShaderMaterial = wet(slot, puddles).duplicate() as ShaderMaterial
+		out.set_shader_parameter("other_albedo", maps_for(other)["albedo"])
+		out.set_shader_parameter("other_normal", maps_for(other).get("normal"))
+		out.set_shader_parameter("other_repeat", float(SLOTS[other]["size"]))
+		out.set_shader_parameter("has_other", true)
+		_materials[key] = out
+	return _materials[key] as ShaderMaterial
+
+
+## Black water, going somewhere.
+static func creek() -> ShaderMaterial:
+	if not _materials.has("creek"):
+		var out: ShaderMaterial = ShaderMaterial.new()
+		out.shader = load("res://shaders/creek.gdshader")
+		for bumps: bool in [true, false]:
+			var noise: FastNoiseLite = FastNoiseLite.new()
+			noise.seed = 214 if bumps else 9
+			noise.frequency = 0.02 if bumps else 0.014
+			noise.fractal_octaves = 4
+			var shape: NoiseTexture2D = NoiseTexture2D.new()
+			shape.width = 256
+			shape.height = 256
+			shape.seamless = true
+			shape.as_normal_map = bumps
+			shape.bump_strength = 7.0
+			shape.noise = noise
+			out.set_shader_parameter("ripple" if bumps else "foam_shape", shape)
+		_materials["creek"] = out
+	return _materials["creek"] as ShaderMaterial
 
 
 ## What the weather does to every wet surface there is: more standing water, a darker shine, or a skin of new snow.

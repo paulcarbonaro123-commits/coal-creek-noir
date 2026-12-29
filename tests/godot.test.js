@@ -52,13 +52,13 @@ test('the missing are never cast, scripted or modeled', () => {
 
 test('every favor has its words, its price and somebody to ask it', () => {
   const book = text('scripts/play/favor_book.gd');
-  const hub = text('scenes/marrow_creek_hub.tscn');
-  assert.equal(lore.favors.length, 5);
-  for (const { id, title, who, asked, ready } of lore.favors) {
+  const places = { marrow_creek: text('scenes/marrow_creek_hub.tscn'), new_marrow_creek: text('scenes/new_marrow_creek.tscn') };
+  assert.equal(lore.favors.length, 8);
+  for (const { id, title, who, zone, asked, ready } of lore.favors) {
     for (const words of [title, who, asked, ready]) assert.ok(words, id);
     assert.ok(asked.length <= 125 && ready.length <= 125, id);
     assert.match(book, new RegExp(`"${id}": \\d+`));
-    assert.ok(hub.includes(`favor = "${id}"`), `${id} is on the street`);
+    assert.ok(places[zone].includes(`favor = "${id}"`), `${id} is in ${zone}`);
     const loops = id === 'riddles' ? ['watcher_ask', 'watcher_wait', 'watcher_done', 'riddle_1', 'riddle_2', 'riddle_3', 'stash_1', 'stash_2', 'stash_3'] : [`favor_${id}_ask`, `favor_${id}_wait`, `favor_${id}_done`, `found_${id}`];
     for (const loop of loops) assert.ok(lore.lines[loop], loop);
   }
@@ -176,7 +176,7 @@ test('nobody stares, the odd line is one in twenty, and every hint has words', (
   const guide = text('scripts/world/hint_guide.gd');
   assert.match(guide, /const KNOCKOUTS: int = 4/);
   assert.match(guide, /const STALL: float = 210\.0/);
-  const wanted = [...lore.favors.filter((f) => f.id !== 'riddles').flatMap((f) => [`${f.id}_asked`, `${f.id}_ready`]), 'riddles_ready', 'riddle_1', 'riddle_2', 'riddle_3', 'trunk', ...TAPES.filter((t) => t.level === 'street').map((t) => t.id)];
+  const wanted = [...lore.favors.filter((f) => f.id !== 'riddles').flatMap((f) => [`${f.id}_asked`, `${f.id}_ready`]), 'riddles_ready', 'riddle_1', 'riddle_2', 'riddle_3', 'trunk', ...TAPES.filter((t) => t.level === 'street' || t.level === 'depot').map((t) => t.id)];
   for (const id of wanted) assert.ok(lore.lines[`hint_${id}`]?.every((l) => l.who === 'OPERATOR'), id);
   assert.match(text('project.godot'), /^hint=\{/m);
 });
@@ -186,7 +186,7 @@ test('the case is saved: every list and number CaseState keeps is written and re
   const [, out] = state.match(/func to_save\(\)[^{]*\{([\s\S]*?)\n\t\}/);
   const [, back] = state.match(/func from_save\([\s\S]*?\n([\s\S]*?)\n\nfunc _words/);
   const keys = [...out.matchAll(/"(\w+)":/g)].map(([, k]) => k);
-  for (const key of ['scrip', 'tapes', 'moves', 'gear', 'gloves', 'decoys', 'knockouts', 'favors', 'found', 'riddle', 'thoughts_had', 'zone', 'weather', 'spots', 'gone']) assert.ok(keys.includes(key), key);
+  for (const key of ['scrip', 'tapes', 'moves', 'gear', 'gloves', 'decoys', 'knockouts', 'favors', 'found', 'riddle', 'thoughts_had', 'zone', 'road', 'weather', 'spots', 'gone']) assert.ok(keys.includes(key), key);
   for (const key of keys) assert.ok(back.includes(`"${key}"`), `${key} is read back`);
   assert.match(text('scripts/autoload/save_manager.gd'), /const VERSION: int = \d+/);
   assert.match(text('project.godot'), /SaveManager="\*res:/);
@@ -268,4 +268,44 @@ test('nobody types dialogue into a script, or builds a person from a primitive',
     for (const line of lines.filter((l) => l.length > 12)) assert.ok(!code.includes(line), `${file}: ${line}`);
     assert.ok(!/\b(CapsuleMesh|BoxMesh)\b/.test(code), `${file} uses a bare primitive`);
   }
+});
+
+test('the camp: tapes 07 to 12, the crew, the tailgate and the welder, all under review, and a road both ways', () => {
+  const note = readFileSync(fileURLToPath(new URL('../vault/03_Cassettes_and_Episodes/New_Marrow_Creek.md', import.meta.url)), 'utf8');
+  assert.match(note, /^status: review$/m);
+  const camp = text('scenes/new_marrow_creek.tscn');
+  const placed = [...camp.matchAll(/tape_id = "(\w+)"/g)].map(([, id]) => id).sort();
+  assert.deepEqual(placed, TAPES.filter((t) => t.level === 'depot').map((t) => t.id).sort());
+  for (const who of ['hauler', 'checker']) {
+    assert.ok(camp.includes(`character_id = "${who}"`), who);
+    for (const mood of ['mutter', 'suspicious', 'warn1', 'warn2', 'aggro', 'hunt', 'shot', 'hush', 'lost', 'dark', 'hit', 'down']) assert.ok(lore.lines[`grunt_${who}_${mood}`], `${who} ${mood}`);
+  }
+  for (const loop of ['tailgate', 'tailgate_broke', 'tailgate_hold', 'welder', 'welder_poor', 'welder_fit', 'welder_done', 'hook', 'hook_done', 'car_shut', 'camp_start']) assert.ok(lore.lines[loop], loop);
+  assert.ok(!camp.includes('turns_to_look = true'));
+  assert.match(text('scripts/scene_travel.gd'), /"new_marrow_creek": "res:/);
+  for (const scene of ['marrow_creek_hub', 'new_marrow_creek']) assert.ok(text(`scenes/${scene}.tscn`).includes('scripts/world/way_out.gd'), scene);
+  assert.match(text('project.godot'), /^disarm=\{/m);
+});
+
+test('poker dice: played perfectly, the card on the tailgate keeps two or three in the hundred', () => {
+  const pays = text('scripts/play/poker_dice_logic.gd').match(/const PAYS: Array\[float\] = \[([^\]]+)\]/)[1].split(',').map(Number);
+  assert.equal(pays.length, 7);
+  const hand = (dice) => {
+    const c = [0, 0, 0, 0, 0, 0];
+    for (const d of dice) c[d] += 1;
+    c.sort((a, b) => b - a);
+    return c[0] === 5 ? 6 : c[0] === 4 ? 5 : c[0] === 3 ? (c[1] === 2 ? 4 : 3) : c[0] === 2 ? (c[1] === 2 ? 2 : 1) : 0;
+  };
+  const every = (n) => (n ? every(n - 1).flatMap((d) => [0, 1, 2, 3, 4, 5].map((f) => [...d, f])) : [[]]);
+  const rest = [0, 1, 2, 3, 4, 5].map(every);
+  const known = new Map();
+  const worth = (kept) => {
+    const key = [...kept].sort().join('');
+    if (!known.has(key)) known.set(key, rest[5 - kept.length].reduce((sum, d) => sum + pays[hand([...kept, ...d])], 0) / rest[5 - kept.length].length);
+    return known.get(key);
+  };
+  let back = 0;
+  for (const dice of rest[5]) back += Math.max(...Array.from({ length: 32 }, (_, m) => worth(dice.filter((_d, i) => (m >> i) & 1))));
+  back /= rest[5].length;
+  assert.ok(back > 0.95 && back < 1, String(back));
 });

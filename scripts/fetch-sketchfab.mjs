@@ -26,6 +26,10 @@ export const PICKS = {
   dumpster: '5e5dbdc9bc25410792f8d25904ba674d', payphone: '69d575b1beb04b13ac4208a715319a9c', machinist_bench: '30c3115341f342718e8245ea0b941348',
   pine: 'fbd656918d5e4126b82c7b41432aff5f', brazier: '0ca02f79407448a5b37bf7983927390e', snowblower: '9cd0755017a84d4d81cb729944f7d26c',
   cassette: '21e23f5fe0714a98a1b76b4f6ae4eb9c', radio: 'df04a7c17b374a50b5290e64d8a12022', cinderblock: '2358b37cb7d142dca00aff66c678f5cd',
+  // New Marrow Creek
+  pallet: '8438e579f94a4ffb820ebdcec418b98e', log_pile: '0bad9fd158ab4cc187857609f710a440', firewood: '393e8b83dfdc455fa4f03dbd4f116e0c',
+  fallen_log: 'c65a00ca4a174653beb4c59cb42b9143', shack: '4698d6d9b2c444dca5cc78637e0dfd90', tarp_pallets: 'f0eb9522edf14d94baf9f748f3a2e843',
+  tarp_box: '3d6db5ba7bb54b358e2e13f4ce6334af', tent: 'd401552b1f414652a6220f18cc35217f', bogie: '9d446fa31b4b4b7886b9f7383c928c7f',
   lathe: 'eb9675abf3594d17b9a3d3729844c3c1', howard_arm: 'a34b6d0ddc774744bc3567d6afc0878f',
 };
 

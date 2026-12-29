@@ -1,0 +1,26 @@
+[remap]
+
+importer="streamed_texture_2d"
+type="StreamedTexture2D"
+uid="uid://b4xofv3uefv3p"
+path.s3tc="res://.godot/imported/firewood_2.png-93c99d34acb7612cfb78245502a9efec.s3tc.stex"
+metadata={
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
+}
+
+[deps]
+
+source_file="res://assets/models/props/firewood_2.png"
+dest_files=["res://.godot/imported/firewood_2.png-93c99d34acb7612cfb78245502a9efec.s3tc.stex"]
+
+[params]
+
+compress/high_quality=false
+compress/hdr_compression=1
+compress/normal_map=1
+compress/channel_pack=0
+roughness/mode=0
+roughness/src_normal=""
+streaming/min_lod_override=0
+streaming/max_lod_override=0

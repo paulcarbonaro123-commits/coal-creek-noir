@@ -8,6 +8,7 @@ const NEW_CASE: String = "New Case (Reset)"
 var save_button: Button
 var load_button: Button
 var new_button: Button
+var travel_button: Button
 
 var _sure: bool = false
 var _presets: OptionButton
@@ -68,9 +69,17 @@ func _ready() -> void:
 	weather_choice = _choice(stack, "Weather", kinds, _pick_weather)
 	var row: HBoxContainer = HBoxContainer.new()
 	stack.add_child(row)
-	_button(row, "+25 scrip", func() -> void: CaseState.add_scrip(25))
-	_button(row, "Climbing gloves", func() -> void: CaseState.gloves = true)
-	_button(row, "Boot-Kick", _grant_kick)
+	_button(row, "+25 scrip", func() -> void:
+		CaseState.road = true
+		CaseState.add_scrip(25))
+	_button(row, "Climbing gloves", func() -> void:
+		CaseState.road = true
+		CaseState.gloves = true)
+	_button(row, "Boot-Kick", _grant.bind("kick"))
+	var more: HBoxContainer = HBoxContainer.new()
+	stack.add_child(more)
+	_button(more, "Collar-Hook", _grant.bind("hook"))
+	travel_button = _button(more, "Drive to the creek", _drive)
 	_button(stack, "Quit to desktop", func() -> void: get_tree().quit())
 	_readout = _heading(stack, "", 13, Color("8a8476"))
 
@@ -104,6 +113,7 @@ func toggle() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if visible else Input.MOUSE_MODE_CAPTURED
 	_presets.select(GraphicsSettings.preset)
 	_smoothing.select(GraphicsSettings.smoothing)
+	travel_button.text = "Drive to the creek" if CaseState.zone == "marrow_creek" else "Drive to Coal Street"
 	weather_choice.select(_rig.weather + 1 if _rig.pinned else 0)
 
 
@@ -145,9 +155,17 @@ func _leave_for(where: Callable) -> void:
 	where.call()
 
 
-func _grant_kick() -> void:
+## Any of these opens the road too.
+func _grant(move: String) -> void:
+	CaseState.road = true
 	toggle()
-	CaseState.learn_move("kick")
+	CaseState.learn_move(move)
+
+
+func _drive() -> void:
+	CaseState.road = true
+	toggle()
+	(get_parent() as Zone).drive_to("new_marrow_creek" if CaseState.zone == "marrow_creek" else "marrow_creek")
 
 
 func _heading(into: Control, words: String, size: int, color: Color) -> Label:

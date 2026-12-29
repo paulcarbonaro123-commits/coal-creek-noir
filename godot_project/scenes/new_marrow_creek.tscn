@@ -1,0 +1,448 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/new_marrow_creek.gd" id="c1"]
+[ext_resource type="Environment" path="res://environments/marrow_creek_night.tres" id="c2"]
+[ext_resource type="Script" path="res://scripts/world/environment_rig.gd" id="c3"]
+[ext_resource type="Script" path="res://scripts/world/camp_builder.gd" id="c4"]
+[ext_resource type="PackedScene" path="res://scenes/howard.tscn" id="c5"]
+[ext_resource type="Script" path="res://scripts/world/burn_barrel.gd" id="c6"]
+[ext_resource type="Script" path="res://scripts/world/wall_light.gd" id="c7"]
+[ext_resource type="Material" path="res://environments/freezing_mist.tres" id="c8"]
+[ext_resource type="Script" path="res://scripts/world/street_npc.gd" id="c9"]
+[ext_resource type="Script" path="res://scripts/world/street_goon.gd" id="c10"]
+[ext_resource type="Script" path="res://scripts/play/poker_dice.gd" id="c11"]
+[ext_resource type="Script" path="res://scripts/play/field_bench.gd" id="c12"]
+[ext_resource type="Script" path="res://scripts/world/payphone.gd" id="c13"]
+[ext_resource type="Script" path="res://scripts/world/padlocked_gate.gd" id="c14"]
+[ext_resource type="Script" path="res://scripts/world/pine_line.gd" id="c15"]
+[ext_resource type="Script" path="res://scripts/world/pickups.gd" id="c16"]
+[ext_resource type="Script" path="res://scripts/world/favor_item.gd" id="c17"]
+[ext_resource type="Script" path="res://scripts/world/street_clutter.gd" id="c18"]
+[ext_resource type="Script" path="res://scripts/world/way_out.gd" id="c19"]
+[ext_resource type="Script" path="res://scripts/world/trunk_lockbox.gd" id="c20"]
+[ext_resource type="Script" path="res://scripts/world/thought_spot.gd" id="c21"]
+[ext_resource type="Script" path="res://scripts/world/store_radio.gd" id="c22"]
+[ext_resource type="Script" path="res://scripts/world/bridge_lamp.gd" id="c90"]
+
+[node name="NewMarrowCreek" type="Node3D"]
+script = ExtResource("c1")
+
+[node name="Environment" type="WorldEnvironment" parent="."]
+environment = ExtResource("c2")
+script = ExtResource("c3")
+town_on_the_horizon = false
+
+[node name="Moon" type="DirectionalLight3D" parent="."]
+transform = Transform3D(-0.46947157, -0.493738, 0.7319967, 0, 0.8290376, 0.5591929, -0.88294756, 0.26252517, -0.3892096, 0, 20, 0)
+light_color = Color(0.56078434, 0.6627451, 0.8392157, 1)
+light_energy = 0.32
+light_volumetric_fog_energy = 0.5
+light_angular_distance = 0.5
+shadow_enabled = true
+shadow_blur = 1.5
+directional_shadow_mode = 1
+directional_shadow_max_distance = 60.0
+
+[node name="Camp" type="Node3D" parent="."]
+script = ExtResource("c4")
+
+[node name="Howard" parent="." instance=ExtResource("c5")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -26.4, 0.1, 0.3)
+
+[node name="Fires" type="Node3D" parent="."]
+
+[node name="Barrel1" type="Node3D" parent="Fires"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -10.4, 0.005492, -8.6)
+script = ExtResource("c6")
+
+[node name="Barrel2" type="Node3D" parent="Fires"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2.2, 0.005811, 5.6)
+script = ExtResource("c6")
+
+[node name="Barrel3" type="Node3D" parent="Fires"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 6.2, -0.03347, 3)
+script = ExtResource("c6")
+small = true
+
+[node name="Barrel4" type="Node3D" parent="Fires"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -18.4, 0.05825, -4.6)
+script = ExtResource("c6")
+small = true
+
+[node name="Lights" type="Node3D" parent="."]
+
+[node name="WorkLight" type="Node3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 24.8, 3.349, 9.35)
+script = ExtResource("c7")
+color = Color(0.8, 0.88, 1, 1)
+energy = 7.0
+reach = 13.0
+shadow_group = &"shadow_from_high"
+
+[node name="CarLight" type="Node3D" parent="Lights"]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 27.64, 3.15, -7)
+script = ExtResource("c7")
+energy = 3.0
+reach = 8.0
+shadow_group = &"shadow_from_high"
+
+[node name="RadioLight" type="Node3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -3.6, 2.207, -14.15)
+script = ExtResource("c7")
+energy = 2.2
+reach = 6.0
+
+[node name="StopLight" type="Node3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -23.5, 2.723, -3.25)
+script = ExtResource("c7")
+color = Color(1, 0.76, 0.48, 1)
+energy = 3.4
+reach = 9.0
+
+[node name="CagedLight" type="Node3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 29, 3.1, -14.9)
+script = ExtResource("c7")
+energy = 1.6
+reach = 6.0
+
+[node name="Fog" type="Node3D" parent="."]
+
+[node name="CreekMist" type="FogVolume" parent="Fog"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, -0.6, 0)
+size = Vector3(9, 2.6, 58)
+material = ExtResource("c8")
+
+[node name="Reflections" type="Node3D" parent="."]
+
+[node name="CreekProbe" type="ReflectionProbe" parent="Reflections"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 2.4, 0)
+intensity = 0.8
+blend_distance = 6.0
+max_distance = 50.0
+size = Vector3(40, 9, 40)
+ambient_mode = 0
+
+[node name="People" type="Node3D" parent="."]
+
+[node name="Cook" type="Node3D" parent="People"]
+transform = Transform3D(-0.856889, 0, 0.515501, 0, 1, 0, -0.515501, 0, -0.856889, -10.9, 0.008935, -9.7)
+script = ExtResource("c9")
+character_id = "camp_cook"
+loop = "camp_cook"
+hear_radius = 6.0
+gap = 14.0
+
+[node name="Sawyer" type="Node3D" parent="People"]
+transform = Transform3D(0.825336, 0, 0.564642, 0, 1, 0, -0.564642, 0, 0.825336, 4.9, 0.00416, -5.7)
+script = ExtResource("c9")
+character_id = "camp_sawyer"
+loop = "camp_sawyer"
+hear_radius = 6.0
+gap = 14.0
+favor = "hatchet"
+
+[node name="Nana" type="Node3D" parent="People"]
+transform = Transform3D(-0.416147, 0, 0.909297, 0, 1, 0, -0.909297, 0, -0.416147, -6.2, 0.007591, 8.7)
+script = ExtResource("c9")
+character_id = "camp_nana"
+loop = "camp_nana"
+hear_radius = 6.0
+gap = 14.0
+favor = "lantern"
+
+[node name="Fisher" type="Node3D" parent="People"]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 9.6, -0.06039, -1.9)
+script = ExtResource("c9")
+character_id = "camp_fisher"
+loop = "camp_fisher"
+hear_radius = 6.0
+gap = 14.0
+
+[node name="Ham" type="Node3D" parent="People"]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, -3.6, 0.1013, -12)
+script = ExtResource("c9")
+character_id = "camp_ham"
+loop = "camp_ham"
+hear_radius = 6.0
+gap = 14.0
+favor = "tube"
+
+[node name="Dealer" type="Node3D" parent="People"]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 8.6, -0.002057, 6.75)
+script = ExtResource("c9")
+character_id = "tailgate_dealer"
+
+[node name="Welder" type="Node3D" parent="People"]
+transform = Transform3D(0.29552, 0, -0.955336, 0, 1, 0, 0.955336, 0, 0.29552, 29.9, 0.95, -5)
+script = ExtResource("c9")
+character_id = "field_welder"
+
+[node name="Hauler" type="RigidBody3D" parent="People"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 22.4, 0.06436, 3.4)
+script = ExtResource("c10")
+character_id = "hauler"
+territory = AABB(18.5, -2, -2, 14, 6, 16)
+watch_direction = Vector3(-1, 0, -0.3)
+patrol = PackedVector3Array(22.4, 0.01436, 3.4, 21.8, -0.3013, 11)
+
+[node name="Checker" type="RigidBody3D" parent="People"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 25.2, 0.08228, -1.6)
+script = ExtResource("c10")
+character_id = "checker"
+territory = AABB(18.5, -2, -20, 14, 6, 22)
+watch_direction = Vector3(-1, 0, 0.2)
+patrol = PackedVector3Array(25.2, 0.03228, -1.6, 25, -0.00652, -13)
+
+[node name="PokerDice" type="Node3D" parent="."]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 8.6, -0.005639, 5.5)
+script = ExtResource("c11")
+
+[node name="FieldBench" type="Node3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 28.72, 0.95, -3.55)
+script = ExtResource("c12")
+place = "new_marrow_creek"
+who = "welder"
+
+[node name="Payphone" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -3.1, 0.8449, -13.25)
+script = ExtResource("c13")
+slot = "radio_set"
+tall = 0.36
+
+[node name="RailGate" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 28.3, 0.95, -10.2)
+script = ExtResource("c14")
+
+[node name="PineLine" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, 0)
+script = ExtResource("c15")
+
+[node name="Tapes" type="Node3D" parent="."]
+
+[node name="TapeRadio" type="Node3D" parent="Tapes"]
+transform = Transform3D(0.877583, 0, 0.479426, 0, 1, 0, -0.479426, 0, 0.877583, -4.2, 0.8764, -12.95)
+script = ExtResource("c16")
+tape_id = "tape_newsstand"
+
+[node name="TapeTable" type="Node3D" parent="Tapes"]
+transform = Transform3D(0.877583, 0, 0.479426, 0, 1, 0, -0.479426, 0, 0.877583, -3.6, 0.7725, 8.2)
+script = ExtResource("c16")
+tape_id = "tape_gym"
+
+[node name="TapeBoxcar" type="Node3D" parent="Tapes"]
+transform = Transform3D(0.877583, 0, 0.479426, 0, 1, 0, -0.479426, 0, 0.877583, 29.6, 1.42, -13.7)
+script = ExtResource("c16")
+tape_id = "tape_boxcar"
+
+[node name="TapeBridge" type="Node3D" parent="Tapes"]
+transform = Transform3D(0.877583, 0, 0.479426, 0, 1, 0, -0.479426, 0, 0.877583, 13.25, -1.278, 0.35)
+script = ExtResource("c16")
+tape_id = "tape_boiler"
+
+[node name="TapePallets" type="Node3D" parent="Tapes"]
+transform = Transform3D(0.877583, 0, 0.479426, 0, 1, 0, -0.479426, 0, 0.877583, 26.1, 1.045, 8)
+script = ExtResource("c16")
+tape_id = "tape_cruiser"
+
+[node name="TapePine" type="Node3D" parent="Tapes"]
+transform = Transform3D(0.877583, 0, 0.479426, 0, 1, 0, -0.479426, 0, 0.877583, 24, 8.029, -18.5)
+script = ExtResource("c16")
+tape_id = "tape_vans"
+
+[node name="Favors" type="Node3D" parent="."]
+
+[node name="Lantern" type="Node3D" parent="Favors"]
+transform = Transform3D(0.955336, 0, 0.29552, 0, 1, 0, -0.29552, 0, 0.955336, 22.7, -0.003949, 6.1)
+script = ExtResource("c17")
+favor = "lantern"
+slot = "oil_lamp"
+
+[node name="Hatchet" type="Node3D" parent="Favors"]
+transform = Transform3D(0.62161, 0, 0.783327, 0, 1, 0, -0.783327, 0, 0.62161, 23.2, 0.6118, -9.6)
+script = ExtResource("c17")
+favor = "hatchet"
+slot = "hatchet"
+
+[node name="Toolbox" type="Node3D" parent="Favors"]
+transform = Transform3D(0.980067, 0, 0.198669, 0, 1, 0, -0.198669, 0, 0.980067, 18.95, -1.442, 0.75)
+script = ExtResource("c17")
+favor = "tube"
+slot = "toolbox"
+is_box = true
+
+[node name="Scrip" type="Node3D" parent="."]
+
+[node name="Scrip1" type="Node3D" parent="Scrip"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -17.6, -0.03812, -13.4)
+script = ExtResource("c16")
+kind = 1
+scrip_value = 3
+
+[node name="Scrip2" type="Node3D" parent="Scrip"]
+transform = Transform3D(0.267499, 0, 0.963558, 0, 1, 0, -0.963558, 0, 0.267499, -14.6, 0.0283, 10.4)
+script = ExtResource("c16")
+kind = 1
+scrip_value = 2
+
+[node name="Scrip3" type="Node3D" parent="Scrip"]
+transform = Transform3D(-0.856889, 0, 0.515501, 0, 1, 0, -0.515501, 0, -0.856889, 7.6, 0.02884, -9.8)
+script = ExtResource("c16")
+kind = 1
+scrip_value = 3
+
+[node name="Scrip4" type="Node3D" parent="Scrip"]
+transform = Transform3D(-0.725932, 0, -0.687766, 0, 1, 0, 0.687766, 0, -0.725932, 16.8, -1.878, 14)
+script = ExtResource("c16")
+kind = 1
+scrip_value = 4
+
+[node name="Scrip5" type="Node3D" parent="Scrip"]
+transform = Transform3D(0.468517, 0, -0.883455, 0, 1, 0, 0.883455, 0, 0.468517, 15.8, -1.915, -17)
+script = ExtResource("c16")
+kind = 1
+scrip_value = 4
+
+[node name="Scrip6" type="Node3D" parent="Scrip"]
+transform = Transform3D(0.976588, 0, 0.21512, 0, 1, 0, -0.21512, 0, 0.976588, 27, 0.02179, 14.4)
+script = ExtResource("c16")
+kind = 1
+scrip_value = 4
+
+[node name="Scrip7" type="Node3D" parent="Scrip"]
+transform = Transform3D(0.0539554, 0, 0.998543, 0, 1, 0, -0.998543, 0, 0.0539554, 30.2, 0.3, -23)
+script = ExtResource("c16")
+kind = 1
+scrip_value = 3
+
+[node name="Scrip8" type="Node3D" parent="Scrip"]
+transform = Transform3D(-0.947722, 0, 0.319098, 0, 1, 0, -0.319098, 0, -0.947722, -33.5, 0.02009, -6)
+script = ExtResource("c16")
+kind = 1
+scrip_value = 2
+
+[node name="Scrip9" type="Node3D" parent="Scrip"]
+transform = Transform3D(-0.560984, 0, -0.827826, 0, 1, 0, 0.827826, 0, -0.560984, -31, 0.1332, 12)
+script = ExtResource("c16")
+kind = 1
+scrip_value = 4
+
+[node name="Scrip10" type="Node3D" parent="Scrip"]
+transform = Transform3D(0.647596, 0, -0.761984, 0, 1, 0, 0.761984, 0, 0.647596, 12.6, -0.5619, 20)
+script = ExtResource("c16")
+kind = 1
+scrip_value = 3
+
+[node name="Scrip11" type="Node3D" parent="Scrip"]
+transform = Transform3D(0.907447, 0, 0.420167, 0, 1, 0, -0.420167, 0, 0.907447, 21, 0.09677, -22)
+script = ExtResource("c16")
+kind = 1
+scrip_value = 4
+
+[node name="Scrip12" type="Node3D" parent="Scrip"]
+transform = Transform3D(-0.162114, 0, 0.986772, 0, 1, 0, -0.986772, 0, -0.162114, 24, 8.029, -18.05)
+script = ExtResource("c16")
+kind = 1
+scrip_value = 3
+
+[node name="Scrip13" type="Node3D" parent="Scrip"]
+transform = Transform3D(-0.994178, 0, 0.107754, 0, 1, 0, -0.107754, 0, -0.994178, 3.3, 7.414, -13.3)
+script = ExtResource("c16")
+kind = 1
+scrip_value = 3
+
+[node name="ScripCar" type="Node3D" parent="Scrip"]
+transform = Transform3D(0.921061, 0, 0.389418, 0, 1, 0, -0.389418, 0, 0.921061, 28.1, 0.97, -14.2)
+script = ExtResource("c16")
+kind = 1
+scrip_value = 6
+
+[node name="Clutter" type="Node3D" parent="."]
+
+[node name="Loose1" type="RigidBody3D" parent="Clutter"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -9.2, 0.02896, -7.4)
+script = ExtResource("c18")
+kind = 2
+
+[node name="Loose2" type="RigidBody3D" parent="Clutter"]
+transform = Transform3D(0.62161, 0, 0.783327, 0, 1, 0, -0.783327, 0, 0.62161, -11.9, 0.02156, -7.9)
+script = ExtResource("c18")
+kind = 1
+
+[node name="Loose3" type="RigidBody3D" parent="Clutter"]
+transform = Transform3D(-0.227202, 0, 0.973848, 0, 1, 0, -0.973848, 0, -0.227202, -1, 0.01682, 6.6)
+script = ExtResource("c18")
+kind = 2
+
+[node name="Loose4" type="RigidBody3D" parent="Clutter"]
+transform = Transform3D(-0.904072, 0, 0.42738, 0, 1, 0, -0.42738, 0, -0.904072, 5.6, -0.03164, 1.6)
+script = ExtResource("c18")
+kind = 1
+
+[node name="Loose5" type="RigidBody3D" parent="Clutter"]
+transform = Transform3D(-0.896758, 0, -0.44252, 0, 1, 0, 0.44252, 0, -0.896758, 20.6, 0.06368, -4)
+script = ExtResource("c18")
+kind = 2
+
+[node name="Loose6" type="RigidBody3D" parent="Clutter"]
+transform = Transform3D(-0.210796, 0, -0.97753, 0, 1, 0, 0.97753, 0, -0.210796, 23, 0.02058, -6.4)
+script = ExtResource("c18")
+kind = 4
+
+[node name="Loose7" type="RigidBody3D" parent="Clutter"]
+transform = Transform3D(0.634693, 0, -0.772764, 0, 1, 0, 0.772764, 0, 0.634693, 26.4, 0.02428, -3)
+script = ExtResource("c18")
+kind = 3
+
+[node name="Loose8" type="RigidBody3D" parent="Clutter"]
+transform = Transform3D(0.999859, 0, 0.0168139, 0, 1, 0, -0.0168139, 0, 0.999859, 27, 0.0151, 3.6)
+script = ExtResource("c18")
+kind = 2
+
+[node name="Loose9" type="RigidBody3D" parent="Clutter"]
+transform = Transform3D(0.608351, 0, 0.793668, 0, 1, 0, -0.793668, 0, 0.608351, -15.6, -0.01287, -11.8)
+script = ExtResource("c18")
+kind = 4
+
+[node name="Loose10" type="RigidBody3D" parent="Clutter"]
+transform = Transform3D(-0.243544, 0, 0.96989, 0, 1, 0, -0.96989, 0, -0.243544, 21.9, -0.04097, 5)
+script = ExtResource("c18")
+kind = 1
+
+[node name="WaysOut" type="Node3D" parent="."]
+
+[node name="CarDoor" type="Node3D" parent="WaysOut"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -29.2, 0.9395, 0.95)
+script = ExtResource("c19")
+
+[node name="StopSign" type="Node3D" parent="WaysOut"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -23.5, 1.473, -3.1)
+script = ExtResource("c19")
+
+[node name="TrunkLockbox" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -27.3, 0.8864, 1.9)
+script = ExtResource("c20")
+
+[node name="ThoughtCreek" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 16.2, -1.4, 3)
+script = ExtResource("c21")
+thought = "camp_creek"
+radius = 2.6
+
+[node name="ThoughtPine" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 24, 8.209, -18.4)
+script = ExtResource("c21")
+thought = "camp_perch"
+radius = 1.4
+
+[node name="CampRadio" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -12.2, 0.9632, -12.6)
+script = ExtResource("c22")
+tune = "muzak_hall"
+mouth = Vector3(-10.4, 1.4, -9.2)
+leak = 0.7
+volume_db = -13.0
+reach = 17.0
+
+[node name="BridgeLamp" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.001, 0.66, -0.76)
+script = ExtResource("c90")

@@ -19,6 +19,74 @@ static func _brass() -> Material:
 	return PBRMaterialLibrary.material("gunsteel", Color("e0a94e"))
 
 
+# ------------------------------------------------------------------- out at the creek
+## Somebody's coat collar, turned up, open at the front where it comes to two points.
+static func collar(into: Node3D) -> void:
+	const ROUND: int = 40
+	var tool: SurfaceTool = SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	tool.set_smooth_group(0)
+	for i: int in ROUND + 1:
+		var turn: float = lerpf(-2.75, 2.75, float(i) / ROUND)
+		var point: float = smoothstep(1.6, 2.75, absf(turn))
+		# Up the neck, over the fold, and down the outside.
+		for spot: Vector2 in [Vector2(0.066, -0.022), Vector2(0.063, 0.045 - point * 0.022), Vector2(0.07, 0.051 - point * 0.022), Vector2(0.084 + point * 0.012, 0.02 - point * 0.045), Vector2(0.09 + point * 0.016, -0.008 - point * 0.075)]:
+			tool.add_vertex(Vector3(sin(turn) * spot.x, spot.y, -cos(turn) * spot.x * 0.92))
+	for i: int in ROUND:
+		for ring: int in 4:
+			var a: int = i * 5 + ring
+			for index: int in [a, a + 1, a + 5, a + 1, a + 6, a + 5]:
+				tool.add_index(index)
+	tool.generate_normals()
+	var wool: StandardMaterial3D = PBRMaterialLibrary.worn(Color("3a3f45"), 0.95, 0.0, 0.05).duplicate() as StandardMaterial3D
+	wool.cull_mode = BaseMaterial3D.CULL_DISABLED
+	into.add_child(MeshKit.instance(tool.commit(), wool))
+
+
+## A leather cuff with a steel stay sewn into it, bent over at the end.
+static func hook_cuff(into: Node3D) -> void:
+	var hide: Material = PBRMaterialLibrary.worn(Color("3a2416"), 0.55, 0.0, 0.06)
+	_put(into, MeshKit.lathe(PackedVector2Array([Vector2(0.036, -0.035), Vector2(0.041, -0.036), Vector2(0.044, -0.02), Vector2(0.044, 0.02), Vector2(0.041, 0.036), Vector2(0.036, 0.035)]), 34), hide)
+	for y: float in [-0.024, 0.024]:
+		_put(into, MeshKit.lathe(PackedVector2Array([Vector2(0.0438, y - 0.002), Vector2(0.0452, y), Vector2(0.0438, y + 0.002)]), 34), PBRMaterialLibrary.worn(Color("b9a27a"), 0.9, 0.0, 0.05))
+	_put(into, MeshKit.box(Vector3(0.014, 0.1, 0.0035), 0.0015), _steel(), Vector3(0, 0.012, 0.047))
+	var last: Vector3 = Vector3(0, 0.06, 0.047)
+	for i: int in range(1, 9):
+		var turn: float = PI * 0.8 * i / 8.0
+		var at: Vector3 = Vector3(0, 0.06 + sin(turn) * 0.017, 0.064 - cos(turn) * 0.017)
+		_put(into, MeshKit.bar(last, at, 0.0042, 10), _steel())
+		last = at
+	for x: float in [-0.013, 0.013]:
+		_put(into, MeshKit.bar(Vector3(x, 0.0, 0.043), Vector3(x, 0.0, 0.0485), 0.004, 12), _brass())
+
+
+## Two cells, a hand warmer and a good deal of tape.
+static func battery_heater(into: Node3D) -> void:
+	var cell: Material = PBRMaterialLibrary.worn(Color("23303c"), 0.4, 0.2, 0.05)
+	for x: float in [-0.018, 0.018]:
+		_put(into, MeshKit.bar(Vector3(x, 0, 0), Vector3(x, 0.066, 0), 0.016, 26), cell)
+		_put(into, MeshKit.bar(Vector3(x, 0.066, 0), Vector3(x, 0.07, 0), 0.006, 14), _steel())
+	_box(into, Vector3(-0.034, 0.012, 0.014), Vector3(0.034, 0.054, 0.024), PBRMaterialLibrary.worn(Color("7a3320"), 0.7, 0.0, 0.06), 0.004)
+	for y: float in [0.008, 0.05]:
+		_box(into, Vector3(-0.0365, y, -0.0185), Vector3(0.0365, y + 0.011, 0.0265), PBRMaterialLibrary.worn(Color("17181a"), 0.45, 0.0, 0.05), 0.006)
+	_put(into, MeshKit.bar(Vector3(-0.018, 0.068, 0), Vector3(0.018, 0.068, 0), 0.0025, 8), PBRMaterialLibrary.material("gunsteel", Color("d08050")))
+
+
+## Three rounds with their noses drilled, stood on end.
+static func lock_slug(into: Node3D) -> void:
+	for i: int in 3:
+		var at: Vector3 = Vector3((i - 1) * 0.016, 0, 0.004 if i == 1 else 0.0)
+		_put(into, MeshKit.lathe(PackedVector2Array([Vector2(0, 0), Vector2(0.0058, 0), Vector2(0.0058, 0.0012), Vector2(0.005, 0.002), Vector2(0.005, 0.031), Vector2(0, 0.031)]), 22), _brass(), at)
+		_put(into, MeshKit.lathe(PackedVector2Array([Vector2(0.0046, 0.031), Vector2(0.0046, 0.036), Vector2(0.0038, 0.0405), Vector2(0.0022, 0.042), Vector2(0.0019, 0.037), Vector2(0, 0.037)]), 22), _steel(Color("a86a4a")), at)
+
+
+## One of the bone ones. The pips are inked.
+static func bone_die(into: Node3D) -> void:
+	_put(into, MeshKit.box(Vector3.ONE * 0.044, 0.007), PBRMaterialLibrary.worn(Color("cdbf9e"), 0.42, 0.0, 0.05))
+	var dark: Material = PBRMaterialLibrary.plain(Color("2a1712"), 0.8)
+	_pips(into, dark)
+
+
 # ------------------------------------------------------------------- the shops
 ## A bakelite set with a cloth front and a lit dial.
 static func radio(into: Node3D) -> void:
@@ -140,6 +208,10 @@ static func grease_trap(into: Node3D) -> void:
 static func brass_die(into: Node3D) -> void:
 	_put(into, MeshKit.box(Vector3.ONE * 0.044, 0.005), _brass())
 	var dark: Material = PBRMaterialLibrary.plain(Color("17110a"), 0.9)
+	_pips(into, dark)
+
+
+static func _pips(into: Node3D, dark: Material) -> void:
 	var pip: ArrayMesh = MeshKit.lathe(PackedVector2Array([Vector2(0.0052, -0.0008), Vector2(0.0052, 0.0005), Vector2(0, 0.0005)]), 12)
 	for face: int in 6:
 		var up: Vector3 = BrassDiceLogic.FACES[face]

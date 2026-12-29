@@ -14,6 +14,7 @@ const CARDS: Dictionary[String, Array] = {
 	"arc_lamp": ["FOUND: Overclocked Arc-Lamp", "Reads Hidden Ink (F)", "lamp_v1", "lamp_v2"],
 	"arc_flash": ["FITTED: Arc-Flash Capacitor", "Blows Out Lights, and Blinds Whoever Is Looking (Right Mouse)", "lamp_v2", "lamp_v2"],
 	"loupe": ["FOUND: Usher's Loupe", "The Flash, and the Ink, Reach Further", "loupe", "loupe"],
+	"hook": ["LEARNED: Jersey Collar-Hook", "Sits Somebody Down, Quietly, at Arm's Length (Q)", "collar", "collar"],
 	"kick": ["LEARNED: Breaching Boot-Kick", "Splinters Padlocked Doors, and Moves People (V)", "howard_boot", "howard_boot"],
 }
 
@@ -97,6 +98,10 @@ static func stand_in(slot: String) -> Callable:
 		"grip_liners": return GearModels.grip_liners
 		"decoy_token": return GearModels.decoy_token
 		"loupe": return GearModels.loupe
+		"collar": return GearModels.collar
+		"hook_cuff": return GearModels.hook_cuff
+		"battery_heater": return GearModels.battery_heater
+		"lock_slug": return GearModels.lock_slug
 	return StandIns.howard_boot
 
 

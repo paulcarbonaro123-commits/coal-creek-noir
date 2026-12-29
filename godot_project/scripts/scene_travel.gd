@@ -5,10 +5,18 @@ extends RefCounted
 
 const SCENES: Dictionary[String, String] = {
 	"marrow_creek": "res://scenes/marrow_creek_hub.tscn",
+	"new_marrow_creek": "res://scenes/new_marrow_creek.tscn",
 }
 
+## True from when he gets in to when he gets out.
+static var by_car: bool = false
 ## The tests put a scene up themselves. Takes the scene's path.
 static var put_up: Callable = Callable()
+
+
+## Home is always open. The camp is, once he has a reason to go.
+static func can_go(to: String) -> bool:
+	return SCENES.has(to) and (to == "marrow_creek" or CaseState.road_is_open())
 
 
 ## By car: out of one place and beside the car in the other.
@@ -17,6 +25,8 @@ static func go(tree: SceneTree, to: String) -> void:
 		return
 	CaseState.spots.erase(to)
 	CaseState.zone = to
+	by_car = true
+	SaveManager.save_soon()
 	arrive(tree)
 
 

@@ -129,7 +129,7 @@ Godot 4.8, Forward+, Direct3D 12, Jolt. The target is a 4 GB RTX 3050 laptop at 
 - **Strictly typed GDScript.** Every variable, parameter, loop variable and return has a type. `untyped_declaration` is set to Error in `project.godot`: leave it there.
 - **Every cost has a preset:** `scripts/autoload/graphics_settings.gd`, Low, Medium and High. A shadow-casting lamp joins one of its two groups.
 - Texture streaming only applies to the *Streamed Texture* importer. The `streamed_textures` addon moves everything in `assets/textures/` onto it. Keep it enabled.
-- Things that do something are nodes in `scenes/marrow_creek_hub.tscn`, to be moved by hand in the editor. The block itself is numbers in `street_layout.gd`.
+- Things that do something are nodes in `scenes/marrow_creek_hub.tscn` and `scenes/new_marrow_creek.tscn`, to be moved by hand in the editor. The ground and buildings are numbers, in `street_layout.gd` and `camp_layout.gd`.
 - On-screen exceptions, on top of the four in section 2: the wager cards at the shell game and the dice, the machinist's bench (`WorkbenchPanel`), the folding map on `M`, and the matchbook
   in the corner while the payphone rings (`[H]`).
 - **What can be climbed has chalk and moonlight on it**, and nothing floats, glitters or blinks. `ClimbSheen` goes on pipes, ladders, poles, perches and wires, and shows within about 12 m or along
@@ -152,6 +152,10 @@ Godot 4.8, Forward+, Direct3D 12, Jolt. The target is a 4 GB RTX 3050 laptop at 
 - **The case is saved** by `SaveManager`, in one versioned JSON file, whenever a tape, a mod, a move or a favor changes. New state goes in `CaseState.to_save()` and `from_save()`, with a starting value for old saves.
   Anything that can only be taken, broken or opened once calls `CaseState.use_up(self)` and looks at `is_used_up(self)` in `_ready`. Never rename a placed node without thinking about saves.
 - **A place is a `Zone`.** Shared things (hud, map, phone, knockouts) are in `scripts/zone.gd`. The game starts at `scenes/boot.tscn`. Tests and tools run with `-- --fresh`, which never touches the player's save.
+- **A new place** needs a scene with a `Zone` script, a line in `SceneTravel.SCENES`, a `WayOut` by the car, its own `ground()` for `StreetNav`, a vault note marked `review`, and parts in `smoke.gd`.
+  A favor belongs to the place whose note it is in, and `HintGuide` only talks about the place he's standing in.
+- **Tapes teach by level:** `CaseState.MOVES`. Six from `street` is the kick, six from `depot` is the hook. The depot's six are at the creek in this version.
+- **Dice are real.** `DiceCrate` has the crate, the cup and the Jolt dice. The rules of a game on it are in a separate file with no nodes, and a test works out what the house keeps.
 - **Being beaten costs nothing but the walk back.** Three blows and he wakes by his car with everything he had.
 - **Side characters' favors** are ids in `FavorBook`, with their words in `Hub_Street_Lines.md`. Optional, always, and each pays once.
 - **A model that doesn't fit its slot** gets a line in `AssetManifest.FITS`. The file itself is never edited.

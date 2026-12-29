@@ -1,11 +1,14 @@
 extends Node
 ## Plays the hub with real input and real physics, headless. Each part starts from a fresh scene and needs none of the others, so they can run side by side:
 ## godot --headless --fixed-fps 60 --path godot_project res://tests/smoke.tscn -- movement
-## Parts: movement, climbing, wires, tapes, kick, gate, clutter, goon, chase, gunfire, voices, clinic, locals, hints, arm, save, detective_kit, weather, table, dice, bench, favors, menus, art. No name runs them all.
+## Parts: movement, climbing, wires, tapes, kick, gate, clutter, goon, chase, gunfire, voices, clinic, locals, hints, arm, save, detective_kit, weather, table, dice, bench, favors, menus, art, and out at the creek: travel, camp_walk, camp_tapes, camp_favors, camp_crew, camp_bench, poker. No name runs them all.
 
-const PARTS: Array[String] = ["movement", "climbing", "wires", "tapes", "kick", "gate", "clutter", "goon", "chase", "gunfire", "voices", "clinic", "locals", "hints", "arm", "save", "detective_kit", "weather", "table", "dice", "bench", "favors", "menus", "art"]
+const PARTS: Array[String] = ["movement", "climbing", "wires", "tapes", "kick", "gate", "clutter", "goon", "chase", "gunfire", "voices", "clinic", "locals", "hints", "arm", "save", "detective_kit", "weather", "table", "dice", "bench", "favors", "menus", "art", "travel", "camp_walk", "camp_tapes", "camp_favors", "camp_crew", "camp_bench", "poker"]
 
+## Coal Street, or the camp: whichever is up. `place` is always one of them.
 var hub: MarrowCreekHub
+var camp: NewMarrowCreek
+var place: Zone
 var howard: Howard
 var _fails: int = 0
 var _checks: int = 0
@@ -22,10 +25,10 @@ func _ready() -> void:
 	if wanted.is_empty():
 		wanted = PARTS
 	for part: String in wanted:
-		await _fresh()
+		await _fresh(true, "new_marrow_creek" if part.begins_with("camp_") or part == "poker" else "marrow_creek")
 		await call("_part_" + part)
 		_let_go_of_everything()
-		hub.queue_free()
+		place.queue_free()
 		await _frames(3)
 	_forget_saves()
 	# The sound card lets go of what was playing in its own time, and not in frames.
@@ -36,17 +39,23 @@ func _ready() -> void:
 
 
 ## `talked_out` means everybody has had their long conversation already, which is what most parts want.
-func _fresh(talked_out: bool = true) -> void:
+func _fresh(talked_out: bool = true, where: String = "marrow_creek") -> void:
 	CaseState.reset()
 	if talked_out:
 		for person: String in LoreDB.talks:
 			CaseState.talks[person] = {"at": ""}
 	get_tree().paused = false
-	hub = (load("res://scenes/marrow_creek_hub.tscn") as PackedScene).instantiate() as MarrowCreekHub
-	add_child(hub)
 	# SoundBank and the cutscene look for the scene the player is in.
-	howard = hub.howard
+	_open(SceneTravel.SCENES[where])
 	await _frames(20)
+
+
+func _open(path: String) -> void:
+	place = (load(path) as PackedScene).instantiate() as Zone
+	hub = place as MarrowCreekHub
+	camp = place as NewMarrowCreek
+	add_child(place)
+	howard = place.howard
 
 
 # ------------------------------------------------------------------- parts
@@ -937,6 +946,8 @@ func _part_hints() -> void:
 	# Every hint there is has words, and somewhere to point.
 	var all: Array[String] = ["trunk"]
 	for id: String in FavorBook.PAY:
+		if LoreDB.favors[id]["zone"] != "marrow_creek":
+			continue
 		all.append(id + "_ready")
 		if id != "riddles":
 			all.append(id + "_asked")
@@ -1014,12 +1025,10 @@ func _forget_saves() -> void:
 
 ## Puts a scene up the way SceneTravel would, with this node as the top of the tree.
 func _put_up(path: String) -> void:
-	if is_instance_valid(hub):
-		hub.queue_free()
+	if is_instance_valid(place):
+		place.queue_free()
 	await _frames(3)
-	hub = (load(path) as PackedScene).instantiate() as MarrowCreekHub
-	add_child(hub)
-	howard = hub.howard
+	_open(path)
 	await _frames(20)
 
 
@@ -1641,7 +1650,7 @@ func _part_bench() -> void:
 
 ## Everybody asks, waits, gets what they asked for, and pays, once.
 func _part_favors() -> void:
-	check(LoreDB.favors.size() == 5 and FavorBook.PAY.size() == 5, "five favors in the vault, and five prices")
+	check(LoreDB.favors.size() == 8 and FavorBook.PAY.size() == 8, "eight favors in the vault, and eight prices")
 	for id: String in FavorBook.PAY:
 		check(LoreDB.favors.has(id), "%s has its words" % id)
 	# Stan and Denny, in the order anybody would do it. Denny can be the one who takes it.
@@ -1714,8 +1723,9 @@ func _part_favors() -> void:
 
 
 func _speak(who: String) -> void:
-	var person: Node3D = hub.get_node("People/" + who) as Node3D
-	var side: Vector3 = {"Stan": Vector3(-0.9, 0, -0.9), "Denny": Vector3(0.9, 0, -0.9), "Luther": Vector3(0.9, 0, -0.5), "Devin": Vector3(0, 0, -1.2), "Wes": Vector3(0.6, 0, -1.0), "Watcher": Vector3(0, 0, -1.2)}[who]
+	var person: Node3D = place.get_node("People/" + who) as Node3D
+	var side: Vector3 = {"Stan": Vector3(-0.9, 0, -0.9), "Denny": Vector3(0.9, 0, -0.9), "Luther": Vector3(0.9, 0, -0.5), "Devin": Vector3(0, 0, -1.2), "Wes": Vector3(0.6, 0, -1.0), "Watcher": Vector3(0, 0, -1.2),
+		"Nana": Vector3(1.0, 0, -0.4), "Sawyer": Vector3(0.6, 0, 1.0), "Ham": Vector3(0.9, 0, 0.5)}[who]
 	if who == "Wes" and (person as StreetStreamer).set_up:
 		side = Vector3(0.9, 0, 0.9)
 	await _stand(person.global_position + side + Vector3.UP * 0.05)
@@ -1726,7 +1736,7 @@ func _speak(who: String) -> void:
 
 
 func _pick_up(label: String, from: Vector3) -> void:
-	var thing: Node3D = hub.get_node("Favors/" + label) as Node3D
+	var thing: Node3D = place.get_node("Favors/" + label) as Node3D
 	var spot: Vector3 = thing.global_position
 	var feet: Vector3 = spot + from
 	if label.begins_with("Stash"):
@@ -1829,6 +1839,379 @@ func _part_menus() -> void:
 	for npc: Node in hub.get_node("People").get_children():
 		if npc is StreetNPC and not (npc as StreetNPC).loop.is_empty():
 			check(LoreDB.has_loop((npc as StreetNPC).loop), "%s has something to say" % npc.name)
+
+
+# ------------------------------------------------------------------- out at the creek
+## Shut until there's a reason, then there and back, with everything he had.
+func _part_travel() -> void:
+	SceneTravel.put_up = _put_up
+	SaveManager.automatic = true
+	check(not SceneTravel.can_go("new_marrow_creek") and SceneTravel.can_go("marrow_creek"), "nowhere to drive to yet")
+	await _tap("map")
+	await _frames(40)
+	await _tap("choice_2")
+	await _frames(20)
+	check(CaseState.zone == "marrow_creek" and hub.map.opened, "the map knows it")
+	await _tap("map")
+	await _frames(30)
+	var said: Array[String] = []
+	CaseState.line_spoken.connect(func(_who: String, text: String) -> void: said.append(text))
+	var door: Node3D = hub.get_node("WaysOut/CarDoor") as Node3D
+	await _stand(door.global_position + Vector3(0, -0.95, -0.9))
+	howard.look_at_point(door.global_position)
+	await _frames(3)
+	await _tap("interact")
+	check(not hub.map.opened and _was_said(said, ["car_shut"]), "and so does he, at the car")
+	CaseState.tapes.append("tape_bus")
+	check(not CaseState.road_is_open(), "one tape isn't a reason")
+	CaseState.set_favor("snowblower", CaseState.Favor.DONE)
+	check(CaseState.road_is_open(), "a favor is")
+	CaseState.set_favor("snowblower", CaseState.Favor.ASKED)
+	CaseState.tapes.append("tape_lamp")
+	check(CaseState.road_is_open(), "and so are two tapes")
+	CaseState.scrip = 77
+	CaseState.evolve("revolver")
+	CaseState.gloves = true
+	var gate: PadlockedGate = hub.get_node("BreakerGate") as PadlockedGate
+	gate.take_shot(2, Vector3.FORWARD)
+	await _stand(door.global_position + Vector3(0, -0.95, -0.9))
+	howard.look_at_point(door.global_position)
+	await _frames(3)
+	await _tap("interact")
+	await _frames(40)
+	check(hub.map.opened, "the car door opens the map")
+	await _tap("choice_2")
+	await _until(func() -> bool: return camp != null and is_instance_valid(camp), 200)
+	await _frames(40)
+	check(CaseState.zone == "new_marrow_creek" and camp != null, "and he drives out to the creek")
+	check(howard.global_position.distance_to(camp.beside_car()) < 0.6 and howard.is_on_floor() and not howard.is_busy(), "and gets out beside the car (%s)" % howard.global_position)
+	check(CaseState.scrip == 77 and CaseState.gear["revolver"] == 2 and CaseState.tapes.size() == 2 and CaseState.favor("snowblower") == CaseState.Favor.ASKED, "with all of it")
+	await _stand(Vector3(-14.0, 0.1, 0.0))
+	await _frames(60)
+	SaveManager.save_case()
+	CaseState.reset()
+	check(SaveManager.load_case() and CaseState.zone == "new_marrow_creek" and CaseState.scrip == 77, "a save made out there")
+	SceneTravel.arrive(get_tree())
+	await _frames(40)
+	check(camp != null and absf(howard.global_position.x + 14.0) < 0.5, "is picked up out there (%s)" % howard.global_position)
+	# Back, by clicking on the paper.
+	await _tap("map")
+	await _frames(40)
+	var click: InputEventMouseButton = InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	click.position = camp.map._root.get_global_transform() * (RegionMap.SPOTS["marrow_creek"] - RegionMap.PAPER * 0.5)
+	check(camp.map._place_under(click.position) == "marrow_creek", "Coal Street is under the pointer")
+	get_viewport().push_input(click, true)
+	await _until(func() -> bool: return hub != null and is_instance_valid(hub), 200)
+	await _frames(40)
+	check(CaseState.zone == "marrow_creek" and hub != null, "a click drives him home")
+	check(howard.global_position.distance_to(hub.beside_car()) < 0.6, "to his own car (%s)" % howard.global_position)
+	check((hub.get_node("BreakerGate") as PadlockedGate).open and CaseState.gloves, "and the gate he shot is still open")
+	# The menu's way.
+	CaseState.reset()
+	await _tap("pause")
+	hub.menu.travel_button.pressed.emit()
+	await _until(func() -> bool: return camp != null and is_instance_valid(camp), 200)
+	await _frames(20)
+	check(camp != null and CaseState.road_is_open(), "the menu's playtest row drives there at once")
+	SaveManager.automatic = false
+	SceneTravel.put_up = Callable()
+
+
+## On his own feet: the road, the bridge, the boxcar, the creek bed and back out, the ladder, the wire.
+func _part_camp_walk() -> void:
+	await _walk(Vector3(-10.0, 0.1, 0.0), Vector3(1, 0, 0), 100)
+	check(howard.global_position.x > -6.0 and howard.is_on_floor(), "the road is a road (%s)" % howard.global_position)
+	howard.look_at_point(howard.eye_position() + Vector3(1, 0, 0))
+	await _stand(Vector3(8.2, 0.1, 0.0))
+	await _hold_toward(Vector3(1, 0, 0), func() -> bool: return howard.global_position.x > 23.2, 700)
+	check(howard.global_position.x > 23.0 and howard.global_position.y > -0.2, "the bridge goes all the way over (%s)" % howard.global_position)
+	await _stand(Vector3(24.6, 0.1, -7.0))
+	await _hold_toward(Vector3(1, 0, 0), func() -> bool: return howard.global_position.x > 28.4, 400)
+	check(howard.global_position.x > 28.0 and howard.global_position.y > 0.9, "two steps up, and he's in the boxcar (%s)" % howard.global_position)
+	await _hold_toward(Vector3(-1, 0, 0), func() -> bool: return howard.global_position.x < 25.2, 400)
+	check(howard.global_position.x < 25.4 and howard.global_position.y < 0.3, "and out again")
+	for side: float in [-1.0, 1.0]:
+		var middle: float = CampLayout.creek_x(6.0)
+		await _stand(Vector3(middle, CampLayout.BED + 0.15, 6.0))
+		await _hold_toward(Vector3(side, 0, 0), func() -> bool: return absf(howard.global_position.x - middle) > 6.0, 500)
+		check(howard.global_position.y > -0.5, "he can climb out of the creek, %s (%s)" % ["east" if side > 0.0 else "west", howard.global_position])
+	await _stand(Vector3(CampLayout.creek_x(4.5) - 5.2, 0.15, 4.5))
+	await _hold_toward(Vector3(0.45, 0, -1), func() -> bool: return howard.global_position.z < 0.5, 400)
+	check(howard.global_position.z < 1.0 and howard.global_position.y < -0.5, "and get under the bridge (%s)" % howard.global_position)
+
+	var line: PineLine = camp.get_node("PineLine") as PineLine
+	check(not CaseState.gloves, "no gloves")
+	await _stand(line.perches[0].spot() * Vector3(1, 0, 1) + Vector3(0, 0.1, 0.45))
+	howard.look_at_point(howard.eye_position() + Vector3(0, 0, -1))
+	await _frames(3)
+	await _tap("interact")
+	check(howard.climbing != null, "a ladder is a ladder")
+	Input.action_press("move_forward")
+	await _until(func() -> bool: return howard.high.perch != null, 900)
+	Input.action_release("move_forward")
+	check(howard.high.perch == line.perches[0], "up the big pine (%s)" % howard.global_position)
+	await _frames(30)
+	await _follow(line.perches[1], line.perches[1].spot() - line.perches[0].spot())
+	check(howard.high.perch == line.perches[1], "along the wire, over the water (%s)" % howard.global_position)
+	var tape: Pickup = camp.get_node("Tapes/TapePine") as Pickup
+	howard.look_at_point(tape.global_position)
+	await _frames(4)
+	check(howard.in_reach() != null, "and the tape is where he can reach it")
+	await _tap("interact")
+	await _frames(3)
+	check(CaseState.tapes.has("tape_vans"), "and it's his")
+	howard.look_at_point(howard.eye_position() + Vector3(0, 0, -1))
+	await _tap("interact")
+	await _until(func() -> bool: return howard.climbing != null, 90)
+	Input.action_press("move_back")
+	await _until(func() -> bool: return howard.climbing == null and howard.is_on_floor(), 900)
+	Input.action_release("move_back")
+	check(howard.global_position.y < 0.6, "and down the other tree (%s)" % howard.global_position)
+	check(camp.nav.is_ready(), "the crew can find their way about")
+
+
+func _part_camp_tapes() -> void:
+	# Any reason to go anywhere has gone home for the night: this is about reaching them.
+	get_tree().call_group(&"lookouts", &"set_physics_process", false)
+	var ids: Array[String] = []
+	for entry: Dictionary in LoreDB.level_tapes("depot"):
+		ids.append(entry["id"])
+	check(ids.size() == 6 and camp.get_node("Tapes").get_child_count() == 6, "six in the vault, six at the creek")
+	for node: Node in camp.get_node("Tapes").get_children():
+		check(ids.has((node as Pickup).tape_id), "%s is one of 07 to 12" % node.name)
+	for entry: Dictionary in LoreDB.level_tapes("street"):
+		CaseState.tapes.append(entry["id"])
+	var gate: PadlockedGate = camp.get_node("RailGate") as PadlockedGate
+	await _stand(Vector3(29.0, 1.0, -8.0))
+	howard.look_at_point((camp.get_node("Tapes/TapeBoxcar") as Node3D).global_position)
+	await _frames(3)
+	check(howard.in_reach() == null, "the locked end is locked")
+	gate.take_shot(1, Vector3.FORWARD)
+	check(not gate.open, "and the gun as issued doesn't argue with it")
+	gate.take_shot(2, Vector3(0, 0, -1))
+	await _frames(60)
+	check(gate.open, "the V2 does")
+	await _hold_toward(Vector3(0, 0, -1), func() -> bool: return howard.global_position.z < -12.4, 300)
+	check(howard.global_position.z < -12.0, "and he can walk in (%s)" % howard.global_position)
+	var stands: Dictionary[String, Vector3] = {"TapeBoxcar": Vector3(29.2, 1.0, -12.7), "TapeRadio": Vector3(-4.7, 0.2, -12.0), "TapeTable": Vector3(-2.3, 0.1, 8.2),
+		"TapeBridge": Vector3(CampLayout.creek_x(0.35) - 3.0, -0.75, 1.4), "TapePallets": Vector3(26.1, 0.1, 9.5), "TapePine": CampLayout.SEATS[1][0] + Vector3(0, 8.05, 0.62)}
+	var count: int = 0
+	for label: String in stands:
+		var tape: Pickup = camp.get_node("Tapes/" + label) as Pickup
+		await _stand(stands[label])
+		await _frames(40)
+		howard.look_at_point(tape.global_position)
+		await _frames(3)
+		check(howard.in_reach() != null, "%s is in reach from %s" % [label, howard.global_position])
+		await _tap("interact")
+		await _frames(3)
+		count += 1
+		check(CaseState.tapes_from("depot") == count, "%s picked up, %d/6" % [label, count])
+		check(CaseState.moves.has("hook") == (count == 6), "the hook is learned at six out here, and not before")
+	await _until(func() -> bool: return is_instance_valid(camp.cutscene), 200)
+	check(is_instance_valid(camp.cutscene) and howard.is_busy(), "and it has a card")
+	await _tap("walk_away")
+	await _frames(3)
+	check(not howard.is_busy(), "that Space skips")
+
+
+func _part_camp_favors() -> void:
+	get_tree().call_group(&"lookouts", &"set_physics_process", false)
+	var guide: HintGuide = camp.guide
+	for id: String in ["lantern_asked", "lantern_ready", "hatchet_asked", "hatchet_ready", "tube_asked", "tube_ready", "tape_newsstand", "tape_gym", "tape_boxcar", "tape_boiler", "tape_cruiser", "tape_vans"]:
+		var spot: Vector3 = guide.where(id)
+		check(LoreDB.has_loop("hint_" + id) and spot != Vector3.INF and Rect2(Vector2.ZERO, RegionMap.Sheet.CHECK).has_point(RegionMap.Sheet.on_check(spot)), "%s has a hint and a place" % id)
+	check(guide.objective() == "tape_newsstand", "with nothing asked, it's the tapes out here (%s)" % guide.objective())
+	CaseState.set_favor("manifest", CaseState.Favor.ASKED)
+	check(guide.objective() == "tape_newsstand", "and not something back in town")
+	CaseState.favors.clear()
+	var lamp: BridgeLamp = camp.get_node("BridgeLamp") as BridgeLamp
+	check(is_zero_approx(lamp._light.light_energy) and not lamp._lamp.visible, "the bridge is dark")
+	var purse: int = CaseState.scrip
+	for job: Array in [["Nana", "lantern", "Lantern", Vector3(-0.9, 0.05, -0.4)], ["Sawyer", "hatchet", "Hatchet", Vector3(-1.2, -0.6, 0.3)], ["Ham", "tube", "Toolbox", Vector3(0.1, 0.15, 1.1)]]:
+		await _speak(job[0])
+		check(CaseState.favor(job[1]) == CaseState.Favor.ASKED and guide.objective() == str(job[1]) + "_asked", "%s asks" % job[0])
+		await _pick_up(job[2], job[3])
+		check(CaseState.favor(job[1]) == CaseState.Favor.READY, "%s is found" % job[2])
+		await _speak(job[0])
+		purse += FavorBook.PAY[job[1]]
+		check(CaseState.favor(job[1]) == CaseState.Favor.DONE and CaseState.scrip == purse, "and paid for, once")
+	check(lamp._light.light_energy > 1.0 and lamp._lamp.visible, "and the third plank has its light")
+	for npc: Node in camp.get_node("People").get_children():
+		if npc is StreetNPC and not (npc as StreetNPC).loop.is_empty():
+			check(LoreDB.has_loop((npc as StreetNPC).loop) and not (npc as StreetNPC).turns_to_look, "%s has something to say, and doesn't stare" % npc.name)
+	guide.stall_seconds = HintGuide.STALL - 0.5
+	await _frames(60)
+	check(guide.lit, "the radio takes calls from the night desk")
+
+
+## The two over the water, and what Q does about them.
+func _part_camp_crew() -> void:
+	var hauler: StreetGoon = camp.get_node("People/Hauler") as StreetGoon
+	var checker: StreetGoon = camp.get_node("People/Checker") as StreetGoon
+	for man: StreetGoon in [hauler, checker]:
+		for mood: String in ["mutter", "suspicious", "warn1", "warn2", "aggro", "hunt", "shot", "hush", "lost", "dark", "hit", "down"]:
+			check(LoreDB.has_loop("grunt_%s_%s" % [man.character_id, mood]), "%s has words for %s" % [man.name, mood])
+	var was: Array[Vector3] = [hauler.global_position, checker.global_position]
+	await _frames(900)
+	check(hauler.global_position.distance_to(was[0]) > 1.0 and checker.global_position.distance_to(was[1]) > 1.0, "they walk their rounds (%s, %s)" % [hauler.global_position, checker.global_position])
+	check(hauler.state == StreetGoon.State.IDLE and checker.state == StreetGoon.State.IDLE and absf(hauler.global_position.y) < 0.6, "and bother nobody over here")
+
+	var behind: Callable = func(man: StreetGoon) -> void:
+		howard.velocity = Vector3.ZERO
+		howard.global_position = man.global_position - man._facing * 1.15 + Vector3.UP * 0.05
+		howard.look_at_point(man.global_position + Vector3.UP * 1.5)
+	behind.call(checker)
+	await _frames(2)
+	check(not howard.collar_hook(), "no hook before he's learned it")
+	CaseState.moves.append("hook")
+	var heard: Array[float] = []
+	var ear: Callable = func(_at: Vector3, radius: float) -> void: heard.append(radius)
+	CaseState.noise_made.connect(ear)
+	behind.call(checker)
+	await _tap("disarm")
+	CaseState.noise_made.disconnect(ear)
+	check(checker.state == StreetGoon.State.SEATED, "Q sits him down (%d)" % checker.state)
+	check(heard.all(func(radius: float) -> bool: return radius <= 3.0) and hauler.state == StreetGoon.State.IDLE, "and his friend hears nothing")
+	var dropped: Array[Node] = camp.get_children().filter(func(node: Node) -> bool: return node is Pickup and (node as Pickup).loose)
+	check(dropped.size() == 1, "something falls out of his pocket")
+	var purse: int = CaseState.scrip
+	if dropped.size() == 1:
+		var coin: Pickup = dropped[0] as Pickup
+		await _stand(coin.global_position + checker._facing * 0.9 + Vector3.UP * 0.05)
+		howard.look_at_point(coin.global_position)
+		await _frames(3)
+		await _tap("interact")
+		check(CaseState.scrip == purse + StreetGoon.DROPS and CaseState.gone.is_empty(), "and it spends like any other")
+	howard.global_position = Vector3(-6, 0.1, 0)
+	await _until(func() -> bool: return checker.state != StreetGoon.State.SEATED, 900)
+	check(checker.state == StreetGoon.State.SUSPICIOUS, "he gets up in his own time, with questions")
+	await _until(func() -> bool: return checker.state == StreetGoon.State.IDLE, 1500)
+	behind.call(checker)
+	await _frames(80)
+	behind.call(checker)
+	await _tap("disarm")
+	check(camp.get_children().filter(func(node: Node) -> bool: return node is Pickup and (node as Pickup).loose).size() == 0, "and there's nothing left in there the second time")
+	CaseState.gear["hook_cuff"] = 1
+	await _frames(90)
+	howard.velocity = Vector3.ZERO
+	howard.global_position = hauler.global_position - hauler._facing * 2.05 + Vector3.UP * 0.05
+	howard.look_at_point(hauler.global_position + Vector3.UP * 1.5)
+	check(howard.collar_hook() and hauler._timer > Howard.HOOK_SITS + 2.0, "the cuff reaches further, and holds longer (%.1f)" % hauler._timer)
+	hauler.flashed(3.0)
+	check(hauler.state == StreetGoon.State.SEATED, "a man who's sitting down stays sitting down")
+
+
+func _part_camp_bench() -> void:
+	var there: Array = MachinistBench.OFFERS.filter(func(spec: Dictionary) -> bool: return MachinistBench.is_here(spec, "new_marrow_creek"))
+	var town: Array = MachinistBench.OFFERS.filter(func(spec: Dictionary) -> bool: return MachinistBench.is_here(spec, "marrow_creek"))
+	check(there.size() == MachinistBench.OFFERS.size() and town.size() == there.size() - 3, "the welder has everything, and three things more")
+	var bench: FieldBench = camp.bench
+	CaseState.scrip = 100
+	var open: Callable = func() -> void:
+		await _stand(bench.global_transform * Vector3(0, 0.05, 1.2))
+		howard.look_at_point(bench.global_position + Vector3.UP * 1.0)
+		await _frames(3)
+		await _tap("interact")
+	var buy: Callable = func(model: String) -> void:
+		var at: int = _offer(model)
+		await _tap("choice_%d" % (int(MachinistBench.OFFERS[at]["tab"]) + 1))
+		for i: int in 6:
+			if bench.panel.chosen != at:
+				await _tap("move_back")
+		check(bench.panel.chosen == at, "%s is on the plate" % model)
+		await _tap("interact")
+	await open.call()
+	check(howard.is_busy() and bench.panel.visible, "it opens")
+	await buy.call("battery_heater")
+	await buy.call("hook_cuff")
+	check(CaseState.scrip == 100, "nothing for a lamp or a move he hasn't got")
+	await buy.call("lock_slug")
+	check(CaseState.has_mod("lock_slug") and CaseState.scrip == 82, "eighteen for the slugs")
+	await _tap("walk_away")
+	var gate: PadlockedGate = camp.get_node("RailGate") as PadlockedGate
+	gate.take_shot(1, Vector3(0, 0, -1))
+	check(gate.open, "and the gun as issued takes the padlock off")
+	CaseState.gear["lamp"] = 2
+	CaseState.gear["arc_flash"] = 1
+	CaseState.moves.append("hook")
+	await open.call()
+	await buy.call("battery_heater")
+	await buy.call("hook_cuff")
+	await _tap("walk_away")
+	check(CaseState.has_mod("battery_heater") and CaseState.has_mod("hook_cuff") and CaseState.scrip == 40, "then both of the others (%d)" % CaseState.scrip)
+	await _frames(400)
+	check(howard._flashes > 1.9, "and the lamp holds two")
+	check(not howard.is_busy(), "and he can leave")
+
+
+## The card, the odds, and five real dice.
+func _part_poker() -> void:
+	for hand: Array in [[[1, 1, 1, 1, 1], 6], [[2, 6, 2, 2, 2], 5], [[3, 3, 5, 5, 5], 4], [[4, 1, 4, 2, 4], 3], [[6, 6, 1, 1, 3], 2], [[5, 1, 5, 2, 3], 1], [[1, 2, 3, 4, 5], 0], [[2, 3, 4, 5, 6], 0]]:
+		var dice: Array[int] = []
+		dice.assign(hand[0])
+		check(PokerDiceLogic.read(dice) == hand[1], "%s is %s" % [dice, PokerDiceLogic.NAMES[hand[1]]])
+	# Every throw there is, keeping pairs or better, and then every throw of the rest.
+	var random: RandomNumberGenerator = RandomNumberGenerator.new()
+	random.seed = 7
+	var back: float = 0.0
+	for i: int in 60000:
+		var dice: Array[int] = []
+		for d: int in 5:
+			dice.append(random.randi_range(1, 6))
+		var keep: Array[bool] = PokerDiceLogic.worth_keeping(dice)
+		for d: int in 5:
+			if not keep[d]:
+				dice[d] = random.randi_range(1, 6)
+		back += PokerDiceLogic.PAYS[PokerDiceLogic.read(dice)]
+	check(back / 60000.0 > 0.93 and back / 60000.0 < 1.0, "the house wins, and not by much (%.3f)" % (back / 60000.0))
+	for hand: String in PokerDiceLogic.LINES:
+		check(LoreDB.has_loop("tailgate_" + hand), "words for %s" % hand)
+
+	var game: PokerDice = camp.tailgate
+	await _stand(game.global_transform * Vector3(0, 0.05, 1.35))
+	howard.look_at_point(game.global_position + Vector3.UP * 0.75)
+	await _frames(3)
+	CaseState.scrip = 4
+	await _tap("interact")
+	check(game.phase == PokerDice.Phase.AWAY, "five to play")
+	CaseState.scrip = 60
+	await _tap("interact")
+	check(game.phase == PokerDice.Phase.WAGER and howard.is_busy(), "E sits him down")
+	await _frames(80)
+	check(get_viewport().get_camera_3d().global_position.distance_to(game.table_view().origin) < 0.02, "the camera swoops to the crate")
+	await _tap("move_right")
+	check(game.stake() == 10, "five, ten or twenty")
+	await _tap("interact")
+	check(CaseState.scrip == 50 and game.phase == PokerDice.Phase.ROLL, "ten on the crate")
+	await _until(func() -> bool: return game.phase == PokerDice.Phase.HOLD, 2500)
+	check(game.phase == PokerDice.Phase.HOLD and game.last_throw.size() == 5, "five dice down (%s)" % str(game.last_throw))
+	var on_top: bool = game._dice.all(func(die: RigidBody3D) -> bool: return (game.global_transform.affine_inverse() * die.global_position).y > DiceCrate.TOP)
+	check(on_top, "all of them on the crate")
+	await _tap("choice_1")
+	await _tap("choice_4")
+	await _tap("choice_5")
+	await _tap("choice_5")
+	check(game.held == ([true, false, false, true, false] as Array[bool]), "1 to 5 keep them, and let go again")
+	var kept: Array[int] = [game.last_throw[0], game.last_throw[3]]
+	await _tap("interact")
+	await _until(func() -> bool: return game.phase == PokerDice.Phase.PAY, 2500)
+	check(game.phase == PokerDice.Phase.PAY and [game.last_throw[0], game.last_throw[3]] == kept, "the kept ones stay as they were")
+	check(CaseState.scrip == 50 + PokerDiceLogic.pays(10, PokerDiceLogic.read(game.last_throw)), "and it pays off the card")
+	await _until(func() -> bool: return game.phase == PokerDice.Phase.WAGER, 300)
+	check(not game._dice.any(func(die: RigidBody3D) -> bool: return die.freeze), "all five back for the next")
+	# A dozen more, for the ones that lean on each other.
+	var flat: bool = true
+	for throw: int in 10:
+		await game._tumble(1.0)
+		for die: RigidBody3D in game._dice:
+			flat = flat and BrassDiceLogic.read(game.global_basis.inverse() * die.global_basis).y >= DiceCrate.FLAT
+	check(flat, "five at once still come to rest flat")
+	await _tap("walk_away")
+	await _frames(100)
+	check(not howard.is_busy() and game.phase == PokerDice.Phase.AWAY, "Space walks away")
 
 
 # ------------------------------------------------------------------- helpers

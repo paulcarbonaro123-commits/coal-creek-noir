@@ -19,7 +19,7 @@ const SKY = 'preller_drive';
 const SURFACES = {
   asphalt: 'asphalt_02', brick_red: 'red_brick_03', brick_dark: 'factory_brick', snow: 'snow_03', rust: 'rusty_metal_04',
   concrete: 'concrete_floor_worn_001', dirt: 'brown_mud_03', stucco: 'grey_plaster_03', clapboard: 'weathered_plank_siding',
-  shingle: 'roof_slates_02', wood: 'old_planks_02', tile: 'worn_tile_floor', plaster: 'damaged_plaster',
+  shingle: 'roof_slates_02', wood: 'old_planks_02', tile: 'worn_tile_floor', plaster: 'damaged_plaster', forest: 'brown_mud_leaves_01', bark: 'pine_bark',
 };
 /**
  * Slot in AssetManifest.PROP_SLOTS: Poly Haven model, and how to stand it up. `turn` is degrees about X, Y, Z. `height` or `length` (along X) sets the
@@ -38,6 +38,17 @@ const PROPS = {
   drill_press: { id: 'old_drill_press' },
   wall_lamp: { id: 'industrial_wall_lamp', height: 0.34, origin: 'center' },
   lamp_v1: { id: 'small_plastic_torch', origin: 'center' },
+  hatchet: { id: 'hatchet', origin: 'center' },
+  oil_lamp: { id: 'vintage_oil_lamp', height: 0.34 },
+  toolbox: { id: 'metal_toolbox', length: 0.52 },
+  jerrycan: { id: 'metal_jerrycan_green', height: 0.47 },
+  picnic_table: { id: 'wooden_picnic_table', height: 0.76 },
+  welding_cart: { id: 'portable_welding_cart', height: 1.05 },
+  generator: { id: 'portable_generator', height: 0.62 },
+  radio_set: { id: 'vintage_radio_transceiver', length: 0.5 },
+  stump: { id: 'tree_stump_01', height: 0.5 },
+  rock_a: { id: 'rock_07', height: 0.9 },
+  rock_b: { id: 'rock_09', height: 0.6 },
   can: { id: 'can_rusted', height: 0.11 },
   clipboard: { id: 'clipboard', height: 0.03 },
   broom: { id: 'wooden_broom', height: 1.4 },

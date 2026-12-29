@@ -66,18 +66,19 @@ func answer() -> void:
 	CaseState.say("hint_" + id)
 
 
-## What he is stuck on: the end of a line of loops in LoreDB. The favor nearest to being paid comes first, then one that is open, then the watcher, then the tapes.
+## What he is stuck on: the end of a line of loops in LoreDB. The favor nearest to being paid comes first, then one that is open, then the watcher, then the tapes. Only what
+## can be got on with from where he is.
 func objective() -> String:
 	for stage: CaseState.Favor in [CaseState.Favor.READY, CaseState.Favor.ASKED]:
 		for id: String in CaseState.favors:
-			if CaseState.favor(id) != stage:
+			if CaseState.favor(id) != stage or LoreDB.favors[id]["zone"] != CaseState.zone:
 				continue
 			if id == "riddles" and stage == CaseState.Favor.ASKED:
 				return "riddle_%d" % CaseState.riddle
 			return "%s_%s" % [id, "ready" if stage == CaseState.Favor.READY else "asked"]
-	if CaseState.tapes.size() >= CaseState.GLOVES_AT and not CaseState.gloves:
+	if CaseState.zone == "marrow_creek" and CaseState.tapes.size() >= CaseState.GLOVES_AT and not CaseState.gloves:
 		return "trunk"
-	for entry: Dictionary in LoreDB.level_tapes("street"):
+	for entry: Dictionary in LoreDB.level_tapes((get_parent() as Zone).level()):
 		if not CaseState.tapes.has(entry["id"]):
 			return str(entry["id"])
 	return ""
@@ -86,9 +87,10 @@ func objective() -> String:
 ## Where that is, from the thing itself, so moving it in the editor moves the mark.
 func where(id: String) -> Vector3:
 	var hub: Node = get_parent()
-	const PEOPLE: Dictionary[String, String] = {"snowblower": "Stan", "manifest": "Luther", "drop": "Devin", "live": "Wes", "riddles": "Watcher"}
+	const PEOPLE: Dictionary[String, String] = {"snowblower": "Stan", "manifest": "Luther", "drop": "Devin", "live": "Wes", "riddles": "Watcher", "lantern": "Nana", "hatchet": "Sawyer", "tube": "Ham"}
 	const THINGS: Dictionary[String, String] = {"snowblower_asked": "Favors/Carburetor", "manifest_asked": "Favors/Clipboard", "drop_asked": "Favors/GreaseTrap", "live_asked": "People/Lookout",
-		"riddle_1": "Favors/StashUnderpass", "riddle_2": "Favors/StashBank", "riddle_3": "Favors/StashHopper", "trunk": "TrunkLockbox"}
+		"riddle_1": "Favors/StashUnderpass", "riddle_2": "Favors/StashBank", "riddle_3": "Favors/StashHopper", "trunk": "TrunkLockbox",
+		"lantern_asked": "Favors/Lantern", "hatchet_asked": "Favors/Hatchet", "tube_asked": "Favors/Toolbox"}
 	var path: String = THINGS.get(id, "")
 	if id.ends_with("_ready"):
 		path = "People/" + PEOPLE[id.trim_suffix("_ready")]
@@ -96,5 +98,5 @@ func where(id: String) -> Vector3:
 		for node: Node in hub.get_node("Tapes").get_children():
 			if (node as Pickup).tape_id == id:
 				return (node as Node3D).global_position
-	var spot: Node3D = hub.get_node_or_null(path) as Node3D
+	var spot: Node3D = hub.get_node_or_null(path) as Node3D if not path.is_empty() else null
 	return spot.global_position if spot != null else Vector3.INF

@@ -3,7 +3,7 @@ extends RefCounted
 ## What each street favor pays. The words are in the vault, and the state of each one is in CaseState. Prices are tuning, not story.
 ## Every favor is optional, and each reward is a thing or a kindness: Stan's word at the bench, Luther's count on the map, Devin's tip about the dice.
 
-const PAY: Dictionary[String, int] = {"snowblower": 15, "manifest": 12, "drop": 12, "live": 15, "riddles": 20}
+const PAY: Dictionary[String, int] = {"snowblower": 15, "manifest": 12, "drop": 12, "live": 15, "riddles": 20, "lantern": 14, "hatchet": 14, "tube": 16}
 ## Something to keep, for the two that hand one over.
 const GIFTS: Dictionary[String, String] = {"live": "battery", "riddles": "loupe"}
 

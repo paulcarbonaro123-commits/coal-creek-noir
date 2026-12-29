@@ -1,0 +1,26 @@
+[remap]
+
+importer="streamed_texture_2d"
+type="StreamedTexture2D"
+uid="uid://62tjkvxya7pg"
+path.s3tc="res://.godot/imported/pallet_0.png-0189ce13e4a99dfd21da504d8c956dba.s3tc.stex"
+metadata={
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
+}
+
+[deps]
+
+source_file="res://assets/models/props/pallet_0.png"
+dest_files=["res://.godot/imported/pallet_0.png-0189ce13e4a99dfd21da504d8c956dba.s3tc.stex"]
+
+[params]
+
+compress/high_quality=false
+compress/hdr_compression=1
+compress/normal_map=0
+compress/channel_pack=0
+roughness/mode=0
+roughness/src_normal=""
+streaming/min_lod_override=0
+streaming/max_lod_override=0

@@ -30,6 +30,10 @@ const KICK_COOLDOWN: float = 0.95
 const KICK_SHOVE: float = 7.5
 ## With a steel shank in the sole.
 const SHANK_SHOVE: float = 12.0
+## At arm's length, and how long they think about it.
+const HOOK_REACH: float = 1.7
+const HOOK_COOLDOWN: float = 1.3
+const HOOK_SITS: float = 9.0
 const RELOAD: float = 1.8
 const QUICK_RELOAD: float = 0.75
 const TOSS: float = 9.5
@@ -85,6 +89,8 @@ var _arm: FirstPersonArm
 ## The other hand, and the lamp in it.
 var _lamp_hand: Node3D
 var _lamp_held: Node3D
+var _hook_hand: Node3D
+var _hook_wait: float = 0.0
 ## 0 is down by his side, 1 is up. Each hand takes a moment.
 var _gun_up: float = 0.0
 var _lamp_up: float = 0.0
@@ -181,6 +187,10 @@ func _ready() -> void:
 	var fist: FirstPersonArm = FirstPersonArm.make(true)
 	fist.rotation = LAMP_FIST
 	_lamp_hand.add_child(fist)
+	_hook_hand = Node3D.new()
+	_hook_hand.visible = false
+	_camera.add_child(_hook_hand)
+	_hook_hand.add_child(FirstPersonArm.make(true))
 	_hold_lamp()
 	_muzzle = OmniLight3D.new()
 	_muzzle.light_color = Color("ffb765")
@@ -216,7 +226,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		_pitch = clampf(_pitch - move.y * (-1.0 if GraphicsSettings.invert_y else 1.0), -1.5, 1.5)
 	elif event.is_action_pressed("interact"):
 		var thing: Interactable = in_reach()
-		if high.is_aloft() or thing == null:
+		# Up a pole, a thing in reach comes before climbing down.
+		if thing == null or (high.is_aloft() and high.perch == null):
 			high.tap()
 		else:
 			thing.use(self)
@@ -229,6 +240,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		arc_flash()
 	elif event.is_action_pressed("kick"):
 		kick()
+	elif event.is_action_pressed("disarm"):
+		collar_hook()
 	elif event.is_action_pressed("draw_revolver"):
 		_drawn = not _drawn
 		SoundBank.play_at("step_dirt", eye_position(), -24.0, 1.5)
@@ -347,11 +360,12 @@ func surface_below() -> String:
 # ---------------------------------------------------------------- every frame
 func _process(delta: float) -> void:
 	_kick_wait = maxf(0.0, _kick_wait - delta)
+	_hook_wait = maxf(0.0, _hook_wait - delta)
 	_sore = maxf(0.0, _sore - delta)
 	if _sore <= 0.0:
 		_blows = 0
 	_fire_wait = maxf(0.0, _fire_wait - delta)
-	_flashes = minf(2.0 if CaseState.has_mod("battery") else 1.0, _flashes + delta / (QUICK_FLASH if CaseState.has_mod("copper_coil") else FLASH_COOLDOWN))
+	_flashes = minf(1.0 + (1.0 if CaseState.has_mod("battery") else 0.0) + (1.0 if CaseState.has_mod("battery_heater") else 0.0), _flashes + delta / (QUICK_FLASH if CaseState.has_mod("copper_coil") else FLASH_COOLDOWN))
 	_height = lerpf(_height, LOW if crouching else TALL, 1.0 - exp(-12.0 * delta))
 	_view_lag = lerpf(_view_lag, 0.0, 1.0 - exp(-14.0 * delta))
 	for i: int in 2:
@@ -574,6 +588,47 @@ func _kick_lands() -> void:
 				(thing as RigidBody3D).apply_central_impulse((level + Vector3.UP * 0.35) * shove * (thing as RigidBody3D).mass * 0.5)
 
 
+## Q: by the collar, and the wrist goes round. Quiet, close and over quickly. True if somebody is now sitting down.
+func collar_hook() -> bool:
+	if _hook_wait > 0.0 or not CaseState.moves.has("hook") or high.hands_full() or is_busy():
+		return false
+	_hook_wait = HOOK_COOLDOWN
+	_reach_out()
+	var cuffed: bool = CaseState.has_mod("hook_cuff")
+	var nearest: StreetGoon = null
+	var closest: float = HOOK_REACH + (0.6 if cuffed else 0.0)
+	for node: Node in get_tree().get_nodes_in_group(&"lookouts"):
+		var man: StreetGoon = node as StreetGoon
+		var to: Vector3 = man.global_position - global_position
+		var flat: Vector3 = Vector3(to.x, 0.0, to.z)
+		if absf(to.y) > 1.0 or flat.length() > closest or look_direction().angle_to(man.global_position + Vector3.UP * 1.5 - eye_position()) > 0.95:
+			continue
+		var query: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(eye_position(), man.global_position + Vector3.UP * 1.5, 1)
+		if get_world_3d().direct_space_state.intersect_ray(query).is_empty():
+			nearest = man
+			closest = flat.length()
+	if nearest == null or not nearest.take_hook(HOOK_SITS + (4.0 if cuffed else 0.0)):
+		return false
+	SoundBank.play_at("step_dirt", nearest.global_position + Vector3.UP, -8.0, 0.8)
+	CaseState.make_noise(global_position, 2.0)
+	CaseState.say("hook_done")
+	return true
+
+
+## The left hand, out and round and back.
+func _reach_out() -> void:
+	_hook_hand.visible = true
+	_hook_hand.position = Vector3(-0.34, -0.42, -0.3)
+	_hook_hand.rotation = Vector3(0.2, -0.5, 0.0)
+	var tween: Tween = create_tween().set_trans(Tween.TRANS_QUAD)
+	tween.tween_property(_hook_hand, "position", Vector3(-0.06, -0.12, -0.62), 0.12).set_ease(Tween.EASE_OUT)
+	tween.parallel().tween_property(_hook_hand, "rotation", Vector3(0.1, 0.1, -0.2), 0.12)
+	tween.tween_property(_hook_hand, "rotation", Vector3(0.5, 0.25, -1.5), 0.13)
+	tween.parallel().tween_property(_hook_hand, "position", Vector3(-0.1, -0.24, -0.5), 0.13)
+	tween.tween_property(_hook_hand, "position", Vector3(-0.38, -0.55, -0.25), 0.22).set_ease(Tween.EASE_IN)
+	tween.tween_callback(func() -> void: _hook_hand.visible = false)
+
+
 func fire() -> bool:
 	if not _drawn or _fire_wait > 0.0 or _reloading or high.hands_full() or is_busy():
 		return false
@@ -694,7 +749,7 @@ func arc_flash() -> bool:
 		var hit: Dictionary = get_world_3d().direct_space_state.intersect_ray(query)
 		# A lamp may be inside its own post. Close enough is seen.
 		if hit.is_empty() or (hit["position"] as Vector3).distance_to(spot) < 0.6:
-			node.call(&"flashed", DAZZLE if node is StreetGoon else LIGHTS_OUT)
+			node.call(&"flashed", DAZZLE * (1.4 if CaseState.has_mod("battery_heater") else 1.0) if node is StreetGoon else LIGHTS_OUT)
 	return true
 
 

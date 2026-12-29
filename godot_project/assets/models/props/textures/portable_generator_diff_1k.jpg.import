@@ -1,0 +1,26 @@
+[remap]
+
+importer="streamed_texture_2d"
+type="StreamedTexture2D"
+uid="uid://j7alh33i5d85"
+path.s3tc="res://.godot/imported/portable_generator_diff_1k.jpg-7b48ef1f6e1c2cf02b025bd0837dacef.s3tc.stex"
+metadata={
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
+}
+
+[deps]
+
+source_file="res://assets/models/props/textures/portable_generator_diff_1k.jpg"
+dest_files=["res://.godot/imported/portable_generator_diff_1k.jpg-7b48ef1f6e1c2cf02b025bd0837dacef.s3tc.stex"]
+
+[params]
+
+compress/high_quality=false
+compress/hdr_compression=1
+compress/normal_map=0
+compress/channel_pack=0
+roughness/mode=0
+roughness/src_normal=""
+streaming/min_lod_override=0
+streaming/max_lod_override=0

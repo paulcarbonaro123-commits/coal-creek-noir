@@ -11,20 +11,29 @@ Fetched by `npm run godot:sketchfab`, which writes this table. **Each of these h
 <!-- sketchfab -->
 | In `assets/` | Asset | By | License |
 | --- | --- | --- | --- |
+| `models/props/bogie.glb` | [Vintage Train Bogie.](https://sketchfab.com/3d-models/9d446fa31b4b4b7886b9f7383c928c7f) | [Sassiska](https://sketchfab.com/Sassiska) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | `models/props/brazier.glb` | [Brazier](https://sketchfab.com/3d-models/0ca02f79407448a5b37bf7983927390e) | [persnetto](https://sketchfab.com/persnetto) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | `models/props/cassette.glb` | [Cassette Tape](https://sketchfab.com/3d-models/21e23f5fe0714a98a1b76b4f6ae4eb9c) | [virgodmonkey](https://sketchfab.com/virgodmonkey) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | `models/props/cinderblock.glb` | [Cinderblock/concrete brick](https://sketchfab.com/3d-models/2358b37cb7d142dca00aff66c678f5cd) | [flewfatoo](https://sketchfab.com/william.sayin) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | `models/props/dumpster.glb` | [Old Dumpster](https://sketchfab.com/3d-models/5e5dbdc9bc25410792f8d25904ba674d) | [thethieme](https://sketchfab.com/thethieme) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| `models/props/fallen_log.glb` | [Mossy old tree log](https://sketchfab.com/3d-models/c65a00ca4a174653beb4c59cb42b9143) | [Julian Malik](https://sketchfab.com/julianmalik) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| `models/props/firewood.glb` | [Firewood Pile (game ready asset)](https://sketchfab.com/3d-models/393e8b83dfdc455fa4f03dbd4f116e0c) | [Aparicio Silva 3D](https://sketchfab.com/apariciosilva3D) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | `models/props/howard_arm.glb` | [revolver animated](https://sketchfab.com/3d-models/a34b6d0ddc774744bc3567d6afc0878f) | [DJMaesen](https://sketchfab.com/bumstrum) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | `models/props/lathe.glb` | [Industrial Lathe](https://sketchfab.com/3d-models/eb9675abf3594d17b9a3d3729844c3c1) | [Jamie Plowman](https://sketchfab.com/9PLOWJ91) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| `models/props/log_pile.glb` | [Log pile (game ready asset)](https://sketchfab.com/3d-models/0bad9fd158ab4cc187857609f710a440) | [Aparicio Silva 3D](https://sketchfab.com/apariciosilva3D) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | `models/props/machinist_bench.glb` | [Wooden Workbench - FREE](https://sketchfab.com/3d-models/30c3115341f342718e8245ea0b941348) | [volvor](https://sketchfab.com/volvor) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| `models/props/pallet.glb` | [Wooden pallet](https://sketchfab.com/3d-models/8438e579f94a4ffb820ebdcec418b98e) | [Alexberdnik36](https://sketchfab.com/Alexberdnik36) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | `models/props/payphone.glb` | [Payphone](https://sketchfab.com/3d-models/69d575b1beb04b13ac4208a715319a9c) | [Big guy](https://sketchfab.com/andrej.lit) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | `models/props/pine.glb` | [Pine_Tree](https://sketchfab.com/3d-models/fbd656918d5e4126b82c7b41432aff5f) | [JAdams](https://sketchfab.com/IGamEFry88) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | `models/props/radio.glb` | [Vintage Radio](https://sketchfab.com/3d-models/df04a7c17b374a50b5290e64d8a12022) | [TroubleStudios](https://sketchfab.com/TroubleStudios) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | `models/props/sedan.glb` | [1992 Smaland 150 Sedan](https://sketchfab.com/3d-models/000b76f2b03e44e8ab44e1a1614be0f4) | [Andrew Duong](https://sketchfab.com/aduong278) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | `models/props/sedan_b.glb` | [Executive Sedan](https://sketchfab.com/3d-models/eadf0e3171d74e4999e37898f95578c8) | [RCC Design](https://sketchfab.com/rccdesign) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | `models/props/sedan_howard.glb` | [FREE 2001 Chevrolet Impala](https://sketchfab.com/3d-models/54df31d432c040849ee98d1c505292d5) | [Velrifea](https://sketchfab.com/Velrifea) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| `models/props/shack.glb` | [Old Shack](https://sketchfab.com/3d-models/4698d6d9b2c444dca5cc78637e0dfd90) | [Myjato](https://sketchfab.com/Myjato) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | `models/props/snowblower.glb` | [Snowblower scan MEDPOLY](https://sketchfab.com/3d-models/9cd0755017a84d4d81cb729944f7d26c) | [sixonetwo](https://sketchfab.com/evan4129) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| `models/props/tarp_box.glb` | [Tarpaulin Box Covering](https://sketchfab.com/3d-models/3d6db5ba7bb54b358e2e13f4ce6334af) | [POLYTRICITY](https://sketchfab.com/PolytricityLtd) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| `models/props/tarp_pallets.glb` | [Tarp-Covered Palettes](https://sketchfab.com/3d-models/f0eb9522edf14d94baf9f748f3a2e843) | [dayuchuu](https://sketchfab.com/dayuchuu) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| `models/props/tent.glb` | [Nomad's Haven](https://sketchfab.com/3d-models/d401552b1f414652a6220f18cc35217f) | [mana5677](https://sketchfab.com/mana5677) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 <!-- /sketchfab -->
 
 The revolver file is unchanged. In the game it is moved to fit Howard's hand, and the V2 and V3 parts are built onto it. **Its credit has to appear in anything released with it.**

@@ -4,7 +4,7 @@ extends RigidBody3D
 ## wherever he last saw him, until he has lost sight of him and there is real distance between them. Then he goes home and grumbles.
 ## A real Jolt body: a boot moves him because it is an impulse, and a wall stops him because it is a wall.
 
-enum State { IDLE, SUSPICIOUS, WARNING, AGGRO, HUNTING, COOLDOWN, STAGGERED, DAZZLED, DOWN }
+enum State { IDLE, SUSPICIOUS, WARNING, AGGRO, HUNTING, COOLDOWN, STAGGERED, DAZZLED, SEATED, DOWN }
 
 const SIGHT: float = 9.0
 const SIGHT_CROUCHED: float = 4.0
@@ -42,6 +42,8 @@ const GIVES_UP: float = 14.0
 const SHOVE: float = 6.5
 const SHOVE_EVERY: float = 1.6
 const STAGGER: float = 2.6
+## What falls out of his pocket.
+const DROPS: int = 4
 ## How long he will spend finding out what a noise was, if it was a good one.
 const CURIOUS: float = 9.0
 ## Shoved this hard into something solid, he stays put for longer.
@@ -72,6 +74,7 @@ var _timer: float = 0.0
 var _hush: float = 4.0
 var _shove_wait: float = 0.0
 var _lured: bool = false
+var _robbed: bool = false
 var _crowded: bool = false
 var _crowd_time: float = 0.0
 var _forgive: float = 0.0
@@ -139,6 +142,16 @@ func _physics_process(delta: float) -> void:
 			if _timer <= 0.0:
 				# The first thing he does with his eyes back is look where it came from.
 				_look_for(howard.global_position)
+			return
+		State.SEATED:
+			linear_velocity = Vector3(0, linear_velocity.y, 0)
+			if _timer <= 0.0:
+				# He was seven years old for half a second, and he'd rather not go into it.
+				strikes = STRIKES - 1
+				_forgive = FORGIVES
+				_become(State.SUSPICIOUS)
+				_interest = howard.global_position
+				_say("suspicious", false)
 			return
 		State.STAGGERED:
 			if linear_velocity.length() > 1.5 and get_contact_count() > 1:
@@ -297,7 +310,7 @@ func _give_up() -> void:
 
 ## He's done what he was paid for. Back to standing still.
 func stand_down() -> void:
-	if state in [State.DOWN, State.STAGGERED, State.DAZZLED]:
+	if state in [State.DOWN, State.STAGGERED, State.DAZZLED, State.SEATED]:
 		return
 	_become(State.COOLDOWN)
 	_timer = 5.0
@@ -361,7 +374,7 @@ func _on_noise(at: Vector3, radius: float) -> void:
 
 
 func _on_gunfire(at: Vector3, radius: float, quiet: bool) -> void:
-	if not CaseState.carries(at, global_position, radius) or state in [State.DOWN, State.STAGGERED, State.DAZZLED, State.AGGRO]:
+	if not CaseState.carries(at, global_position, radius) or state in [State.DOWN, State.STAGGERED, State.DAZZLED, State.SEATED, State.AGGRO]:
 		return
 	var off: float = at.distance_to(global_position)
 	var howard: Howard = _howard()
@@ -389,7 +402,7 @@ func flash_point() -> Vector3:
 
 
 func flashed(seconds: float) -> void:
-	if state in [State.DOWN, State.STAGGERED]:
+	if state in [State.DOWN, State.STAGGERED, State.SEATED]:
 		return
 	_become(State.DAZZLED)
 	_timer = seconds
@@ -408,6 +421,26 @@ func take_kick(direction: Vector3, shove: float) -> void:
 	SoundBank.play_at("land", global_position + Vector3.UP, 0.0)
 	_say("hit")
 	CaseState.spectacle.emit(global_position, "lookout")
+
+
+## Sat down, by the collar. Nobody else hears it. Whatever was in his hand is on the floor, once.
+func take_hook(seconds: float) -> bool:
+	if state in [State.DOWN, State.SEATED]:
+		return false
+	_become(State.SEATED)
+	_timer = seconds
+	_voice.hush()
+	if not _robbed:
+		_robbed = true
+		var dropped: Pickup = Pickup.new()
+		dropped.kind = Pickup.Kind.SCRIP
+		dropped.scrip_value = DROPS
+		dropped.loose = true
+		get_parent().get_parent().add_child(dropped)
+		dropped.global_position = global_position + _facing * 0.55 + Vector3.UP * 0.03
+		SoundBank.play_at("coin", dropped.global_position, -14.0, 0.9)
+	CaseState.spectacle.emit(global_position, "lookout")
+	return true
 
 
 func take_shot(_version: int, direction: Vector3) -> void:
@@ -431,7 +464,7 @@ func _become(next: State) -> void:
 			_send_hunting(last_seen)
 		State.STAGGERED:
 			_visual.set_pose("stagger")
-		State.DOWN:
+		State.DOWN, State.SEATED:
 			_visual.set_pose("down")
 		State.DAZZLED:
 			_visual.set_pose("flinch")

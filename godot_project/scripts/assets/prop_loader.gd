@@ -65,7 +65,38 @@ static func _fitted(model: Node3D, fit: Dictionary, slot: String) -> Node3D:
 		var box: AABB = bounds_of(model)
 		away = Vector3(box.get_center().x, box.position.y, box.get_center().z)
 	model.position -= away
-	return _melted(holder, slot) if fit.get("melt", false) else holder
+	if not fit.get("melt", false):
+		return holder
+	var whole: Node3D = _melted(holder, slot)
+	var body: Node3D = whole.get_node_or_null("Body") as Node3D
+	if body != null and fit.get("rest", false):
+		# A tilted part's box is bigger than the part is. Now that it's all one mesh, the floor can be found properly.
+		body.position.y -= bounds_of(whole).position.y
+	return whole
+
+
+## Many of one thing, drawn as one: a wood. Only for a slot whose model is melted. False if there is no such model, and then nothing is drawn.
+static func scatter(slot: String, parent: Node3D, spots: Array[Transform3D]) -> bool:
+	var path: String = AssetManifest.find_model(AssetManifest.PROPS, slot)
+	if path.is_empty() or spots.is_empty():
+		return false
+	var one: Node3D = spawn(slot, parent, StandIns.nothing)
+	var body: MeshInstance3D = one.get_node_or_null("Body") as MeshInstance3D
+	if body == null:
+		one.queue_free()
+		return false
+	var many: MultiMesh = MultiMesh.new()
+	many.transform_format = MultiMesh.TRANSFORM_3D
+	many.mesh = body.mesh
+	many.instance_count = spots.size()
+	for i: int in spots.size():
+		many.set_instance_transform(i, spots[i] * body.transform)
+	var out: MultiMeshInstance3D = MultiMeshInstance3D.new()
+	out.name = slot.to_pascal_case() + "s"
+	out.multimesh = many
+	parent.add_child(out)
+	one.queue_free()
+	return true
 
 
 ## Another color for a named material: a car isn't always the one in the brochure. The rest of it is as it came.

@@ -44,6 +44,25 @@ func indoors() -> Array[AABB]:
 	return []
 
 
+## Everywhere anybody could walk, and two spots with nothing between them.
+func ground() -> AABB:
+	return AABB(Vector3(-41, -3.4, -36.5), Vector3(82, 5.6, 73))
+
+
+func certainly_a_way() -> PackedVector3Array:
+	return PackedVector3Array([Vector3(-20, 0, 0), Vector3(-10, 0, 0)])
+
+
+## Which of the vault's levels has its tapes hidden here, and what everything a hint points at is called.
+func level() -> String:
+	return "street"
+
+
+## The lines of his own sketch of the place, for the map: each a list of spots.
+func sketch() -> Array[PackedVector3Array]:
+	return []
+
+
 ## What he thinks when he first gets here: a set of lines in LoreDB.
 func first_thought() -> String:
 	return "start"
@@ -92,7 +111,7 @@ func _ready() -> void:
 	phone.watch(howard, hud, guide)
 	nav = StreetNav.new()
 	add_child(nav)
-	nav.build(self)
+	nav.build(self, id(), ground(), certainly_a_way())
 
 	wind = _bed("wind")
 	needles = _bed("sleet")
@@ -123,10 +142,14 @@ func _look_around() -> void:
 	CaseState.think_once(first_thought())
 
 
-## Where the save left him, if it left him somewhere here.
+## Where the save left him, if it left him somewhere here. Otherwise, if he drove, he's by the car.
 func _put_him_back() -> void:
 	var spot: Array = CaseState.spots.get(id(), [])
 	if spot.size() < 4:
+		if SceneTravel.by_car:
+			SceneTravel.by_car = false
+			howard.put_at(beside_car(), 0.0)
+			howard.look_at_point(from_car_he_sees())
 		return
 	howard.put_at(Vector3(spot[0], float(spot[1]) + 0.05, spot[2]), spot[3])
 
@@ -141,6 +164,16 @@ func _process(delta: float) -> void:
 	wind.volume_db = EnvironmentRig.value("wind_db") + gust * EnvironmentRig.value("gust") * 5.0 + _under_roof * ROOF_DB
 	wind.pitch_scale = 1.0 + gust * EnvironmentRig.value("gust") * 0.12
 	needles.volume_db = EnvironmentRig.value("sleet_db") + gust * EnvironmentRig.value("gust") * 3.0 + _under_roof * ROOF_DB * 0.6
+
+
+## Out along the creek road, or back. From the map, the car, or the sign at the stop.
+func drive_to(place: String) -> void:
+	if place == id() or howard.is_busy() or not SceneTravel.can_go(place):
+		return
+	howard.hold(true)
+	SoundBank.play_flat("clang", -20.0, 0.5)
+	await hud.fade_out(0.6)
+	SceneTravel.go(get_tree(), place)
 
 
 ## Dark, a car door, and the west end of the street. Nobody has been through his pockets.

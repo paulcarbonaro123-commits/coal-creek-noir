@@ -1,0 +1,26 @@
+[remap]
+
+importer="streamed_texture_2d"
+type="StreamedTexture2D"
+uid="uid://bxhhf4uyhjy0x"
+path.s3tc="res://.godot/imported/shack_0.jpg-23294ae7de27368ffce43d6464799e98.s3tc.stex"
+metadata={
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
+}
+
+[deps]
+
+source_file="res://assets/models/props/shack_0.jpg"
+dest_files=["res://.godot/imported/shack_0.jpg-23294ae7de27368ffce43d6464799e98.s3tc.stex"]
+
+[params]
+
+compress/high_quality=false
+compress/hdr_compression=1
+compress/normal_map=0
+compress/channel_pack=0
+roughness/mode=0
+roughness/src_normal=""
+streaming/min_lod_override=0
+streaming/max_lod_override=0

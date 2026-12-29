@@ -25,6 +25,15 @@ Rigged, facing +Z (the glTF default), feet at the origin. Any size: each one is 
 - [ ] `theater_sweeper.glb` : No age on record. Old usher's vest over a sweater, both hands on a broom
 - [ ] `window_shopper.glb` : No age on record. Raincoat, hands behind the back, leaning in
 - [ ] `rink_caretaker.glb` : No age on record. Coveralls, a very large ring of keys
+- [ ] `hauler.glb` : No age on record, forties. Hi-vis over a fleece, work gloves. The grunts' clips
+- [ ] `checker.glb` : No age on record, thirties. Thin parka, clipboard under one arm. The grunts' clips
+- [ ] `camp_cook.glb` : No age on record. Two sweaters and an apron, ladle
+- [ ] `camp_sawyer.glb` : No age on record. Red plaid, suspenders, a saw
+- [ ] `camp_nana.glb` : Seventies. Long coat, knitted hat, sits very straight
+- [ ] `camp_fisher.glb` : No age on record. Waxed jacket, stands at a rail
+- [ ] `camp_ham.glb` : Sixties. Headphones round his neck, cardigan, bad back
+- [ ] `tailgate_dealer.glb` : No age on record. Fur-collared coat, fingerless gloves
+- [ ] `field_welder.glb` : No age on record. Leather apron, mask pushed up
 - [ ] `hustler.glb` : No age on record. Long coat, quick hands. Seated or standing at a table
 - [ ] `machinist.glb` : No age on record. Leather apron, rolled sleeves
 - [ ] `rooftop_watcher.glb` : No age on record. Long usher's coat, scarf, gloves. Sits or stands by a brazier
@@ -93,6 +102,27 @@ Origin on the ground, in the middle, unless it says otherwise. Collision stays a
 - [x] `doctor_stool.gltf` : Stool, 0.62 m
 - [x] `waiting_chair.gltf` : Plain wooden chair, 0.92 m, facing +Z
 - [x] `microscope.gltf` : Brass microscope, 0.36 m
+- [x] `pallet.glb` : Weathered shipping pallet, 0.8 x 0.15 x 1.2 m
+- [x] `log_pile.glb` : Five cut trunks in a pile, 3.6 m along X
+- [x] `firewood.glb` : Split firewood, stacked, 2.4 m along Z
+- [x] `fallen_log.glb` : Mossy fallen trunk, 3.2 m along X
+- [x] `shack.glb` : Lean-to of tin and scrap wood, 4.6 m
+- [x] `tarp_pallets.glb` : Pallets under a dark tarp, 1.9 m
+- [x] `tarp_box.glb` : Something square under a blue tarp, 1.25 m tall
+- [x] `tent.glb` : Old canvas ridge tent, 2 m tall
+- [x] `bogie.glb` : Railroad truck, two axles, 2.7 m along Z
+- [x] `hatchet.gltf` : Hatchet, 0.29 m, head up
+- [x] `oil_lamp.gltf` : Oil lamp with a wire handle, 0.34 m
+- [x] `toolbox.gltf` : Green steel toolbox, 0.52 m along X
+- [x] `jerrycan.gltf` : Green jerrycan, 0.47 m
+- [x] `picnic_table.gltf` : Wooden picnic table, 0.76 m tall, long side along Z
+- [x] `welding_cart.gltf` : Two gas bottles on a cart, 1.05 m
+- [x] `generator.gltf` : Portable generator, 0.62 m tall
+- [x] `radio_set.gltf` : Radio transceiver, 0.5 m along X, face along +Z
+- [x] `stump.gltf` : Tree stump, 0.5 m tall
+- [x] `rock_a.gltf` : Boulder, 0.9 m tall, 2 m long
+- [x] `rock_b.gltf` : Flat rock, 0.6 m tall, 2.6 m long
+- [ ] `bone_die.glb` : The brass die again, in bone with inked pips
 - [ ] `brass_die.glb` : 4.4 cm brass die, pips drilled. Opposite faces add to seven, 1 along +Y, 2 along +Z, 3 along +X
 - [ ] `dice_cup.glb` : Leather dice cup, 11 cm, open end up
 - [ ] `speedloader.glb` : Six .357 rounds in a chamfered brass ring
@@ -110,6 +140,8 @@ One folder a slot, 1K. Inside, any names that contain `Color` (or `albedo`, `dif
 - [x] `asphalt/` : The street. Also found as: asphalt, road
 - [x] `concrete/` : Sidewalks, sills, cornices. Also found as: concrete, pavingstones, pavement
 - [x] `dirt/` : The side road and the back lot. Also found as: ground, dirt, mud, gravel
+- [x] `forest/` : The floor of the woods at the creek. Also found as: forest, leaves, groundleaves
+- [x] `bark/` : Tree trunks, bridge stringers. Also found as: bark, treebark
 - [x] `snow/` : Slush and last week's snow. Also found as: snow, ice
 - [x] `brick_red/` : Liquor store, union hall, shoe store. Also found as: bricks, brick, red_brick
 - [x] `brick_dark/` : Picture house, bakery, rink. Also found as: brick_dark, dark_brick, castle_brick
@@ -135,4 +167,4 @@ One folder a slot, 1K. Inside, any names that contain `Color` (or `albedo`, `dif
 
 Each has a synthesized stand-in. `.ogg` or `.wav`, mono, by these names:
 
-`step_asphalt`, `step_concrete`, `step_dirt`, `step_snow`, `step_tile`, `step_metal`, `step_wood`, `fire`, `neon`, `hiss`, `wind`, `tape_hum`, `drip`, `knock`, `coin`, `cup`, `cassette`, `learn`, `kick`, `splinter`, `land`, `shot`, `dry_fire`, `lock_break`, `clang`, `lathe`, `paper`, `wire_creak`, `wood_clatter`, `glass_clink`, `tin`, `dice_shake`, `dice_wood`, `shot_silenced`, `phone_ring`, `phone_buzz`, `sleet`, `muzak_rexall`, `muzak_liquor`, `muzak_hall`, `muzak_doctor`, `murmur_ah`, `murmur_eh`, `murmur_oh`, `murmur_oo`, `murmur_uh`
+`step_asphalt`, `step_concrete`, `step_dirt`, `step_snow`, `step_tile`, `step_metal`, `step_wood`, `fire`, `neon`, `hiss`, `wind`, `tape_hum`, `drip`, `knock`, `coin`, `cup`, `cassette`, `learn`, `kick`, `splinter`, `land`, `shot`, `dry_fire`, `lock_break`, `clang`, `lathe`, `paper`, `wire_creak`, `wood_clatter`, `glass_clink`, `tin`, `dice_shake`, `dice_wood`, `shot_silenced`, `phone_ring`, `phone_buzz`, `sleet`, `creek`, `weld`, `muzak_rexall`, `muzak_liquor`, `muzak_hall`, `muzak_doctor`, `murmur_ah`, `murmur_eh`, `murmur_oh`, `murmur_oo`, `murmur_uh`

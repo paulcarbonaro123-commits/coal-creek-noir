@@ -43,6 +43,7 @@
 [ext_resource type="Script" path="res://scripts/world/payphone.gd" id="m17_1"]
 [ext_resource type="Script" path="res://scripts/world/voice_through_door.gd" id="m20_1"]
 [ext_resource type="Script" path="res://scripts/world/eaves_drip.gd" id="m20_2"]
+[ext_resource type="Script" path="res://scripts/world/way_out.gd" id="m20_3"]
 
 [node name="MarrowCreekHub" type="Node3D" unique_id=1187696515]
 script = ExtResource("1_f1g5b")
@@ -915,3 +916,13 @@ transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -3.6, 3.
 script = ExtResource("m20_2")
 length = 5.6
 drop = 3.8
+
+[node name="WaysOut" type="Node3D" parent="."]
+
+[node name="CarDoor" type="Node3D" parent="WaysOut"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31.6, 1, 2.7)
+script = ExtResource("m20_3")
+
+[node name="BusStop" type="Node3D" parent="WaysOut"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.6, 1.5, -5.4)
+script = ExtResource("m20_3")

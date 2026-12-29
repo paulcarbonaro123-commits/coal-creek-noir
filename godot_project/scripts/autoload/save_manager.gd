@@ -43,7 +43,7 @@ func has_save() -> bool:
 
 func save_case() -> bool:
 	var howard: Howard = get_tree().get_first_node_in_group(&"howard") as Howard
-	if howard != null:
+	if howard != null and not SceneTravel.by_car:
 		var at: Vector3 = howard.last_safe()
 		CaseState.spots[CaseState.zone] = [snappedf(at.x, 0.01), snappedf(at.y, 0.01), snappedf(at.z, 0.01), snappedf(howard.rotation.y, 0.01)]
 	var file: FileAccess = FileAccess.open(path + ".new", FileAccess.WRITE)

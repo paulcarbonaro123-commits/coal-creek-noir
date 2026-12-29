@@ -27,6 +27,9 @@ signal noted(what: String)
 enum Favor { NONE, ASKED, READY, DONE }
 
 const TAPES_PER_LEVEL: int = 6
+## What all six of a level teach him.
+const MOVES: Dictionary[String, String] = {"street": "kick", "depot": "hook"}
+const ROAD_TAPES: int = 2
 const GLOVES_AT: int = 3
 const DIE_AT: int = 9
 const STARTING_SCRIP: int = 6
@@ -53,6 +56,8 @@ var riddle: int = 0
 var knockouts: int = 0
 ## The place on the map he is in: a key of SceneTravel.SCENES.
 var zone: String = "marrow_creek"
+## Told he can go, whatever he has found. The pause menu's doing.
+var road: bool = false
 ## A key of EnvironmentRig.WEATHERS.
 var weather: String = "fog"
 ## Where he last stood in each place: zone to [x, y, z, which way he faced].
@@ -100,6 +105,7 @@ func reset() -> void:
 	calls.clear()
 	zone = "marrow_creek"
 	weather = "fog"
+	road = false
 	spots.clear()
 	gone.clear()
 	circled = Vector3.INF
@@ -113,7 +119,7 @@ func to_save() -> Dictionary:
 		"scrip": scrip, "tapes": tapes.duplicate(), "moves": moves.duplicate(), "gear": gear.duplicate(), "gloves": gloves, "decoys": decoys, "knockouts": knockouts,
 		"favors": favors.duplicate(), "found": found.duplicate(), "riddle": riddle, "thoughts_had": _thoughts_had.duplicate(),
 		"talks": talks.duplicate(true), "memories": memories.duplicate(), "clues": clues.duplicate(), "items": items.duplicate(), "met": met.duplicate(), "calls": calls.duplicate(),
-		"zone": zone, "weather": weather, "spots": spots.duplicate(true), "gone": gone.duplicate(true),
+		"zone": zone, "road": road, "weather": weather, "spots": spots.duplicate(true), "gone": gone.duplicate(true),
 	}
 
 
@@ -126,6 +132,7 @@ func from_save(from: Dictionary) -> void:
 	riddle = int(from.get("riddle", riddle))
 	zone = str(from.get("zone", zone))
 	weather = str(from.get("weather", weather))
+	road = bool(from.get("road", road))
 	for list: Array in [[tapes, "tapes"], [moves, "moves"], [found, "found"], [_thoughts_had, "thoughts_had"],
 			[memories, "memories"], [clues, "clues"], [items, "items"], [met, "met"]]:
 		(list[0] as Array).assign(_words(from.get(list[1], [])))
@@ -240,9 +247,21 @@ func collect_tape(id: String) -> void:
 	if tapes.has(id):
 		return
 	tapes.append(id)
-	tape_collected.emit(id, tapes.size())
-	if tapes.size() >= TAPES_PER_LEVEL:
-		learn_move("kick")
+	var level: String = LoreDB.tape(id).get("level", "street")
+	var here: int = tapes_from(level)
+	tape_collected.emit(id, here)
+	if here >= TAPES_PER_LEVEL and MOVES.has(level):
+		learn_move(MOVES[level])
+
+
+## How many of a level's six he has.
+func tapes_from(level: String) -> int:
+	return LoreDB.level_tapes(level).filter(func(entry: Dictionary) -> bool: return tapes.has(entry["id"])).size()
+
+
+## Whether there is any reason to drive out to the camp: two tapes, or somebody on the street who owes him one.
+func road_is_open() -> bool:
+	return road or tapes.size() >= ROAD_TAPES or favors.values().has(int(Favor.DONE))
 
 
 func learn_move(move: String) -> void:

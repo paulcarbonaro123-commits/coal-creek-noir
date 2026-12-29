@@ -2032,6 +2032,596 @@
     "text": "Ink that waits for the right light. It wasn't left for me."
    }
   ],
+  "camp_cook": [
+   {
+    "who": "COOK",
+    "text": "It's soup. It was soup yesterday, and I've got plans for it tomorrow."
+   },
+   {
+    "who": "COOK",
+    "text": "Bring your own cup. We had a set, and then we had a windy week."
+   },
+   {
+    "who": "COOK",
+    "text": "Wet socks go on the left of the barrel. The right side's for bread."
+   },
+   {
+    "who": "COOK",
+    "text": "I ran a lunch counter for nineteen years. This one's got better light."
+   }
+  ],
+  "camp_sawyer": [
+   {
+    "who": "SAWYER",
+    "text": "Pine pops. Oak doesn't, but nobody ever left us any oak."
+   },
+   {
+    "who": "SAWYER",
+    "text": "You split it Sunday, it's dry by Friday. Then it rains Friday."
+   },
+   {
+    "who": "SAWYER",
+    "text": "I measured that bridge twice. The creek moved."
+   }
+  ],
+  "camp_nana": [
+   {
+    "who": "NANA",
+    "text": "I had a porch with a swing on it. The swing's in that tree now."
+   },
+   {
+    "who": "NANA",
+    "text": "Mind the third plank, it's only there to be polite."
+   },
+   {
+    "who": "NANA",
+    "text": "They sent the letter to the old address. That was nice, I'd have missed it otherwise."
+   },
+   {
+    "who": "NANA",
+    "text": "Two blankets under you, one on top. The cold comes up, not down."
+   }
+  ],
+  "camp_fisher": [
+   {
+    "who": "FISHER",
+    "text": "There's no fish in it. I just like having somewhere to be."
+   },
+   {
+    "who": "FISHER",
+    "text": "Runs orange in April. The mine's still got opinions."
+   },
+   {
+    "who": "FISHER",
+    "text": "She's up four inches since supper. I put a nail in the post."
+   }
+  ],
+  "camp_ham": [
+   {
+    "who": "HAM",
+    "text": "I can get Ohio on a clear night. Ohio doesn't know what to say to me."
+   },
+   {
+    "who": "HAM",
+    "text": "The tower's in town, and town's got one bar. I've got a coat hanger."
+   },
+   {
+    "who": "HAM",
+    "text": "Somebody reads numbers on this at two in the morning. I write them down, and I don't enjoy it."
+   }
+  ],
+  "shot_cook": [
+   {
+    "who": "COOK",
+    "text": "Not by the food! There's a line, and you're on the wrong side of it."
+   }
+  ],
+  "shot_fisher": [
+   {
+    "who": "FISHER",
+    "text": "Well, now there's definitely no fish."
+   }
+  ],
+  "shot_dealer": [
+   {
+    "who": "DEALER",
+    "text": "That's one way to blow on the dice."
+   }
+  ],
+  "heat_dealer": [
+   {
+    "who": "DEALER",
+    "text": "Tailgate's up. I don't deal to a man who's still smoking."
+   }
+  ],
+  "heat_cook": [
+   {
+    "who": "COOK",
+    "text": "Sit down till your hands stop. Soup'll keep."
+   }
+  ],
+  "heat_nana": [
+   {
+    "who": "NANA",
+    "text": "I'll talk to you when that thing's put away, dear."
+   }
+  ],
+  "heat_sawyer": [
+   {
+    "who": "SAWYER",
+    "text": "Give it a minute. I'm holding an edge here."
+   }
+  ],
+  "heat_ham": [
+   {
+    "who": "HAM",
+    "text": "They heard that in Ohio. Let me tell them I'm fine."
+   }
+  ],
+  "grunt_hauler_mutter": [
+   {
+    "who": "HAULER",
+    "text": "Drive it out, he says. Stand next to it, he says."
+   },
+   {
+    "who": "HAULER",
+    "text": "I've got a heated seat in that truck. It's eighty yards away, and I think about it."
+   }
+  ],
+  "grunt_hauler_suspicious": [
+   {
+    "who": "HAULER",
+    "text": "Something's in the trees, and it's wearing shoes."
+   }
+  ],
+  "grunt_hauler_warn1": [
+   {
+    "who": "HAULER",
+    "text": "Camp's that side of the water, pal. So are you."
+   },
+   {
+    "who": "HAULER",
+    "text": "You're reading my pallets. Quit reading."
+   }
+  ],
+  "grunt_hauler_warn2": [
+   {
+    "who": "HAULER",
+    "text": "I lift things for a living. I'll lift you."
+   },
+   {
+    "who": "HAULER",
+    "text": "That's two. I don't get paid to say three."
+   }
+  ],
+  "grunt_hauler_aggro": [
+   {
+    "who": "HAULER",
+    "text": "Right, that's it! In the creek!"
+   },
+   {
+    "who": "HAULER",
+    "text": "You could've had a nice walk!"
+   }
+  ],
+  "grunt_hauler_hunt": [
+   {
+    "who": "HAULER",
+    "text": "It's a coat in a forest. How hard can it be?"
+   },
+   {
+    "who": "HAULER",
+    "text": "I can hear your knees, coat. Mine too."
+   }
+  ],
+  "grunt_hauler_shot": [
+   {
+    "who": "HAULER",
+    "text": "That's not a truck. That's not even close to a truck."
+   }
+  ],
+  "grunt_hauler_hush": [
+   {
+    "who": "HAULER",
+    "text": "Did a tree just cough?"
+   }
+  ],
+  "grunt_hauler_lost": [
+   {
+    "who": "HAULER",
+    "text": "Gone. I'll say it was a deer in a nice coat."
+   }
+  ],
+  "grunt_hauler_dark": [
+   {
+    "who": "HAULER",
+    "text": "I'm seeing purple! Why is it purple?"
+   }
+  ],
+  "grunt_hauler_hit": [
+   {
+    "who": "HAULER",
+    "text": "Oof! That's the breakfast one!"
+   }
+  ],
+  "grunt_hauler_down": [
+   {
+    "who": "HAULER",
+    "text": "I'm staying down here. It's quiet down here."
+   }
+  ],
+  "grunt_checker_mutter": [
+   {
+    "who": "CHECKER",
+    "text": "Forty-one, forty-two. There were forty-three on the sheet."
+   },
+   {
+    "who": "CHECKER",
+    "text": "Nobody said it'd be woods. I've got a clipboard, I'm not a woods person."
+   }
+  ],
+  "grunt_checker_suspicious": [
+   {
+    "who": "CHECKER",
+    "text": "Whoever that is, you're not on my list."
+   }
+  ],
+  "grunt_checker_warn1": [
+   {
+    "who": "CHECKER",
+    "text": "Excuse me. That's a line, and you're over it."
+   },
+   {
+    "who": "CHECKER",
+    "text": "Sign in or step back. There's nothing to sign."
+   }
+  ],
+  "grunt_checker_warn2": [
+   {
+    "who": "CHECKER",
+    "text": "I'm writing this down. Twice, I've written it down."
+   },
+   {
+    "who": "CHECKER",
+    "text": "The next box on this form is the bad one."
+   }
+  ],
+  "grunt_checker_aggro": [
+   {
+    "who": "CHECKER",
+    "text": "Noncompliance! That's what this is!"
+   },
+   {
+    "who": "CHECKER",
+    "text": "I tried to be reasonable, and it's in writing!"
+   }
+  ],
+  "grunt_checker_hunt": [
+   {
+    "who": "CHECKER",
+    "text": "One detective, missing. I'll find you, I found the other pallet."
+   },
+   {
+    "who": "CHECKER",
+    "text": "I count trees when I'm nervous. I'm up to sixty."
+   }
+  ],
+  "grunt_checker_shot": [
+   {
+    "who": "CHECKER",
+    "text": "Was that a gunshot? There's no box for a gunshot."
+   }
+  ],
+  "grunt_checker_hush": [
+   {
+    "who": "CHECKER",
+    "text": "Item: one small unexplained click."
+   }
+  ],
+  "grunt_checker_lost": [
+   {
+    "who": "CHECKER",
+    "text": "Closed, unresolved. I hate those."
+   }
+  ],
+  "grunt_checker_dark": [
+   {
+    "who": "CHECKER",
+    "text": "I can't see my clipboard!"
+   }
+  ],
+  "grunt_checker_hit": [
+   {
+    "who": "CHECKER",
+    "text": "Ow! That's a reportable injury!"
+   }
+  ],
+  "grunt_checker_down": [
+   {
+    "who": "CHECKER",
+    "text": "Mark me absent."
+   }
+  ],
+  "tailgate": [
+   {
+    "who": "DEALER",
+    "text": "Poker dice. No cards, they blow away."
+   },
+   {
+    "who": "DEALER",
+    "text": "Five dice, two throws, one card of prices. Read it, I won't argue with it."
+   }
+  ],
+  "tailgate_broke": [
+   {
+    "who": "DEALER",
+    "text": "Five's the least. Come back when you've sold something."
+   }
+  ],
+  "tailgate_hold": [
+   {
+    "who": "DEALER",
+    "text": "Keep what you love. Throw the rest."
+   }
+  ],
+  "tailgate_nothing": [
+   {
+    "who": "DEALER",
+    "text": "That's five strangers on a crate. It happens to nice people."
+   }
+  ],
+  "tailgate_pair": [
+   {
+    "who": "DEALER",
+    "text": "A pair gets you home again. Here's your fare."
+   }
+  ],
+  "tailgate_two_pair": [
+   {
+    "who": "DEALER",
+    "text": "Two pair. Look at you, with company."
+   }
+  ],
+  "tailgate_three": [
+   {
+    "who": "DEALER",
+    "text": "Three of a kind. I've seen marriages with less."
+   }
+  ],
+  "tailgate_full": [
+   {
+    "who": "DEALER",
+    "text": "Full house. That's more than anybody here can say."
+   }
+  ],
+  "tailgate_four": [
+   {
+    "who": "DEALER",
+    "text": "Four! Don't tell the others, they'll all want a go."
+   }
+  ],
+  "tailgate_five": [
+   {
+    "who": "DEALER",
+    "text": "Five of a kind. I'm going to have that card reprinted."
+   }
+  ],
+  "welder": [
+   {
+    "who": "WELDER",
+    "text": "Don't look at the blue bit. Everybody looks at the blue bit."
+   },
+   {
+    "who": "WELDER",
+    "text": "Him downstairs cuts. I join things back together."
+   }
+  ],
+  "welder_poor": [
+   {
+    "who": "WELDER",
+    "text": "Rod costs money. So does everything it's stuck to."
+   }
+  ],
+  "welder_fit": [
+   {
+    "who": "WELDER",
+    "text": "It'll hold. It isn't pretty, and it isn't meant to be."
+   }
+  ],
+  "welder_done": [
+   {
+    "who": "WELDER",
+    "text": "You've got one of everything. Go on and use it."
+   }
+  ],
+  "favor_lantern_ask": [
+   {
+    "who": "NANA",
+    "text": "There was a lamp on the bridge, so folks could see the third plank. Somebody carried it off."
+   },
+   {
+    "who": "NANA",
+    "text": "Those two over the water have a light they didn't come with. I'm only saying."
+   }
+  ],
+  "favor_lantern_wait": [
+   {
+    "who": "NANA",
+    "text": "It's glass, with a wire handle. It was my mother's, and then it was the bridge's."
+   }
+  ],
+  "favor_lantern_done": [
+   {
+    "who": "NANA",
+    "text": "There she is. Hang it low, dear, it's for feet."
+   }
+  ],
+  "found_lantern": [
+   {
+    "who": "HOWARD",
+    "text": "Oil lamp, wire handle, somebody's initials in the brass. It didn't come with a pallet."
+   }
+  ],
+  "favor_hatchet_ask": [
+   {
+    "who": "SAWYER",
+    "text": "I left my hatchet in a stump across the water. Then the water came up, and so did those two."
+   }
+  ],
+  "favor_hatchet_wait": [
+   {
+    "who": "SAWYER",
+    "text": "Red tape on the handle. I've been splitting kindling with bad language."
+   }
+  ],
+  "favor_hatchet_done": [
+   {
+    "who": "SAWYER",
+    "text": "That's her. You'd be surprised how much of a day is just being warm."
+   }
+  ],
+  "found_hatchet": [
+   {
+    "who": "HOWARD",
+    "text": "Red tape on the handle. Somebody's hands have worn it into a shape."
+   }
+  ],
+  "favor_tube_ask": [
+   {
+    "who": "HAM",
+    "text": "This set's one valve short of a conversation. There's a spare in the green toolbox, down by the bridge legs."
+   },
+   {
+    "who": "HAM",
+    "text": "I'd get it myself. I don't bend that way since the mill."
+   }
+  ],
+  "favor_tube_wait": [
+   {
+    "who": "HAM",
+    "text": "Glass, about like a thumb. Don't shake it."
+   }
+  ],
+  "favor_tube_done": [
+   {
+    "who": "HAM",
+    "text": "Listen to that. That's Ohio, and she's got a cold."
+   }
+  ],
+  "found_tube": [
+   {
+    "who": "HOWARD",
+    "text": "One glass valve, wrapped in a sock. Somebody loves this thing."
+   }
+  ],
+  "hint_lantern_asked": [
+   {
+    "who": "OPERATOR",
+    "text": "Your lamp's on the far bank, sitting by the pallets. They haven't even lit it."
+   }
+  ],
+  "hint_lantern_ready": [
+   {
+    "who": "OPERATOR",
+    "text": "That lamp has a bridge to be on. She's by the tent."
+   }
+  ],
+  "hint_hatchet_asked": [
+   {
+    "who": "OPERATOR",
+    "text": "Far side of the water, north of the tracks, there's a stump with a handle in it."
+   }
+  ],
+  "hint_hatchet_ready": [
+   {
+    "who": "OPERATOR",
+    "text": "You're carrying a hatchet through a camp, Detective. Give it to the man with the logs."
+   }
+  ],
+  "hint_tube_asked": [
+   {
+    "who": "OPERATOR",
+    "text": "Go down the bank, not over the bridge. The green box is by its feet."
+   }
+  ],
+  "hint_tube_ready": [
+   {
+    "who": "OPERATOR",
+    "text": "He's listening to nothing, up at the radio. Take him his valve."
+   }
+  ],
+  "hint_tape_newsstand": [
+   {
+    "who": "OPERATOR",
+    "text": "There's a tape on the radio man's table. He thought it was his."
+   }
+  ],
+  "hint_tape_gym": [
+   {
+    "who": "OPERATOR",
+    "text": "Look on the picnic table, by the tent. People put things down to eat."
+   }
+  ],
+  "hint_tape_boxcar": [
+   {
+    "who": "OPERATOR",
+    "text": "It's in the locked end of the boxcar. That's a hard padlock, and there's a welder ten feet from it."
+   }
+  ],
+  "hint_tape_boiler": [
+   {
+    "who": "OPERATOR",
+    "text": "Under the footbridge, on a flat rock. You'll want the bank and not the planks."
+   }
+  ],
+  "hint_tape_cruiser": [
+   {
+    "who": "OPERATOR",
+    "text": "Those two have one on their pallets, and they haven't noticed. Go round the back of them."
+   }
+  ],
+  "hint_tape_vans": [
+   {
+    "who": "OPERATOR",
+    "text": "Up the ladder on the big pine, and out along the wire. It's in the second tree."
+   }
+  ],
+  "camp_start": [
+   {
+    "who": "HOWARD",
+    "text": "Tarps, pallets, a few fires. The county never drew it, so it's never had to be sorry."
+   }
+  ],
+  "camp_creek": [
+   {
+    "who": "HOWARD",
+    "text": "Black water, and moving. I don't swim, and I don't bring it up."
+   }
+  ],
+  "camp_perch": [
+   {
+    "who": "HOWARD",
+    "text": "Somebody hung a wire between two pines. It's holding, which is more than I can say for my knees."
+   }
+  ],
+  "car_shut": [
+   {
+    "who": "HOWARD",
+    "text": "Two hundred and eleven thousand miles on it, and nowhere I need to be yet."
+   }
+  ],
+  "hook": [
+   {
+    "who": "HOWARD",
+    "text": "Jersey handshake. You keep the hand."
+   }
+  ],
+  "hook_done": [
+   {
+    "who": "HOWARD",
+    "text": "Excuse me."
+   }
+  ],
   "call_ledger": [
    {
     "who": "MILES",
@@ -2256,6 +2846,50 @@
    {
     "who": "HOWARD",
     "text": "O'Connell's brass die, shaved. She says it only cheats for people it likes."
+   }
+  ],
+  "call_creek": [
+   {
+    "who": "JESS",
+    "text": "You're out at the creek. Don't ask me how I know, somebody owes me money there."
+   },
+   {
+    "who": "HOWARD",
+    "text": "There's sixty people here, and it isn't on the map."
+   },
+   {
+    "who": "JESS",
+    "text": "Half of them had porches on my street. Hale sent the letters, and Lackawan got the porches."
+   },
+   {
+    "who": "HOWARD",
+    "text": "Write it down for Novak."
+   },
+   {
+    "who": "JESS",
+    "text": "He's got it ruled already. Be nice to the woman with the lamp."
+   }
+  ],
+  "call_capital": [
+   {
+    "who": "MAYA",
+    "text": "Capital of Mongolia. I've been saving it."
+   },
+   {
+    "who": "HOWARD",
+    "text": "That's not an easy one."
+   },
+   {
+    "who": "MAYA",
+    "text": "I know. That's why it's yours."
+   },
+   {
+    "who": "HOWARD",
+    "text": "Ulaanbaatar. I looked it up in a gas station."
+   },
+   {
+    "who": "ALEXANDRA",
+    "text": "She's writing it down, Howard. She's using the good pen."
    }
   ],
   "call_canberra": [
@@ -2949,6 +3583,16 @@
    "id": "drawer",
    "from": "Miles Novak",
    "when": "tapes:5"
+  },
+  {
+   "id": "creek",
+   "from": "Jess O'Connell",
+   "when": "zone:new_marrow_creek"
+  },
+  {
+   "id": "capital",
+   "from": "Alexandra Suarez",
+   "when": "tapes:8"
   }
  ],
  "pockets": [
@@ -3067,6 +3711,7 @@
    "id": "snowblower",
    "title": "The Borrowed Snowblower",
    "who": "Stan and Denny",
+   "zone": "marrow_creek",
    "asked": "One carburetor. Somewhere behind the bank.",
    "ready": "Got it. Back to the liquor store."
   },
@@ -3074,6 +3719,7 @@
    "id": "manifest",
    "title": "Last Run Manifest",
    "who": "Luther",
+   "zone": "marrow_creek",
    "asked": "Clipboard and punch, behind the padlocked gate in the back lot.",
    "ready": "Got it. Back to the bus."
   },
@@ -3081,6 +3727,7 @@
    "id": "drop",
    "title": "Alley Drop",
    "who": "Devin",
+   "zone": "marrow_creek",
    "asked": "Grease trap, side road, by Gable's wall.",
    "ready": "Cleared. Tell Devin."
   },
@@ -3088,6 +3735,7 @@
    "id": "live",
    "title": "Live Proof",
    "who": "Wes",
+   "zone": "marrow_creek",
    "asked": "He's at the mouth of the alley. He wants a light out, or the lookout moving.",
    "ready": "He got it. Go and collect."
   },
@@ -3095,8 +3743,33 @@
    "id": "riddles",
    "title": "Goodnight",
    "who": "The watcher",
+   "zone": "marrow_creek",
    "asked": "Three riddles.",
    "ready": "All three. Back up to the roof."
+  },
+  {
+   "id": "lantern",
+   "title": "The Third Plank",
+   "who": "The woman by the tent",
+   "zone": "new_marrow_creek",
+   "asked": "An oil lamp, over the water, by the pallets.",
+   "ready": "Got it. Back to the tent."
+  },
+  {
+   "id": "hatchet",
+   "title": "Kindling",
+   "who": "The man at the logs",
+   "zone": "new_marrow_creek",
+   "asked": "Hatchet in a stump, far bank, red tape.",
+   "ready": "Got it. Back to the woodpile."
+  },
+  {
+   "id": "tube",
+   "title": "One Valve Short",
+   "who": "The radio man",
+   "zone": "new_marrow_creek",
+   "asked": "Green toolbox, under the footbridge.",
+   "ready": "Got it. Back to the radio."
   }
  ]
 }

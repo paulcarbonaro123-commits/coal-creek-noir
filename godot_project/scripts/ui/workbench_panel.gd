@@ -10,6 +10,8 @@ const AMBER: Color = Color("e2b96a")
 const BONE: Color = Color("cfc7b4")
 const FADED: Color = Color("857c6b")
 
+## The place this bench is in: see MachinistBench.is_here().
+var place: String = "marrow_creek"
 var tab: int = 0
 ## Index into MachinistBench.OFFERS.
 var chosen: int = 0
@@ -206,7 +208,7 @@ func _clicked(offer: int) -> void:
 func _in_tab() -> Array[int]:
 	var out: Array[int] = []
 	for i: int in MachinistBench.OFFERS.size():
-		if MachinistBench.OFFERS[i]["tab"] == tab:
+		if MachinistBench.OFFERS[i]["tab"] == tab and MachinistBench.is_here(MachinistBench.OFFERS[i], place):
 			out.append(i)
 	return out
 

@@ -65,7 +65,7 @@ func take_kick(_direction: Vector3, _shove: float) -> void:
 func take_shot(version: int, _direction: Vector3) -> void:
 	if open:
 		return
-	if version < 2:
+	if version < 2 and not CaseState.has_mod("lock_slug"):
 		SoundBank.play_at("clang", global_position + Vector3.UP, 0.0, 1.4)
 		CaseState.say("lock_heavy")
 		return

@@ -32,6 +32,9 @@ const KINDS: Array[Dictionary] = [
 ## The numbers at this moment, somewhere between two kinds. Anything on the street can ask: EnvironmentRig.value("drip").
 static var now: Dictionary = KINDS[0].duplicate()
 
+## Off where no town should show over the trees: the photographed sky has one along the bottom of it.
+@export var town_on_the_horizon: bool = true
+
 var weather: Weather = Weather.FOG
 ## Picked in the pause menu, so it stays.
 var pinned: bool = false
@@ -64,7 +67,7 @@ func _ready() -> void:
 	sky.radiance_size = Sky.RADIANCE_SIZE_128
 	sky.process_mode = Sky.PROCESS_MODE_QUALITY
 	var skies: PackedStringArray = find_skies()
-	if skies.is_empty():
+	if skies.is_empty() or not town_on_the_horizon:
 		sky.sky_material = _painted()
 	else:
 		var panorama: PanoramaSkyMaterial = PanoramaSkyMaterial.new()
@@ -72,6 +75,8 @@ func _ready() -> void:
 		panorama.energy_multiplier = SKY_ENERGY
 		sky.sky_material = panorama
 	environment.sky = sky
+	# With nothing but trees out there, the fog is as thick over them as behind them.
+	environment.fog_sky_affect = 0.35 if town_on_the_horizon else 0.85
 	GraphicsSettings.apply(environment)
 	_moon = get_parent().get_node_or_null("Moon") as DirectionalLight3D
 	_air = WeatherAir.new()

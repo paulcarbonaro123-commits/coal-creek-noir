@@ -1,8 +1,8 @@
 # Handoff
 
-## Desktop version: Godot 4.8 milestone 1.7. The Coal Street hub, with real cars, an arm on the gun, and somebody to ring
+## Desktop version: Godot 4.8 milestone 2.0. A saved case, conversations with choices, weather, and a second place to drive to
 
-**Status:** `npm run godot:check` passes. Nobody has played 1.7 by hand yet.
+**Status:** `npm test` and `npm run godot:check` pass. Nobody has played 1.7 or 2.0 by hand yet.
 
 The game is moving to Godot 4.8, in `godot_project/`. The browser version below still works and is still what gets published. The rules are in `CLAUDE.md` section 5.
 
@@ -12,11 +12,54 @@ npm run lore:godot     # after editing the vault: rewrites godot_project/data/lo
 npm run godot:assets   # fetches the starter CC0 art. Keeps what is already there. --force to fetch it all again
 npm run godot:sketchfab # fetches the CC-BY models in PICKS. Needs SKETCHFAB_TOKEN in .env. -- --search "words" --out folder to look for more
 npm run godot:muzak    # only after changing a tune in scripts/godot-muzak.mjs: rewrites the four radio loops
-npm run godot:check    # headless gate, about 30 seconds. Set GODOT to Godot_v4.8-stable_win64_console.exe first
+npm run godot:check    # headless gate, one to two minutes. Set GODOT to Godot_v4.8-stable_win64_console.exe first
 ```
 
 **From milestone 1:** the block with its back lot, Gable's shop, the union hall roof and a cellar. Tapes 01 to 06, the gloves at three, the Boot-Kick at six. The shell game, the folding
 map, the pause menu.
+
+**Morning playtest, about half an hour**
+
+1. F5. It starts on Coal Street, or wherever the last save left him. `Esc` has *New Case*, which asks twice.
+2. Talk to Luther, Devin or Maeve (through the pub door) with `E`. Answer with `1` to `4`, and `Space` walks away. Then `N` for the notepad and `C` for the phone.
+3. In `Esc`, step the weather through its four kinds. Listen to your own feet in the sleet: grunts hear them a third less.
+4. Finish one favor or find two tapes, and the road to New Marrow Creek opens. Or press anything in the *Playtest* rows. Go by `M` then `2`, by clicking the map, at the car door, or at the bus stop.
+5. At the creek: cross the bridge, go under it, climb the ladder on the big pine and walk the wire. Play the tailgate. See the welder in the boxcar.
+6. Get the Collar-Hook (`Esc`, *Collar-Hook*, or all six tapes out there) and use `Q` on a crewman from behind. Then try it from the front.
+7. Drive home with `M` then `1`. Quit, start again, and check that everything is where it was.
+
+**Worth an opinion:** whether 1.7 m is the right reach for `Q`, whether poker dice are worth the time, how dark the far bank is, and how the creek and the sleet sound.
+
+| Key | |
+| --- | --- |
+| `N` or `Tab` | Notepad: tapes, people, leads, pockets |
+| `C` | Phone |
+| `Q` | Collar-Hook, once it's learned |
+| `M` | Map. `1` drives to Coal Street, `2` to the creek, or click |
+| `Ctrl` / `X` | Crouch, held / toggled. It used to be on `C` |
+| `1` to `5` | Replies, trays at the bench, dice to keep |
+| `H`, `G`, `V`, `F`, right mouse | Night desk, decoy, kick, lamp, Arc-Flash |
+
+**New in 2.0**
+
+- **The case is saved** by itself at every tape, piece, move and favor, and from `Esc`. One file, with the one before it kept as a backup.
+- **Conversations with choices** for Luther, Devin and Maeve (the browser's, word for word) and Wes. Tapes, clues and things in his pocket open more questions. The notepad plays tapes, and the phone rings.
+- **Four kinds of night:** freezing fog, sleet, a thaw and a ridge flurry. They change by themselves every seven minutes, or stay put if picked in `Esc`.
+- **New Marrow Creek** (`scenes/new_marrow_creek.tscn`): a muddy road, a creek with a footbridge, tarp shelters round burn barrels, two pines with a wire between them, and a boxcar on a dead spur. The ground, creek and
+  boxcar are numbers in `camp_layout.gd`. What does something is a node in the scene.
+- **Tapes 07 to 12** are hidden there. All six teach the **Collar-Hook**: quiet, arm's length, sits a man down for nine seconds, and four scrip fall out of his pocket the first time.
+- **Poker dice** on a crate by the bridge: five dice, keep what you like, throw the rest once more. Played perfectly, about 98 of every 100 scrip comes back. A test works that out from every throw there is.
+- **The welder** in the boxcar sells everything the machinist does, and three more: lock-slugs (18), a battery heater (22) and a cuff for the hook (20).
+- **Three favors** (a lamp for the bridge, a hatchet, a valve for the radio), five locals, a two-man supply crew, and the night desk on the camp's radio set.
+
+**Measured in 2.0** on the RTX 3050 laptop at 1920x1080. High: 9 to 14 ms a frame and 1.07 GB of video memory at the creek, 7 to 11 ms and 1.34 GB on Coal Street. Low at the creek: about 6 ms.
+
+**For the user to decide**
+
+- Canon puts tapes 07 to 12 at the bus depot, and their hints in `Chapter_1_Tapes` describe it. The desktop hides the same tapes at the creek for now. Nothing in that note was changed.
+- One creek tape is behind a padlock, which bends the rule that no tape may need a piece of gear. The welder's slugs, ten feet away, open it for 18 scrip.
+- *Dirty Snow Thaw* and *Ridge Flurry* are the light ends of two canon seasons, out of order.
+- In Wes's conversation he hands over the mitten. That is in `Desktop_Case_Kit`, for review.
 
 **New in 1.7**
 
@@ -66,10 +109,10 @@ map, the pause menu.
 - **On this computer only:** the bus (CC-BY-NC, so **it can't be in a game that is sold**), Luther and every Mixamo file. A fresh clone shows stand-ins for them. `luther_gaines.fbx` was taken out of this branch's
   history too, so commit ids from `758b879` on have changed. Local copies are backed up in `C:\Projects\coal-street-local-backup`.
 
-**People still missing a model:** `devin_morales`, `wes_trimble`, `stan_wojcik`, `denny_rourke`, `lookout`, `enforcer`, `hustler`, `machinist`, `rooftop_watcher`, `dice_shooter`, and the six locals (`diner_regular`, `union_smoker`, `bus_commuter`, `theater_sweeper`, `window_shopper`, `rink_caretaker`). They are flat markers until then. Luther's model is a young man in sunglasses,
+**People still missing a model:** `devin_morales`, `wes_trimble`, `stan_wojcik`, `denny_rourke`, `lookout`, `enforcer`, `hustler`, `machinist`, `rooftop_watcher`, `dice_shooter`, the nine at the creek (`hauler`, `checker`, `camp_cook`, `camp_sawyer`, `camp_nana`, `camp_fisher`, `camp_ham`, `tailgate_dealer`, `field_welder`), and the six locals (`diner_regular`, `union_smoker`, `bus_commuter`, `theater_sweeper`, `window_shopper`, `rink_caretaker`). They are flat markers until then. Luther's model is a young man in sunglasses,
 and the dossier says 62 and white-haired. What each slot wants is in `godot_project/ASSETS_NEEDED.md`.
 
-**Still `review`, until it has been playtested:** everything in `Hub_Street_Lines`: the three new places, brass scrip, the hustler, the machinist, the watcher, the shooter, the enforcer, everything either grunt says, the gunfire lines, the painted walls, the doctor's office, the six locals, the odd lines, the night-desk operator, waking up by the car, and the new favor lines for people who are otherwise canon. No dossier was changed.
+**Still `review`, until it has been playtested:** everything in `New_Marrow_Creek` and `Desktop_Case_Kit`, and everything in `Hub_Street_Lines`: the three new places, brass scrip, the hustler, the machinist, the watcher, the shooter, the enforcer, everything either grunt says, the gunfire lines, the painted walls, the doctor's office, the six locals, the odd lines, the night-desk operator, waking up by the car, and the new favor lines for people who are otherwise canon. No dossier was changed.
 
 **Worth knowing**
 - Howard's car is a dark 2001 Chevrolet Impala. The vault says a dark 2009 sedan and names no make. One parked car is a recognizable Mercedes. Real makes may be worth a second look before anything is sold.
@@ -80,7 +123,7 @@ and the dossier says 62 and white-haired. What each slot wants is in `godot_proj
 - From the roofs you can see modern street lights in the sky photograph.
 - Falling off the edge of the block puts Howard back where he last stood.
 
-**Not in it yet:** conversations with choices, the phone, the notepad, seasons, Levels 1 to 3 as missions, saving, any recorded voice. The other three places on the map can't be visited.
+**Not in it yet:** Levels 1 to 3 as missions, any recorded voice, and the other two places on the map (Sovereign Ridge, and City Hall and the estate).
 
 **Not checked by a person:** how the climbing, the wires and being chased feel, how anything sounds (the radio tunes and the murmured voices have only been checked by numbers), and whether the prices are right.
 

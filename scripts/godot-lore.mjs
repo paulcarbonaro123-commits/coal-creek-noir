@@ -44,6 +44,8 @@ function characters() {
 }
 
 const KIT = 'vault/03_Cassettes_and_Episodes/Desktop_Case_Kit.md';
+const CAMP = 'vault/03_Cassettes_and_Episodes/New_Marrow_Creek.md';
+const CAMP_LINES = ['Around the camp', 'The supply crew', 'The tailgate', 'The welder', 'Camp favors', 'The night desk', 'What Howard thinks'];
 const known = (cell) => (cell === '-' ? [] : cell.split(', '));
 /** Every table under a heading, without the row of names on top. `first` is what that row starts with. */
 const table = (text, heading, first) => rows(section(text, heading)).filter((row) => row[0] !== first);
@@ -87,7 +89,9 @@ export function buildLore() {
   for (const heading of ['Street loops', 'The hustler', 'The machinist', 'Street favors', 'The watcher on the roof', 'The dice', 'The grunts', 'When the gun goes off', 'The painted walls', "The doctor's office", 'Out late', 'One time in twenty', 'The night desk', 'What Howard thinks']) {
     for (const [loop, who, text] of rows(section(hub, heading)).filter((row) => row[0] !== 'Loop')) (lines[loop] ??= []).push({ who, text: unquote(text) });
   }
-  const kit = [read(KIT)];
+  const camp = read(CAMP);
+  for (const heading of CAMP_LINES) for (const [loop, who, text] of table(camp, heading, 'Loop')) (lines[loop] ??= []).push({ who, text: unquote(text) });
+  const kit = [read(KIT), camp];
   for (const text of kit) {
     for (const heading of ['Phone calls', 'Ringing them', 'Small things']) {
       for (const [loop, who, said] of rows(section(text, heading)).filter((row) => row.length === 3 && /^[A-Z]+$/.test(row[1]))) (lines[loop] ??= []).push({ who, text: unquote(said) });
@@ -116,7 +120,7 @@ export function buildLore() {
     pockets: kit.flatMap((text) => table(text, 'What is in his pockets', 'Id').map(([id, name, when, line]) => ({ id, name, when, line: unquote(line) }))),
     field_notes: Object.fromEntries(kit.flatMap((text) => table(text, 'Field notes', 'Id').map(([id, line]) => [id, unquote(line)]))),
     regions: rows(section(hub, 'The folding map')).slice(1).map(([id, name, kind, note]) => ({ id, name, kind, note: unquote(note) })),
-    favors: rows(section(hub, 'In the margin of the map')).slice(1).map(([id, title, who, asked, ready]) => ({ id, title, who, asked: unquote(asked), ready: unquote(ready) })),
+    favors: [['marrow_creek', hub], ['new_marrow_creek', camp]].flatMap(([zone, note]) => rows(section(note, 'In the margin of the map')).slice(1).map(([id, title, who, asked, ready]) => ({ id, title, who, zone, asked: unquote(asked), ready: unquote(ready) }))),
   };
 }
 export const mirrorText = () => `${JSON.stringify(buildLore(), null, 1)}\n`;

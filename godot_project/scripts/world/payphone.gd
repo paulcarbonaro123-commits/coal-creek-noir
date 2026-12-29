@@ -5,6 +5,11 @@ extends Node3D
 
 const RING_EVERY: float = 4.2
 
+## What it looks like, from the prop slots. A set on a table rings just as well as a phone on a post.
+@export var slot: String = "payphone"
+## How tall it is, for the light, the bell and a hand.
+@export var tall: float = 1.7
+
 var ringing: bool = false
 
 var _guide: HintGuide
@@ -16,14 +21,14 @@ var _time: float = 0.0
 
 
 func _ready() -> void:
-	PropLoader.spawn("payphone", self, StandIns.payphone)
+	PropLoader.spawn(slot, self, StandIns.payphone)
 	var body: StaticBody3D = StaticBody3D.new()
 	body.set_meta(&"surface", "metal")
 	var shape: BoxShape3D = BoxShape3D.new()
-	shape.size = Vector3(0.52, 1.7, 0.46)
+	shape.size = Vector3(0.52, tall, 0.46)
 	var collider: CollisionShape3D = CollisionShape3D.new()
 	collider.shape = shape
-	collider.position.y = 0.85
+	collider.position.y = tall * 0.5
 	body.add_child(collider)
 	add_child(body)
 	_light = OmniLight3D.new()
@@ -32,12 +37,12 @@ func _ready() -> void:
 	_light.omni_range = 3.4
 	_light.light_specular = 0.4
 	_light.light_volumetric_fog_energy = 1.6
-	_light.position = Vector3(0, 1.62, 0.32)
+	_light.position = Vector3(0, tall - 0.08, 0.32)
 	add_child(_light)
 	_bell = SoundBank.make_speaker("phone_ring", -9.0, 30.0)
-	_bell.position.y = 1.3
+	_bell.position.y = tall * 0.76
 	add_child(_bell)
-	_reach = Interactable.ball(self, 0.42, Vector3(0, 1.3, 0.1))
+	_reach = Interactable.ball(self, 0.42, Vector3(0, tall * 0.76, 0.1))
 	_reach.enabled = false
 	_reach.used.connect(func(_by: Howard) -> void: _guide.answer())
 

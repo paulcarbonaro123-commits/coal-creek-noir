@@ -9,11 +9,14 @@ enum Kind { CASSETTE, SCRIP, ARC_LAMP }
 @export var tape_id: String = ""
 @export_range(1, 25) var scrip_value: int = 1
 
+## Dropped by somebody just now. The save has never heard of it.
+var loose: bool = false
+
 var _hum: AudioStreamPlayer3D
 
 
 func _ready() -> void:
-	if CaseState.is_used_up(self) or (kind == Kind.CASSETTE and CaseState.tapes.has(tape_id)):
+	if (not loose and CaseState.is_used_up(self)) or (kind == Kind.CASSETTE and CaseState.tapes.has(tape_id)):
 		queue_free()
 		return
 	if kind == Kind.CASSETTE:
@@ -35,7 +38,8 @@ func _ready() -> void:
 
 
 func _take(_by: Howard) -> void:
-	CaseState.use_up(self)
+	if not loose:
+		CaseState.use_up(self)
 	if kind == Kind.CASSETTE:
 		SoundBank.play_at("cassette", global_position)
 		CaseState.collect_tape(tape_id)
