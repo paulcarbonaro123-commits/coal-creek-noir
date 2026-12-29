@@ -16,6 +16,21 @@ const LEAP_UP: float = 5.2
 const LOCKOUT: float = 0.5
 const CHEST: float = 1.68
 const KNEE: float = 0.42
+## Getting both hands round it, before he goes anywhere.
+const LATCH: float = 0.25
+## What it takes out of him, a second: hauling, lowering, hanging on, walking a wire and standing on one. All of it is 1.
+const HAUL: float = 0.085
+const LOWER: float = 0.04
+const HANG: float = 0.03
+const BALANCE: float = 0.045
+const TEETER: float = 0.03
+## And what comes back: sitting on a perch, or with both feet on something.
+const PERCHED: float = 3.0
+const GROUNDED: float = 0.4
+## A black coffee is good for this long, and this much less effort.
+const WARM_FOR: float = 45.0
+const WARM: float = 0.4
+const TIRED: float = 0.55
 
 var mode: Mode = Mode.NONE
 var pipe: Climbable = null
@@ -24,6 +39,10 @@ var perch: SpirePerch = null
 ## For the camera: how far his weight is over to one side, and how far he has leaned out.
 var roll: float = 0.0
 var lean: float = 0.0
+## 1 is rested. At 0 his hands open.
+var stamina: float = 1.0
+## Seconds of coffee left.
+var warm: float = 0.0
 
 var _howard: Howard
 var _climbed: float = 0.0
@@ -34,6 +53,8 @@ var _creak: float = 0.0
 var _time: float = 0.0
 var _lockout: float = 0.0
 var _vault: Dictionary = {}
+var _latch: float = 0.0
+var _pant: float = 0.0
 
 
 func watch(howard: Howard) -> void:
@@ -106,6 +127,9 @@ func take_pipe(on: Climbable, up: float) -> void:
 	mode = Mode.PIPE
 	pipe = on
 	_climbed = up
+	_latch = LATCH
+	_howard.grab_rung(LATCH)
+	SoundBank.play_flat("grip", -13.0, randf_range(0.92, 1.06))
 
 
 ## Runs before his own walking. True means the body has been dealt with.
@@ -114,6 +138,7 @@ func step(delta: float) -> bool:
 	_lockout = maxf(0.0, _lockout - delta)
 	roll = lerpf(roll, 0.0, 1.0 - exp(-7.0 * delta))
 	lean = lerpf(lean, 0.0, 1.0 - exp(-7.0 * delta))
+	_tire(delta)
 	match mode:
 		Mode.PIPE: _on_pipe(delta)
 		Mode.VAULT: _in_the_air(delta)
@@ -121,6 +146,36 @@ func step(delta: float) -> bool:
 		Mode.PERCH: _on_perch(delta)
 		_: return _catch()
 	return mode != Mode.NONE
+
+
+## Two hands round something hot.
+func warm_up() -> void:
+	warm = WARM_FOR
+	stamina = 1.0
+
+
+## What this second costs him, or gives him back. His breath says how it's going, and only to him.
+func _tire(delta: float) -> void:
+	warm = maxf(0.0, warm - delta)
+	var before: float = stamina
+	var cost: float = 0.0
+	match mode:
+		Mode.PIPE: cost = HANG if absf(_speed) < 0.1 else (HAUL if _speed > 0.0 else LOWER)
+		Mode.WIRE: cost = (TEETER if absf(_speed) < 0.1 else BALANCE) * wire.strain
+		Mode.PERCH: cost = -PERCHED
+		Mode.NONE: cost = -GROUNDED if _howard.is_on_floor() else 0.0
+	if cost > 0.0:
+		cost *= (WARM if warm > 0.0 else 1.0)
+	stamina = clampf(stamina - cost * delta, 0.0, 1.0)
+	_pant -= delta
+	if stamina < TIRED and _pant <= 0.0 and mode != Mode.VAULT:
+		_pant = lerpf(0.42, 1.25, stamina / TIRED)
+		SoundBank.play_flat("pant", lerpf(-5.0, -20.0, stamina / TIRED), randf_range(0.94, 1.05) + (TIRED - stamina) * 0.25)
+	if stamina < 0.3 and before >= 0.3 and cost > 0.0:
+		CaseState.think_once("grip_going")
+	if stamina <= 0.0 and before > 0.0 and (mode == Mode.PIPE or mode == Mode.WIRE):
+		CaseState.say("grip_gone")
+		let_go(Vector3.ZERO)
 
 
 func let_go(push: Vector3) -> void:
@@ -132,7 +187,12 @@ func let_go(push: Vector3) -> void:
 # --------------------------------------------------------------------- pipes
 func _on_pipe(delta: float) -> void:
 	_howard.velocity = Vector3.ZERO
-	var wish: float = 0.0 if _howard.is_busy() else Input.get_axis("move_back", "move_forward")
+	_latch = maxf(0.0, _latch - delta)
+	if _latch > 0.0:
+		# A pull, and his weight comes onto his arms.
+		lean = lerpf(lean, 0.05, 1.0 - exp(-18.0 * delta))
+		roll = lerpf(roll, -0.045, 1.0 - exp(-18.0 * delta))
+	var wish: float = 0.0 if _howard.is_busy() or _latch > 0.0 else Input.get_axis("move_back", "move_forward")
 	# Reach, pull, reach, pull.
 	var pull: float = 0.7 + 0.6 * absf(sin(_climbed / RUNG * PI)) if wish != 0.0 else 1.0
 	_speed = move_toward(_speed, wish * CLIMB_SPEED * pull * (1.45 if CaseState.has_mod("grip_liners") else 1.0), 14.0 * delta)

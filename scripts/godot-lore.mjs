@@ -46,7 +46,7 @@ function characters() {
 const KIT = 'vault/03_Cassettes_and_Episodes/Desktop_Case_Kit.md';
 const CAMP = 'vault/03_Cassettes_and_Episodes/New_Marrow_Creek.md';
 const BOTTLE = 'vault/03_Cassettes_and_Episodes/World_1_The_Bottle.md';
-const BOTTLE_LINES = ['The opening', 'Gus', 'Coffee, and the honor box', 'The door with a light on'];
+const BOTTLE_LINES = ['The opening', 'Gus', 'Coffee, and the honor box', 'The door with a light on', 'Keeping body and soul together'];
 const CAMP_LINES = ['Around the camp', 'The supply crew', 'The tailgate', 'The welder', 'Camp favors', 'The night desk', 'What Howard thinks'];
 const known = (cell) => (cell === '-' ? [] : cell.split(', '));
 /** Every table under a heading, without the row of names on top. `first` is what that row starts with. */

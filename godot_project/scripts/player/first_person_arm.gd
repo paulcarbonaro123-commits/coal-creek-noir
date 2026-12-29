@@ -19,6 +19,7 @@ const LAYER: int = 2
 static var _close: Dictionary[Material, BaseMaterial3D] = {}
 
 var skeleton: Skeleton3D
+var _shut: Dictionary[int, Quaternion] = {}
 
 
 ## The right arm, or with `left` its mirror image.
@@ -65,6 +66,21 @@ func is_there() -> bool:
 func _close_fist() -> void:
 	for pair: Array in [["R_point1_031", "R_middle1_035"], ["R_point2_032", "R_middle2_036"], ["R_point3_033", "R_middle3_037"]]:
 		skeleton.set_bone_pose_rotation(skeleton.find_bone(pair[0]), skeleton.get_bone_pose_rotation(skeleton.find_bone(pair[1])))
+
+
+## Every finger straight, the way somebody reaches for a ledge, or as it was.
+func open_hand(now: bool) -> void:
+	if skeleton == null:
+		return
+	for bone: int in skeleton.get_bone_count():
+		var called: String = skeleton.get_bone_name(bone)
+		if not called.begins_with("R_") or not ["point", "middle", "ring", "pink", "thumb"].any(func(word: String) -> bool: return called.to_lower().contains(word)):
+			continue
+		if now:
+			_shut[bone] = skeleton.get_bone_pose_rotation(bone)
+			skeleton.set_bone_pose_rotation(bone, _shut[bone].slerp(skeleton.get_bone_rest(bone).basis.get_rotation_quaternion(), 0.85))
+		elif _shut.has(bone):
+			skeleton.set_bone_pose_rotation(bone, _shut[bone])
 
 
 ## A half inch of white shirt, between the coat and the glove.

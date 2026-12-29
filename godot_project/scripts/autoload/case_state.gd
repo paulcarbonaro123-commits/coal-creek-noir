@@ -99,6 +99,9 @@ var gus_fed_count: int = 0
 var gus_food: Dictionary[String, int] = {}
 var gus_in_pocket: bool = false
 var seen_intro: bool = false
+## Both out of 100. A night's sleep by the car puts them back.
+var health: float = 100.0
+var composure: float = 100.0
 ## The strip along the top and the bottle caps on the ground. Coal Street has them from the start, and nowhere else does.
 var level_1_bumpers: bool = true
 var later_bumpers: bool = false
@@ -141,6 +144,8 @@ func reset() -> void:
 	gus_food.clear()
 	gus_in_pocket = false
 	seen_intro = false
+	health = 100.0
+	composure = 100.0
 	level_1_bumpers = true
 	later_bumpers = false
 	nightmare_stare_mode = false
@@ -154,7 +159,7 @@ func to_save() -> Dictionary:
 		"talks": talks.duplicate(true), "memories": memories.duplicate(), "clues": clues.duplicate(), "items": items.duplicate(), "met": met.duplicate(), "calls": calls.duplicate(),
 		"zone": zone, "road": road, "weather": weather, "spots": spots.duplicate(true), "gone": gone.duplicate(true),
 		"marks": marks.duplicate(), "gus_hunger": gus_hunger, "gus_fed_count": gus_fed_count, "gus_food": gus_food.duplicate(), "gus_in_pocket": gus_in_pocket,
-		"seen_intro": seen_intro, "level_1_bumpers": level_1_bumpers, "later_bumpers": later_bumpers,
+		"health": snappedf(health, 0.1), "composure": snappedf(composure, 0.1), "seen_intro": seen_intro, "level_1_bumpers": level_1_bumpers, "later_bumpers": later_bumpers,
 	}
 
 
@@ -169,6 +174,8 @@ func from_save(from: Dictionary) -> void:
 	weather = str(from.get("weather", weather))
 	road = bool(from.get("road", road))
 	gus_hunger = float(from.get("gus_hunger", gus_hunger))
+	health = float(from.get("health", health))
+	composure = float(from.get("composure", composure))
 	gus_fed_count = int(from.get("gus_fed_count", gus_fed_count))
 	gus_in_pocket = bool(from.get("gus_in_pocket", gus_in_pocket))
 	# Somebody already halfway through the case doesn't need it introduced.

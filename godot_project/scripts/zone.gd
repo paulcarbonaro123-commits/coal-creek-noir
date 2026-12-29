@@ -178,12 +178,14 @@ func drive_to(place: String) -> void:
 	SceneTravel.go(get_tree(), place)
 
 
-## Dark, a car door, and the west end of the street. Nobody has been through his pockets.
+## A hand out, then dark, a car door, and the west end of the street. Nobody has been through his pockets.
 func _on_knocked_out() -> void:
 	CaseState.knockouts += 1
 	howard.hold(true)
 	SoundBank.play_flat("land", 0.0, 0.6)
-	await hud.fade_out(0.35)
+	hud.fade_out(Howard.GOES_DOWN * 1.02)
+	await howard.go_down()
+	await hud.fade_out(0.1)
 	get_tree().call_group(&"lookouts", &"stand_down")
 	howard.wake_at(beside_car(), from_car_he_sees())
 	await get_tree().create_timer(1.1, false).timeout

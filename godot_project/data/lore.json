@@ -2814,6 +2814,92 @@
     "text": "I've knocked on a thousand doors. This is the only one that I hope nobody answers."
    }
   ],
+  "briar": [
+   {
+    "who": "HOWARD",
+    "text": "My father's pipe. I quit the other thing the day she was born, and this one's mostly for looking at."
+   },
+   {
+    "who": "HOWARD",
+    "text": "There's a minute in every night that doesn't want anything from you. You have to be standing still to get it."
+   },
+   {
+    "who": "HOWARD",
+    "text": "It draws badly and it's older than I am. We get along."
+   },
+   {
+    "who": "HOWARD",
+    "text": "Nothing's changed out there. I've only stopped arguing with it."
+   }
+  ],
+  "briar_not_now": [
+   {
+    "who": "HOWARD",
+    "text": "Not with him looking for me. I'd like to enjoy it."
+   }
+  ],
+  "grip_gone": [
+   {
+    "who": "HOWARD",
+    "text": "Hands went. I'm fifty-one, and I'd like that noted."
+   }
+  ],
+  "grip_going": [
+   {
+    "who": "HOWARD",
+    "text": "Arms are shaking. Cold gets into the hands first."
+   }
+  ],
+  "fall_hard": [
+   {
+    "who": "HOWARD",
+    "text": "That was a knee. I'd grown attached to it."
+   }
+  ],
+  "ledge_goes": [
+   {
+    "who": "HOWARD",
+    "text": "That's not a ledge, that's a rumor."
+   }
+  ],
+  "tank_stash": [
+   {
+    "who": "HOWARD",
+    "text": "Somebody's rainy day, forty feet up. They'd have needed warm hands, and so did I."
+   }
+  ],
+  "door_locked": [
+   {
+    "who": "HOWARD",
+    "text": "Locked, both of them. Nothing in there but the lease."
+   },
+   {
+    "who": "HOWARD",
+    "text": "Bolted, and the bolt's newer than the door."
+   }
+  ],
+  "door_lit": [
+   {
+    "who": "HOWARD",
+    "text": "Locked, with the lights on. Somebody in there is holding very still."
+   },
+   {
+    "who": "HOWARD",
+    "text": "Lights on, door shut. That's a man who's open for business and closed for questions."
+   }
+  ],
+  "hide_first": [
+   {
+    "who": "HOWARD",
+    "text": "Low, dark, and smells of dog. I've stayed in worse with a receipt."
+   }
+  ],
+  "brick": [
+   {
+    "who": "HOWARD",
+    "text": "A brick. The oldest argument there is."
+   }
+  ],
   "call_ledger": [
    {
     "who": "MILES",

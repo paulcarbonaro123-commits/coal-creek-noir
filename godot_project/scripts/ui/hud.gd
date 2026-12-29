@@ -17,6 +17,9 @@ var _dark: ColorRect
 var _matchbook: Matchbook
 var _notebook: Notebook
 var _cheeks: Cheeks
+## How hurt he is: dark at the edges, with some red in it. Under a third, his heart as well.
+var _hurt: TextureRect
+var _beat: float = 0.0
 var _speech: RichTextLabel
 var _speech_left: float = 0.0
 ## Whoever is saying it, if he is standing somewhere.
@@ -70,6 +73,14 @@ func _ready() -> void:
 	_purse.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
 	_purse.modulate.a = 0.0
 	add_child(_purse)
+	_hurt = TextureRect.new()
+	_hurt.texture = _edges()
+	_hurt.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_hurt.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_hurt.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_hurt.modulate.a = 0.0
+	add_child(_hurt)
+	move_child(_hurt, 0)
 	_build_card()
 	_toast = CassetteToast.new()
 	add_child(_toast)
@@ -109,6 +120,15 @@ func _process(delta: float) -> void:
 		CaseState.on_tape = false
 	if not has_lines():
 		playing = ""
+	if _howard != null:
+		_dot.stamina = _howard.high.stamina
+		_dot.warm = _howard.high.warm > 0.0
+	var bad: float = 1.0 - CaseState.health / 100.0
+	_beat -= delta
+	if bad > 0.67 and _beat <= 0.0 and CaseState.health > 0.0:
+		_beat = 1.05 - bad * 0.4
+		SoundBank.play_flat("heartbeat", -8.0)
+	_hurt.modulate.a = lerpf(_hurt.modulate.a, clampf(bad * 0.95 + (0.12 * maxf(0.0, _beat) if bad > 0.67 else 0.0), 0.0, 1.0), 1.0 - exp(-5.0 * delta))
 	_purse_left -= delta
 	_purse.modulate.a = move_toward(_purse.modulate.a, 1.0 if _purse_left > 0.0 or _card.visible else 0.0, delta * 3.0)
 
@@ -142,6 +162,19 @@ func _fade_dark(to: float, seconds: float) -> void:
 	var tween: Tween = create_tween()
 	tween.tween_property(_dark, "color:a", to, seconds)
 	await tween.finished
+
+
+## Clear in the middle.
+static func _edges() -> GradientTexture2D:
+	var fade: Gradient = Gradient.new()
+	fade.offsets = PackedFloat32Array([0.45, 0.8, 1.0])
+	fade.colors = PackedColorArray([Color(0.12, 0.0, 0.0, 0.0), Color(0.2, 0.012, 0.01, 0.45), Color(0.05, 0.0, 0.0, 0.92)])
+	var out: GradientTexture2D = GradientTexture2D.new()
+	out.gradient = fade
+	out.fill = GradientTexture2D.FILL_RADIAL
+	out.fill_from = Vector2(0.5, 0.5)
+	out.fill_to = Vector2(1.08, 0.5)
+	return out
 
 
 func set_dot_visible(shown: bool) -> void:

@@ -60,9 +60,12 @@ const ANCHORS: Dictionary[String, Array] = {
 	"union": [Vector3(32.0, 8.92, 7.95), Vector3(32.0, 8.25, 9.1)],
 	"bank": [Vector3(10.6, 9.22, -7.95), Vector3(10.6, 8.55, -9.1)],
 	"majestic": [Vector3(-15.6, 10.72, -7.95), Vector3(-15.6, 10.05, -9.1)],
+	"tank": [Vector3(-2.7, 13.6, 16.4), Vector3(-2.0, 13.07, 16.6)],
 }
-## [from, to, slack]. A number is one of POLES.
-const CABLES: Array[Array] = [["union", 3, 0.08], [3, 2, 0.85], [2, "bank", 0.4], [2, 1, 0.95], [1, "majestic", 0.4], [1, 0, 0.8]]
+## The old water tank on the liquor store's roof: [middle, how high its deck is]. Its ladder stops short of the roof, so there is a way down and no way up.
+const TANK: Array = [Vector3(-1.2, 6.0, 17.0), 13.05]
+## [from, to, slack, how hard]. A number is one of POLES. The last one is iced, uphill, and longer than a rested man can manage on nothing.
+const CABLES: Array[Array] = [["union", 3, 0.08], [3, 2, 0.85], [2, "bank", 0.4], [2, 1, 0.95], [1, "majestic", 0.4], [1, 0, 0.8], [0, "tank", 0.9, 1.5]]
 
 ## [x, z, radius x, radius z, top it lies on]
 const SNOW: Array[Array] = [

@@ -302,6 +302,24 @@ test('World 1: the opening, the card and the steps are the vault\'s, all of it u
   assert.ok(!Object.values(lore.lines).flat().some((l) => l.who === 'GUS'), 'he is a hamster');
 });
 
+test('arms and knees: every wire but the iced one can be walked on nothing, and that one only on coffee', () => {
+  const high = text('scripts/player/high_moves.gd');
+  const n = (name) => Number(high.match(new RegExp(`const ${name}: float = ([\\d.]+)`))[1]);
+  const plan = text('scripts/world/street_layout.gd');
+  const poles = plan.match(/const POLES[^=]*= \[([^\]]+)\]/)[1].split(',').map(Number);
+  const perch = (i) => [poles[i], Number(plan.match(/const PERCH_Y: float = ([\d.]+)/)[1]), Number(plan.match(/const POLE_Z: float = ([\d.]+)/)[1])];
+  const anchors = Object.fromEntries([...plan.matchAll(/^\t"(\w+)": \[Vector3\(([^)]+)\), Vector3/gm)].map(([, k, v]) => [k, v.split(',').map(Number)]));
+  const cables = JSON.parse(plan.match(/const CABLES: Array\[Array\] = (\[\[.*\]\])/)[1]);
+  const end = (e) => (typeof e === 'number' ? perch(e) : anchors[e]);
+  const cost = ([a, b, , strain = 1]) => (Math.hypot(...end(a).map((v, i) => v - end(b)[i])) / n('WIRE_SPEED')) * n('BALANCE') * strain;
+  const iced = cables.filter((c) => c[3] > 1);
+  assert.equal(iced.length, 1);
+  for (const c of cables.filter((k) => !(k[3] > 1))) assert.ok(cost(c) < 0.8, `${c}: ${cost(c)}`);
+  assert.ok(cost(iced[0]) > 1.05 && cost(iced[0]) * n('WARM') < 0.7, String(cost(iced[0])));
+  assert.match(text('project.godot'), /^smoke_pipe=\{/m);
+  for (const loop of ['briar', 'briar_not_now', 'grip_gone', 'fall_hard', 'door_locked', 'door_lit']) assert.ok(lore.lines[loop].every((l) => l.who === 'HOWARD'), loop);
+});
+
 test('poker dice: played perfectly, the card on the tailgate keeps two or three in the hundred', () => {
   const pays = text('scripts/play/poker_dice_logic.gd').match(/const PAYS: Array\[float\] = \[([^\]]+)\]/)[1].split(',').map(Number);
   assert.equal(pays.length, 7);

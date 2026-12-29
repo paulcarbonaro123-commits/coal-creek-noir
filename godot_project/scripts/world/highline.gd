@@ -1,6 +1,6 @@
 class_name Highline
 extends Node3D
-## The way across town for somebody with gloves: a perch on every utility pole, and the heavy cables between them and three roofs. All of it from StreetLayout.
+## The way across town for somebody with gloves: a perch on every utility pole, and the heavy cables between them and three roofs. One more goes a long way up, to the old water tank. All of it from StreetLayout.
 
 var perches: Array[SpirePerch] = []
 var wires: Array[WalkWire] = []
@@ -27,6 +27,7 @@ func _ready() -> void:
 		wire.from = ends[0]
 		wire.to = ends[1]
 		wire.sag = cable[2]
+		wire.strain = cable[3] if cable.size() > 3 else 1.0
 		if cable[0] is int:
 			wire.from_perch = perches[cable[0]]
 			wire.from_perch.wires.append(wire)

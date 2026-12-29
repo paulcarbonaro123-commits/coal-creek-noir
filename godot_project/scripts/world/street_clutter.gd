@@ -3,7 +3,7 @@ extends RigidBody3D
 ## Loose things in an alley. Each is a Jolt body with a voice: kick it, shoot it or walk into it and it clatters, and whoever is listening hears where.
 ## Only what Howard has set moving counts as noise, so the lookout never gives himself a fright.
 
-enum Kind { CRATE, BOTTLE, CAN, CINDERBLOCK, BOARD }
+enum Kind { CRATE, BOTTLE, CAN, CINDERBLOCK, BOARD, BRICK, STICK }
 
 ## Heavy enough to stop a man. The rest is brushed aside, so nothing can ever pin him in a corner.
 const HEAVY: int = 64
@@ -17,9 +17,19 @@ const KINDS: Array[Array] = [
 	["can", 0.12, Vector3(0.09, 0.11, 0.09), "tin", 1.0, 11.0],
 	["cinderblock", 13.0, Vector3(0.4, 0.2, 0.2), "step_concrete", 0.6, 9.0],
 	["loose_board", 1.6, Vector3(1.1, 0.03, 0.14), "wood_clatter", 1.15, 11.0],
+	["brick", 2.2, Vector3(0.21, 0.065, 0.1), "step_concrete", 0.85, 14.0],
+	["stick", 0.6, Vector3(0.72, 0.045, 0.045), "wood_clatter", 1.3, 12.0],
 ]
+## The two he can pick up, and how each sits in his fist.
+const IN_HAND: Dictionary[int, Transform3D] = {
+	Kind.BRICK: Transform3D(Basis(Vector3(0, 0, -1), Vector3(0, 1, 0), Vector3(1, 0, 0)), Vector3(0, 0.02, -0.05)),
+	Kind.STICK: Transform3D(Basis(Vector3(0, 0.35, -0.94), Vector3(0, 0.94, 0.35), Vector3(1, 0, 0)), Vector3(0, 0.05, -0.16)),
+}
 
 @export var kind: Kind = Kind.CAN
+
+## In the air, from his hand. The first thing it hits gets all of it.
+var thrown: bool = false
 
 var _stirred: float = 0.0
 var _hush: float = 1.0
@@ -52,7 +62,9 @@ func _ready() -> void:
 		box.size = size
 		collider.shape = box
 	add_child(collider)
-	PropLoader.spawn(spec[0], self, [StandIns.crate, GearModels.bottle, GearModels.can, GearModels.cinderblock, GearModels.loose_board][kind], Transform3D(Basis.IDENTITY, Vector3.DOWN * size.y * 0.5))
+	if kind == Kind.BRICK or kind == Kind.STICK:
+		Interactable.ball(self, 0.24, Vector3(0, 0.04, 0)).used.connect(func(by: Howard) -> void: by.pick_up(self))
+	PropLoader.spawn(spec[0], self, shape_of(kind), Transform3D(Basis.IDENTITY, Vector3.DOWN * size.y * 0.5))
 	# The node in the scene is where it stands. The body turns about its middle.
 	position += basis.y * size.y * 0.5
 	add_to_group(&"clutter")
@@ -109,7 +121,17 @@ static func brush_past(howard: Howard) -> void:
 		thing._say_it(going.length())
 
 
+static func shape_of(what: int) -> Callable:
+	return [StandIns.crate, GearModels.bottle, GearModels.can, GearModels.cinderblock, GearModels.loose_board, GearModels.brick, GearModels.stick][what]
+
+
 func _on_hit(body: Node) -> void:
+	if thrown:
+		thrown = false
+		if body.has_method(&"take_brick"):
+			body.call(&"take_brick", linear_velocity.normalized() if linear_velocity.length() > 0.5 else -global_basis.z)
+		# And somebody goes to see what that was.
+		get_tree().call_group(&"lookouts", &"go_and_look", global_position, float(KINDS[kind][5]))
 	if _speed < HARD_LANDING or _hush > 0.0:
 		return
 	if _stirred > 0.0 and body is StreetClutter:

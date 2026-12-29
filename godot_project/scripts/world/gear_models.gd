@@ -380,3 +380,20 @@ static func barrel_shape() -> ArrayMesh:
 
 static func whiskey_barrel(into: Node3D) -> void:
 	_put(into, barrel_shape(), PBRMaterialLibrary.material("wood"))
+
+
+static func brick(into: Node3D) -> void:
+	_put(into, MeshKit.box(Vector3(0.21, 0.065, 0.1), 0.007), PBRMaterialLibrary.worn(Color("8a4433"), 0.92, 0.0, 0.16), Vector3(0, 0.0325, 0))
+
+
+static func stick(into: Node3D) -> void:
+	_put(into, MeshKit.bar(Vector3(-0.36, 0.0225, 0), Vector3(0.33, 0.0225, 0), 0.018, 10), _local_wood())
+	_put(into, MeshKit.bar(Vector3(0.33, 0.0225, 0), Vector3(0.36, 0.03, 0.006), 0.009, 6), _local_wood())
+
+
+## A bent briar: bowl, shank and stem, with the bowl toward -Z.
+static func briar_pipe(into: Node3D) -> void:
+	var briar: Material = PBRMaterialLibrary.worn(Color("4a2413"), 0.3)
+	_put(into, MeshKit.lathe(PackedVector2Array([Vector2(0, 0), Vector2(0.015, 0.003), Vector2(0.02, 0.02), Vector2(0.018, 0.042), Vector2(0.012, 0.042), Vector2(0.01, 0.02), Vector2(0, 0.012)]), 20), briar, Vector3(0, 0, -0.06))
+	_put(into, MeshKit.bar(Vector3(0, 0.01, -0.045), Vector3(0, 0.02, 0.01), 0.007, 10), briar)
+	_put(into, MeshKit.bar(Vector3(0, 0.02, 0.01), Vector3(0, 0.045, 0.075), 0.0045, 10), PBRMaterialLibrary.plain(Color("0c0b0b"), 0.2))

@@ -141,6 +141,8 @@ Origin on the ground, in the middle, unless it says otherwise. Collision stays a
 - [x] `whiskey_barrel.glb` : Oak barrel with steel hoops, 0.9 m, standing
 - [x] `turntable.glb` : Record player, about 0.5 m, lid open, front along +Z
 - [x] `safe.glb` : Old iron floor safe, 0.98 m, dial on the front, facing +Z
+- [ ] `brick.glb` : One red brick, 21 cm along X
+- [ ] `stick.glb` : Broken broom handle, 0.72 m along X
 - [x] `briar_pipe.glb` : Smoking pipe, 15 cm, bowl toward -Z
 
 ## Surfaces: `godot_project/assets/textures/<slot>/`
@@ -177,4 +179,4 @@ One folder a slot, 1K. Inside, any names that contain `Color` (or `albedo`, `dif
 
 Each has a synthesized stand-in. `.ogg` or `.wav`, mono, by these names:
 
-`step_asphalt`, `step_concrete`, `step_dirt`, `step_snow`, `step_tile`, `step_metal`, `step_wood`, `fire`, `neon`, `hiss`, `wind`, `tape_hum`, `drip`, `knock`, `coin`, `cup`, `cassette`, `learn`, `kick`, `splinter`, `land`, `shot`, `dry_fire`, `lock_break`, `clang`, `lathe`, `paper`, `wire_creak`, `wood_clatter`, `glass_clink`, `tin`, `dice_shake`, `dice_wood`, `shot_silenced`, `phone_ring`, `phone_buzz`, `sleet`, `creek`, `weld`, `raven`, `door_rattle`, `door_clunk`, `crunch`, `squeak`, `chew`, `steam_puff`, `pour`, `muzak_rexall`, `muzak_liquor`, `muzak_hall`, `muzak_doctor`, `murmur_ah`, `murmur_eh`, `murmur_oh`, `murmur_oo`, `murmur_uh`
+`step_asphalt`, `step_concrete`, `step_dirt`, `step_snow`, `step_tile`, `step_metal`, `step_wood`, `fire`, `neon`, `hiss`, `wind`, `tape_hum`, `drip`, `knock`, `coin`, `cup`, `cassette`, `learn`, `kick`, `splinter`, `land`, `shot`, `dry_fire`, `lock_break`, `clang`, `lathe`, `paper`, `wire_creak`, `wood_clatter`, `glass_clink`, `tin`, `dice_shake`, `dice_wood`, `shot_silenced`, `phone_ring`, `phone_buzz`, `sleet`, `creek`, `weld`, `raven`, `door_rattle`, `door_clunk`, `crunch`, `squeak`, `chew`, `steam_puff`, `pour`, `grip`, `pant`, `bone_thud`, `sinking`, `heartbeat`, `match`, `stone_crack`, `stone_fall`, `glass_break`, `muzak_rexall`, `muzak_liquor`, `muzak_hall`, `muzak_doctor`, `murmur_ah`, `murmur_eh`, `murmur_oh`, `murmur_oo`, `murmur_uh`

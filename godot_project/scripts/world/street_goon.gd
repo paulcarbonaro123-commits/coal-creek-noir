@@ -42,6 +42,8 @@ const GIVES_UP: float = 14.0
 const SHOVE: float = 6.5
 const SHOVE_EVERY: float = 1.6
 const STAGGER: float = 2.6
+## A brick in the back of the coat is worth about this much of a boot.
+const BRICK_SHOVE: float = 3.4
 ## What falls out of his pocket.
 const DROPS: int = 4
 ## How long he will spend finding out what a noise was, if it was a good one.
@@ -329,6 +331,9 @@ func _look_for(at: Vector3) -> void:
 
 # ------------------------------------------------------------- eyes and ears
 func can_see(howard: Howard) -> bool:
+	# Under a tarp, unless he watched him go in.
+	if HideSpot.hides(howard) and (state != State.AGGRO or _unseen > 0.0):
+		return false
 	var eyes: Vector3 = global_position + Vector3.UP * 1.65
 	var to: Vector3 = howard.eye_position() - eyes
 	var reach: float = SIGHT_CROUCHED if howard.crouching else SIGHT
@@ -421,6 +426,11 @@ func take_kick(direction: Vector3, shove: float) -> void:
 	SoundBank.play_at("land", global_position + Vector3.UP, 0.0)
 	_say("hit")
 	CaseState.spectacle.emit(global_position, "lookout")
+
+
+## Off balance, and looking the wrong way.
+func take_brick(direction: Vector3) -> void:
+	take_kick(Vector3(direction.x, 0.0, direction.z).normalized(), BRICK_SHOVE)
 
 
 ## Sat down, by the collar. Nobody else hears it. Whatever was in his hand is on the floor, once.

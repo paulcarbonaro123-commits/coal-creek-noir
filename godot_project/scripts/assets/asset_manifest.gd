@@ -136,6 +136,8 @@ const PROP_SLOTS: Dictionary[String, String] = {
 	"whiskey_barrel": "Oak barrel with steel hoops, 0.9 m, standing",
 	"turntable": "Record player, about 0.5 m, lid open, front along +Z",
 	"safe": "Old iron floor safe, 0.98 m, dial on the front, facing +Z",
+	"brick": "One red brick, 21 cm along X",
+	"stick": "Broken broom handle, 0.72 m along X",
 	"briar_pipe": "Smoking pipe, 15 cm, bowl toward -Z",
 }
 
@@ -173,7 +175,7 @@ const FITS: Dictionary[String, Dictionary] = {
 	"whiskey_barrel.glb": {"turn": Vector3.ZERO, "long": Vector3(0, 0.9, 0), "rest": true, "melt": true},
 	"turntable.glb": {"turn": Vector3.ZERO, "long": Vector3(0, 0.95, 0), "rest": true, "melt": true},
 	"safe.glb": {"turn": Vector3(0, -PI * 0.5, 0), "long": Vector3(0, 0.98, 0), "rest": true, "melt": true},
-	"briar_pipe.glb": {"turn": Vector3(0, PI * 0.5, 0), "long": Vector3(0, 0, 0.15), "rest": true},
+	"briar_pipe.glb": {"turn": Vector3(0, -PI * 0.5, 0), "long": Vector3(0, 0, 0.15), "rest": true},
 	"cinderblock.glb": {"turn": Vector3.ZERO, "long": Vector3(0.4, 0, 0), "rest": true},
 }
 

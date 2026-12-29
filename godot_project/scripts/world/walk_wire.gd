@@ -7,6 +7,8 @@ const CATCH: float = 0.75
 var from: Vector3
 var to: Vector3
 var sag: float = 0.5
+## How much harder than a plain one: ice, wind, or uphill.
+var strain: float = 1.0
 var from_perch: SpirePerch = null
 var to_perch: SpirePerch = null
 ## Where he steps down at an end that has no perch.

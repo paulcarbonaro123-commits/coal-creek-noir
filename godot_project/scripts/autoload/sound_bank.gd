@@ -14,6 +14,7 @@ const NAMES: Array[String] = [
 	"kick", "splinter", "land", "shot", "dry_fire", "lock_break", "clang", "lathe", "paper",
 	"wire_creak", "wood_clatter", "glass_clink", "tin", "dice_shake", "dice_wood", "shot_silenced", "phone_ring", "phone_buzz", "sleet", "creek", "weld",
 	"raven", "door_rattle", "door_clunk", "crunch", "squeak", "chew", "steam_puff", "pour",
+	"grip", "pant", "bone_thud", "sinking", "heartbeat", "match", "stone_crack", "stone_fall", "glass_break",
 	"muzak_rexall", "muzak_liquor", "muzak_hall", "muzak_doctor", "murmur_ah", "murmur_eh", "murmur_oh", "murmur_oo", "murmur_uh",
 ]
 
@@ -157,6 +158,15 @@ func _make(sound: String) -> AudioStreamWAV:
 		"squeak": return _squeak()
 		"steam_puff": return _puff()
 		"pour": return _pour()
+		"grip": return _step(0.2, 0.5, 120.0, 0.6, 0.2)
+		"pant": return _breath()
+		"bone_thud": return _bone()
+		"sinking": return _sink()
+		"heartbeat": return _twice(_step(0.2, 0.03, 48.0, 1.3, 0.0), 0.2)
+		"match": return _strike()
+		"stone_crack": return _burst(0.95, 0.4, 3.0, 26.0, 0.8)
+		"stone_fall": return _burst(1.5, 0.12, 2.0, 18.0, 1.6)
+		"glass_break": return _smash()
 		"murmur_ah": return _murmur(700.0, 1150.0)
 		"murmur_eh": return _murmur(530.0, 1700.0)
 		"murmur_oh": return _murmur(480.0, 850.0)
@@ -331,6 +341,75 @@ func _puff() -> AudioStreamWAV:
 		low = lerpf(low, _rng.randf_range(-1.0, 1.0), 0.72)
 		var breath: float = smoothstep(0.42, 0.52, t) * (1.0 - smoothstep(1.5, 1.9, t))
 		out[i] = low * breath * 0.42 + sin(TAU * 1900.0 * t) * exp(-t * 70.0) * 0.35
+	return _pack(out, false)
+
+
+## Out, and then in, through his mouth.
+func _breath() -> AudioStreamWAV:
+	var out: PackedFloat32Array = _silence(0.62)
+	var low: float = 0.0
+	for i: int in out.size():
+		var t: float = float(i) / RATE
+		var going_out: bool = t < 0.34
+		low = lerpf(low, _rng.randf_range(-1.0, 1.0), 0.16 if going_out else 0.34)
+		var shape: float = sin(clampf(t / 0.34, 0.0, 1.0) * PI) if going_out else sin(clampf((t - 0.38) / 0.22, 0.0, 1.0) * PI) * 0.6
+		out[i] = low * shape * (0.8 + 0.2 * sin(TAU * 96.0 * t))
+	return _pack(out, false)
+
+
+## A knee and a street.
+func _bone() -> AudioStreamWAV:
+	var out: PackedFloat32Array = _silence(0.5)
+	var low: float = 0.0
+	for i: int in out.size():
+		var t: float = float(i) / RATE
+		low = lerpf(low, _rng.randf_range(-1.0, 1.0), 0.09)
+		var crack: float = 0.0
+		if t > 0.018:
+			crack = (sin(TAU * 890.0 * (t - 0.018)) + 0.6 * sin(TAU * 1470.0 * (t - 0.018))) * exp(-(t - 0.018) * 95.0) * 0.5
+		out[i] = low * exp(-t * 13.0) * 1.6 + sin(TAU * 58.0 * t * (1.0 - t * 0.5)) * exp(-t * 11.0) * 0.9 + crack
+	return _pack(out, false)
+
+
+## Everything going a long way off: a low chord coming down, with a bell in it.
+func _sink() -> AudioStreamWAV:
+	var out: PackedFloat32Array = _silence(3.2)
+	var phase: float = 0.0
+	for i: int in out.size():
+		var t: float = float(i) / RATE
+		phase += (92.0 - 15.0 * t) / RATE
+		var v: float = sin(TAU * phase) * 0.45 + sin(TAU * phase * 1.5) * 0.25 + sin(TAU * phase * 2.02) * 0.16
+		v += (sin(TAU * 523.0 * t) + 0.5 * sin(TAU * 1318.0 * t)) * exp(-t * 1.6) * 0.14
+		out[i] = v * minf(1.0, t * 7.0) * minf(1.0, (3.2 - t) * 0.7)
+	return _pack(out, false)
+
+
+## A match along a box, and what it does next.
+func _strike() -> AudioStreamWAV:
+	var out: PackedFloat32Array = _silence(1.2)
+	var low: float = 0.0
+	for i: int in out.size():
+		var t: float = float(i) / RATE
+		var noise: float = _rng.randf_range(-1.0, 1.0)
+		low = lerpf(low, noise, 0.3)
+		out[i] = noise * smoothstep(0.0, 0.05, t) * exp(-maxf(0.0, t - 0.14) * 24.0) * 0.32 + low * smoothstep(0.16, 0.24, t) * exp(-(t - 0.16) * 2.6) * 0.7
+	return _pack(out, false)
+
+
+## Plate glass: one bang, and then a good deal of small change.
+func _smash() -> AudioStreamWAV:
+	var out: PackedFloat32Array = _silence(1.5)
+	var pieces: Array[Vector3] = []
+	for i: int in 26:
+		pieces.append(Vector3(0.02 + pow(_rng.randf(), 1.6) * 1.0, _rng.randf_range(1900.0, 7200.0), _rng.randf_range(0.1, 0.42)))
+	for i: int in out.size():
+		var t: float = float(i) / RATE
+		var v: float = _rng.randf_range(-1.0, 1.0) * exp(-t * 22.0) * 0.8
+		for piece: Vector3 in pieces:
+			var after: float = t - piece.x
+			if after > 0.0 and after < 0.3:
+				v += sin(TAU * piece.y * after) * exp(-after * 26.0) * piece.z
+		out[i] = v * 0.7 * minf(1.0, (1.5 - t) * 10.0)
 	return _pack(out, false)
 
 

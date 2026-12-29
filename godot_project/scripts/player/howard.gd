@@ -5,7 +5,7 @@ extends CharacterBody3D
 signal reach_changed(in_reach: bool)
 ## The small line under the dot at a pipe, a ladder or a wire. "" when there is nothing to hold.
 signal grip_changed(label: String)
-## The third heavy blow. MarrowCreekHub sees to the rest.
+## Nothing left. Zone sees to the rest.
 signal knocked_out
 
 const WALK: float = 3.1
@@ -48,15 +48,32 @@ const FLASH_COOLDOWN: float = 2.6
 const QUICK_FLASH: float = 1.1
 ## Below this there is no town. He is put back where he last stood.
 const BOTTOM: float = -7.0
-## Three from a man who means it, close together, and he goes down.
-const BLOWS: int = 3
+## What a shove from a man who means it takes out of a hundred. Three close together and he goes down.
+const SHOVE_HURTS: float = 34.0
+## Left alone this long he starts to get his breath back, as far as BREATHER and no further. The rest of it is in the pipe.
 const SHAKES_OFF: float = 14.0
+const BREATHER: float = 50.0
+const BREATH_BACK: float = 3.0
+const SETTLES: float = 3.5
+const PIPE_HEALS: float = 9.0
+const PIPE_SETTLES: float = 14.0
+const PIPE_LIGHTS: float = 1.1
+## Nobody lights a pipe with somebody this close looking for him.
+const NOT_NOW: float = 26.0
+## He can drop this far onto two good shoes. After that every meter costs him.
+const DROP: float = 4.5
+const DROP_HURTS: float = 9.0
+const THROW: float = 14.5
+const GOES_DOWN: float = 1.7
 ## Where his hands are, from his eyes: the gun low on the right, the lamp low on the left.
 const GUN_AT: Vector3 = Vector3(0.15, -0.165, -0.36)
 const LAMP_AT: Vector3 = Vector3(-0.2, -0.2, -0.4)
 ## How the gun sits in the glove, and how the other fist turns to hold a lamp level.
 const GUN_IN_HAND: Vector3 = Vector3(0, 0, 0)
 const LAMP_FIST: Vector3 = Vector3(1.35, 0, 0)
+## A brick in the left hand, and the pipe near his chin.
+const CARRY_AT: Vector3 = Vector3(-0.24, -0.22, -0.46)
+const PIPE_AT: Vector3 = Vector3(-0.05, -0.165, -0.34)
 const RAISE: float = 0.32
 const LIGHTS_OUT: float = 14.0
 const DAZZLE: float = 6.0
@@ -91,6 +108,14 @@ var _lamp_hand: Node3D
 var _lamp_held: Node3D
 var _hook_hand: Node3D
 var _hook_wait: float = 0.0
+## What he picked up off the ground, as a StreetClutter.Kind, or -1.
+var carrying: int = -1
+var smoking: bool = false
+var _carry_hand: Node3D
+var _carry_held: Node3D
+var _briar: BriarPipe
+var _smoke_time: float = 0.0
+var _sinking: float = 0.0
 ## 0 is down by his side, 1 is up. Each hand takes a moment.
 var _gun_up: float = 0.0
 var _lamp_up: float = 0.0
@@ -102,8 +127,7 @@ var _pitch: float = 0.0
 var _height: float = TALL
 var _view_lag: float = 0.0
 var _dip: float = 0.0
-## Blows taken, and how long until he has shaken them off.
-var _blows: int = 0
+## How long until he starts to get his breath back.
 var _sore: float = 0.0
 var _dip_speed: float = 0.0
 var _bob: float = 0.0
@@ -192,6 +216,17 @@ func _ready() -> void:
 	_camera.add_child(_hook_hand)
 	_hook_hand.add_child(FirstPersonArm.make(true))
 	_hold_lamp()
+	_carry_hand = Node3D.new()
+	_carry_hand.visible = false
+	_carry_hand.position = CARRY_AT
+	_camera.add_child(_carry_hand)
+	var grasp: FirstPersonArm = FirstPersonArm.make(true)
+	grasp.rotation = LAMP_FIST
+	_carry_hand.add_child(grasp)
+	_briar = BriarPipe.new()
+	_briar.position = PIPE_AT
+	_briar.visible = false
+	_camera.add_child(_briar)
 	_muzzle = OmniLight3D.new()
 	_muzzle.light_color = Color("ffb765")
 	_muzzle.light_energy = 0.0
@@ -245,8 +280,13 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("draw_revolver"):
 		_drawn = not _drawn
 		SoundBank.play_at("step_dirt", eye_position(), -24.0, 1.5)
+	elif event.is_action_pressed("smoke_pipe"):
+		smoke(not smoking)
 	elif event.is_action_pressed("fire"):
-		fire()
+		if carrying >= 0:
+			throw_it()
+		else:
+			fire()
 	elif event.is_action_pressed("reload"):
 		_reload()
 	elif event.is_action_pressed("decoy"):
@@ -257,6 +297,7 @@ func _unhandled_input(event: InputEvent) -> void:
 ## Cards, maps and cutscenes hold him still. Each hold needs its own release.
 func hold(still: bool) -> void:
 	_busy = maxi(0, _busy + (1 if still else -1))
+	smoke(false)
 	if is_busy():
 		velocity.x = 0.0
 		velocity.z = 0.0
@@ -291,18 +332,49 @@ func is_aiming_at(spot: Vector3, reach: float) -> bool:
 	return to.length() < reach and look_direction().angle_to(to) < maxf(0.07, atan2(0.35, to.length()))
 
 
-## Somebody's two hands in the chest.
-func take_shove(push: Vector3) -> void:
+## Somebody's two hands in the chest, or something worse.
+func take_shove(push: Vector3, hurts: float = SHOVE_HURTS) -> void:
 	velocity += push
 	_dip_speed -= 1.1
 	_view_kick += 0.05
-	if is_busy():
+	if not is_busy():
+		hurt(hurts)
+
+
+## `how_much` out of a hundred. It rattles him, too. At nothing, he goes down.
+func hurt(how_much: float) -> void:
+	if is_busy() or how_much <= 0.0 or CaseState.health <= 0.0:
 		return
-	_blows += 1
+	smoke(false)
 	_sore = SHAKES_OFF
-	if _blows >= BLOWS:
-		_blows = 0
+	CaseState.composure = maxf(0.0, CaseState.composure - how_much * 0.6)
+	CaseState.health = maxf(0.0, CaseState.health - how_much)
+	if CaseState.health <= 0.5:
+		CaseState.health = 0.0
 		knocked_out.emit()
+
+
+## One hand out for something that isn't there, and the street coming up. Seconds of it, and then it's dark.
+func go_down() -> void:
+	high.let_go(Vector3.ZERO)
+	drop_it()
+	SoundBank.play_flat("sinking", -3.0)
+	var tween: Tween = create_tween()
+	tween.tween_property(self, "_sinking", 1.0, GOES_DOWN).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	var hand: FirstPersonArm = _hook_hand.get_child(0) as FirstPersonArm
+	hand.open_hand(true)
+	_hook_hand.visible = true
+	_hook_hand.position = Vector3(-0.32, -0.5, -0.3)
+	_hook_hand.rotation = Vector3(0.9, -0.3, 0.2)
+	var reach: Tween = create_tween().set_trans(Tween.TRANS_CUBIC)
+	reach.tween_property(_hook_hand, "position", Vector3(-0.04, -0.06, -0.62), GOES_DOWN * 0.42).set_ease(Tween.EASE_OUT)
+	reach.parallel().tween_property(_hook_hand, "rotation", Vector3(0.75, 0.1, -0.25), GOES_DOWN * 0.42)
+	reach.tween_property(_hook_hand, "position", Vector3(-0.02, -0.02, -0.68), GOES_DOWN * 0.18)
+	reach.tween_property(_hook_hand, "position", Vector3(-0.2, -0.62, -0.42), GOES_DOWN * 0.4).set_ease(Tween.EASE_IN)
+	reach.parallel().tween_property(_hook_hand, "rotation", Vector3(-0.2, -0.2, 0.5), GOES_DOWN * 0.4)
+	await tween.finished
+	_hook_hand.visible = false
+	hand.open_hand(false)
 
 
 ## Standing at `at`, facing `turn`, as if he'd been there all along.
@@ -321,7 +393,11 @@ func wake_at(at: Vector3, toward: Vector3) -> void:
 	_last_safe = at
 	_set_crouch(false)
 	_drawn = false
-	_blows = 0
+	_sinking = 0.0
+	_sore = 0.0
+	CaseState.health = 100.0
+	CaseState.composure = 100.0
+	drop_it()
 	look_at_point(toward)
 	_dip = -0.35
 
@@ -329,6 +405,7 @@ func wake_at(at: Vector3, toward: Vector3) -> void:
 ## Both hands round a paper cup for a second.
 func drink_coffee() -> void:
 	_dip_speed -= 0.25
+	high.warm_up()
 
 
 ## Knees. Called when he comes down on something narrow.
@@ -366,9 +443,7 @@ func surface_below() -> String:
 func _process(delta: float) -> void:
 	_kick_wait = maxf(0.0, _kick_wait - delta)
 	_hook_wait = maxf(0.0, _hook_wait - delta)
-	_sore = maxf(0.0, _sore - delta * CaseState.composure_regen())
-	if _sore <= 0.0:
-		_blows = 0
+	_mend(delta)
 	_fire_wait = maxf(0.0, _fire_wait - delta)
 	_flashes = minf(1.0 + (1.0 if CaseState.has_mod("battery") else 0.0) + (1.0 if CaseState.has_mod("battery_heater") else 0.0), _flashes + delta / (QUICK_FLASH if CaseState.has_mod("copper_coil") else FLASH_COOLDOWN))
 	_height = lerpf(_height, LOW if crouching else TALL, 1.0 - exp(-12.0 * delta))
@@ -384,17 +459,19 @@ func _process(delta: float) -> void:
 	_fade_flare(delta)
 	var pace: float = clampf(Vector2(velocity.x, velocity.z).length() / RUN, 0.0, 1.0) if is_on_floor() else 0.0
 	var sway: Vector2 = Vector2(cos(_bob * 0.5) * 0.014, -absf(sin(_bob * 0.5)) * 0.032) * pace
-	_head.position.y = _height - EYE_BELOW_CROWN + _view_lag + _dip
-	_head.rotation.x = _pitch + _dip * 0.18
+	_head.position.y = lerpf(_height - EYE_BELOW_CROWN + _view_lag + _dip, 0.24, _sinking)
+	_head.rotation.x = _pitch + _dip * 0.18 + _sinking * 0.3
 	_camera.position = Vector3(sway.x + high.lean, sway.y, 0.0)
 	_camera.rotation.x = _view_kick
-	_camera.rotation.z = -sway.x * 0.25 + high.roll + _recoil.z * 0.06
+	_camera.rotation.z = -sway.x * 0.25 + high.roll + _recoil.z * 0.06 + _sinking * 0.6
+	# With the pipe going, everything stands off a little.
+	_camera.fov = lerpf(_camera.fov, 66.0 if smoking and _smoke_time > PIPE_LIGHTS else 72.0, 1.0 - exp(-1.2 * delta))
 	_breath += delta
 	# Slower than a clock and never the same way twice. He is fifty-one, and it's cold.
-	var drift: Vector3 = Vector3(sin(_breath * 0.83) * 0.0022 + sin(_breath * 0.37) * 0.0016, sin(_breath * 1.35) * 0.0034, 0.0)
+	var drift: Vector3 = Vector3(sin(_breath * 0.83) * 0.0022 + sin(_breath * 0.37) * 0.0016, sin(_breath * 1.35) * 0.0034, 0.0) * lerpf(3.2, 1.0, CaseState.composure / 100.0)
 	var free: bool = not is_busy() and not high.hands_full()
 	_gun_up = move_toward(_gun_up, 1.0 if _drawn and free else 0.0, delta / RAISE)
-	_lamp_up = move_toward(_lamp_up, 1.0 if _lamp.light_energy > 0.0 and free else 0.0, delta / RAISE)
+	_lamp_up = move_toward(_lamp_up, 1.0 if _lamp.light_energy > 0.0 and free and carrying < 0 and not smoking else 0.0, delta / RAISE)
 	var gun: float = 1.0 - smoothstep(0.0, 1.0, _gun_up)
 	var carry: Vector3 = Vector3(sway.x * 0.7, sway.y * 0.5 + _dip * 0.3, 0.0) + drift
 	_hand.position = GUN_AT + carry + Vector3(gun * 0.07, _recoil.y * 0.1 - gun * 0.3, _recoil.x + gun * 0.1)
@@ -404,6 +481,8 @@ func _process(delta: float) -> void:
 	_lamp_hand.position = LAMP_AT + Vector3(-carry.x, carry.y, 0.0) + Vector3(-lamp * 0.08, -lamp * 0.32, lamp * 0.05)
 	_lamp_hand.rotation = Vector3(-lamp * 0.6, 0.0, -lamp * 0.3)
 	_lamp_hand.visible = _lamp_up > 0.0 and free
+	_carry_hand.visible = carrying >= 0 and free
+	_carry_hand.position = CARRY_AT + Vector3(-carry.x, carry.y, 0.0)
 	if not is_busy():
 		var near: bool = in_reach() != null and not high.is_aloft()
 		_set_in_reach(near)
@@ -502,6 +581,15 @@ func _land(speed: float) -> void:
 		return
 	_dip_speed = -minf(2.4, speed * 0.22)
 	var soft: bool = CaseState.has_mod("grip_liners")
+	var too_far: float = speed * speed / (2.0 * GRAVITY) - DROP
+	if too_far > 0.0:
+		SoundBank.play_at("bone_thud", global_position, 0.0, randf_range(0.92, 1.04))
+		_dip_speed = -3.4
+		_recoil_speed += Vector3(0.0, 0.0, 9.0 * (1.0 if randf() < 0.5 else -1.0))
+		_view_kick -= 0.12
+		if not is_busy():
+			CaseState.say_if_quiet("fall_hard")
+		hurt(too_far * DROP_HURTS * (0.5 if soft else 1.0))
 	SoundBank.play_at("land", global_position, -10.0 + minf(speed, 9.0) - (9.0 if soft else 0.0))
 	CaseState.make_noise(global_position, minf(16.0, speed * 1.6) * (0.35 if soft else 1.0) * EnvironmentRig.value("steps"))
 
@@ -546,6 +634,114 @@ func _set_offer(label: String) -> void:
 	if label != _offer:
 		_offer = label
 		grip_changed.emit(label)
+
+
+# ---------------------------------------------------------------- his own skin
+## Breath first, up to a point. Nerves after that. Hunger in a small cage slows both of them down.
+func _mend(delta: float) -> void:
+	var settle: float = CaseState.composure_regen()
+	var hunted: bool = _is_hunted()
+	_sore = maxf(0.0, _sore - delta * settle)
+	if hunted:
+		CaseState.composure = maxf(0.0, CaseState.composure - 2.5 * delta)
+	elif _sore <= 0.0:
+		CaseState.composure = minf(100.0, CaseState.composure + SETTLES * settle * delta)
+		if CaseState.health < BREATHER:
+			CaseState.health = minf(BREATHER, CaseState.health + BREATH_BACK * settle * delta)
+	if not smoking:
+		return
+	_smoke_time += delta
+	if hunted or not is_on_floor() or Vector2(velocity.x, velocity.z).length() > 0.7:
+		smoke(false)
+	elif _smoke_time > PIPE_LIGHTS:
+		CaseState.health = minf(100.0, CaseState.health + PIPE_HEALS * delta)
+		CaseState.composure = minf(100.0, CaseState.composure + PIPE_SETTLES * delta)
+
+
+func _is_hunted() -> bool:
+	for node: Node in get_tree().get_nodes_in_group(&"lookouts"):
+		if (node as StreetGoon).is_angry() and (node as StreetGoon).global_position.distance_to(global_position) < NOT_NOW:
+			return true
+	return false
+
+
+## P: his father's pipe. Only standing still, and only when nobody is after him. Moving puts it away.
+func smoke(lit: bool) -> bool:
+	if lit == smoking:
+		return false
+	if not lit:
+		smoking = false
+		_briar.put_away()
+		return true
+	if is_busy() or high.is_aloft() or not is_on_floor() or Vector2(velocity.x, velocity.z).length() > 0.7:
+		return false
+	if _is_hunted():
+		CaseState.say_if_quiet("briar_not_now")
+		return false
+	smoking = true
+	_smoke_time = 0.0
+	_drawn = false
+	_briar.light_up(PIPE_LIGHTS)
+	CaseState.say_if_quiet("briar")
+	return true
+
+
+## The left hand comes across to the rung, and pulls.
+func grab_rung(seconds: float) -> void:
+	_hook_hand.visible = true
+	_hook_hand.position = Vector3(-0.3, -0.36, -0.28)
+	_hook_hand.rotation = Vector3(0.5, -0.2, 0.0)
+	_dip_speed -= 0.5
+	var tween: Tween = create_tween().set_trans(Tween.TRANS_QUAD)
+	tween.tween_property(_hook_hand, "position", Vector3(-0.1, 0.02, -0.5), seconds * 0.5).set_ease(Tween.EASE_OUT)
+	tween.tween_property(_hook_hand, "position", Vector3(-0.12, -0.2, -0.42), seconds * 0.7).set_ease(Tween.EASE_IN)
+	tween.tween_property(_hook_hand, "position", Vector3(-0.3, -0.55, -0.3), 0.2)
+	tween.tween_callback(func() -> void: _hook_hand.visible = false)
+
+
+# ------------------------------------------------------------ bricks and sticks
+## Off the ground and into his left hand. Whatever was in it goes down first.
+func pick_up(thing: StreetClutter) -> void:
+	drop_it()
+	carrying = thing.kind
+	smoke(false)
+	_carry_held = Node3D.new()
+	_carry_hand.add_child(_carry_held)
+	PropLoader.spawn(StreetClutter.KINDS[carrying][0], _carry_held, StreetClutter.shape_of(carrying), StreetClutter.IN_HAND[carrying])
+	FirstPersonArm.hold_close(_carry_held)
+	SoundBank.play_at("step_concrete", eye_position(), -16.0, 1.3)
+	CaseState.think_once("brick")
+	thing.queue_free()
+
+
+func throw_it() -> bool:
+	if carrying < 0 or is_busy() or high.hands_full():
+		return false
+	var thing: StreetClutter = _let_fly()
+	thing.linear_velocity = look_direction() * THROW + Vector3.UP * 1.5 + velocity * 0.5
+	thing.angular_velocity = Vector3(randf_range(-9, 9), randf_range(-6, 6), randf_range(-9, 9))
+	thing.thrown = true
+	_dip_speed -= 0.3
+	SoundBank.play_at("step_dirt", eye_position(), -14.0, 1.6)
+	return true
+
+
+func drop_it() -> void:
+	if carrying >= 0 and is_inside_tree():
+		_let_fly()
+
+
+func _let_fly() -> StreetClutter:
+	var thing: StreetClutter = StreetClutter.new()
+	thing.kind = carrying as StreetClutter.Kind
+	get_parent().add_child(thing)
+	thing.global_position = eye_position() + look_direction() * 0.5 + Vector3.DOWN * 0.1
+	thing.stir()
+	carrying = -1
+	if _carry_held != null:
+		_carry_held.queue_free()
+		_carry_held = null
+	return thing
 
 
 # ---------------------------------------------------------------- boot and gun

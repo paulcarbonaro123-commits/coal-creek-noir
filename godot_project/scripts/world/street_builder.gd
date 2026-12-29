@@ -20,6 +20,9 @@ func _ready() -> void:
 	_cellar()
 	_edges()
 	_street_furniture()
+	var tank: WaterTank = WaterTank.new()
+	tank.name = "WaterTank"
+	add_child(tank)
 
 
 func _begin(label: String) -> void:
@@ -199,6 +202,12 @@ func _storefront(b: Dictionary, face: float, out: float, trim: Material, wood: M
 					_batch.turned_box(Vector3((bay.x + bay.y) * 0.5, y + 0.12, face + out * 0.15), Vector3(bay.y - bay.x + 0.1, 0.23, 0.035), Vector3(0, 0, skew), _mat("wood", Color("a39c92")))
 					y += 0.27
 					row += 1
+	# Somebody has talked through the hall's, and there's a light on behind the hardware store's. The rest are only locked.
+	if not b["id"] in ["union", "hardware"]:
+		var knob: LockedDoor = LockedDoor.new()
+		knob.lit = front == "open"
+		knob.position = Vector3(middle + 0.3, 1.2, face + out * 0.1)
+		add_child(knob)
 	# The door, set back behind its frame, with a transom over it.
 	for x: float in [door0 - 0.14, door1]:
 		_face_box(x, x + 0.14, 0.15, 2.95, face, out, 0.17, trim)
