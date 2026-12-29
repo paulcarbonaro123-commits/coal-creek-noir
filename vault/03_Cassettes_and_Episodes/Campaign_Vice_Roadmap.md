@@ -18,7 +18,7 @@ Where the desktop (Godot) version is going after [[World_1_The_Bottle]]. All of 
 ## The idea in five lines
 
 1. Every place on the folding map is living on one bad habit, and somebody sells it wholesale.
-2. The seller works for [[Lackawan Holdings]] or thinks he does. None of them has met [[The Collector]].
+2. The seller works for [[Lackawan Holdings]] or thinks he does. None of them has met [[The Collector]]. Who they all are is in [[Villain_Hierarchy_and_Syndicate_Spine]].
 3. Howard clears a place by finding out how the habit pays. The man at the end of it is only where the paper stops.
 4. What Howard does himself feeds one side or the other. Each place looks at a different ledger.
 5. The missing girls are never the prize, the bait or the scenery. They are the reason, through posters, paper and the people who still set a place. See the house rules in the Bible.
@@ -28,12 +28,12 @@ Where the desktop (Godot) version is going after [[World_1_The_Bottle]]. All of 
 | World | Vice | Where | Who sells it | What Howard's own ledger does there |
 | --- | --- | --- | --- | --- |
 | 1 | Gluttony | [[Marrow Creek]], [[Coal Street]] | Ambrose Tunn, the Bottle Foreman | **Built.** Table winnings feed him. Honest pay doesn't |
-| 2 | Sloth | [[New_Marrow_Creek]], and the bog past it | Whoever sold the camp its waiting list | Favors left open make the ground softer |
-| 3 | Greed | The freight line to the depot | The man who buys the notes on the train itself | Scrip carried on him has weight |
-| 4 | Pride | The ridge road, and the race on it | A loud young man with a sponsor | Being filmed makes him faster |
-| 5 | Lust | The hotel at the county line | A woman who remembers everything said to her | `lust_boss_advantage`: if he flirted with Vera, she knows how he does it |
-| 6 | Envy | Sovereign Ridge | Neighbors, mostly | Clues shared, or kept to himself |
-| 7 | Wrath | City Hall and the estate | The last name in the ledger | `shot_first_ledger`: every man he shot mid-sentence is a gun in the room before he gets there |
+| 2 | Sloth | [[New_Marrow_Creek]], and the bog past it | Norbert Vail, the Deputy for Pending | Favors left open make the ground softer |
+| 3 | Greed | The freight line to the depot | Cornelius Rusk, the Conductor | Scrip carried on him has weight |
+| 4 | Wrath | The ridge road, and the race on it | Brock Tansey, who has a sponsor | Being filmed makes him faster |
+| 5 | Lust | The hotel at the county line | Odette Sayre, the Listener | `lust_boss_advantage`: if he flirted with Vera, she knows how he does it |
+| 6 | Envy | Sovereign Ridge | The Holloways | Clues shared, or kept to himself |
+| 7 | Pride | City Hall and the estate | The last name in the ledger | `shot_first_ledger`: every man he shot mid-sentence is a gun in the room before he gets there |
 
 [[Mayor Elias Vance]], [[Harlan Cross]] and [[Big Sal Vance]] keep the parts the vault has already given them. Which of the seven answers to whom is a question for the user, and is left open here.
 
@@ -89,11 +89,11 @@ The door with the light on, from the first minute of World 1. By then he has the
 copied from memory. It is a betrayal and not a twist: every line Howard says at that door on the way past is true.
 
 - **Already built:** the door, the light, the two rattles, and three lines.
-- **Open:** who. The vault has not said, and this note doesn't guess.
+- **Proposed:** who, and why the lamp is familiar, in [[Villain_Hierarchy_and_Syndicate_Spine#The door by the hardware store]]. It's under review, and it isn't in the game's data.
 
 ## Questions for the user
 
-1. Who is behind the door?
+1. Is it who [[Villain_Hierarchy_and_Syndicate_Spine]] says it is, behind the door?
 2. Do the seven sellers know about each other?
 3. Is World 2 the camp itself, or only the bog past it? The camp has no vice in it as written, and is better for that.
 4. Does Vera come back?

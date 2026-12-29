@@ -34,16 +34,7 @@ changed to fit it.
 
 ## The opening
 
-Said over the empty street, before anybody is on it. No faces.
-
-| Loop | Who | Line |
-| --- | --- | --- |
-| intro | HOWARD | "They say a town dies all at once. It doesn't, it closes one window at a time and leaves the sign on." |
-| intro | HOWARD | "Liquor's the only light still paid for. A man can owe on his house in there, by the glass." |
-| intro | HOWARD | "The pipes knock all night. I used to think that they were asking for something." |
-| intro | HOWARD | "Nobody's coming to say what it was all for. I stopped waiting on that around forty." |
-| intro | HOWARD | "So you pick a thing and you carry it up the hill, and in the morning you go and find it again." |
-| intro | HOWARD | "There are families here still setting a place at the table. That's my hill." |
+The six lines over the empty street are in [[Act1_Focused_Pacing_and_Precinct_Script]], with the two scenes that follow them.
 
 ## The territory
 

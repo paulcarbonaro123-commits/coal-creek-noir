@@ -19,26 +19,14 @@ The desktop (Godot) version starts here now, after the opening: a coat-check wit
 | New thing | Status |
 | --- | --- |
 | Captain Lorraine Stokes, 58, who runs the station, and since this morning the task force | review. [[Coal Creek Task Force]] says that nobody's in charge, and that there's a blank form for it. Somebody has filled in the form |
-| Howard starting at the station, and being handed one name | review. See [[Villain_Hierarchy_and_Bootleg_Link]] |
+| Howard starting at the station, and being handed one name | review. See [[Villain_Hierarchy_and_Syndicate_Spine]] |
 | The Captain ringing about gunfire, and taking it out of his scrip | review |
 
 ## The Captain
 
 She came up through traffic. She has a bad hip, a good memory and a fern. She doesn't raise her voice, because she's never had to. She thinks that Howard is worth the paperwork, and he'll never hear it from her.
 
-| Who | Id | Needs | Howard | They say | Lead |
-| --- | --- | --- | --- | --- | --- |
-| captain | file | - | "What's in the folder, Captain?" | "Ambrose Tunn. Liquor by the pallet, on credit, and eleven families have signed a house over to him." | - |
-| captain | file | - | - | "His vans go out at two. Three officers have written down the hour, and not one wrote down a plate." | "Tunn's vans go out at two. Three statements have the hour, and none has a plate." |
-| captain | girls | - | "What's a bootlegger got to do with the girls?" | "Maybe nothing. But there's a white van in all three files, and he owns the only ones anybody admits to." | - |
-| captain | rules | - | "Anything I should know about the street?" | "It's a public one. Every window that goes out on it comes off your scrip, and I'll ring to tell you so." | - |
-| captain | bye | - | "I'll bring it back stamped." | "Bring yourself back. The form for the other thing is nine pages." | - |
-
-| Who | When | Line |
-| --- | --- | --- |
-| captain | hello | "Roarke. Somebody filled in the form, so as of this morning I'm in charge of you." |
-| captain | back | "I wasn't finished. Neither were you." |
-| captain | left | "The file's on the desk. It won't walk there for you." |
+What she says at the desk is in [[Act1_Focused_Pacing_and_Precinct_Script]]. This is what she says after that.
 
 | Loop | Who | Line |
 | --- | --- | --- |
@@ -107,4 +95,4 @@ These come before the ones in [[World_1_The_Bottle]].
 
 ## See also
 
-[[Coal Creek Task Force]], [[Villain_Hierarchy_and_Bootleg_Link]], [[Desktop_Case_Kit]] for the rest of the phone, and [[Tools_and_Medicine]] for what he can buy to stay out of trouble.
+[[Coal Creek Task Force]], [[Villain_Hierarchy_and_Syndicate_Spine]], [[Desktop_Case_Kit]] for the rest of the phone, and [[Tools_and_Medicine]] for what he can buy to stay out of trouble.

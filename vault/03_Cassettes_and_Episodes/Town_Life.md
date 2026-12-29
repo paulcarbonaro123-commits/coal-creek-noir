@@ -23,7 +23,7 @@ tags:
 | --- | --- |
 | Breaker Street, and everything on it | review |
 | **Miss Ansel's** voice, and the missing second volume | review. She's canon, in [[Julian Mercer Wiki]]: she has a book on her desk that she won't check back in. It's [[Nora Delgado]]'s, and the game never says so |
-| Theo, 16, at the back of Bean and Byte, and what was said to him in a game | review. See [[Villain_Hierarchy_and_Bootleg_Link]] |
+| Theo, 16, at the back of Bean and Byte, and what was said to him in a game | review. See [[Villain_Hierarchy_and_Syndicate_Spine]] |
 | Sal Pugliese, who makes pizza and is no relation to [[Big Sal Vance]] | review |
 | Madame Zora, who is sometimes right | review |
 | The lobby of the Majestic, open for tickets to nothing | review. The movie house is shut in canon. The lobby has never been told |
@@ -89,21 +89,7 @@ Coffee in front, computers at the back, and one lamp for both. The machines are 
 | gamer | GAMER | "It's a sixteen-year-old game on a twenty-year-old computer. We've got one troll, and he's lonely." |
 | look_screen | HOWARD | "A castle, in about nine colors. There's a name in the party list with a gray dot next to it, and nobody's removed it." |
 
-| Who | Id | Needs | Howard | They say | Lead |
-| --- | --- | --- | --- | --- | --- |
-| gamer | late | - | "Does anybody know you're out this late?" | "My mom's on nights at the laundry, across the way. She can see this chair from the dryers." | - |
-| gamer | friend | - | "Who's the gray dot?" | "A girl from school. She healed, she was really good, and everybody else always wants to be the knight." | - |
-| gamer | friend | - | - | "They found her phone, so they stopped looking at what she typed. She never typed on her phone, she typed here." | - |
-| gamer | chat | - | "What was the last thing she typed?" | "8:41. 'Back in a bit, the beer van's by the school again. It never clinks.'" | "Her last message, at 8:41 PM: the beer van's by the school, and it never clinks. Tunn's clink, and they go out at two." |
-| gamer | chat | - | - | "I said 'lol' and I went to get a snack. That's what I said." | - |
-| gamer | chat | - | - | "I wrote it down, with the time. Nobody ever asked me for it till you." | - |
-| gamer | bye | - | "You did right, writing it down. Go and sit where your mother can see you." | "She can. Hey, mister, you want the login? I kept her character alive." | - |
-
-| Who | When | Line |
-| --- | --- | --- |
-| gamer | hello | "If you're from the school, I'm sick. If you're not from the school, I'm still kind of sick." |
-| gamer | back | "Okay, I paused it. You can't actually pause it, I just died." |
-| gamer | left | "Cool. Cool, cool, cool." |
+The conversation with Theo is in [[Act1_Focused_Pacing_and_Precinct_Script]].
 
 ## Sal's
 

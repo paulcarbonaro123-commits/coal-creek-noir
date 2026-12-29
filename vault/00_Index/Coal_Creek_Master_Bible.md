@@ -109,6 +109,13 @@ Things people sent us, turned into Coal Creek. Start with [[Scrapbook_Inbox_Temp
 - [[Chapter_1_Opening|The opening scene]], and [[Level_1_Conversations|who Howard can talk to on Coal Street]] (review)
 - [[Hub_Street_Lines|What gets said on the desktop version of Coal Street]], and the folding map (review)
 
+**The desktop version.** All of it is under review.
+
+- [[Villain_Hierarchy_and_Syndicate_Spine|The syndicate, from the street up]]: seven vices, seven bosses, and how it ends (review, spoilers)
+- [[Act1_Focused_Pacing_and_Precinct_Script|Act 1, one name at a time]]: the opening, the desk and the boy at the lab (review)
+- [[Campaign_Vice_Roadmap|The road map]]: what each world is, and its set piece (review)
+- [[World_1_The_Bottle|World 1]], [[Precinct_and_Heat|the station]], [[Tools_and_Medicine|the doctor and the tools]], [[Town_Life|Breaker Street]] and [[Mulberry_and_the_River|past the ends of it]] (review)
+
 - [[Chapter_2_Episodes|Chapter 2 on one page]] and [[Chapter_2_Tapes|the Retainer Tapes]], 19 to 36 (blueprint)
 
 ## House rules
