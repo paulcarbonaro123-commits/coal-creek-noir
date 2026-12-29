@@ -2234,6 +2234,24 @@
     "text": "Go on and find them, Roarke. The soup will keep."
    }
   ],
+  "weather_sleet": [
+   {
+    "who": "HOWARD",
+    "text": "She's throwing needles. Around here that's a forecast, and it's also an accusation."
+   }
+  ],
+  "weather_thaw": [
+   {
+    "who": "HOWARD",
+    "text": "Nice thaw. That's the most serious thing anybody in this valley ever says."
+   }
+  ],
+  "weather_flurry": [
+   {
+    "who": "HOWARD",
+    "text": "The ridge is coming down for a look. Last week's snow has company."
+   }
+  ],
   "die": [
    {
     "who": "HOWARD",

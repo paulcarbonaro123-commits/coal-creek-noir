@@ -26,6 +26,7 @@ What the desktop (Godot) version adds to [[The Case Notepad]], the phone and the
 | Questions that need a tape, a clue or something in a pocket | review |
 | Calls from Miles and Jess, and ringing any of them back | review |
 | Howard's one line about each thing in his pockets, and about each person he has met | review |
+| *Ridge Flurry*, the light end of a Ridge Whiteout, as a fourth kind of night on the desktop | review |
 | Jess's die is in the second drawer of the trunk, at nine tapes, as the vault has it | canon, and new to the desktop |
 
 ## Questions
@@ -142,13 +143,16 @@ One line for each, when he takes it out and looks at it. `When` is `always`, or 
 
 ## Small things
 
-Said already in the browser version, word for word.
+Maeve's, and the one about the die, are said already in the browser version. What he thinks of the weather is new. The valley's own words for it are in [[Coal Creek Weather Patterns]].
 
 | Loop | Who | Line |
 | --- | --- | --- |
 | pub_door | MAEVE | "Kitchen's closed, love. Come at seven, and I'll do you eggs." |
 | pub_door | MAEVE | "I heard nothing tonight, and I'll tell you what it was." |
 | pub_door | MAEVE | "Go on and find them, Roarke. The soup will keep." |
+| weather_sleet | HOWARD | "She's throwing needles. Around here that's a forecast, and it's also an accusation." |
+| weather_thaw | HOWARD | "Nice thaw. That's the most serious thing anybody in this valley ever says." |
+| weather_flurry | HOWARD | "The ridge is coming down for a look. Last week's snow has company." |
 | die | HOWARD | "O'Connell's brass die, shaved. She says it only cheats for people it likes." |
 
 ## Field notes
