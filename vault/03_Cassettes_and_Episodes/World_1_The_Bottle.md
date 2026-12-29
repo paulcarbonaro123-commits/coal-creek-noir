@@ -72,11 +72,15 @@ What the strip along the top of the screen says, while the signposts are on. Onl
 | canvass | 1 | Canvas and Coffee | Ask around. Two people will do. |
 | coffee | 1 | Canvas and Coffee | Something hot, outside Dottie's. |
 | gus_fed | 1 | Canvas and Coffee | There's somebody in the car who hasn't eaten. |
+| password | 2 | The Right Record | There's a door past the pipe, on the side road, with a slot in it. |
+| record | 2 | The Right Record | Vera has a song. Find it on the shelf. |
+| safe | 2 | The Right Record | The local's safe, in the corner of the snug. |
 | gus_pocket | 3 | Small Hands | The lockup is wired from under the floor. Fetch Gus from the car. |
 | wires | 3 | Small Hands | There's a vent by the lockup door, on the side road. |
 | lockup | 4 | The Bottle Foreman | It's open. Walk in. |
 | foreman | 4 | The Bottle Foreman | Let him talk. Then don't. |
-| ledger | 4 | The Bottle Foreman | He kept a book on the desk at the back. |
+| cage | 4 | The Bottle Foreman | The desk at the back is behind a cage, with a light lock on it. |
+| ledger | 4 | The Bottle Foreman | He kept a book on that desk. |
 
 ## Gus
 
@@ -208,9 +212,11 @@ What Howard says to her is his own business, and it follows him home. Being dece
 
 | Who | Id | Needs | Howard | They say | Lead |
 | --- | --- | --- | --- | --- | --- |
-| vera | room | - | "Who gets to sit back here?" | "Anybody who's paid their dues, or remembers the words. I never paid a thing." | - |
+| vera | song | - | "What's your song, Vera?" | "It comes down like a man on a stair with his shoes in his hand. He gets to the bottom, and he dances anyway." | - |
+| vera | song | - | - | "Lonnie cut it in somebody's cellar in '61. It's on that shelf, if the moths can't read." | - |
 | vera | flirt | - | "I'd remember if I'd heard you sing. I'd still be there." | "Oh, that's an old one. It still works, sit closer." | - |
 | vera | home | - | "I make a call on Fridays. I like to have nothing to leave out of it." | "Then don't. Whoever picks up is luckier than she lets on." | - |
+| vera | room | - | "Who gets to sit back here?" | "Anybody who's paid their dues, or remembers the words. I never paid a thing." | - |
 | vera | bye | - | "Mind the ice, Vera." | "Honey, I've been minding it since 1989." | - |
 
 ## Before and after
@@ -220,6 +226,60 @@ What Howard says to her is his own business, and it follows him home. Being dece
 | vera | hello | "You look like a man who's been talking to a door all night. Sit, I'm better company." |
 | vera | back | "There he is. I kept it warm." |
 | vera | left | "They all say they'll be back. You might be, though." |
+
+## The slot in the door
+
+The snug is the local's, and the local still asks. The words are their motto, off the banner. It is on a plate by the front door of [[The Union Hall]] for anybody who reads plates.
+
+| Say | Right |
+| --- | --- |
+| "Maeve sent me." | no |
+| "No tag overnight." | yes |
+| "I'm with the brewery." | no |
+
+| Loop | Who | Line |
+| --- | --- | --- |
+| slot_ask | DOORMAN | "Local's closed. What do we say?" |
+| slot_wrong | DOORMAN | "Everybody's with the brewery. Go home." |
+| slot_wrong | DOORMAN | "No. My dead uncle's done better than that, and he was a company man." |
+| slot_right | DOORMAN | "That we don't. Mind the step, brother." |
+| plate_motto | HOWARD | "'No tag overnight,' says the plate. Nobody goes home till everybody goes home." |
+
+## The shelf
+
+Four records, in sleeves that have been leaned on. One of them is Vera's.
+
+| Id | Title | By | Hers |
+| --- | --- | --- | --- |
+| record_cellar | The Cellar Stairs | The Lonnie Marsh Trio | yes |
+| record_tram | A Nickel for the Tram | Bunny Orlando | no |
+| record_snow | Snow on the Breaker | Miss Adele Finch | no |
+| record_stools | Eleven Stools | The Dues-Paid Five | no |
+
+| Loop | Who | Line |
+| --- | --- | --- |
+| vera_riddle | VERA | "It comes down like a man on a stair with his shoes in his hand. He gets to the bottom, and he dances anyway." |
+| vera_wrong | VERA | "That's a nice one, honey. It isn't mine." |
+| vera_wrong | VERA | "I got divorced to that. Try another." |
+| vera_wrong | VERA | "Too many feet in it. Mine's one man and a staircase." |
+| vera_right | VERA | "There he goes. Listen to him, he never once looks where he's putting his feet." |
+| vera_right | VERA | "Tom used to work the safe to that, and I'd count along. Nineteen, nine, fourteen." |
+| vera_right | HOWARD | "Nineteen, nine, fourteen. I'll put it back how I found it." |
+| record_none | HOWARD | "A turntable with nothing on it. That's most of my weekends." |
+
+## Locks
+
+The safe is the local's. What's in it is carbon paper, and somebody's worry.
+
+| Loop | Who | Line |
+| --- | --- | --- |
+| safe_look | HOWARD | "Three numbers and a good ear. The ear would do, if I had all night." |
+| safe_open | HOWARD | "A carbon of the lockup's wiring, and a note. 'Bolts are fed from under the floor.'" |
+| safe_open | HOWARD | "There's a vent beside the door, eight inches by eight. I know a fellow about that size." |
+| hack_look | HOWARD | "It's all done with mirrors. Turn the rings till the light gets where it's going." |
+| hack_done | HOWARD | "Every light where it belongs. That's more than I can say for the street." |
+| hack_late | HOWARD | "It's shuffled itself. Somebody paid extra for that." |
+| deposit | HOWARD | "First Anthracite's night drop, still taking deposits two years after it stopped giving them back." |
 
 ## What home sounds like
 
@@ -278,4 +338,4 @@ Next to the hardware store, up one step. The light is always on. He doesn't know
 
 ## See also
 
-[[Hub_Street_Lines]] for the street itself, [[Desktop_Case_Kit]] for the notepad and the phone, and [[New_Marrow_Creek]] for the second place on the map.
+[[Campaign_Vice_Roadmap]] for the other six. [[Hub_Street_Lines]] for the street itself, [[Desktop_Case_Kit]] for the notepad and the phone, and [[New_Marrow_Creek]] for the second place on the map.
