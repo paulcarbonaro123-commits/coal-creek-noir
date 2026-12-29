@@ -14,6 +14,9 @@ const MODEL_ENDINGS: Array[String] = [".glb", ".gltf", ".fbx", ".tscn"]
 ## Ids match LoreDB where the vault has a dossier. `brief` is from the dossier's Wardrobe.
 const CHARACTER_SLOTS: Dictionary[String, String] = {
 	"luther_gaines": "62, 5'10\". Navy transit coat, old badge, pressed trousers, cap",
+	"captain": "Captain Lorraine Stokes, 58, 5'6\". Navy uniform jacket, reading glasses, bad hip. Sits or stands at a desk. Talk clip",
+	"miles_novak": "26. Cardigan, tie, sleeves too long, a pencil behind one ear",
+	"jess_oconnell": "38. Leather jacket, holster, arms folded. Leans",
 	"devin_morales": "29, 5'11\". Kitchen whites, red scarf, leather jacket. Leans on the wall",
 	"wes_trimble": "26, 5'9\". White puffer jacket, canvas sneakers, fingerless gloves, phone held up",
 	"stan_wojcik": "71. Work coat, flat cap. Points when he talks",

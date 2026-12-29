@@ -1,0 +1,75 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/precinct.gd" id="p1"]
+[ext_resource type="Environment" path="res://environments/marrow_creek_night.tres" id="p2"]
+[ext_resource type="Script" path="res://scripts/world/environment_rig.gd" id="p3"]
+[ext_resource type="Script" path="res://scripts/world/precinct_room.gd" id="p4"]
+[ext_resource type="PackedScene" path="res://scenes/howard.tscn" id="p5"]
+[ext_resource type="Script" path="res://scripts/world/street_npc.gd" id="p6"]
+[ext_resource type="Script" path="res://scripts/world/case_file.gd" id="p7"]
+[ext_resource type="Script" path="res://scripts/world/payphone.gd" id="p8"]
+[ext_resource type="Script" path="res://scripts/world/way_out.gd" id="p9"]
+[ext_resource type="Script" path="res://scripts/world/room_tone.gd" id="p10"]
+
+[node name="Precinct" type="Node3D"]
+script = ExtResource("p1")
+
+[node name="Environment" type="WorldEnvironment" parent="."]
+environment = ExtResource("p2")
+script = ExtResource("p3")
+
+[node name="Room" type="Node3D" parent="."]
+script = ExtResource("p4")
+
+[node name="Howard" parent="." instance=ExtResource("p5")]
+transform = Transform3D(0.7, 0, 0.714, 0, 1, 0, -0.714, 0, 0.7, 4.6, 0.05, 3)
+
+[node name="People" type="Node3D" parent="."]
+
+[node name="Captain" type="Node3D" parent="People"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.9, 0, -3.35)
+script = ExtResource("p6")
+character_id = "captain"
+loop = "captain"
+odd = false
+hear_radius = 4.5
+gap = 16.0
+
+[node name="Miles" type="Node3D" parent="People"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -5.75, 0, -1.75)
+script = ExtResource("p6")
+character_id = "miles_novak"
+loop = "precinct_miles"
+odd = false
+hear_radius = 3.0
+gap = 18.0
+
+[node name="Jess" type="Node3D" parent="People"]
+transform = Transform3D(0.64, 0, 0.77, 0, 1, 0, -0.77, 0, 0.64, 4.9, 0, -2.5)
+script = ExtResource("p6")
+character_id = "jess_oconnell"
+loop = "precinct_jess"
+odd = false
+hear_radius = 3.0
+gap = 18.0
+
+[node name="CaseFile" type="Area3D" parent="."]
+transform = Transform3D(0.98, 0, 0.2, 0, 1, 0, -0.2, 0, 0.98, 1.2, 0.62, -0.55)
+script = ExtResource("p7")
+
+[node name="Payphone" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.7, 0, -4.1)
+script = ExtResource("p8")
+
+[node name="WaysOut" type="Node3D" parent="."]
+
+[node name="Door" type="Node3D" parent="WaysOut"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.6, 1.15, 4.2)
+script = ExtResource("p9")
+
+[node name="Tone" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.9, 1, 1.7)
+script = ExtResource("p10")
+sounds = Array[String](["drip", "cup", "paper"])
+every = 7.0
+volume_db = -22.0

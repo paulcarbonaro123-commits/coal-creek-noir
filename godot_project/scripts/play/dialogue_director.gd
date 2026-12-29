@@ -142,7 +142,7 @@ func _show() -> void:
 	match _talk.phase:
 		Conversation.Phase.SAYING:
 			var line: Dictionary = _talk.line()
-			_left = 1.5 + str(line["text"]).length() * 0.045
+			_left = VoiceBank.seconds(line["who"], line["text"]) - 0.2
 			_box.listen()
 			CaseState.say_line(line["who"], line["text"])
 		Conversation.Phase.ASKING:
@@ -159,6 +159,8 @@ func _close(walked: bool) -> void:
 	_talk = null
 	talking_to = ""
 	_box.close()
+	if walked:
+		VoiceBank.hush()
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	CaseState.in_company = false
 	_howard.hold(false)

@@ -1,28 +1,26 @@
 class_name VoiceBox
 extends AudioStreamPlayer3D
-## Somebody's voice, coming from where they are standing. No words yet, only the cadence of the line on screen, until there are recordings.
-## It thins out with distance, highs first, and the subtitle fades with it: see `carries` and Hud.
+## Somebody's mouth: where a recorded line comes out of. VoiceBank picks who is speaking and hands over the recording. Without one, only the subtitle knows.
+## It thins out with distance, highs first, and the subtitle fades with it: see `carries` and Hud. Groans come out of the same place, over the top of anything.
 
 ## Past this nobody can make him out.
 const REACH: float = 24.0
 ## Up to here, every word.
 const CLEAR: float = 5.0
-const SYLLABLE: float = 0.165
-const BREATH: float = 0.3
-## How high they talk. Anybody else gets one from their name.
-const PITCHES: Dictionary[String, float] = {"luther_gaines": 0.84, "enforcer": 0.72, "lookout": 1.16, "wes_trimble": 1.2, "denny_rourke": 0.9, "stan_wojcik": 0.97,
-	"alexandra_suarez": 1.42, "maya_roarke": 1.85, "miles_novak": 1.15, "jess_oconnell": 1.34, "maeve_callahan": 1.3, "vera": 1.22, "foreman": 0.8, "bruiser": 0.6, "spotter": 1.2}
 
 var character_id: String = ""
+## False for somebody on the other end of a phone that's shut.
+var on: bool = true
 ## Shouting.
 var loud: bool = false:
 	set(now):
 		loud = now
-		volume_db = 1.0 if now else -7.0
+		volume_db = 5.0 if now else 0.0
+## Seconds before the next line starts: he has to get his breath back first.
+var winded: float = 0.0
 
-var _beats: Array[float] = []
-var _pitch: float = 1.0
-static var _murmurs: AudioStreamRandomizer
+var _left: float = 0.0
+var _next: AudioStream = null
 
 
 static func give(parent: Node3D, id: String, mouth: float = 1.6) -> VoiceBox:
@@ -42,7 +40,7 @@ static func of(tree: SceneTree, who: String) -> VoiceBox:
 	var best: VoiceBox = null
 	for node: Node in tree.get_nodes_in_group(&"voices"):
 		var box: VoiceBox = node as VoiceBox
-		if not box.character_id.contains(who.to_lower()) or not box.is_visible_in_tree():
+		if not box.on or not box.character_id.contains(who.to_lower()) or not box.is_visible_in_tree():
 			continue
 		if best == null or (howard != null and box.global_position.distance_squared_to(howard.global_position) < best.global_position.distance_squared_to(howard.global_position)):
 			best = box
@@ -55,55 +53,52 @@ static func carries(distance: float) -> float:
 
 
 func _ready() -> void:
-	if _murmurs == null:
-		_murmurs = AudioStreamRandomizer.new()
-		_murmurs.random_pitch = 1.09
-		for sound: String in SoundBank.MURMURS:
-			_murmurs.add_stream(-1, SoundBank.stream(sound))
-	stream = _murmurs
-	bus = &"Street"
-	max_polyphony = 2
+	if bus == &"Master":
+		bus = &"Street"
 	attenuation_model = AudioStreamPlayer3D.ATTENUATION_LOGARITHMIC
 	unit_size = CLEAR
 	max_distance = REACH
 	attenuation_filter_cutoff_hz = 2600.0
 	attenuation_filter_db = -30.0
 	loud = false
-	_pitch = PITCHES.get(character_id, 0.88 + (hash(character_id) % 25) * 0.01)
 	add_to_group(&"voices")
-	CaseState.line_spoken.connect(_on_line)
 
 
 func is_talking() -> bool:
-	return not _beats.is_empty()
+	return _left > 0.0
 
 
 func hush() -> void:
-	_beats.clear()
+	_left = 0.0
+	_next = null
+	stop()
+	stream = null
 
 
-func _on_line(who: String, text: String) -> void:
-	_beats.clear()
-	if CaseState.on_tape or who.is_empty() or not character_id.contains(who.to_lower()):
-		return
-	var in_vowel: bool = false
-	var wait: float = 0.02
-	for letter: String in text.to_lower():
-		var vowel: bool = "aeiouy".contains(letter)
-		if vowel and not in_vowel:
-			_beats.append(wait)
-			wait = SYLLABLE * (0.8 if loud else 1.0)
-		elif ".,!?".contains(letter):
-			wait += BREATH
-		in_vowel = vowel
+## `said` may be null: then it's only the subtitle, for as long as that takes to read.
+func speak(said: AudioStream, seconds: float) -> void:
+	hush()
+	_left = seconds + winded
+	_next = said
+	if winded <= 0.0:
+		_start()
+
+
+## No words in it.
+func groan(sound: String, pitch: float, volume: float = 2.0) -> void:
+	SoundBank.play_at(sound, global_position, volume, pitch * randf_range(0.95, 1.05))
+
+
+func _start() -> void:
+	if _next != null:
+		stream = _next
+		_next = null
+		play()
 
 
 func _process(delta: float) -> void:
-	if _beats.is_empty():
-		return
-	_beats[0] -= delta
-	if _beats[0] <= 0.0:
-		_beats.pop_front()
-		# The last word of anything comes down a little.
-		pitch_scale = _pitch * randf_range(0.94, 1.08) * (0.9 if _beats.size() < 2 else 1.0) * (1.12 if loud else 1.0)
-		play()
+	_left = maxf(0.0, _left - delta)
+	if winded > 0.0:
+		winded -= delta
+		if winded <= 0.0:
+			_start()

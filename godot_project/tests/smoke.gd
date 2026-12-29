@@ -1,9 +1,9 @@
 extends Node
 ## Plays the hub with real input and real physics, headless. Each part starts from a fresh scene and needs none of the others, so they can run side by side:
 ## godot --headless --fixed-fps 60 --path godot_project res://tests/smoke.tscn -- movement
-## Parts: movement, climbing, wires, tapes, kick, gate, clutter, goon, chase, gunfire, voices, clinic, locals, hints, arm, save, detective_kit, weather, table, dice, bench, favors, menus, art, spine_and_gus, stamina_and_physics, tiers_and_ledgers, bar_and_locks, and out at the creek: travel, camp_walk, camp_tapes, camp_favors, camp_crew, camp_bench, poker. No name runs them all.
+## Parts: movement, climbing, wires, tapes, kick, gate, clutter, goon, chase, gunfire, voices, precinct_and_heat, clinic, locals, hints, arm, save, detective_kit, weather, table, dice, bench, favors, menus, art, spine_and_gus, stamina_and_physics, tiers_and_ledgers, bar_and_locks, and out at the creek: travel, camp_walk, camp_tapes, camp_favors, camp_crew, camp_bench, poker. No name runs them all.
 
-const PARTS: Array[String] = ["movement", "climbing", "wires", "tapes", "kick", "gate", "clutter", "goon", "chase", "gunfire", "voices", "clinic", "locals", "hints", "arm", "save", "detective_kit", "weather", "table", "dice", "bench", "favors", "menus", "art", "spine_and_gus", "stamina_and_physics", "tiers_and_ledgers", "bar_and_locks", "travel", "camp_walk", "camp_tapes", "camp_favors", "camp_crew", "camp_bench", "poker"]
+const PARTS: Array[String] = ["movement", "climbing", "wires", "tapes", "kick", "gate", "clutter", "goon", "chase", "gunfire", "voices", "precinct_and_heat", "clinic", "locals", "hints", "arm", "save", "detective_kit", "weather", "table", "dice", "bench", "favors", "menus", "art", "spine_and_gus", "stamina_and_physics", "tiers_and_ledgers", "bar_and_locks", "travel", "camp_walk", "camp_tapes", "camp_favors", "camp_crew", "camp_bench", "poker"]
 
 ## Coal Street, or the camp: whichever is up. `place` is always one of them.
 var hub: MarrowCreekHub
@@ -25,12 +25,13 @@ func _ready() -> void:
 	if wanted.is_empty():
 		wanted = PARTS
 	for part: String in wanted:
-		await _fresh(true, "new_marrow_creek" if part.begins_with("camp_") or part == "poker" else "marrow_creek")
+		await _fresh(true, "new_marrow_creek" if part.begins_with("camp_") or part == "poker" else ("precinct" if part == "precinct_and_heat" else "marrow_creek"))
 		await call("_part_" + part)
 		_let_go_of_everything()
 		place.queue_free()
 		await _frames(3)
 	_forget_saves()
+	VoiceBank.hush()
 	# The sound card lets go of what was playing in its own time, and not in frames.
 	OS.delay_msec(250)
 	await _frames(3)
@@ -43,6 +44,9 @@ func _fresh(talked_out: bool = true, where: String = "marrow_creek") -> void:
 	CaseState.reset()
 	# Some parts turn saving on, and a new case with saving on would start with the opening.
 	CaseState.seen_intro = true
+	# He has been to the station and signed for the file, unless that's what is being played.
+	if where != "precinct":
+		CaseState.marks.assign(["briefed", "dossier", "signed_out"])
 	if talked_out:
 		for person: String in LoreDB.talks:
 			CaseState.talks[person] = {"at": ""}
@@ -58,6 +62,8 @@ func _open(path: String) -> void:
 	camp = place as NewMarrowCreek
 	add_child(place)
 	howard = place.howard
+	# The Captain minds about the noise in one part, and lets the rest get on with it.
+	place.peace.set_process(false)
 
 
 # ------------------------------------------------------------------- parts
@@ -735,10 +741,12 @@ func _part_voices() -> void:
 	await _frames(4)
 	var near: float = hub.hud._speech.modulate.a
 	var type: int = hub.hud._speech.get_theme_font_size("normal_font_size")
-	check(near > 0.95 and voice.is_talking(), "beside him, every word (%.2f)" % near)
+	check(near > 0.95 and voice.is_talking() and VoiceBank.is_speaking(), "beside him, every word (%.2f)" % near)
 	howard.look_at_point(howard.eye_position() + Vector3(-1, 0, 0))
 	Input.action_press("move_forward")
 	Input.action_press("run")
+	# Whoever recorded it may have said it quickly.
+	hub.hud._speech_left = 9.0
 	var before: float = near
 	var smooth: bool = true
 	for i: int in 170:
@@ -777,6 +785,119 @@ func _part_voices() -> void:
 	await _stand(Vector3(21.0, 0.1, 13.0))
 	await _frames(260)
 	check(radio.cutoff() < 700.0 and hub.wind.volume_db > -19.5, "and it closes behind him")
+
+
+## The station, from the thought at the door to the car, and then what the Captain has to say about a loud night.
+func _part_precinct_and_heat() -> void:
+	var station: Precinct = place as Precinct
+	var said: Array[String] = []
+	var note: Callable = func(_who: String, text: String) -> void: said.append(text)
+	CaseState.line_spoken.connect(note)
+	check(howard.is_on_floor() and station.spine.step["id"] == "briefed" and station.strip.is_up(), "he starts in the coat-check, and the strip says who wants him")
+	check(PublicPeace.bill(1, 0) == 2 and PublicPeace.bill(30, 5) == PublicPeace.MOST, "glass has a price, and the price has a top")
+	howard.draw_revolver()
+	check(not howard.fire(), "nobody draws in here")
+	await _stand(Vector3(4.6, 0.05, 3.4))
+	howard.look_at_point(Vector3(4.6, 1.15, 4.2))
+	await _frames(3)
+	await _tap("interact")
+	check(_was_said(said, ["precinct_not_yet"]) and not howard.is_busy(), "and he doesn't leave without the file")
+	CaseState.talks.erase("captain")
+	await _stand(Vector3(-1.9, 0.05, -1.95))
+	howard.look_at_point(Vector3(-1.9, 1.35, -3.35))
+	await _frames(3)
+	await _tap("interact")
+	check(station.director.is_talking() and station.director.talking_to == "captain", "the Captain has a word")
+	await _until(func() -> bool: return station.director._talk == null or station.director._talk.phase == Conversation.Phase.ASKING, 900)
+	await _tap("choice_1")
+	await _until(func() -> bool: return station.director._talk.phase == Conversation.Phase.ASKING, 2400)
+	check(CaseState.clues.has("captain_file"), "one name, and an hour")
+	await _tap("walk_away")
+	await _frames(20)
+	check(CaseState.marks.has("briefed") and station.spine.step["id"] == "dossier", "which is all of it")
+	check(CaseSpine.PLACES.keys().all(func(id: String) -> bool: return id not in ["briefed", "dossier", "signed_out"] or station.get_node_or_null(CaseSpine.PLACES[id]) != null), "everything it points at is there")
+	await _stand(Vector3(1.2, 0.05, 0.2))
+	howard.look_at_point(station.file.global_position)
+	await _frames(3)
+	await _tap("interact")
+	check(CaseState.marks.has("dossier"), "he picks up the file")
+	await _until(func() -> bool: return is_instance_valid(station.card), 600)
+	check(is_instance_valid(station.card), "and reads the top sheet")
+	await _frames(int(TerritoryCard.TYPES * 60.0) + 10)
+	await _tap("walk_away")
+	await _frames(10)
+	check(not howard.is_busy() and station.spine.step["id"] == "signed_out", "then there's only the door")
+	SceneTravel.put_up = func(_path: String) -> void: pass
+	await _stand(Vector3(4.6, 0.05, 3.4))
+	howard.look_at_point(Vector3(4.6, 1.15, 4.2))
+	await _frames(3)
+	await _tap("interact")
+	await _until(func() -> bool: return CaseState.zone == "marrow_creek", 200)
+	check(CaseState.zone == "marrow_creek" and CaseState.marks.has("signed_out") and SceneTravel.by_car, "and Coal Street, by car")
+	SceneTravel.by_car = false
+	SceneTravel.put_up = Callable()
+
+	# On the street.
+	place.queue_free()
+	await _frames(3)
+	await _fresh()
+	hub.peace.set_process(true)
+	CaseState.scrip = 40
+	var phone: FlipPhone = hub.phone
+	phone._quiet = 9999.0
+	await _stand(Vector3(-30, 0.05, 0))
+	howard.look_at_point(Vector3(-30, 3.0, -30))
+	howard.draw_revolver()
+	await _tap("fire")
+	check(hub.peace.shots == 1 and phone.mode == FlipPhone.Mode.SHUT, "one loud one, and she lets him finish")
+	await _until(func() -> bool: return phone.mode == FlipPhone.Mode.RINGING, 400)
+	check(phone.call_id == "reprimand_1" and CaseState.scrip == 38 and CaseState.precinct_heat == 1, "then she rings, and it's come off his scrip (%d)" % CaseState.scrip)
+	said.clear()
+	await _tap("phone")
+	await _frames(6)
+	check(phone.mode == FlipPhone.Mode.CALL and _was_said(said, ["call_reprimand_1"]) and VoiceBox.of(get_tree(), "CAPTAIN") != null, "she isn't running a shooting gallery")
+	await _tap("phone")
+	await _frames(4)
+	check(phone.mode == FlipPhone.Mode.SHUT and VoiceBox.of(get_tree(), "CAPTAIN") == null and not VoiceBank.is_speaking(), "hung up is hung up")
+	CaseState.make_gunfire(howard.global_position, 50.0, false)
+	CaseState.make_gunfire(howard.global_position, 50.0, false)
+	await _until(func() -> bool: return phone.mode == FlipPhone.Mode.RINGING, 400)
+	check(phone.call_id == "reprimand_2" and CaseState.scrip == 31, "twice more, and it costs more each (%d)" % CaseState.scrip)
+	await _until(func() -> bool: return phone.mode == FlipPhone.Mode.SHUT, 1300)
+	check(CaseState.scrip == 31 and not phone.missed(3), "not answering doesn't make it cheaper, or dearer")
+	CaseState.make_gunfire(howard.global_position, 3.5, true)
+	CaseState.make_gunfire(Vector3(11, 1, 28), 50.0, false)
+	CaseState.make_gunfire(Vector3(-12, -2, -30), 50.0, false)
+	await _frames(300)
+	check(hub.peace.shots == 0 and CaseState.precinct_heat == 2, "a quiet one, the lockup and the cellar are nobody's business")
+	hub.peace._calm = PublicPeace.COOLS
+	await _frames(3)
+	check(CaseState.precinct_heat == 1, "and she cools off")
+	var kept: Dictionary = JSON.parse_string(JSON.stringify(CaseState.to_save()))
+	CaseState.reset()
+	CaseState.from_save(kept)
+	check(CaseState.precinct_heat == 1 and CaseState.fined == 9, "all of it goes in the save")
+	kept.erase("precinct_heat")
+	kept["marks"] = []
+	CaseState.from_save(kept)
+	check(CaseState.marks.has("dossier"), "and a case from before there was a station doesn't have to go back for the file")
+
+	# What a man sounds like.
+	var goon: StreetGoon = hub.get_node("People/Lookout") as StreetGoon
+	var sounds: Array[String] = []
+	var ear: Callable = func(sound: String, _at: Vector3) -> void: sounds.append(sound)
+	SoundBank.played.connect(ear)
+	await _stand(goon.global_position + Vector3(0, 0.05, 2.0))
+	goon.take_kick(Vector3(0, 0, -1), Howard.KICK_SHOVE)
+	await _frames(2)
+	var puffs: int = 0
+	for node: Node in goon.get_parent().get_children():
+		puffs += 1 if node is HitPuff else 0
+	check(sounds.any(func(s: String) -> bool: return s.begins_with("groan_")) and puffs > 0 and goon._visual.pose == "stagger", "a boot gets a groan out of him, and dust out of his coat")
+	for kind: String in SoundBank.GROANS:
+		check((SoundBank.GROANS[kind] as Array).all(func(s: String) -> bool: return SoundBank.stream(s) is AudioStreamOggVorbis), "every %s is a recording of somebody" % kind)
+	SoundBank.played.disconnect(ear)
+	CaseState.line_spoken.disconnect(note)
 
 
 ## The doctor's shelves and the painted walls. Everything is found by eye, from standing height, with E.
@@ -2348,6 +2469,7 @@ func _part_spine_and_gus() -> void:
 	var puff: SteamPuff = get_tree().get_nodes_in_group(&"steam_puffs")[1] as SteamPuff
 	await _scamper(Vector2(17.4, 28.6))
 	await _scamper(Vector2(17.4, 30.9))
+	await _until(func() -> bool: return not puff.is_blowing(), 300)
 	await _until(func() -> bool: return puff.is_blowing(), 300)
 	crawl.player.look(PI)
 	Input.action_press("move_forward")

@@ -18,6 +18,7 @@ var guide: HintGuide
 var director: DialogueDirector
 var notepad: CaseNotepad
 var phone: FlipPhone
+var peace: PublicPeace
 var wind: AudioStreamPlayer
 var needles: AudioStreamPlayer
 
@@ -42,6 +43,11 @@ func from_car_he_sees() -> Vector3:
 ## Places with a ceiling, where the wind drops.
 func indoors() -> Array[AABB]:
 	return []
+
+
+## Whether a loud shot there is anybody's business. A warehouse and a cellar aren't.
+func is_public(_at: Vector3) -> bool:
+	return true
 
 
 ## Everywhere anybody could walk, and two spots with nothing between them.
@@ -109,6 +115,9 @@ func _ready() -> void:
 	phone = FlipPhone.new()
 	add_child(phone)
 	phone.watch(howard, hud, guide)
+	peace = PublicPeace.new()
+	add_child(peace)
+	peace.watch(self)
 	nav = StreetNav.new()
 	add_child(nav)
 	nav.build(self, id(), ground(), certainly_a_way())

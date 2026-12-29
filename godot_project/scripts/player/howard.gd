@@ -111,6 +111,8 @@ var _hook_wait: float = 0.0
 ## What he picked up off the ground, as a StreetClutter.Kind, or -1.
 var carrying: int = -1
 var smoking: bool = false
+## A line about why not, somewhere he'd never draw it. "" anywhere else.
+var keeps_it_holstered: String = ""
 var _carry_hand: Node3D
 var _carry_held: Node3D
 var _briar: BriarPipe
@@ -277,6 +279,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		kick()
 	elif event.is_action_pressed("disarm"):
 		collar_hook()
+	elif event.is_action_pressed("draw_revolver") and not keeps_it_holstered.is_empty():
+		CaseState.say_if_quiet(keeps_it_holstered)
 	elif event.is_action_pressed("draw_revolver"):
 		_drawn = not _drawn
 		SoundBank.play_at("step_dirt", eye_position(), -24.0, 1.5)
@@ -831,7 +835,7 @@ func _reach_out() -> void:
 
 
 func fire() -> bool:
-	if not _drawn or _fire_wait > 0.0 or _reloading or high.hands_full() or is_busy():
+	if not _drawn or not keeps_it_holstered.is_empty() or _fire_wait > 0.0 or _reloading or high.hands_full() or is_busy():
 		return false
 	_fire_wait = FIRE_DELAY
 	if rounds <= 0:
@@ -901,7 +905,7 @@ func toss_decoy() -> bool:
 
 
 func draw_revolver() -> void:
-	_drawn = true
+	_drawn = keeps_it_holstered.is_empty()
 
 
 func _hold_revolver() -> void:

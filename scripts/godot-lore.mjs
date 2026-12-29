@@ -1,6 +1,6 @@
 // npm run lore:godot: mirrors the Obsidian vault into godot_project/data/lore.json, which LoreDB (lore_db.gd) reads.
 // An exported desktop build has no vault beside it, so the mirror ships instead. tests/godot.test.js proves the two agree.
-import { readdirSync, readFileSync, mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { parseTapes, TAPE_NOTE } from './lore.mjs';
 import { TALKS } from '../src/data/talks.js';
@@ -48,6 +48,10 @@ const CAMP = 'vault/03_Cassettes_and_Episodes/New_Marrow_Creek.md';
 const BOTTLE = 'vault/03_Cassettes_and_Episodes/World_1_The_Bottle.md';
 const BOTTLE_LINES = ['The opening', 'Gus', 'Coffee, and the honor box', 'The door with a light on', 'Keeping body and soul together', 'The men in the maroon jackets', 'Vera, in the back room', 'What home sounds like', 'The slot in the door', 'The shelf', 'Locks'];
 const CAMP_LINES = ['Around the camp', 'The supply crew', 'The tailgate', 'The welder', 'Camp favors', 'The night desk', 'What Howard thinks'];
+/** Milestone 3's notes. In these, any three-cell row with a speaker in the middle is a line, whatever heading it's under. */
+export const LATER = ['Precinct_and_Heat', 'Tools_and_Medicine', 'Town_Life', 'Mulberry_and_the_River'].map((name) => `vault/03_Cassettes_and_Episodes/${name}.md`).filter((path) => existsSync(at(path)));
+/** Everybody on the street who might say something odd, once in twenty: the tag StreetNPC gives them. */
+const ODD = ['LUTHER', 'DEVIN', 'WES', 'STAN', 'DENNY', 'REGULAR', 'SMOKER', 'COMMUTER', 'SWEEPER', 'SHOPPER', 'CARETAKER', 'COOK', 'SAWYER', 'NANA', 'FISHER', 'HAM', 'VERA'];
 const known = (cell) => (cell === '-' ? [] : cell.split(', '));
 /** Every table under a heading, without the row of names on top. `first` is what that row starts with. */
 const table = (text, heading, first) => rows(section(text, heading)).filter((row) => row[0] !== first);
@@ -56,7 +60,7 @@ const table = (text, heading, first) => rows(section(text, heading)).filter((row
 function questions(notes) {
   const out = {};
   for (const text of notes) {
-    for (const [who, id, needs, ask, say, lead] of table(text, 'Questions', 'Who')) {
+    for (const [who, id, needs, ask, say, lead] of rows(text).filter((row) => row.length === 6 && /^[a-z]+$/.test(row[0]))) {
       const all = (out[who] ??= []);
       let one = all.find((q) => q.id === id);
       if (!one) all.push((one = { id, needs: known(needs), ask: unquote(ask), say: [], lead: '' }));
@@ -71,7 +75,7 @@ function questions(notes) {
 function talks(notes, asked) {
   const out = structuredClone(TALKS);
   const lines = {};
-  for (const text of notes) for (const [who, when, line] of table(text, 'Before and after', 'Who')) (lines[who] ??= {})[when] = unquote(line);
+  for (const text of notes) for (const [who, when, line] of rows(text).filter((row) => row.length === 3 && ['hello', 'back', 'left'].includes(row[1]))) (lines[who] ??= {})[when] = unquote(line);
   for (const [who, said] of Object.entries(lines)) {
     const open = asked[who].filter((q) => !q.needs.length);
     const beats = { hello: { say: [said.hello], next: 'ask' }, ask: { replies: [], next: 'bye' } };
@@ -95,8 +99,11 @@ export function buildLore() {
   for (const heading of CAMP_LINES) for (const [loop, who, text] of table(camp, heading, 'Loop')) (lines[loop] ??= []).push({ who, text: unquote(text) });
   const bottle = read(BOTTLE);
   for (const heading of BOTTLE_LINES) for (const [loop, who, text] of table(bottle, heading, 'Loop').filter((row) => row.length === 3 && /^[A-Z]+$/.test(row[1]))) (lines[loop] ??= []).push({ who, text: unquote(text) });
-  const kit = [read(KIT), camp, bottle];
-  for (const text of kit) {
+  const later = LATER.map(read);
+  for (const text of later) for (const [loop, who, said] of rows(text).filter((row) => row.length === 3 && /^[A-Z]+$/.test(row[1]))) (lines[loop] ??= []).push({ who, text: unquote(said) });
+  const old = [read(KIT), camp, bottle];
+  const kit = [...old, ...later];
+  for (const text of old) {
     for (const heading of ['Phone calls', 'Ringing them', 'Small things']) {
       for (const [loop, who, said] of rows(section(text, heading)).filter((row) => row.length === 3 && /^[A-Z]+$/.test(row[1]))) (lines[loop] ??= []).push({ who, text: unquote(said) });
     }
@@ -120,15 +127,16 @@ export function buildLore() {
     evidence: Object.fromEntries(Object.entries(asked).map(([who, all]) => [who, all.filter((q) => q.needs.length)])),
     leads: Object.fromEntries(Object.entries(asked).flatMap(([who, all]) => all.filter((q) => q.lead).map((q) => [`${who}_${q.id}`, q.lead]))),
     board: { suspects: SUSPECTS, clues: CLUES },
-    calls: kit.flatMap((text) => rows(section(text, 'Phone calls')).filter((row) => row.length === 3 && !['Call', 'Loop'].includes(row[0]) && !/^[A-Z]+$/.test(row[1])).map(([id, from, when]) => ({ id, from, when }))),
+    calls: [...old.map((text) => section(text, 'Phone calls')), ...later].flatMap((text) => rows(text).filter((row) => row.length === 3 && /^(start|asked|\w+:\S+)$/.test(row[2])).map(([id, from, when]) => ({ id, from, when }))),
     pockets: kit.flatMap((text) => table(text, 'What is in his pockets', 'Id').map(([id, name, when, line]) => ({ id, name, when, line: unquote(line) }))),
     field_notes: Object.fromEntries(kit.flatMap((text) => table(text, 'Field notes', 'Id').map(([id, line]) => [id, unquote(line)]))),
     territory: Object.fromEntries(table(bottle, 'The territory', 'Key').map(([key, words]) => [key, words])),
-    spine: table(bottle, 'The case, step by step', 'Id').map(([id, act, title, step]) => ({ id, act: Number(act), title, step })),
+    spine: [...later, bottle].flatMap((text) => table(text, 'The case, step by step', 'Id')).map(([id, act, title, step]) => ({ id, act: Number(act), title, step })),
     password: table(bottle, 'The slot in the door', 'Say').filter((row) => row.length === 2).map(([say, right]) => ({ say: unquote(say), right: right === 'yes' })),
     records: table(bottle, 'The shelf', 'Id').filter(([id]) => id.startsWith('record_')).filter((row) => row.length === 4).map(([id, title, by, hers]) => ({ id, title, by, hers: hers === 'yes' })),
+    odd_voices: ODD,
     regions: rows(section(hub, 'The folding map')).slice(1).map(([id, name, kind, note]) => ({ id, name, kind, note: unquote(note) })),
-    favors: [['marrow_creek', hub], ['new_marrow_creek', camp]].flatMap(([zone, note]) => rows(section(note, 'In the margin of the map')).slice(1).map(([id, title, who, asked, ready]) => ({ id, title, who, zone, asked: unquote(asked), ready: unquote(ready) }))),
+    favors: [['marrow_creek', hub], ['new_marrow_creek', camp], ...later.map((text) => ['marrow_creek', text])].flatMap(([zone, note]) => rows(section(note, 'In the margin of the map')).slice(1).map(([id, title, who, asked, ready]) => ({ id, title, who, zone, asked: unquote(asked), ready: unquote(ready) }))),
   };
 }
 export const mirrorText = () => `${JSON.stringify(buildLore(), null, 1)}\n`;

@@ -17,6 +17,7 @@
     "godot:assets": "node scripts/fetch-cc0.mjs",
     "godot:sketchfab": "node scripts/fetch-sketchfab.mjs",
     "godot:muzak": "node scripts/godot-muzak.mjs",
+    "godot:voices": "node scripts/godot-voices.mjs",
     "test": "node --test \"tests/*.test.js\""
   },
   "dependencies": {

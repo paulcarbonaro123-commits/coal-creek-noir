@@ -61,6 +61,9 @@ const SOLE: float = 1.0
 const BRICK: float = 0.6
 ## A bad knee, for anybody who heard him out.
 const KNEE: float = 3.0
+## How deep the noise he makes is, and how far he goes back on his heels.
+const CHEST: Array[float] = [1.0, 1.1, 0.92, 0.76, 0.86]
+const ROCKS: float = 0.2
 const WHISTLE_CARRIES: float = 26.0
 const WHISTLE_AGAIN: float = 14.0
 const PARLEY_FROM: float = 7.5
@@ -262,7 +265,7 @@ func _open_parley() -> void:
 	var words: Array[Dictionary] = LoreDB.all_lines(parley)
 	_timer = 1.0
 	for line: Dictionary in words:
-		_timer += 2.0 + str(line["text"]).length() * 0.045
+		_timer += VoiceBank.seconds(line["who"], line["text"])
 	CaseState.say_all(parley)
 
 
@@ -586,6 +589,8 @@ func take_kick(direction: Vector3, shove: float) -> void:
 	apply_central_impulse((direction + Vector3.UP * 0.25) * shove * mass)
 	SoundBank.play_at("punch", global_position + Vector3.UP, 2.0, 0.82)
 	SoundBank.play_at("land", global_position + Vector3.UP, -3.0)
+	HitPuff.at(get_parent(), global_position + Vector3.UP * 1.1, direction, false)
+	_groan("hurt" if harm > BRICK else "sigh")
 	_say("hit")
 	CaseState.spectacle.emit(global_position, "lookout")
 
@@ -627,13 +632,18 @@ func take_shot(version: int, direction: Vector3, where: Vector3 = Vector3.INF) -
 		harm *= WHISPER
 	if state == State.DAZZLED:
 		harm *= DAZED
+	var struck: Vector3 = where if where != Vector3.INF else global_position + Vector3.UP * 1.2
+	HitPuff.at(get_parent(), struck, direction, tier >= 3 and harm < 1.0)
 	if _take(harm, direction):
 		return
+	_groan("hurt" if harm >= 1.0 else "sigh")
+	_rock_back(direction)
 	# Still standing. He leans on it, and then he comes.
-	if harm >= 2.0:
+	if harm >= 1.0:
 		_flinch = 0.45
 		SoundBank.play_at("land", global_position + Vector3.UP, -2.0, 1.2)
 	else:
+		_flinch = 0.2
 		SoundBank.play_at("step_dirt", global_position + Vector3.UP, -2.0, 0.6)
 	if state != State.DAZZLED and state != State.STAGGERED:
 		var was_angry: bool = is_angry()
@@ -650,8 +660,25 @@ func _take(harm: float, direction: Vector3) -> bool:
 	_become(State.DOWN)
 	apply_central_impulse(direction * mass * 1.2)
 	linear_damp = 4.0
+	_groan("down")
 	_say("down")
 	return true
+
+
+## Out of him before any words are.
+func _groan(kind: String) -> void:
+	_voice.hush()
+	_voice.winded = 0.4 if kind != "down" else 0.9
+	_voice.groan((SoundBank.GROANS[kind] as Array).pick_random(), CHEST[tier])
+
+
+## Onto his heels and forward again. On a model the clip does the rest.
+func _rock_back(direction: Vector3) -> void:
+	var away: Vector3 = global_basis.inverse() * Vector3(direction.x, 0.0, direction.z).normalized() * ROCKS
+	_visual.set_pose("stagger")
+	var tween: Tween = create_tween().set_trans(Tween.TRANS_CUBIC)
+	tween.tween_property(_visual, "position", away, 0.09).set_ease(Tween.EASE_OUT)
+	tween.tween_property(_visual, "position", Vector3.ZERO, 0.36).set_ease(Tween.EASE_IN_OUT)
 
 
 func _become(next: State) -> void:
@@ -728,7 +755,7 @@ func _go(target: Vector3, pace: float, delta: float, stop_at: float = 0.25) -> b
 
 func _stand(delta: float, toward: Vector3) -> void:
 	_move(Vector3.ZERO, delta)
-	_visual.set_pose("tense" if is_angry() or (state == State.WARNING and strikes >= STRIKES - 1) else "idle")
+	_visual.set_pose("stagger" if _flinch > 0.0 else "tense" if is_angry() or (state == State.WARNING and strikes >= STRIKES - 1) else "idle")
 	_turn(toward, delta)
 
 

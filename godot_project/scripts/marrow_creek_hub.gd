@@ -28,6 +28,12 @@ func indoors() -> Array[AABB]:
 	return StreetLayout.INDOORS
 
 
+## Not in the lockup, and not under the ground.
+func is_public(at: Vector3) -> bool:
+	var l: Dictionary = StreetLayout.LOCKUP
+	return at.y > -1.2 and not (at.x > float(l["x0"]) and at.x < float(l["x1"]) and at.z > float(l["z0"]) and at.z < float(l["z1"]))
+
+
 func _set_the_table() -> void:
 	shell_game.card_changed.connect(hud.show_card)
 	dice.card_changed.connect(hud.show_card)
@@ -47,6 +53,8 @@ func _set_the_table() -> void:
 	# Not in the tests, and not for somebody coming back to a case he has already started.
 	if SaveManager.automatic and not CaseState.seen_intro:
 		play_opening.call_deferred()
+	elif SaveManager.automatic and not CaseState.marks.has("dossier"):
+		_to_the_station.call_deferred()
 
 
 ## The last page of it. Once what he's saying about the ledger has been said.
@@ -58,13 +66,24 @@ func _close_the_file() -> void:
 	card = TerritoryCard.play(self, howard, true)
 
 
-## The empty street, and then whose it is.
+## Nobody has handed him the file yet.
+func _to_the_station() -> void:
+	howard.hold(true)
+	hud.fade_out(0.05)
+	CaseState.zone = "precinct"
+	SceneTravel.arrive(get_tree())
+
+
+## The empty street, and then the station, where he's told whose it is. Somebody who has been given the file already gets the first page of it again.
 func play_opening() -> void:
 	if is_instance_valid(broll) or is_instance_valid(card):
 		return
 	CaseState.seen_intro = true
 	broll = IntroBroll.play(self)
 	await broll.finished
+	if not CaseState.marks.has("dossier"):
+		_to_the_station()
+		return
 	card = TerritoryCard.play(self, howard)
 	await card.finished
 	SaveManager.save_soon()

@@ -23,3 +23,8 @@ godot_project/assets/models/props/transit_bus*
 # Tokens. Never in git.
 .env
 .env.*
+
+# Recorded voices: made on this computer by `npm run godot:voices`, which also keeps its Python and its model in .voices/.
+.voices/
+godot_project/assets/audio/vo/*
+!godot_project/assets/audio/vo/.gitkeep

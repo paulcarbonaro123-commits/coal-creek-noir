@@ -139,7 +139,12 @@ Godot 4.8, Forward+, Direct3D 12, Jolt. The target is a 4 GB RTX 3050 laptop at 
 - **Nothing may pin him.** Anything that swings, falls or rolls opens away from him, or is on a layer he can push through. Small clutter never blocks. `smoke.gd` part `gate` is the example.
 - **Grunts** are `StreetGoon`: two warnings for standing in his space, then he runs. Every grunt can be outrun, lost and ducked past. His lines are `grunt_<id>_<mood>` in `Hub_Street_Lines.md`.
 - **Gunfire** goes through `CaseState.make_gunfire()`. A loud shot rattles everybody in earshot (`StreetHeat`): they duck, and favors and tables shut for a while. The suppressed one never does.
-- **Anybody who talks has a `VoiceBox`.** The subtitle fades with the distance to it. Howard's thoughts and tapes don't fade.
+- **Voices are recorded, or silent.** `npm run godot:voices` speaks every line in `lore.json` on this computer into `assets/audio/vo/` (not in git), with the cast in `scripts/voice-cast.json`. `VoiceBank` plays them, one at a time.
+  A new speaker needs a line in the cast. Nothing ever hums, beeps or mumbles in place of a voice: with no recording there is only the subtitle. How long a line lasts is always `VoiceBank.seconds()`.
+- **Anybody who talks has a `VoiceBox`.** The subtitle fades with the distance to it. Howard's thoughts and tapes don't fade. A man who is hit groans first (`SoundBank.GROANS`, real CC0 recordings) and talks after.
+- **A blow shows as dust** (`HitPuff`), with sparks if he's wearing lead. Never blood.
+- **The game starts at the station** (`scenes/precinct.tscn`): one conversation, one file, one name. Nobody hands Howard a second name before Coal Street. `Villain_Hierarchy_and_Bootleg_Link` says who learns what, and when.
+- **Loud shots in public cost scrip.** `PublicPeace` rings, and `Zone.is_public()` says where that is. The suppressed one never does.
 - **Things to look at** are a `CloseLook` with a set of lines. Howard says what he sees, never what to do about it.
 - **Nothing held in his hands casts a shadow**, or goes through a wall: everything in them goes through `FirstPersonArm.hold_close()`. Nothing he holds floats: it is in a glove.
 - **Nobody stares.** `turns_to_look` is off. People face what they are doing, and look round for four seconds if he speaks to them. One time in twenty, being bothered gets a line from `rare_bother`,

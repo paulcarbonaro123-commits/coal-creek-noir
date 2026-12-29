@@ -3388,6 +3388,162 @@
     "text": "First Anthracite's night drop, still taking deposits two years after it stopped giving them back."
    }
   ],
+  "captain": [
+   {
+    "who": "CAPTAIN",
+    "text": "Forty bulbs in this building, and nine that work. You're standing under two of them."
+   },
+   {
+    "who": "CAPTAIN",
+    "text": "One man, one street. You can have the rest when you've brought me that."
+   },
+   {
+    "who": "CAPTAIN",
+    "text": "The fern's older than your partner. Don't touch the fern."
+   },
+   {
+    "who": "CAPTAIN",
+    "text": "You're on loan, Roarke. I'd like to give you back in one piece."
+   }
+  ],
+  "precinct_start": [
+   {
+    "who": "HOWARD",
+    "text": "The task force got the coat-check. I've been handed three coats since September, and I hung up every one."
+   }
+  ],
+  "precinct_not_yet": [
+   {
+    "who": "HOWARD",
+    "text": "Not without the file. She'd notice, she notices for a living."
+   }
+  ],
+  "precinct_gun": [
+   {
+    "who": "HOWARD",
+    "text": "In here? I'd be filling in forms till the thaw."
+   }
+  ],
+  "dossier": [
+   {
+    "who": "HOWARD",
+    "text": "Tunn, Ambrose. One man, one street, and a picture that somebody took through a windshield."
+   }
+  ],
+  "precinct_miles": [
+   {
+    "who": "MILES",
+    "text": "I've put one name in there, sir, and kept the rest in mine. You can have them when you've eaten."
+   },
+   {
+    "who": "MILES",
+    "text": "I brought my own chair. It isn't a statement, it's my back."
+   },
+   {
+    "who": "MILES",
+    "text": "The tickets go up to four hundred, so that's how we number the evidence."
+   }
+  ],
+  "precinct_jess": [
+   {
+    "who": "JESS",
+    "text": "One name, one street. Even my bookie lets you start with one horse."
+   },
+   {
+    "who": "JESS",
+    "text": "He's proud of that two o'clock run. A proud man keeps a timetable."
+   },
+   {
+    "who": "JESS",
+    "text": "I grew up under that union hall, Roarke. If the pipe knocks, it's only being polite."
+   }
+  ],
+  "look_board": [
+   {
+    "who": "HOWARD",
+    "text": "The back of a mattress box. Three posters, a street map, and a good deal of string that's mostly mine."
+   }
+  ],
+  "look_coats": [
+   {
+    "who": "HOWARD",
+    "text": "Two hundred hooks, and one umbrella. Nobody's come back for the umbrella."
+   }
+  ],
+  "look_statements": [
+   {
+    "who": "HOWARD",
+    "text": "Three statements, one white van, two in the morning. Somebody's written 'liquor' after each of them."
+   }
+  ],
+  "look_machine": [
+   {
+    "who": "HOWARD",
+    "text": "It makes coffee the way that a radiator makes music."
+   }
+  ],
+  "call_reprimand_1": [
+   {
+    "who": "CAPTAIN",
+    "text": "This isn't a shooting gallery, Roarke. I've got four people on hold, and one of them's the Mayor."
+   },
+   {
+    "who": "HOWARD",
+    "text": "It was a short conversation, Captain."
+   },
+   {
+    "who": "CAPTAIN",
+    "text": "It was a loud one. The glass is coming out of your scrip."
+   }
+  ],
+  "call_reprimand_2": [
+   {
+    "who": "CAPTAIN",
+    "text": "Again. That's a public street, and it's got the public on it."
+   },
+   {
+    "who": "HOWARD",
+    "text": "They ducked."
+   },
+   {
+    "who": "CAPTAIN",
+    "text": "Then I'm charging you for the glass, and for the ducking."
+   }
+  ],
+  "call_reprimand_3": [
+   {
+    "who": "CAPTAIN",
+    "text": "There's a drawer here with your name on it, and it won't shut. Do you know why they make suppressors?"
+   },
+   {
+    "who": "HOWARD",
+    "text": "So that captains can sleep."
+   },
+   {
+    "who": "CAPTAIN",
+    "text": "Then buy me a night's sleep. Until you do, it's all on your tab."
+   }
+  ],
+  "dial_captain": [
+   {
+    "who": "HOWARD",
+    "text": "Captain. Nothing's on fire."
+   },
+   {
+    "who": "CAPTAIN",
+    "text": "Then why am I on the phone? Bring me something with a number on it."
+   }
+  ],
+  "dial_captain_hot": [
+   {
+    "who": "HOWARD",
+    "text": "Captain. About the noise."
+   },
+   {
+    "who": "CAPTAIN",
+    "text": "I'm looking at the bill for the noise. Go and be quiet somewhere, for about a week."
+   }
+  ],
   "call_ledger": [
    {
     "who": "MILES",
@@ -4189,6 +4345,67 @@
      ]
     }
    }
+  },
+  "captain": {
+   "who": "captain",
+   "back": "I wasn't finished. Neither were you.",
+   "left": "The file's on the desk. It won't walk there for you.",
+   "start": "hello",
+   "beats": {
+    "hello": {
+     "say": [
+      "Roarke. Somebody filled in the form, so as of this morning I'm in charge of you."
+     ],
+     "next": "ask"
+    },
+    "ask": {
+     "replies": [
+      {
+       "text": "What's in the folder, Captain?",
+       "to": "file"
+      },
+      {
+       "text": "What's a bootlegger got to do with the girls?",
+       "to": "girls"
+      },
+      {
+       "text": "Anything I should know about the street?",
+       "to": "rules"
+      },
+      {
+       "text": "I'll bring it back stamped.",
+       "to": "bye",
+       "again": true
+      }
+     ],
+     "next": "bye"
+    },
+    "file": {
+     "say": [
+      "Ambrose Tunn. Liquor by the pallet, on credit, and eleven families have signed a house over to him.",
+      "His vans go out at two. Three officers have written down the hour, and not one wrote down a plate."
+     ],
+     "lead": "captain_file",
+     "next": "ask"
+    },
+    "girls": {
+     "say": [
+      "Maybe nothing. But there's a white van in all three files, and he owns the only ones anybody admits to."
+     ],
+     "next": "ask"
+    },
+    "rules": {
+     "say": [
+      "It's a public one. Every window that goes out on it comes off your scrip, and I'll ring to tell you so."
+     ],
+     "next": "ask"
+    },
+    "bye": {
+     "say": [
+      "Bring yourself back. The form for the other thing is nine pages."
+     ]
+    }
+   }
   }
  },
  "evidence": {
@@ -4268,7 +4485,8 @@
     "lead": "The Mayor has tried to buy the Damp Lamp twice, since the pipe under it started tapping."
    }
   ],
-  "vera": []
+  "vera": [],
+  "captain": []
  },
  "leads": {
   "wes_street": "Trimble films Coal Street at two in the morning. He doesn't know what he's got.",
@@ -4276,7 +4494,8 @@
   "wes_mitten": "One gray mitten, from the ditch by the bus barn. Trimble turned the camera off before he picked it up.",
   "luther_sum": "The Mayor knew about the four miles the same week. Gaines hadn't told anybody but the ledger.",
   "luther_mitten": "Two gray mittens. Gaines has one and I have the other, and neither of us said whose.",
-  "maeve_building": "The Mayor has tried to buy the Damp Lamp twice, since the pipe under it started tapping."
+  "maeve_building": "The Mayor has tried to buy the Damp Lamp twice, since the pipe under it started tapping.",
+  "captain_file": "Tunn's vans go out at two. Three statements have the hour, and none has a plate."
  },
  "board": {
   "suspects": {
@@ -4435,6 +4654,21 @@
    "id": "gus",
    "from": "Alexandra Suarez",
    "when": "fed:1"
+  },
+  {
+   "id": "reprimand_1",
+   "from": "Captain Stokes",
+   "when": "asked"
+  },
+  {
+   "id": "reprimand_2",
+   "from": "Captain Stokes",
+   "when": "asked"
+  },
+  {
+   "id": "reprimand_3",
+   "from": "Captain Stokes",
+   "when": "asked"
   }
  ],
  "pockets": [
@@ -4536,6 +4770,24 @@
   "step4": "Walk into the lockup and introduce myself"
  },
  "spine": [
+  {
+   "id": "briefed",
+   "act": 0,
+   "title": "The Coat-Check",
+   "step": "The Captain wants a word. She's under the good lamp."
+  },
+  {
+   "id": "dossier",
+   "act": 0,
+   "title": "The Coat-Check",
+   "step": "There's a file on the middle desk."
+  },
+  {
+   "id": "signed_out",
+   "act": 0,
+   "title": "The Coat-Check",
+   "step": "The car's outside. So is Coal Street."
+  },
   {
    "id": "canvass",
    "act": 1,
@@ -4648,6 +4900,25 @@
    "by": "The Dues-Paid Five",
    "hers": false
   }
+ ],
+ "odd_voices": [
+  "LUTHER",
+  "DEVIN",
+  "WES",
+  "STAN",
+  "DENNY",
+  "REGULAR",
+  "SMOKER",
+  "COMMUTER",
+  "SWEEPER",
+  "SHOPPER",
+  "CARETAKER",
+  "COOK",
+  "SAWYER",
+  "NANA",
+  "FISHER",
+  "HAM",
+  "VERA"
  ],
  "regions": [
   {

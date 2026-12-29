@@ -88,7 +88,8 @@ func _next() -> void:
 		return
 	var said: String = _lines[shot]["text"] if shot < _lines.size() else ""
 	_words.text = said
-	_long = maxf(LEAST, 1.6 + said.length() * 0.05)
+	_long = maxf(LEAST, VoiceBank.seconds("HOWARD", said) + 0.7)
+	VoiceBank.say_flat("HOWARD", said)
 	_left = _long
 	if shot == 2:
 		SoundBank.play_at("knock", Vector3(26.9, 1.9, 13.2), 2.0)
@@ -123,6 +124,7 @@ func end() -> void:
 	if _over:
 		return
 	_over = true
+	VoiceBank.hush()
 	(_zone.get_node("People") as Node3D).visible = true
 	_zone.hud.visible = true
 	_zone.howard.camera().make_current()

@@ -10,8 +10,9 @@ const RINGS_FOR: float = 18.0
 const BETWEEN: float = 40.0
 ## Long enough to get out of the car.
 const FIRST: float = 14.0
-const NAMES: Array[String] = ["Alexandra Suarez", "Miles Novak", "Jess O'Connell"]
-const VOICES: Array[String] = ["alexandra_suarez", "maya_roarke", "miles_novak", "jess_oconnell"]
+const NAMES: Array[String] = ["Alexandra Suarez", "Miles Novak", "Jess O'Connell", "Captain Stokes"]
+const VOICES: Array[String] = ["alexandra_suarez", "maya_roarke", "miles_novak", "jess_oconnell", "captain"]
+const CAPTAIN: String = "Captain Stokes"
 const OPEN_AT: float = 0.0
 const DOWN: float = 330.0
 
@@ -27,6 +28,7 @@ var _up: float = 0.0
 var _left: float = 0.0
 var _quiet: float = FIRST
 var _with: String = ""
+var _mouths: Array[VoiceBox] = []
 
 
 func watch(howard: Howard, hud: Hud, guide: HintGuide) -> void:
@@ -34,7 +36,10 @@ func watch(howard: Howard, hud: Hud, guide: HintGuide) -> void:
 	_hud = hud
 	_guide = guide
 	for id: String in VOICES:
-		VoiceBox.give(howard, id, 1.65)
+		var mouth: VoiceBox = VoiceBox.give(howard, id, 1.65)
+		mouth.bus = &"Phone"
+		mouth.on = false
+		_mouths.append(mouth)
 
 
 func _ready() -> void:
@@ -86,6 +91,8 @@ func _is_time(when: String) -> bool:
 	var what: PackedStringArray = when.split(":")
 	match what[0]:
 		"start": return true
+		# Only when something rings it on purpose: see PublicPeace.
+		"asked": return false
 		"tapes": return CaseState.tapes.size() >= int(what[1])
 		"clues": return CaseState.clues.size() >= int(what[1])
 		"knockouts": return CaseState.knockouts >= int(what[1])
@@ -126,25 +133,28 @@ func answer() -> void:
 	_talk("call_" + call_id)
 
 
-## 1 to 3. A missed call comes first. Otherwise it's how he's getting on, and what they make of it.
+## 1 to 4. A missed call comes first. Otherwise it's how he's getting on, and what they make of it.
 func dial(contact: int) -> void:
 	if mode != Mode.MENU or contact < 0 or contact >= NAMES.size():
 		return
 	_with = NAMES[contact]
 	for entry: Dictionary in LoreDB.calls:
-		if entry["from"] == _with and CaseState.calls.get(entry["id"], "") == "missed":
+		if _with != CAPTAIN and entry["from"] == _with and CaseState.calls.get(entry["id"], "") == "missed":
 			call_id = entry["id"]
 			_talk("call_" + call_id)
 			return
 	call_id = ""
 	var loop: String = "dial_" + _with.get_slice(" ", 0).to_lower()
-	if not LoreDB.has_loop(loop):
+	if _with == CAPTAIN:
+		loop = "dial_captain" + ("_hot" if CaseState.precinct_heat > 1 else "")
+	elif not LoreDB.has_loop(loop):
 		loop += "_" + _stuck_on()
 	_talk(loop)
 
 
 func missed(contact: int) -> bool:
-	return LoreDB.calls.any(func(entry: Dictionary) -> bool: return entry["from"] == NAMES[contact] and CaseState.calls.get(entry["id"], "") == "missed")
+	# She has already had her say about the glass. A missed one of hers isn't kept.
+	return NAMES[contact] != CAPTAIN and LoreDB.calls.any(func(entry: Dictionary) -> bool: return entry["from"] == NAMES[contact] and CaseState.calls.get(entry["id"], "") == "missed")
 
 
 func hang_up() -> void:
@@ -172,6 +182,8 @@ func _talk(wanted: String) -> void:
 	var loop: String = _as_things_stand(wanted)
 	mode = Mode.CALL
 	_left = 1.2
+	for mouth: VoiceBox in _mouths:
+		mouth.on = true
 	if not call_id.is_empty():
 		CaseState.calls[call_id] = "taken"
 		SaveManager.save_soon()
@@ -184,6 +196,8 @@ func _talk(wanted: String) -> void:
 
 func _shut() -> void:
 	mode = Mode.SHUT
+	for mouth: VoiceBox in _mouths:
+		mouth.on = false
 	call_id = ""
 	_quiet = BETWEEN
 	SoundBank.play_flat("dry_fire", -20.0, 1.0)
@@ -264,7 +278,7 @@ class Handset:
 		draw_string(font, Vector2(22, 40), _title, HORIZONTAL_ALIGNMENT_LEFT, WIDE - 44, 14, GLOW)
 		draw_line(Vector2(22, 47), Vector2(WIDE - 22, 47), Color(GLOW, 0.4), 1.0)
 		for i: int in _rows.size():
-			draw_string(font, Vector2(22, 70 + i * 21), _rows[i], HORIZONTAL_ALIGNMENT_LEFT, WIDE - 40, 13, Color(GLOW, 0.9))
+			draw_string(font, Vector2(22, 67 + i * 18), _rows[i], HORIZONTAL_ALIGNMENT_LEFT, WIDE - 40, 13, Color(GLOW, 0.9))
 		draw_string(font, Vector2(22, 152), _foot, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color("e0b070"))
 		# The crack.
 		draw_polyline(PackedVector2Array([Vector2(14, 126), Vector2(62, 98), Vector2(96, 92), Vector2(134, 60), Vector2(WIDE - 14, 26)]), Color(0.85, 0.95, 0.9, 0.22), 1.2, true)

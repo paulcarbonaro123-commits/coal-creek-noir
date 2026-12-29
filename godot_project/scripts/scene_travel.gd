@@ -5,6 +5,7 @@ extends RefCounted
 
 const SCENES: Dictionary[String, String] = {
 	"marrow_creek": "res://scenes/marrow_creek_hub.tscn",
+	"precinct": "res://scenes/precinct.tscn",
 	"new_marrow_creek": "res://scenes/new_marrow_creek.tscn",
 }
 
@@ -16,7 +17,7 @@ static var put_up: Callable = Callable()
 
 ## Home is always open. The camp is, once he has a reason to go.
 static func can_go(to: String) -> bool:
-	return SCENES.has(to) and (to == "marrow_creek" or CaseState.road_is_open())
+	return SCENES.has(to) and to != "precinct" and (to == "marrow_creek" or CaseState.road_is_open())
 
 
 ## By car: out of one place and beside the car in the other.

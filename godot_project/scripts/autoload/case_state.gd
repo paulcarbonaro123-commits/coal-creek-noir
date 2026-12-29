@@ -119,6 +119,9 @@ var family_loyalty: float = FAMILY_AT_FIRST
 ## For the world whose vice is Lust: she'll have heard.
 var lust_boss_advantage: bool = false
 var composure: float = 100.0
+## How many times lately the Captain has had to ring about the noise, 0 to 5, and what it has cost him in all: see PublicPeace.
+var precinct_heat: int = 0
+var fined: int = 0
 ## The strip along the top and the bottle caps on the ground. Coal Street has them from the start, and nowhere else does.
 var level_1_bumpers: bool = true
 var later_bumpers: bool = false
@@ -168,6 +171,8 @@ func reset() -> void:
 	family_loyalty = FAMILY_AT_FIRST
 	lust_boss_advantage = false
 	composure = 100.0
+	precinct_heat = 0
+	fined = 0
 	level_1_bumpers = true
 	later_bumpers = false
 	nightmare_stare_mode = false
@@ -183,6 +188,7 @@ func to_save() -> Dictionary:
 		"marks": marks.duplicate(), "gus_hunger": gus_hunger, "gus_fed_count": gus_fed_count, "gus_food": gus_food.duplicate(), "gus_in_pocket": gus_in_pocket,
 		"gambling_scrip_earned": gambling_scrip_earned, "honest_scrip_earned": honest_scrip_earned, "shot_first_ledger": shot_first_ledger,
 		"family_loyalty": family_loyalty, "lust_boss_advantage": lust_boss_advantage,
+		"precinct_heat": precinct_heat, "fined": fined,
 		"health": snappedf(health, 0.1), "composure": snappedf(composure, 0.1), "seen_intro": seen_intro, "level_1_bumpers": level_1_bumpers, "later_bumpers": later_bumpers,
 	}
 
@@ -205,6 +211,8 @@ func from_save(from: Dictionary) -> void:
 	family_loyalty = float(from.get("family_loyalty", family_loyalty))
 	lust_boss_advantage = bool(from.get("lust_boss_advantage", lust_boss_advantage))
 	composure = float(from.get("composure", composure))
+	precinct_heat = int(from.get("precinct_heat", precinct_heat))
+	fined = int(from.get("fined", fined))
 	gus_fed_count = int(from.get("gus_fed_count", gus_fed_count))
 	gus_in_pocket = bool(from.get("gus_in_pocket", gus_in_pocket))
 	# Somebody already halfway through the case doesn't need it introduced.
@@ -218,6 +226,11 @@ func from_save(from: Dictionary) -> void:
 		var kept: Dictionary = from.get(count[1], {})
 		for key: String in kept:
 			(count[0] as Dictionary)[key] = int(kept[key])
+	# A case from before there was a station in it. He has long since signed for the file.
+	if not from.has("precinct_heat"):
+		for step: String in ["briefed", "dossier", "signed_out"]:
+			if not marks.has(step):
+				marks.append(step)
 	var said: Dictionary = from.get("talks", {})
 	for person: String in said:
 		talks[person] = (said[person] as Dictionary).duplicate(true)
@@ -246,7 +259,7 @@ func mark(id: String) -> void:
 
 
 func bumpers() -> bool:
-	return level_1_bumpers if zone == "marrow_creek" else later_bumpers
+	return later_bumpers if zone == "new_marrow_creek" else level_1_bumpers
 
 
 # ----------------------------------------------------------------------- Gus
@@ -505,7 +518,7 @@ func say_line(who: String, text: String) -> void:
 
 ## Somebody's loop on the street. It waits its turn: nobody talks over anybody.
 func say_if_quiet(loop: String) -> bool:
-	if _now() - _last_line_at < LINE_GAP:
+	if _now() - _last_line_at < LINE_GAP or VoiceBank.is_speaking():
 		return false
 	say(loop)
 	return true

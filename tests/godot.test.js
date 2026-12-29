@@ -9,6 +9,7 @@ import { ARGUMENT, BARKS, DEVIN_ASIDES, LUTHER_ASIDES, PHONE_CALL } from '../src
 import { TALKS } from '../src/data/talks.js';
 import { TAPES } from '../src/data/cassettes.js';
 import { MIRROR, mirrorText, sentences } from '../scripts/godot-lore.mjs';
+import { key, spokenLines } from '../scripts/godot-voices.mjs';
 import { LICENSES, PICKS, pack, refusal, unzip } from '../scripts/fetch-sketchfab.mjs';
 
 const project = fileURLToPath(new URL('../godot_project', import.meta.url));
@@ -334,6 +335,40 @@ test('four tiers in maroon, each with something to say, and ledgers that go in t
   for (const key of ['gambling_scrip_earned', 'honest_scrip_earned', 'shot_first_ledger', 'family_loyalty', 'lust_boss_advantage', 'health', 'composure', 'gus_hunger', 'marks']) assert.ok(saved.includes(`"${key}"`), key);
   const cut = text('scripts/play/evolution_cutscene.gd');
   for (const move of ['Deadbolt Buster', 'Whisper Tap', 'Arc Overload']) assert.ok(cut.includes(move), move);
+});
+
+test('voices: everybody who speaks has been cast, both sides name a recording the same way, and nothing beeps', () => {
+  const cast = JSON.parse(readFileSync(fileURLToPath(new URL('../scripts/voice-cast.json', import.meta.url)), 'utf8'));
+  const lines = [...spokenLines(lore).values()];
+  assert.ok(lines.length > 700, String(lines.length));
+  for (const who of new Set(lines.map((l) => l.who))) assert.ok(cast[who], `${who} has a voice`);
+  for (const [who, how] of Object.entries(cast).filter(([k]) => k !== '_')) {
+    assert.match(how.voice, /^[a-z]{2}_\w+(:[\d.]+)?(\+[a-z]{2}_\w+:[\d.]+)*$/, who);
+    assert.ok(how.speed >= 0.7 && how.speed <= 1.3 && how.pitch >= 0.7 && how.pitch <= 1.3 && how.gravel >= 0 && how.gravel <= 1 && how.piper < 904, who);
+  }
+  assert.ok(cast.HOWARD.pitch < 1 && cast.BRUISER.pitch < cast.ENFORCER.pitch && cast.GAMER.speed > 1.15, 'a baritone, two big men and a fast talker');
+  assert.match(key('HOWARD', 'Mind the ice.'), /^[0-9a-f]{16}$/);
+  assert.match(text('scripts/autoload/voice_bank.gd'), /\("%s\|%s" % \[who, text\]\)\.sha1_text\(\)\.left\(16\)/);
+  for (const file of ['scripts/autoload/sound_bank.gd', 'scripts/world/voice_box.gd']) assert.ok(!/murmur|const SYLLABLE/i.test(text(file)), `${file} has no blips left in it`);
+  const root = join(project, '..');
+  assert.equal(execFileSync('git', ['ls-files', 'godot_project/assets/audio/vo'], { cwd: root, encoding: 'utf8' }).trim(), 'godot_project/assets/audio/vo/.gitkeep', 'the recordings stay on this computer');
+  assert.ok(existsSync(join(root, 'scripts/generate-voices.py')));
+  const credits = text('assets/CREDITS_OTHERS.md');
+  for (const kind of ['groan_hurt_1', 'groan_down_', 'groan_sigh_']) assert.ok(credits.includes(kind), kind);
+  for (const [, name] of text('scripts/autoload/sound_bank.gd').match(/const GROANS[\s\S]*?\n\}/)[0].matchAll(/"(groan_\w+)"/g)) assert.ok(existsSync(join(project, `assets/audio/${name}.ogg`)), name);
+});
+
+test('the station: one name in the first ten minutes, a villain page under review, and a bill for the glass', () => {
+  const note = (path) => readFileSync(fileURLToPath(new URL(`../vault/${path}`, import.meta.url)), 'utf8');
+  for (const path of ['01_Characters/Villain_Hierarchy_and_Bootleg_Link.md', '03_Cassettes_and_Episodes/Precinct_and_Heat.md']) assert.match(note(path), /^status: review$/m, path);
+  const first = JSON.stringify([lore.talks.captain, ...['captain', 'precinct_start', 'precinct_miles', 'precinct_jess', 'dossier', 'look_board', 'look_statements'].map((l) => lore.lines[l])]);
+  for (const name of ['Vance', 'Pike', 'Lackawan', 'Collector', 'Cross', 'Crane', 'Gable', 'Luther', 'Vera']) assert.ok(!first.includes(name), `${name} can wait`);
+  assert.ok(first.includes('Tunn'));
+  assert.deepEqual(lore.spine.slice(0, 4).map((s) => s.id), ['briefed', 'dossier', 'signed_out', 'canvass']);
+  for (const n of [1, 2, 3]) assert.ok(lore.lines[`call_reprimand_${n}`] && lore.calls.some((c) => c.id === `reprimand_${n}` && c.when === 'asked'), String(n));
+  assert.ok(lore.lines.call_reprimand_1[0].text.startsWith("This isn't a shooting gallery, Roarke."));
+  assert.match(text('scripts/scene_travel.gd'), /"precinct": "res:/);
+  assert.match(text('scripts/marrow_creek_hub.gd'), /func is_public/);
 });
 
 test('the snug: one password, one right record, and a safe that opens to what Vera says', () => {

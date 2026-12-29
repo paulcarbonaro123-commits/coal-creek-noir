@@ -51,3 +51,18 @@ Not in git, because the license doesn't allow it to be passed on freely. Without
 | --- | --- | --- |
 | `models/props/transit_bus.glb` | [Japanese bus "Nagoya City Bus"](https://sketchfab.com/3d-models/japanese-bus-nagoya-city-bus-aichi-37c0a04a7aef4139b6aa037d17e768e5) by [VRC-IW](https://sketchfab.com/VRC-IW) | [CC BY-NC 4.0](http://creativecommons.org/licenses/by-nc/4.0/): **not for anything sold.** It also wears a real city's colors |
 | `models/characters/*`, `models/animations/*` | Mixamo characters and clips | Fine inside a finished game. The raw files can't be handed out |
+
+## Sound
+
+The groans are cut and pitched by `scripts/cut-groans.py` from three packs on OpenGameArt, all **CC0**. Nobody has to be credited, and here they are anyway.
+
+| In `assets/audio/` | From | By |
+| --- | --- | --- |
+| `groan_hurt_1`, `_2`, `_3`, `_6` | [Pain sounds](https://opengameart.org/content/pain-sounds-by-emopreben) | EmoPreben (Lasse Bührmann) |
+| `groan_hurt_4`, `_5` | [15 vocal male strain/hurt/pain/jump sounds](https://opengameart.org/content/15-vocal-male-strainhurtpainjump-sounds) | qubodup |
+| `groan_down_*`, `groan_sigh_*` | [grunts of male death and pain](https://opengameart.org/content/grunts-male-death-and-pain) | thebardofblasphemy |
+
+## Voices
+
+Made on each computer by `npm run godot:voices` and not in git. The words are the game's. The engine is [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) (Apache-2.0) through [kokoro-onnx](https://github.com/thewh1teagle/kokoro-onnx) (MIT).
+If it can't start, it's [Piper](https://github.com/rhasspy/piper) (MIT) with the [LibriTTS-R](https://www.openslr.org/141/) voice, which is **CC BY 4.0 and has to be credited in anything released with it**.

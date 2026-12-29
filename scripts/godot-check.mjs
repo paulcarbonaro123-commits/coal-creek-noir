@@ -1,12 +1,13 @@
 // npm run godot:check: the headless gate for godot_project/. Needs Godot 4.8 as `godot` on the PATH, or its console exe in the GODOT variable.
 // Import, load every file, then play the smoke parts side by side. Any engine or script error in the output is a failure, whatever the exit code says.
 import { spawn } from 'node:child_process';
+import { availableParallelism } from 'node:os';
 import { fileURLToPath } from 'node:url';
 
 const GODOT = process.env.GODOT ?? 'godot';
 const project = fileURLToPath(new URL('../godot_project', import.meta.url));
-const PARTS = ['spine_and_gus', 'stamina_and_physics', 'tiers_and_ledgers', 'bar_and_locks', 'camp_crew', 'travel', 'poker', 'camp_walk', 'camp_tapes', 'camp_favors', 'camp_bench', 'chase', 'hints', 'favors', 'locals', 'arm', 'save', 'detective_kit', 'weather', 'goon', 'climbing', 'wires', 'gunfire', 'bench', 'dice', 'voices', 'movement', 'clinic', 'gate', 'clutter', 'tapes', 'kick', 'table', 'menus', 'art'];
-const AT_ONCE = 4;
+const PARTS = ['spine_and_gus', 'stamina_and_physics', 'tiers_and_ledgers', 'bar_and_locks', 'camp_crew', 'travel', 'poker', 'camp_walk', 'camp_tapes', 'camp_favors', 'camp_bench', 'chase', 'hints', 'favors', 'locals', 'arm', 'save', 'detective_kit', 'weather', 'goon', 'climbing', 'wires', 'gunfire', 'bench', 'dice', 'voices', 'precinct_and_heat', 'movement', 'clinic', 'gate', 'clutter', 'tapes', 'kick', 'table', 'menus', 'art'];
+const AT_ONCE = Math.max(2, Math.min(8, Math.floor(availableParallelism() / 2)));
 const LIMIT = 120_000;
 
 function godot(label, args) {

@@ -8,9 +8,9 @@ signal step_changed(step: Dictionary)
 const LOOKS_EVERY: float = 0.3
 ## How many people make a canvass.
 const PEOPLE: int = 2
-const ON_THE_PHONE: Array[String] = ["alexandra", "maya", "miles", "jess"]
+const ON_THE_PHONE: Array[String] = ["alexandra", "maya", "miles", "jess", "captain"]
 ## Step to node, from the top of the hub. The rest are worked out in `where`.
-const PLACES: Dictionary[String, String] = {"coffee": "HonorBox", "password": "SnugDoor", "safe": "LocalSafe", "cage": "Lockup/CageLock", "gus_pocket": "GusHabitat", "wires": "Lockup/Vent", "lockup": "Lockup/Door", "foreman": "People/Foreman", "ledger": "Lockup/Ledger"}
+const PLACES: Dictionary[String, String] = {"briefed": "People/Captain", "dossier": "CaseFile", "signed_out": "WaysOut/Door", "coffee": "HonorBox", "password": "SnugDoor", "safe": "LocalSafe", "cage": "Lockup/CageLock", "gus_pocket": "GusHabitat", "wires": "Lockup/Vent", "lockup": "Lockup/Door", "foreman": "People/Foreman", "ledger": "Lockup/Ledger"}
 
 ## The step on the strip now, or {} when there's nothing left.
 var step: Dictionary = {}

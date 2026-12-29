@@ -18,6 +18,8 @@ const GLANCE: float = 0.7
 @export var favor: String = ""
 @export var hear_radius: float = 7.0
 @export var gap: float = 6.5
+## Whether they might say something odd, once in twenty. See LoreDB "rare_bother".
+@export var odd: bool = true
 
 ## Where the luck comes from: 0 to 1. A test can hold the dice.
 static var luck: Callable = randf
@@ -167,7 +169,7 @@ func tag() -> String:
 
 ## One time in twenty, and never twice running.
 func _says_something_else() -> bool:
-	if has_business() or _was_rare or float(luck.call()) >= RARE:
+	if not odd or has_business() or _was_rare or float(luck.call()) >= RARE:
 		_was_rare = false
 		return false
 	_was_rare = true

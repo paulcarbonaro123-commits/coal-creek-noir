@@ -16,5 +16,7 @@ func _ready() -> void:
 func _tried(by: Howard) -> void:
 	SoundBank.play_at("door_clunk", global_position, -1.0, 1.0 if lit else 0.92)
 	by.cushion(0.22)
-	if CaseState.now() - _said_at > TALKS_EVERY and CaseState.say_if_quiet("door_lit" if lit else "door_locked"):
+	# He asked, so he gets an answer, whoever else is talking.
+	if CaseState.now() - _said_at > TALKS_EVERY:
+		CaseState.say("door_lit" if lit else "door_locked")
 		_said_at = CaseState.now()

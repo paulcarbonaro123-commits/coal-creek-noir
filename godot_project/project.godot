@@ -23,6 +23,7 @@ LoreDB="*res://scripts/autoload/lore_db.gd"
 CaseState="*res://scripts/autoload/case_state.gd"
 GraphicsSettings="*res://scripts/autoload/graphics_settings.gd"
 SoundBank="*res://scripts/autoload/sound_bank.gd"
+VoiceBank="*res://scripts/autoload/voice_bank.gd"
 SaveManager="*res://scripts/autoload/save_manager.gd"
 
 [debug]

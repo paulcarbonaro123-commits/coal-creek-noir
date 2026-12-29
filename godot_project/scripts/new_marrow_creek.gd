@@ -59,5 +59,10 @@ func sketch() -> Array[PackedVector3Array]:
 	return out
 
 
+## The county never drew it. Nobody is going to ring the Captain from out here.
+func is_public(_at: Vector3) -> bool:
+	return false
+
+
 func _set_the_table() -> void:
 	tailgate.card_changed.connect(hud.show_card)

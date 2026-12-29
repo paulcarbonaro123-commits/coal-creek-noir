@@ -6,8 +6,12 @@ extends Node
 const RATE: int = 22050
 const FOLDER: String = "res://assets/audio/"
 const LOOPS: Array[String] = ["fire", "neon", "hiss", "wind", "sleet", "creek", "tape_hum", "muzak_rexall", "muzak_liquor", "muzak_hall", "muzak_doctor"]
-## Five murmured syllables. VoiceBox strings them into somebody talking.
-const MURMURS: Array[String] = ["murmur_ah", "murmur_eh", "murmur_oh", "murmur_oo", "murmur_uh"]
+## Real ones, out of real people: see assets/CREDITS_OTHERS.md. A short one for a blow, a long one for the last, and what's left in him when he's pushed.
+const GROANS: Dictionary[String, Array] = {
+	"hurt": ["groan_hurt_1", "groan_hurt_2", "groan_hurt_3", "groan_hurt_4", "groan_hurt_5", "groan_hurt_6"],
+	"down": ["groan_down_1", "groan_down_2", "groan_down_3"],
+	"sigh": ["groan_sigh_1", "groan_sigh_2", "groan_sigh_3"],
+}
 const NAMES: Array[String] = [
 	"step_asphalt", "step_concrete", "step_dirt", "step_snow", "step_tile", "step_metal", "step_wood",
 	"fire", "neon", "hiss", "wind", "tape_hum", "drip", "knock", "coin", "cup", "cassette", "learn",
@@ -18,7 +22,8 @@ const NAMES: Array[String] = [
 	"whistle", "punch", "evolve_jingle", "laser_sweep",
 	"dial_tick", "tumbler", "cutlery", "slit", "needle",
 	"record_cellar", "record_tram", "record_snow", "record_stools", "jingle_wmcp", "jingle_savings", "jingle_weather",
-	"muzak_rexall", "muzak_liquor", "muzak_hall", "muzak_doctor", "murmur_ah", "murmur_eh", "murmur_oh", "murmur_oo", "murmur_uh",
+	"muzak_rexall", "muzak_liquor", "muzak_hall", "muzak_doctor",
+	"groan_hurt_1", "groan_hurt_2", "groan_hurt_3", "groan_hurt_4", "groan_hurt_5", "groan_hurt_6", "groan_down_1", "groan_down_2", "groan_down_3", "groan_sigh_1", "groan_sigh_2", "groan_sigh_3",
 ]
 
 ## Anything heard in the world, by name.
@@ -179,13 +184,10 @@ func _make(sound: String) -> AudioStreamWAV:
 		"cutlery": return _twice(_ring([3150.0, 4720.0, 6900.0], 0.14, 26.0, 0.32, 0.4), 0.11)
 		"slit": return _burst(0.16, 0.6, 7.0, 90.0, 0.7)
 		"needle": return _burst(0.9, 0.7, 1.8, 34.0, 0.35)
-		"murmur_ah": return _murmur(700.0, 1150.0)
-		"murmur_eh": return _murmur(530.0, 1700.0)
-		"murmur_oh": return _murmur(480.0, 850.0)
-		"murmur_oo": return _murmur(320.0, 780.0)
-		"murmur_uh": return _murmur(600.0, 1250.0)
 		# The real ones are files, from `npm run godot:muzak`. Without them the set is on and nothing's playing.
 		"muzak_rexall", "muzak_liquor", "muzak_hall", "muzak_doctor", "record_cellar", "record_tram", "record_snow", "record_stools", "jingle_wmcp", "jingle_savings", "jingle_weather": return _hum([110.0, 165.0], 0.03, 0.03)
+		# Files as well. Without them, somebody only loses his breath.
+		"groan_hurt_1", "groan_hurt_2", "groan_hurt_3", "groan_hurt_4", "groan_hurt_5", "groan_hurt_6", "groan_down_1", "groan_down_2", "groan_down_3", "groan_sigh_1", "groan_sigh_2", "groan_sigh_3": return _breath()
 		"fire": return _fire()
 		"neon": return _hum([120.0, 240.0, 360.0, 600.0], 0.1, 0.02)
 		"tape_hum": return _hum([98.0, 196.0], 0.16, 0.01)
@@ -517,22 +519,6 @@ func _bells() -> AudioStreamWAV:
 		var struck: float = exp(-swing * 26.0) if t < 1.5 else exp(-(t - 1.45) * 7.0)
 		var tone: float = 1180.0 if int(t / 0.05) % 2 == 0 else 1410.0
 		out[i] = (sin(TAU * tone * t) + 0.4 * sin(TAU * tone * 2.76 * t)) * struck * 0.3 * minf(1.0, t * 60.0) * minf(1.0, (1.9 - t) * 12.0)
-	return _pack(out, false)
-
-
-## One syllable with the words filed off: a buzz at a man's pitch through the two resonances that make a vowel.
-func _murmur(first: float, second: float) -> AudioStreamWAV:
-	var out: PackedFloat32Array = _silence(0.17)
-	var levels: PackedFloat32Array = PackedFloat32Array()
-	for k: int in range(1, 17):
-		var f: float = 112.0 * k
-		levels.append((exp(-pow((f - first) / 170.0, 2.0)) + 0.5 * exp(-pow((f - second) / 220.0, 2.0)) + (0.35 if k <= 2 else 0.0)) / sqrt(float(k)))
-	for i: int in out.size():
-		var t: float = float(i) / RATE
-		var v: float = 0.0
-		for k: int in levels.size():
-			v += sin(TAU * 112.0 * (k + 1) * t * (1.0 - t * 0.35)) * levels[k]
-		out[i] = v * 0.5 * pow(sin(minf(t / 0.17, 1.0) * PI), 0.6)
 	return _pack(out, false)
 
 

@@ -124,6 +124,7 @@ func toggle() -> void:
 	_smoothing.select(GraphicsSettings.smoothing)
 	opening_button.visible = CaseState.zone == "marrow_creek"
 	signposts.set_pressed_no_signal(CaseState.bumpers())
+	travel_button.visible = CaseState.zone != "precinct"
 	travel_button.text = "Drive to the creek" if CaseState.zone == "marrow_creek" else "Drive to Coal Street"
 	weather_choice.select(_rig.weather + 1 if _rig.pinned else 0)
 
@@ -141,7 +142,7 @@ func _watch_opening() -> void:
 
 
 func _put_up_signposts(on: bool) -> void:
-	if CaseState.zone == "marrow_creek":
+	if CaseState.zone != "new_marrow_creek":
 		CaseState.level_1_bumpers = on
 	else:
 		CaseState.later_bumpers = on

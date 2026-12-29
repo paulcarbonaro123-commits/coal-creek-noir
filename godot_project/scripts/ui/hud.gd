@@ -5,7 +5,7 @@ extends CanvasLayer
 const SPEAKERS: Dictionary[String, Color] = {
 	"HOWARD": Color("d8d2c2"), "LUTHER": Color("b9a37a"), "DEVIN": Color("e58a86"), "WES": Color("a8c4d8"), "STAN": Color("d9b36c"), "DENNY": Color("8fb4c9"),
 	"SPOTTER": Color("c98a8a"), "BRUISER": Color("a86a66"), "FOREMAN": Color("d0707a"), "VERA": Color("8fc09a"), "LOOKOUT": Color("a8a8a0"), "HUSTLER": Color("d6b36a"), "MACHINIST": Color("b98f6a"), "VANCE": Color("c98a7a"), "GABLE": Color("a9c3a0"), "PIKE": Color("9a9a9a"), "WATCHER": Color("c8b4d6"), "SHOOTER": Color("c9a884"), "ENFORCER": Color("b08d84"), "OPERATOR": Color("e0b070"), "ALEXANDRA": Color("e6b9c4"), "MAYA": Color("f0dca0"), "MILES": Color("e2b56a"), "JESS": Color("e0a08a"), "MAEVE": Color("dfa765"),
-	"REGULAR": Color("b5b09c"), "SMOKER": Color("a39a94"), "COMMUTER": Color("9fb0ba"), "SWEEPER": Color("b8a88c"), "SHOPPER": Color("a9b59a"), "CARETAKER": Color("a8a0b4"),
+	"CAPTAIN": Color("9db4c8"), "DOORMAN": Color("a8a090"), "REGULAR": Color("b5b09c"), "SMOKER": Color("a39a94"), "COMMUTER": Color("9fb0ba"), "SWEEPER": Color("b8a88c"), "SHOPPER": Color("a9b59a"), "CARETAKER": Color("a8a0b4"),
 }
 
 const TYPE: int = 21
@@ -195,7 +195,7 @@ func set_dot_visible(shown: bool) -> void:
 func show_line(who: String, text: String) -> void:
 	var color: Color = SPEAKERS.get(who, Color("cfc7b4"))
 	_speech.text = "[center][color=#%s]%s[/color]   %s[/center]" % [color.to_html(false), who, text]
-	_speech_left = 2.0 + text.length() * 0.045
+	_speech_left = VoiceBank.seconds(who, text)
 	line = {"who": who, "text": text}
 	_speaker = null if CaseState.on_tape else VoiceBox.of(get_tree(), who)
 
@@ -224,6 +224,7 @@ func stop_lines() -> void:
 	_tape_lines.clear()
 	_speech_left = minf(_speech_left, 0.2)
 	playing = ""
+	VoiceBank.hush()
 
 
 func _on_tape_played(id: String) -> void:
@@ -238,6 +239,7 @@ func _on_gunfire(at: Vector3, radius: float, quiet: bool) -> void:
 	if not quiet and not _off_a_tape and is_instance_valid(_speaker) and CaseState.carries(at, _speaker.global_position, radius):
 		_tape_lines.clear()
 		_speech_left = minf(_speech_left, 0.3)
+		VoiceBank.hush()
 
 
 func _on_scrip(total: int, _delta: int) -> void:
