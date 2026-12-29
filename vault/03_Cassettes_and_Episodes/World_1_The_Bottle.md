@@ -26,6 +26,7 @@ changed to fit it.
 | Ambrose Tunn, the Bottle Foreman, and Valley Bottle and Bond on the side road | review. He is new, and works for nobody the vault has named |
 | Gus the hamster. Maya sent him so that Howard wouldn't be on his own. He is no relation to the Gus in [[Earl and Gus]] | review |
 | Gus rides on the passenger side of [[Howard's Sedan]], in the booster seat that Howard keeps forgetting to take out | review |
+| Howard gets hurt, gets his breath back, and smokes his father's briar pipe. [[Desktop_Case_Kit]] says he quit cigarettes the day Maya was born, and he did | review |
 | The door by [[Kessler Hardware]] with a light on behind it | review. What is behind it is for the end of the story |
 
 ## The opening
@@ -124,6 +125,27 @@ Next to the hardware store, up one step. The light is always on. He doesn't know
 | sealed_door | HOWARD | "Locked. The light under it is the exact yellow of a kitchen I used to come home to." |
 | sealed_door | HOWARD | "Locked twice, and somebody's home. I know that floorboard, and I've never been in there." |
 | sealed_door | HOWARD | "I've knocked on a thousand doors. This is the only one that I hope nobody answers." |
+
+## Keeping body and soul together
+
+| Loop | Who | Line |
+| --- | --- | --- |
+| briar | HOWARD | "My father's pipe. I quit the other thing the day she was born, and this one's mostly for looking at." |
+| briar | HOWARD | "There's a minute in every night that doesn't want anything from you. You have to be standing still to get it." |
+| briar | HOWARD | "It draws badly and it's older than I am. We get along." |
+| briar | HOWARD | "Nothing's changed out there. I've only stopped arguing with it." |
+| briar_not_now | HOWARD | "Not with him looking for me. I'd like to enjoy it." |
+| grip_gone | HOWARD | "Hands went. I'm fifty-one, and I'd like that noted." |
+| grip_going | HOWARD | "Arms are shaking. Cold gets into the hands first." |
+| fall_hard | HOWARD | "That was a knee. I'd grown attached to it." |
+| ledge_goes | HOWARD | "That's not a ledge, that's a rumor." |
+| tank_stash | HOWARD | "Somebody's rainy day, forty feet up. They'd have needed warm hands, and so did I." |
+| door_locked | HOWARD | "Locked, both of them. Nothing in there but the lease." |
+| door_locked | HOWARD | "Bolted, and the bolt's newer than the door." |
+| door_lit | HOWARD | "Locked, with the lights on. Somebody in there is holding very still." |
+| door_lit | HOWARD | "Lights on, door shut. That's a man who's open for business and closed for questions." |
+| hide_first | HOWARD | "Low, dark, and smells of dog. I've stayed in worse with a receipt." |
+| brick | HOWARD | "A brick. The oldest argument there is." |
 
 ## Phone calls
 
