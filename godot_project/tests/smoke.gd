@@ -1,9 +1,9 @@
 extends Node
 ## Plays the hub with real input and real physics, headless. Each part starts from a fresh scene and needs none of the others, so they can run side by side:
 ## godot --headless --fixed-fps 60 --path godot_project res://tests/smoke.tscn -- movement
-## Parts: movement, climbing, wires, tapes, kick, gate, clutter, goon, chase, gunfire, voices, precinct_and_heat, clinic, locals, hints, arm, save, detective_kit, weather, table, dice, bench, favors, menus, art, spine_and_gus, stamina_and_physics, tiers_and_ledgers, bar_and_locks, and out at the creek: travel, camp_walk, camp_tapes, camp_favors, camp_crew, camp_bench, poker. No name runs them all.
+## Parts: movement, climbing, wires, tapes, kick, gate, clutter, goon, chase, gunfire, voices, precinct_and_heat, health_and_tools, clinic, locals, hints, arm, save, detective_kit, weather, table, dice, bench, favors, menus, art, spine_and_gus, stamina_and_physics, tiers_and_ledgers, bar_and_locks, and out at the creek: travel, camp_walk, camp_tapes, camp_favors, camp_crew, camp_bench, poker. No name runs them all.
 
-const PARTS: Array[String] = ["movement", "climbing", "wires", "tapes", "kick", "gate", "clutter", "goon", "chase", "gunfire", "voices", "precinct_and_heat", "clinic", "locals", "hints", "arm", "save", "detective_kit", "weather", "table", "dice", "bench", "favors", "menus", "art", "spine_and_gus", "stamina_and_physics", "tiers_and_ledgers", "bar_and_locks", "travel", "camp_walk", "camp_tapes", "camp_favors", "camp_crew", "camp_bench", "poker"]
+const PARTS: Array[String] = ["movement", "climbing", "wires", "tapes", "kick", "gate", "clutter", "goon", "chase", "gunfire", "voices", "precinct_and_heat", "health_and_tools", "clinic", "locals", "hints", "arm", "save", "detective_kit", "weather", "table", "dice", "bench", "favors", "menus", "art", "spine_and_gus", "stamina_and_physics", "tiers_and_ledgers", "bar_and_locks", "travel", "camp_walk", "camp_tapes", "camp_favors", "camp_crew", "camp_bench", "poker"]
 
 ## Coal Street, or the camp: whichever is up. `place` is always one of them.
 var hub: MarrowCreekHub
@@ -28,15 +28,25 @@ func _ready() -> void:
 		await _fresh(true, "new_marrow_creek" if part.begins_with("camp_") or part == "poker" else ("precinct" if part == "precinct_and_heat" else "marrow_creek"))
 		await call("_part_" + part)
 		_let_go_of_everything()
+		_quiet_down()
+		await _frames(2)
 		place.queue_free()
 		await _frames(3)
 	_forget_saves()
-	VoiceBank.hush()
 	# The sound card lets go of what was playing in its own time, and not in frames.
-	OS.delay_msec(250)
-	await _frames(3)
+	for i: int in 6:
+		OS.delay_msec(90)
+		await _frames(2)
 	print("smoke [%s]: %d checks, %d failed" % [", ".join(PackedStringArray(wanted)), _checks, _fails])
 	get_tree().quit(1 if _fails > 0 else 0)
+
+
+## Nobody is cut off in the middle of a groan: what is still playing when the scene goes is still in use when the game does.
+func _quiet_down() -> void:
+	VoiceBank.hush()
+	for kind: String in ["AudioStreamPlayer", "AudioStreamPlayer3D"]:
+		for node: Node in get_tree().root.find_children("*", kind, true, false):
+			node.call(&"stop")
 
 
 ## `talked_out` means everybody has had their long conversation already, which is what most parts want.
@@ -900,6 +910,171 @@ func _part_precinct_and_heat() -> void:
 	CaseState.line_spoken.disconnect(note)
 
 
+## Three bars and a vest, what a roof costs, the doctor, what's left in the other man, and the three tools.
+func _part_health_and_tools() -> void:
+	var said: Array[String] = []
+	var note: Callable = func(_who: String, text: String) -> void: said.append(text)
+	CaseState.line_spoken.connect(note)
+	check(hub.hud._bars.visible and is_equal_approx(HealthBars.part(100.0, 2), 1.0) and is_equal_approx(HealthBars.part(50.0, 1), 0.5) and HealthBars.part(50.0, 2) == 0.0, "three bars, and they empty from the right")
+	check([Howard.falling_costs(4.0), Howard.falling_costs(5.0), Howard.falling_costs(6.0), Howard.falling_costs(10.0), Howard.falling_costs(14.0)] == [0, 1, 2, 2, 3], "a step, a wall, two roofs and a water tank")
+
+	# Off the liquor store.
+	await _stand(Vector3(-5.0, 6.1, 9.4))
+	CaseState.health = 100.0
+	howard.look_at_point(howard.eye_position() + Vector3(0, 0, -1))
+	Input.action_press("move_forward")
+	Input.action_press("run")
+	for i: int in 80:
+		Input.action_press("jump")
+		await _frames(2)
+		Input.action_release("jump")
+		await _frames(2)
+		if howard.global_position.y < 5.0:
+			break
+	_let_go_of_everything()
+	await _until(func() -> bool: return howard.is_on_floor(), 200)
+	await _frames(3)
+	check(absf(CaseState.health - CaseState.BAR) < 0.6 and howard._dip_speed != 0.0, "off a roof onto the street is two bars (%.1f left)" % CaseState.health)
+	howard._sore = 0.0
+	await _frames(120)
+	check(CaseState.health < CaseState.BAR + 0.6, "and standing about doesn't bring back a whole one")
+	CaseState.health = 45.0
+	howard._sore = 0.0
+	await _frames(500)
+	check(absf(CaseState.health - CaseState.BAR * 2.0) < 0.6, "only the rest of the one he's in (%.1f)" % CaseState.health)
+
+	# The doctor.
+	var shop: DoctorShop = hub.get_node("DoctorShop") as DoctorShop
+	CaseState.scrip = 100
+	await _stand(shop.global_position + Vector3(0.0, 0.05, 1.5))
+	howard.look_at_point(shop.global_position + Vector3.UP * 1.1)
+	await _frames(3)
+	await _tap("interact")
+	check(shop.panel.visible and _was_said(said, ["squip"]) and shop.panel._tabs.size() == 3, "the doctor will see him now")
+	check(MachinistBench.OFFERS.filter(func(o: Dictionary) -> bool: return MachinistBench.is_here(o, "doctor")).size() == 3 and not MachinistBench.is_here(MachinistBench.OFFERS[0], "doctor"), "three things on the tray, and none of them a gun barrel")
+	for i: int in 4:
+		await _buy("medkit", shop)
+	check(CaseState.medkits == 3 and CaseState.scrip == 76 and not CaseState.gear.has("medkit"), "three kits in the pocket, and there's no room for a fourth (%d, %d)" % [CaseState.medkits, CaseState.scrip])
+	await _buy("vest", shop)
+	check(CaseState.has_mod("vest") and is_equal_approx(CaseState.armor, CaseState.BAR), "a vest, and it's a whole bar")
+	await _buy("insoles", shop)
+	check(CaseState.has_mod("insoles") and CaseState.scrip == 11, "and the insoles")
+	await _tap("walk_away")
+	await _frames(4)
+	check(not howard.is_busy(), "and he can go")
+
+	# The vest, then him.
+	CaseState.health = 100.0
+	howard.hurt(20.0)
+	check(CaseState.health == 100.0 and CaseState.armor < 14.0, "the vest goes first")
+	howard.hurt(40.0)
+	check(is_zero_approx(CaseState.armor) and absf(CaseState.health - 73.3) < 0.5, "and then he does (%.1f)" % CaseState.health)
+	CaseState.health = 20.0
+	howard._sore = 99.0
+	var goon: StreetGoon = hub.get_node("People/Lookout") as StreetGoon
+	await _stand(Vector3(-2.6, 0.05, -1.0))
+	goon._lose_patience()
+	await _tap("medkit")
+	check(howard._patching > 0.0 and howard._tool_hand.visible and not howard.fire(), "B, with somebody after him, and both hands full")
+	goon.stand_down()
+	await _until(func() -> bool: return howard._patching <= 0.0, 120)
+	check(CaseState.medkits == 2 and absf(CaseState.health - 20.0 - CaseState.BAR * 2.0) < 1.0 and is_equal_approx(CaseState.armor, CaseState.BAR), "two bars and the vest, for one kit (%.0f)" % CaseState.health)
+
+	# Fall better.
+	CaseState.health = 100.0
+	howard.velocity = Vector3.ZERO
+	howard.global_position = Vector3(-26, 16.0, 0)
+	await _frames(2)
+	await _until(func() -> bool: return howard.is_on_floor(), 200)
+	await _frames(3)
+	check(CaseState.health == 100.0 and not howard.is_busy() and _was_said(said, ["insoles_land"]), "sixteen meters, on gel, and nothing at all")
+
+	# What's left in the other fellow.
+	await _stand(Vector3(-3.0, 0.05, -6.5))
+	await _until(func() -> bool: return goon.state == StreetGoon.State.IDLE, 900)
+	check(not goon.bar.is_up(), "a man standing by a barrel has nothing over his head")
+	goon.take_shot(1, Vector3(0, 0, -1), goon.global_position + Vector3.UP * 1.1)
+	await _frames(20)
+	check(goon.bar.is_up() and goon.hp < goon.most_hp() and is_equal_approx(goon.bar._look.get_shader_parameter("full"), goon.hp / goon.most_hp()), "one with a hole in his coat has a bar, half empty (%.1f)" % goon.hp)
+	goon.take_shot(2, Vector3(0, 0, -1), goon.global_position + Vector3.UP * 1.1)
+	await _frames(40)
+	check(goon.state == StreetGoon.State.DOWN and not goon.bar.is_up(), "and one who's sitting down hasn't")
+
+	# The prybar.
+	var crate: StuckCrate = hub.get_node("Tools/CrateLot") as StuckCrate
+	await _reach_for(crate.global_position + Vector3.UP * 0.55, crate.global_transform * Vector3(0, 0.05, 1.1))
+	said.clear()
+	await _tap("interact")
+	check(_was_said(said, ["needs_prybar_crate"]) and not crate.lock.is_open, "fingers won't do it")
+	CaseState.gear["prybar"] = 1
+	var purse: int = CaseState.scrip
+	await _tap("interact")
+	check(howard.is_busy() and howard._tool_hand.visible, "the bar will")
+	await _frames(90)
+	check(crate.lock.is_open and CaseState.scrip == purse + 10 and not howard.is_busy() and crate.lid.rotation.x < -1.0, "and there's ten in it")
+	var near_grate: StormGrate = hub.get_node("Tools/GrateAlley") as StormGrate
+	var far_grate: StormGrate = hub.get_node("Tools/GrateRoad") as StormGrate
+	await _reach_for(near_grate.global_position + Vector3.UP * 0.1, near_grate.global_position + Vector3(0, 0.05, 0.95))
+	await _tap("interact")
+	await _frames(100)
+	check(near_grate.lock.is_open and far_grate.lock.is_open and near_grate.down.enabled, "a grate comes up, and the other end with it")
+	await _tap("interact")
+	await _until(func() -> bool: return howard.global_position.x > 10.0, 200)
+	await _until(func() -> bool: return not howard.is_busy(), 200)
+	await _frames(30)
+	check(howard.global_position.distance_to(far_grate.global_position) < 1.2 and howard.is_on_floor(), "in at the alley and out on the side road (%s)" % howard.global_position)
+
+	# The cutters.
+	var gate: PadlockedGate = hub.get_node("BreakerGate") as PadlockedGate
+	CaseState.gear["bolt_cutters"] = 1
+	var loud: Array[float] = []
+	var ear: Callable = func(_at: Vector3, radius: float) -> void: loud.append(radius)
+	var rounds: int = howard.rounds
+	await _reach_for(gate.global_transform * Vector3(1.3, 1.1, 0), gate.global_transform * Vector3(1.0, 0.05, 1.2))
+	if howard.in_reach() == null:
+		await _reach_for(gate.global_transform * Vector3(1.3, 1.1, 0), gate.global_transform * Vector3(1.0, 0.05, -1.2))
+	CaseState.noise_made.connect(ear)
+	await _tap("interact")
+	await _frames(150)
+	CaseState.noise_made.disconnect(ear)
+	check(gate.open and howard.rounds == rounds and not loud.is_empty() and loud.max() < 10.0, "a chain, a snip, and not a round spent")
+
+	# The pick, on a door made for the occasion, and what the save makes of it.
+	var door: PickedDoor = PickedDoor.new()
+	door.name = "TestDoor"
+	hub.add_child(door)
+	door.global_position = Vector3(-8.5, 0.0, 0.0)
+	await _reach_for(door.global_position + Vector3(0.88, 1.1, 0.08), door.global_position + Vector3(0.7, 0.05, 1.3))
+	said.clear()
+	await _tap("interact")
+	check(_was_said(said, ["needs_bypass_pick"]) and not door.lock.is_open, "a deadbolt is a deadbolt")
+	CaseState.gear["bypass_pick"] = 1
+	CaseState.noise_made.connect(ear)
+	loud.clear()
+	await _tap("interact")
+	await _frames(150)
+	CaseState.noise_made.disconnect(ear)
+	check(door.lock.is_open and absf(door.rotation.y) > 1.5 and (loud.is_empty() or loud.max() <= 1.0), "until it's picked, and nobody hears it")
+	var boards: PriedDoor = PriedDoor.new()
+	boards.name = "TestBoards"
+	hub.add_child(boards)
+	boards.global_position = Vector3(-8.0, 0.0, 3.0)
+	boards.take_kick(Vector3(0, 0, -1), 9.0)
+	check(not boards.broken, "a boot doesn't have proper boards off")
+	boards.lock.give()
+	await _frames(3)
+	check(not is_instance_valid(boards) or boards.broken, "the prybar does")
+	var kept: Dictionary = JSON.parse_string(JSON.stringify(CaseState.to_save()))
+	hub.queue_free()
+	await _frames(3)
+	CaseState.reset()
+	CaseState.from_save(kept)
+	_open(SceneTravel.SCENES["marrow_creek"])
+	await _frames(20)
+	check(CaseState.medkits == 2 and CaseState.has_mod("insoles") and CaseState.armor > 30.0 and (hub.get_node("Tools/CrateLot") as StuckCrate).lid.rotation.x < -1.0 and (hub.get_node("Tools/GrateRoad") as StormGrate).down.enabled, "and all of it is still so the next night")
+	CaseState.line_spoken.disconnect(note)
+
+
 ## The doctor's shelves and the painted walls. Everything is found by eye, from standing height, with E.
 func _part_clinic() -> void:
 	var looked: Array[String] = []
@@ -1663,13 +1838,14 @@ func _offer(model: String) -> int:
 
 
 ## Opens the right tray, moves down to the piece, and presses E.
-func _buy(model: String) -> void:
+func _buy(model: String, bench: MachinistBench = null) -> void:
+	var panel: WorkbenchPanel = (bench if bench != null else hub.bench).panel
 	var at: int = _offer(model)
 	await _tap("choice_%d" % (int(MachinistBench.OFFERS[at]["tab"]) + 1))
 	for i: int in 4:
-		if hub.bench.panel.chosen != at:
+		if panel.chosen != at:
 			await _tap("move_back")
-	check(hub.bench.panel.chosen == at, "%s is on the bench" % model)
+	check(panel.chosen == at, "%s is on the bench" % model)
 	await _tap("interact")
 
 
@@ -1685,7 +1861,7 @@ func _part_bench() -> void:
 	check(kicked > 0.08, "and a kick (%.2f)" % kicked)
 	await _frames(60)
 	check(howard._recoil.length() < 0.01 and is_zero_approx(howard._muzzle.light_energy), "that settles")
-	check(MachinistBench.OFFERS.size() >= 8 and MachinistBench.TABS.size() == 4, "four trays, %d pieces" % MachinistBench.OFFERS.size())
+	check(MachinistBench.OFFERS.size() >= 8 and MachinistBench.TABS.size() == 5, "five trays, %d pieces" % MachinistBench.OFFERS.size())
 	await _at_the_bench()
 	CaseState.scrip = 10
 	await _tap("interact")
@@ -2231,7 +2407,7 @@ func _part_camp_crew() -> void:
 func _part_camp_bench() -> void:
 	var there: Array = MachinistBench.OFFERS.filter(func(spec: Dictionary) -> bool: return MachinistBench.is_here(spec, "new_marrow_creek"))
 	var town: Array = MachinistBench.OFFERS.filter(func(spec: Dictionary) -> bool: return MachinistBench.is_here(spec, "marrow_creek"))
-	check(there.size() == MachinistBench.OFFERS.size() and town.size() == there.size() - 3, "the welder has everything, and three things more")
+	check(there.size() == MachinistBench.OFFERS.size() - 3 and town.size() == there.size() - 3, "the welder has everything but the doctor's, and three things more")
 	var bench: FieldBench = camp.bench
 	CaseState.scrip = 100
 	var open: Callable = func() -> void:
@@ -2391,10 +2567,9 @@ func _part_spine_and_gus() -> void:
 	await _stand(Vector3(-2, 0.05, 0))
 	await _frames(30)
 	check(hub.spine.step["id"] == "canvass" and hub.strip.is_up() and hub.spine.where() != Vector3.INF, "first, ask around")
-	check(hub.caps.multimesh.visible_instance_count > 0, "with bottle caps on the ground (%d)" % hub.caps.multimesh.visible_instance_count)
 	hub.menu.signposts.toggled.emit(false)
 	await _frames(40)
-	check(not hub.strip.is_up() and hub.caps.multimesh.visible_instance_count == 0, "the signposts can be taken down")
+	check(not hub.strip.is_up(), "the line along the top can be taken down")
 	hub.menu.signposts.toggled.emit(true)
 	await _bother(hub.get_node("People/Shopper") as StreetNPC)
 	await _bother(hub.get_node("People/Regular") as StreetNPC)
@@ -2585,7 +2760,7 @@ func _part_stamina_and_physics() -> void:
 		await _until(func() -> bool: return howard.is_on_floor(), 200)
 		await _frames(2)
 		hurts.append(100.0 - CaseState.health)
-	check(hurts[0] == 0.0 and hurts[1] > 20.0 and hurts[2] > hurts[1] * 1.8, "three meters is free, eight isn't, and twelve is worse (%s)" % str(hurts))
+	check(hurts[0] == 0.0 and absf(hurts[1] - CaseState.BAR * 2.0) < 0.5 and absf(hurts[2] - hurts[1]) < 0.5, "three meters is free, and a roof is two bars, whichever roof (%s)" % str(hurts))
 	CaseState.health = 100.0
 	howard.global_position = Vector3(-10, 18.0, 0)
 	await _frames(2)
@@ -2722,10 +2897,10 @@ func _part_tiers_and_ledgers() -> void:
 		man.take_shot(version, Vector3.RIGHT, man.global_position + Vector3.UP * 1.1)
 		return before - man.hp
 	await _stand(Vector3(-30, 0.05, 0))
-	check(is_equal_approx(front.call(enforcer, 1), 1.0) and enforcer.state == StreetGoon.State.AGGRO, "the enforcer shrugs one off")
+	check(is_equal_approx(front.call(enforcer, 1), 1.0) and enforcer.bar != null and enforcer.state == StreetGoon.State.AGGRO, "the enforcer shrugs one off")
 	check(front.call(enforcer, 2) >= 2.5, "and doesn't shrug off a V2")
 	bruiser._said_his_piece = true
-	check(front.call(bruiser, 1) < 0.25 and front.call(bruiser, 2) > 2.0, "a plain round is wasted on the bruiser")
+	check(front.call(bruiser, 1) < 0.35 and bruiser.is_armored() and front.call(bruiser, 2) > 2.0, "a plain round is wasted on the bruiser")
 	check(not bruiser.take_hook(9.0), "nobody hooks him")
 	bruiser.take_brick(Vector3.RIGHT)
 	check(bruiser.state == StreetGoon.State.STAGGERED, "a brick puts him off his stride")
@@ -2750,7 +2925,9 @@ func _part_tiers_and_ledgers() -> void:
 	check(sounds.has("whistle") and bruiser.state == StreetGoon.State.HUNTING, "a spotter whistles, and the big one comes")
 	check(boss.state == StreetGoon.State.IDLE, "the Foreman lets them get on with it")
 	spotter.take_shot(1, Vector3.RIGHT, spotter.global_position)
-	check(spotter.state == StreetGoon.State.DOWN, "one round is enough for a boy with a whistle")
+	check(spotter.state != StreetGoon.State.DOWN and spotter.hp < spotter.most_hp(), "a plain round leaves the boy with the whistle standing")
+	spotter.take_shot(1, Vector3.RIGHT, spotter.global_position)
+	check(spotter.state == StreetGoon.State.DOWN, "and two don't")
 
 	# Shot in the middle of a sentence.
 	hub.queue_free()
@@ -2794,7 +2971,7 @@ func _part_tiers_and_ledgers() -> void:
 	boss.hp = boss.most_hp() * 0.6
 	await _frames(4)
 	check(boss.stage == BottleForeman.Stage.BOTTLES and boss._backup.size() == 1, "hurt, he shouts for help")
-	boss._backup[0].take_shot(1, Vector3.LEFT)
+	boss._backup[0].take_shot(2, Vector3.LEFT)
 	await _stand(Vector3(14.5, 0.05, 25.0))
 	boss.global_position = Vector3(8.5, 0.05, 25.0)
 	boss._become(StreetGoon.State.AGGRO)

@@ -52,6 +52,8 @@ const GLUTTON_AT: int = 60
 const FAMILY_AT_FIRST: float = 60.0
 const COLD: float = 45.0
 const WARM: float = 75.0
+## One bar of health, or of vest. There are three, and then there's the vest.
+const BAR: float = 100.0 / 3.0
 const GUS_EMPTIES: float = 900.0
 const GUS_HUNGRY: float = 0.7
 const GUS_AT_FIRST: float = 0.55
@@ -109,6 +111,10 @@ var gus_in_pocket: bool = false
 var seen_intro: bool = false
 ## Both out of 100. A night's sleep by the car puts them back.
 var health: float = 100.0
+## What's left in the vest, up to one BAR. Nothing without the vest.
+var armor: float = 0.0
+## Field kits in his pocket, three at most.
+var medkits: int = 0
 ## Three ledgers. He never sees them. What comes of them, he does.
 ## What he has taken off the tables, and what he has been paid or found.
 var gambling_scrip_earned: int = 0
@@ -122,7 +128,7 @@ var composure: float = 100.0
 ## How many times lately the Captain has had to ring about the noise, 0 to 5, and what it has cost him in all: see PublicPeace.
 var precinct_heat: int = 0
 var fined: int = 0
-## The strip along the top and the bottle caps on the ground. Coal Street has them from the start, and nowhere else does.
+## The one line along the top that says what's next. Coal Street has them from the start, and nowhere else does.
 var level_1_bumpers: bool = true
 var later_bumpers: bool = false
 ## For a dream, later: everybody on the street stops what they are doing and watches him, and nobody says a word.
@@ -171,6 +177,8 @@ func reset() -> void:
 	family_loyalty = FAMILY_AT_FIRST
 	lust_boss_advantage = false
 	composure = 100.0
+	armor = 0.0
+	medkits = 0
 	precinct_heat = 0
 	fined = 0
 	level_1_bumpers = true
@@ -188,7 +196,7 @@ func to_save() -> Dictionary:
 		"marks": marks.duplicate(), "gus_hunger": gus_hunger, "gus_fed_count": gus_fed_count, "gus_food": gus_food.duplicate(), "gus_in_pocket": gus_in_pocket,
 		"gambling_scrip_earned": gambling_scrip_earned, "honest_scrip_earned": honest_scrip_earned, "shot_first_ledger": shot_first_ledger,
 		"family_loyalty": family_loyalty, "lust_boss_advantage": lust_boss_advantage,
-		"precinct_heat": precinct_heat, "fined": fined,
+		"precinct_heat": precinct_heat, "fined": fined, "armor": snappedf(armor, 0.1), "medkits": medkits,
 		"health": snappedf(health, 0.1), "composure": snappedf(composure, 0.1), "seen_intro": seen_intro, "level_1_bumpers": level_1_bumpers, "later_bumpers": later_bumpers,
 	}
 
@@ -211,6 +219,8 @@ func from_save(from: Dictionary) -> void:
 	family_loyalty = float(from.get("family_loyalty", family_loyalty))
 	lust_boss_advantage = bool(from.get("lust_boss_advantage", lust_boss_advantage))
 	composure = float(from.get("composure", composure))
+	armor = float(from.get("armor", armor))
+	medkits = int(from.get("medkits", medkits))
 	precinct_heat = int(from.get("precinct_heat", precinct_heat))
 	fined = int(from.get("fined", fined))
 	gus_fed_count = int(from.get("gus_fed_count", gus_fed_count))

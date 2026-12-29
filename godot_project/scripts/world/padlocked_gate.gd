@@ -1,10 +1,12 @@
 class_name PadlockedGate
 extends StaticBody3D
-## A chain-link gate with hardened steel on it. A boot rattles it. The .357 as issued introduces itself. The V2 opens it.
+## A chain-link gate with hardened steel on it. A boot rattles it. The .357 as issued introduces itself. The V2 opens it, and so do the bolt cutters, without waking anybody.
 ## Hinged at the node, with the gate running along its +X. It always opens away from Howard, and it stops short of whatever is behind it.
 
 @export var width: float = 1.4
 @export var tall: float = 2.3
+## What he says about it with nothing to open it.
+@export var line: String = "lock_heavy"
 
 const WIDE_OPEN: float = 1.75
 const THICK: float = 0.08
@@ -39,7 +41,7 @@ func _ready() -> void:
 	_lock = MeshKit.instance(MeshKit.box(Vector3(0.1, 0.09, 0.14), 0.015), PBRMaterialLibrary.material("gunsteel", Color("d8a850")), Vector3(width - 0.04, 1.05, 0))
 	add_child(_lock)
 	_reach = Interactable.ball(self, 0.4, Vector3(width - 0.1, 1.1, 0))
-	_reach.used.connect(func(_by: Howard) -> void: CaseState.say("lock_heavy"))
+	_reach.used.connect(_tried)
 	if CaseState.is_used_up(self):
 		_stand_open()
 
@@ -58,6 +60,21 @@ func _stand_open() -> void:
 	collision_layer = 1
 
 
+## With the cutters it's a second's work.
+func _tried(by: Howard) -> void:
+	if not CaseState.has_mod("bolt_cutters"):
+		CaseState.say(line)
+		return
+	_reach.enabled = false
+	by.work_with("bolt_cutters", ToolLock.TAKES)
+	await get_tree().create_timer(ToolLock.TAKES * 0.8, false).timeout
+	if open:
+		return
+	CaseState.make_noise(global_position, ToolLock.CARRIES["bolt_cutters"])
+	CaseState.think_once("chain_cut")
+	_give(-4.0)
+
+
 func take_kick(_direction: Vector3, _shove: float) -> void:
 	SoundBank.play_at("clang", global_position + Vector3.UP, 0.0)
 
@@ -67,13 +84,17 @@ func take_shot(version: int, _direction: Vector3) -> void:
 		return
 	if version < 2 and not CaseState.has_mod("lock_slug"):
 		SoundBank.play_at("clang", global_position + Vector3.UP, 0.0, 1.4)
-		CaseState.say("lock_heavy")
+		CaseState.say(line)
 		return
+	_give(4.0)
+
+
+func _give(loud: float) -> void:
 	open = true
 	_reach.enabled = false
 	CaseState.use_up(self)
 	SaveManager.save_soon()
-	SoundBank.play_at("lock_break", _lock.global_position, 4.0)
+	SoundBank.play_at("lock_break", _lock.global_position, loud)
 	var fallen: RigidBody3D = RigidBody3D.new()
 	fallen.mass = 0.6
 	fallen.collision_layer = 8

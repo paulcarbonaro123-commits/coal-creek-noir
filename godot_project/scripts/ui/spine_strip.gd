@@ -1,10 +1,8 @@
 class_name SpineStrip
 extends CanvasLayer
-## The signposts: one thin line along the top with a notch for where to go, and what the open step is. It comes up bright when a step changes, and then keeps its voice down.
-## On from the start on Coal Street and nowhere else. The switch is in the pause menu.
+## The story, in one line along the top: what the open step is, and nothing about where. It comes up bright when a step changes, and then keeps its voice down. Nothing on the street
+## itself points anywhere. The switch is in the pause menu.
 
-const WIDE: float = 460.0
-const VIEW: float = 1.35
 const AMBER: Color = Color("d9a85a")
 const BONE: Color = Color("d8d2c2")
 
@@ -50,27 +48,19 @@ func _process(delta: float) -> void:
 
 
 func _draw_rule() -> void:
-	var middle: float = _rule.size.x * 0.5
-	var y: float = 30.0
-	var font: Font = _rule.get_theme_default_font()
-	for i: int in 24:
-		var from: float = -1.0 + i / 12.0
-		var fade: float = 1.0 - absf(from + 0.04)
-		_rule.draw_line(Vector2(middle + from * WIDE * 0.5, y), Vector2(middle + (from + 1.0 / 12.0) * WIDE * 0.5, y), Color(BONE, 0.45 * fade * _shown), 1.0, true)
-	var to: Vector3 = spine.where()
-	if to != Vector3.INF:
-		var flat: Vector3 = to - howard.global_position
-		var ahead: Vector3 = howard.look_direction()
-		var turn: float = angle_difference(atan2(ahead.x, -ahead.z), atan2(flat.x, -flat.z))
-		var at: float = clampf(turn / VIEW, -1.0, 1.0)
-		var notch: Vector2 = Vector2(middle + at * WIDE * 0.5, y)
-		var edge: bool = absf(at) >= 1.0
-		_rule.draw_colored_polygon(PackedVector2Array([notch + Vector2(-5, -9), notch + Vector2(5, -9), notch + Vector2(0, -1)]), Color(AMBER, (0.55 if edge else 0.95) * _shown))
-		_rule.draw_string(font, notch + Vector2(-40, -13), "%d m" % roundi(Vector2(flat.x, flat.z).length()), HORIZONTAL_ALIGNMENT_CENTER, 80, 12, Color(AMBER, 0.8 * _shown))
 	var step: Dictionary = spine.step
 	if step.is_empty():
 		return
-	_rule.draw_string_outline(font, Vector2(middle - 400, y + 19), "ACT %d   %s" % [int(step["act"]), str(step["title"]).to_upper()], HORIZONTAL_ALIGNMENT_CENTER, 800, 13, 5, Color(0, 0, 0, 0.6 * _shown))
-	_rule.draw_string(font, Vector2(middle - 400, y + 19), "ACT %d   %s" % [int(step["act"]), str(step["title"]).to_upper()], HORIZONTAL_ALIGNMENT_CENTER, 800, 13, Color(AMBER, _shown))
-	_rule.draw_string_outline(font, Vector2(middle - 400, y + 40), step["step"], HORIZONTAL_ALIGNMENT_CENTER, 800, 18, 6, Color(0, 0, 0, 0.6 * _shown))
-	_rule.draw_string(font, Vector2(middle - 400, y + 40), step["step"], HORIZONTAL_ALIGNMENT_CENTER, 800, 18, Color(BONE, _shown))
+	var middle: float = _rule.size.x * 0.5
+	var font: Font = _rule.get_theme_default_font()
+	var title: String = str(step["title"]).to_upper()
+	var words: String = step["step"]
+	# A breath of dark behind it, so it reads over a lit window as well.
+	var wide: float = maxf(font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x, 180.0) + 70.0
+	for i: int in 6:
+		var part: float = wide * (1.0 - i * 0.09)
+		_rule.draw_rect(Rect2(middle - part * 0.5, 12, part, 42), Color(0.01, 0.01, 0.014, 0.075 * _shown))
+	_rule.draw_string_outline(font, Vector2(middle - 400, 28), title, HORIZONTAL_ALIGNMENT_CENTER, 800, 12, 4, Color(0, 0, 0, 0.6 * _shown))
+	_rule.draw_string(font, Vector2(middle - 400, 28), title, HORIZONTAL_ALIGNMENT_CENTER, 800, 12, Color(AMBER, _shown))
+	_rule.draw_string_outline(font, Vector2(middle - 400, 47), words, HORIZONTAL_ALIGNMENT_CENTER, 800, 17, 5, Color(0, 0, 0, 0.6 * _shown))
+	_rule.draw_string(font, Vector2(middle - 400, 47), words, HORIZONTAL_ALIGNMENT_CENTER, 800, 17, Color(BONE, _shown))

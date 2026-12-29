@@ -26,6 +26,14 @@ var _under_roof: float = 0.0
 var _clock: float = 0.0
 
 
+## The place that anything in it is in.
+static func of(thing: Node) -> Zone:
+	var up: Node = thing
+	while up != null and not up is Zone:
+		up = up.get_parent()
+	return up as Zone
+
+
 ## A key of SceneTravel.SCENES.
 func id() -> String:
 	return "marrow_creek"

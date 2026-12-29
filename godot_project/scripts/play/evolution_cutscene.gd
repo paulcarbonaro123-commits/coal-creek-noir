@@ -127,6 +127,12 @@ static func stand_in(slot: String) -> Callable:
 		"hook_cuff": return GearModels.hook_cuff
 		"battery_heater": return GearModels.battery_heater
 		"lock_slug": return GearModels.lock_slug
+		"medkit": return ToolModels.medkit
+		"insoles": return ToolModels.insoles
+		"vest": return ToolModels.vest
+		"prybar": return ToolModels.prybar
+		"bolt_cutters": return ToolModels.bolt_cutters
+		"bypass_pick": return ToolModels.bypass_pick
 	return StandIns.howard_boot
 
 

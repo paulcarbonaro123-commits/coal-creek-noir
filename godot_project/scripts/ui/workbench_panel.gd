@@ -59,7 +59,7 @@ func _ready() -> void:
 
 	var head: HBoxContainer = HBoxContainer.new()
 	page.add_child(head)
-	var title: Label = _label("THE BENCH", 34, AMBER)
+	var title: Label = _label("DR. SQUIP" if place == MachinistBench.DOCTOR else "THE BENCH", 34, AMBER)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(title)
 	_purse = _label("", 26, Color("d9b25e"))
@@ -68,8 +68,8 @@ func _ready() -> void:
 	var strip: HBoxContainer = HBoxContainer.new()
 	strip.add_theme_constant_override("separation", 8)
 	page.add_child(strip)
-	for i: int in MachinistBench.TABS.size():
-		var button: Button = _button("%d   %s" % [i + 1, MachinistBench.TABS[i]], 19)
+	for i: int in MachinistBench.tabs_at(place).size():
+		var button: Button = _button("%d   %s" % [i + 1, MachinistBench.tabs_at(place)[i]], 19)
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		button.pressed.connect(show_tab.bind(i))
 		strip.add_child(button)
@@ -128,7 +128,7 @@ func close() -> void:
 
 
 func show_tab(which: int) -> void:
-	tab = posmod(which, MachinistBench.TABS.size())
+	tab = posmod(which, MachinistBench.tabs_at(place).size())
 	chosen = _in_tab()[0]
 	SoundBank.play_flat("cassette", -18.0, 1.2)
 	refresh()
@@ -184,7 +184,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		_step(-1)
 	else:
 		used = false
-		for i: int in MachinistBench.TABS.size():
+		for i: int in MachinistBench.tabs_at(place).size():
 			if event.is_action_pressed("choice_%d" % (i + 1)):
 				show_tab(i)
 				used = true
@@ -219,10 +219,10 @@ func _can_pay(spec: Dictionary) -> bool:
 
 func _state(spec: Dictionary) -> String:
 	if MachinistBench.is_done(spec):
-		return "Three in his pocket" if spec["gear"] == "decoy" else "Fitted"
+		return "Three in his pocket" if spec["gear"] in ["decoy", "medkit"] else ("Bought" if spec["tab"] == 4 or place == MachinistBench.DOCTOR else "Fitted")
 	if not MachinistBench.is_open(spec):
 		return spec["wants"]
-	return "%d scrip" % MachinistBench.price_of(spec)
+	return "%d scrip%s" % [MachinistBench.price_of(spec), "     (%d in his pocket)" % CaseState.medkits if spec["gear"] == "medkit" and CaseState.medkits > 0 else ""]
 
 
 func _put_on_table(slot: String) -> void:

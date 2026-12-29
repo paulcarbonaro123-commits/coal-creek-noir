@@ -371,6 +371,22 @@ test('the station: one name in the first ten minutes, a villain page under revie
   assert.match(text('scripts/marrow_creek_hub.gd'), /func is_public/);
 });
 
+test('three bars, a doctor, and three tools: priced, spoken for and nowhere pointed at', () => {
+  assert.match(readFileSync(fileURLToPath(new URL('../vault/03_Cassettes_and_Episodes/Tools_and_Medicine.md', import.meta.url)), 'utf8'), /^status: review$/m);
+  const bench = text('scripts/play/machinist_bench.gd');
+  for (const gear of ['prybar', 'bolt_cutters', 'bypass_pick', 'medkit', 'insoles', 'vest']) {
+    assert.match(bench, new RegExp(`"gear": "${gear}", "to": \\d, "price": \\d+`), gear);
+    assert.match(text('scripts/play/evolution_cutscene.gd'), new RegExp(`"${gear}": return ToolModels`), gear);
+  }
+  for (const loop of ['needs_prybar', 'needs_prybar_crate', 'needs_prybar_grate', 'needs_bolt_cutters', 'needs_bypass_pick', 'roof_drop', 'insoles_land', 'medkit', 'medkit_none']) assert.ok(lore.lines[loop].every((l) => l.who === 'HOWARD'), loop);
+  assert.match(text('project.godot'), /^medkit=\{/m);
+  assert.ok(!existsSync(join(project, 'scripts/world/bottle_caps.gd')), 'nothing on the ground points anywhere');
+  assert.ok(!text('scripts/world/hide_spot.gd').includes('chalk'));
+  assert.ok(!/where\(\)/.test(text('scripts/ui/spine_strip.gd')), 'and neither does the line along the top');
+  const [, plain3] = text('scripts/world/street_goon.gd').match(/"hp": 10\.0[^}]*"plain": ([\d.]+)/);
+  assert.ok(Number(plain3) <= 0.35, 'a plain round only chips the big one');
+});
+
 test('the snug: one password, one right record, and a safe that opens to what Vera says', () => {
   assert.equal(lore.password.length, 3);
   assert.equal(lore.password.filter((p) => p.right).length, 1);

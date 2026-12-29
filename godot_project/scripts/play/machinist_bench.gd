@@ -4,7 +4,10 @@ extends Node3D
 
 ## Only the welder does these. The rest can be had at either bench.
 const CAMP: String = "new_marrow_creek"
-const TABS: Array[String] = ["SIDEARM", "OPTICS", "FIELD RIG", "POCKET"]
+const DOCTOR: String = "doctor"
+const TABS: Array[String] = ["SIDEARM", "OPTICS", "FIELD RIG", "POCKET", "TOOLS"]
+## The same tray, with other things on it.
+const DOCTORS_TABS: Array[String] = ["DRESSINGS", "FOOTWEAR", "UNDER THE COAT"]
 ## Upgrades and mods only: Howard brings the gun and the lamp himself. `needs` is what he must have, and at what version, before it can be fitted.
 ## `card` plays an evolution. The rest are fitted while he waits. Prices are tuning, not story.
 const OFFERS: Array[Dictionary] = [
@@ -32,6 +35,18 @@ const OFFERS: Array[Dictionary] = [
 		"name": "Sub-Zero Battery Heater", "does": "The lamp holds one more flash, and whoever sees it sees it for longer.", "wants": "Needs the capacitor"},
 	{"tab": 2, "at": CAMP, "gear": "hook_cuff", "to": 1, "price": 20, "needs": ["move", "hook"], "says": "welder_fit", "model": "hook_cuff",
 		"name": "Reinforced Collar-Hook Cuff", "does": "The hook reaches further, and they sit for longer.", "wants": "Needs the collar-hook: six tapes out here"},
+	{"tab": 4, "gear": "prybar", "to": 1, "price": 16, "needs": ["revolver", 1], "says": "machinist_tool", "model": "prybar",
+		"name": "Tempered Prybar", "does": "Boarded doors, crate lids, storm grates.", "wants": ""},
+	{"tab": 4, "gear": "bolt_cutters", "to": 1, "price": 22, "needs": ["revolver", 1], "says": "machinist_tool", "model": "bolt_cutters",
+		"name": "Insulated Bolt Cutters", "does": "Chains and padlocks, without spending a round.", "wants": ""},
+	{"tab": 4, "gear": "bypass_pick", "to": 1, "price": 26, "needs": ["revolver", 1], "says": "machinist_tool", "model": "bypass_pick",
+		"name": "Rotary Bypass Pick", "does": "Turns a deadbolt, and nobody hears it.", "wants": ""},
+	{"tab": 0, "at": DOCTOR, "gear": "medkit", "to": 3, "price": 8, "needs": ["revolver", 1], "says": "squip_medkit", "model": "medkit",
+		"name": "Field First-Aid Pack", "does": "B: two bars back in a second and a half, and the vest patched. He can carry three.", "wants": ""},
+	{"tab": 1, "at": DOCTOR, "gear": "insoles", "to": 1, "price": 35, "needs": ["revolver", 1], "says": "squip_insoles", "model": "insoles",
+		"name": "Dr. Squip's Gel Insoles", "does": "No fall hurts him any more. Any fall. They squeak a little.", "wants": ""},
+	{"tab": 2, "at": DOCTOR, "gear": "vest", "to": 1, "price": 30, "needs": ["revolver", 1], "says": "squip_vest", "model": "vest",
+		"name": "Padded Under-Coat Vest", "does": "A fourth bar, that goes before the other three. No help with the ground.", "wants": ""},
 ]
 
 ## Which place it is in, and whose voice comes out from behind it.
@@ -129,7 +144,7 @@ func buy(offer: int) -> bool:
 		close_card()
 	if CaseState.gear.get(spec["gear"], 0) < int(spec["to"]):
 		CaseState.evolve(spec["gear"])
-	CaseState.say(spec["says"] if who == "machinist" else who + "_fit")
+	CaseState.say(spec["says"] if who == "machinist" or str(spec["says"]).begins_with(who) else who + "_fit")
 	if spec.has("card"):
 		CaseState.cutscene_wanted.emit(spec["card"])
 	else:
@@ -140,13 +155,19 @@ func buy(offer: int) -> bool:
 
 ## Whether this bench has it on the tray.
 static func is_here(spec: Dictionary, bench: String) -> bool:
-	return str(spec.get("at", bench)) == bench
+	return str(spec.get("at", "" if bench == DOCTOR else bench)) == bench
+
+
+static func tabs_at(bench: String) -> Array[String]:
+	return DOCTORS_TABS if bench == DOCTOR else TABS
 
 
 ## A set of tokens can be made up again once some of them are lying in an alley.
 static func is_done(spec: Dictionary) -> bool:
 	if spec["gear"] == "decoy":
 		return CaseState.decoys >= CaseState.DECOYS
+	if spec["gear"] == "medkit":
+		return CaseState.medkits >= int(spec["to"])
 	return CaseState.gear.get(spec["gear"], 0) >= int(spec["to"])
 
 
@@ -160,4 +181,5 @@ static func is_open(spec: Dictionary) -> bool:
 
 
 static func price_of(spec: Dictionary) -> int:
-	return CaseState.price_of(spec["price"])
+	# Stan's word is only good downstairs.
+	return int(spec["price"]) if spec.get("at", "") == DOCTOR else CaseState.price_of(spec["price"])

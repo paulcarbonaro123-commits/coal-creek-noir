@@ -5,7 +5,7 @@ extends CanvasLayer
 const SPEAKERS: Dictionary[String, Color] = {
 	"HOWARD": Color("d8d2c2"), "LUTHER": Color("b9a37a"), "DEVIN": Color("e58a86"), "WES": Color("a8c4d8"), "STAN": Color("d9b36c"), "DENNY": Color("8fb4c9"),
 	"SPOTTER": Color("c98a8a"), "BRUISER": Color("a86a66"), "FOREMAN": Color("d0707a"), "VERA": Color("8fc09a"), "LOOKOUT": Color("a8a8a0"), "HUSTLER": Color("d6b36a"), "MACHINIST": Color("b98f6a"), "VANCE": Color("c98a7a"), "GABLE": Color("a9c3a0"), "PIKE": Color("9a9a9a"), "WATCHER": Color("c8b4d6"), "SHOOTER": Color("c9a884"), "ENFORCER": Color("b08d84"), "OPERATOR": Color("e0b070"), "ALEXANDRA": Color("e6b9c4"), "MAYA": Color("f0dca0"), "MILES": Color("e2b56a"), "JESS": Color("e0a08a"), "MAEVE": Color("dfa765"),
-	"CAPTAIN": Color("9db4c8"), "DOORMAN": Color("a8a090"), "REGULAR": Color("b5b09c"), "SMOKER": Color("a39a94"), "COMMUTER": Color("9fb0ba"), "SWEEPER": Color("b8a88c"), "SHOPPER": Color("a9b59a"), "CARETAKER": Color("a8a0b4"),
+	"SQUIP": Color("a8c9b0"), "CAPTAIN": Color("9db4c8"), "DOORMAN": Color("a8a090"), "REGULAR": Color("b5b09c"), "SMOKER": Color("a39a94"), "COMMUTER": Color("9fb0ba"), "SWEEPER": Color("b8a88c"), "SHOPPER": Color("a9b59a"), "CARETAKER": Color("a8a0b4"),
 }
 
 const TYPE: int = 21
@@ -16,8 +16,9 @@ var _dot: Reticle
 var _dark: ColorRect
 var _matchbook: Matchbook
 var _notebook: Notebook
+var _bars: HealthBars
 var _cheeks: Cheeks
-## How hurt he is: dark at the edges, with some red in it. Under a third, his heart as well.
+## How hurt he is, besides the bars: dark at the edges, with some red in it. Under a third, his heart as well.
 var _hurt: TextureRect
 var _beat: float = 0.0
 var _boss: BossLine = null
@@ -85,6 +86,8 @@ func _ready() -> void:
 	_build_card()
 	_toast = CassetteToast.new()
 	add_child(_toast)
+	_bars = HealthBars.new()
+	add_child(_bars)
 	_matchbook = Matchbook.new()
 	add_child(_matchbook)
 	_notebook = Notebook.new()

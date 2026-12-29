@@ -44,11 +44,11 @@ const GIVES_UP: float = 14.0
 ## By tier: what it takes to put him down, how fast he comes, what a blow costs Howard, how long between them, how much of a plain round and of a V2 gets through, and
 ## whether a hook turns him. 0 is hired help from out of town, with no jacket.
 const TIERS: Array[Dictionary] = [
-	{"hp": 1.0, "chase": 4.3, "hurts": 34.0, "every": 1.6, "plain": 1.0, "heavy": 1.0, "hook": true},
-	{"hp": 1.0, "chase": 4.5, "hurts": 34.0, "every": 1.5, "plain": 1.0, "heavy": 1.0, "hook": true},
-	{"hp": 4.0, "chase": 4.6, "hurts": 40.0, "every": 1.6, "plain": 1.0, "heavy": 1.0, "hook": true},
-	{"hp": 9.0, "chase": 3.7, "hurts": 50.0, "every": 1.9, "plain": 0.2, "heavy": 0.85, "hook": false},
-	{"hp": 18.0, "chase": 4.0, "hurts": 38.0, "every": 1.5, "plain": 0.35, "heavy": 0.9, "hook": false},
+	{"hp": 2.0, "chase": 4.3, "hurts": 33.4, "every": 1.6, "plain": 1.0, "heavy": 1.0, "hook": true},
+	{"hp": 2.0, "chase": 4.5, "hurts": 33.4, "every": 1.5, "plain": 1.0, "heavy": 1.0, "hook": true},
+	{"hp": 5.0, "chase": 4.6, "hurts": 40.0, "every": 1.6, "plain": 1.0, "heavy": 1.0, "hook": true},
+	{"hp": 10.0, "chase": 3.7, "hurts": 50.0, "every": 1.9, "plain": 0.3, "heavy": 0.85, "hook": false},
+	{"hp": 20.0, "chase": 4.0, "hurts": 38.0, "every": 1.5, "plain": 0.35, "heavy": 0.9, "hook": false},
 ]
 ## What each barrel is worth before any of that: the .357 as issued, the V2, and the V3.
 const ROUNDS: Dictionary[int, float] = {1: 1.0, 2: 2.5, 3: 2.2}
@@ -134,6 +134,7 @@ var _whistle: float = 0.0
 var _said_his_piece: bool = false
 var _flinch: float = 0.0
 var _weapon: Node3D
+var bar: EnemyBar = null
 
 
 func _ready() -> void:
@@ -166,6 +167,8 @@ func _ready() -> void:
 	_weapon.position = Vector3(0.3, 0.86, 0.14)
 	if tier > 0:
 		PropLoader.spawn(["", "blackjack", "bat", "wrench", "bottle_green"][tier], _weapon, [Callable(), GearModels.blackjack, GearModels.bat, GearModels.wrench, GearModels.bottle_green][tier])
+	if tier < 4:
+		bar = EnemyBar.over(self)
 	if not comes_after.is_empty() or not gone_after.is_empty():
 		CaseState.marked.connect(func(_id: String) -> void: _turn_up())
 		_turn_up()
@@ -186,6 +189,11 @@ func _turn_up() -> void:
 
 func most_hp() -> float:
 	return float(TIERS[tier]["hp"])
+
+
+## Whether a plain round is mostly wasted on him.
+func is_armored() -> bool:
+	return float(TIERS[tier]["plain"]) < 0.5
 
 
 func _chases_at() -> float:

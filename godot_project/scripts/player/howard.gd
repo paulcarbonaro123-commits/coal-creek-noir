@@ -49,10 +49,9 @@ const QUICK_FLASH: float = 1.1
 ## Below this there is no town. He is put back where he last stood.
 const BOTTOM: float = -7.0
 ## What a shove from a man who means it takes out of a hundred. Three close together and he goes down.
-const SHOVE_HURTS: float = 34.0
-## Left alone this long he starts to get his breath back, as far as BREATHER and no further. The rest of it is in the pipe.
+const SHOVE_HURTS: float = 33.4
+## Left alone this long he starts to get his breath back, to the end of whatever bar he's in and no further. The rest of it is in the pipe, or in a field kit.
 const SHAKES_OFF: float = 14.0
-const BREATHER: float = 50.0
 const BREATH_BACK: float = 3.0
 const SETTLES: float = 3.5
 const PIPE_HEALS: float = 9.0
@@ -60,9 +59,13 @@ const PIPE_SETTLES: float = 14.0
 const PIPE_LIGHTS: float = 1.1
 ## Nobody lights a pipe with somebody this close looking for him.
 const NOT_NOW: float = 26.0
-## He can drop this far onto two good shoes. After that every meter costs him.
+## He can drop this far onto two good shoes. A little more costs a bar, a roof costs two, and there's no walking away from a water tank.
 const DROP: float = 4.5
-const DROP_HURTS: float = 9.0
+const ROOF: float = 5.4
+const TOO_HIGH: float = 12.5
+## Bars back from a field kit, and how long it takes with cold hands.
+const KIT_MENDS: int = 2
+const KIT_TAKES: float = 1.5
 const THROW: float = 14.5
 const GOES_DOWN: float = 1.7
 ## Where his hands are, from his eyes: the gun low on the right, the lamp low on the left.
@@ -117,6 +120,9 @@ var _carry_hand: Node3D
 var _carry_held: Node3D
 var _briar: BriarPipe
 var _smoke_time: float = 0.0
+## Seconds of gauze left, and whatever tool is in his hands.
+var _patching: float = 0.0
+var _tool_hand: Node3D
 var _sinking: float = 0.0
 ## 0 is down by his side, 1 is up. Each hand takes a moment.
 var _gun_up: float = 0.0
@@ -229,6 +235,10 @@ func _ready() -> void:
 	_briar.position = PIPE_AT
 	_briar.visible = false
 	_camera.add_child(_briar)
+	_tool_hand = Node3D.new()
+	_tool_hand.visible = false
+	_camera.add_child(_tool_hand)
+	_tool_hand.add_child(FirstPersonArm.make())
 	_muzzle = OmniLight3D.new()
 	_muzzle.light_color = Color("ffb765")
 	_muzzle.light_energy = 0.0
@@ -286,6 +296,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		SoundBank.play_at("step_dirt", eye_position(), -24.0, 1.5)
 	elif event.is_action_pressed("smoke_pipe"):
 		smoke(not smoking)
+	elif event.is_action_pressed("medkit"):
+		use_medkit()
 	elif event.is_action_pressed("fire"):
 		if carrying >= 0:
 			throw_it()
@@ -345,14 +357,18 @@ func take_shove(push: Vector3, hurts: float = SHOVE_HURTS) -> void:
 		hurt(hurts)
 
 
-## `how_much` out of a hundred. It rattles him, too. At nothing, he goes down.
-func hurt(how_much: float) -> void:
+## `how_much` out of a hundred. The vest takes it first, unless it's the ground. It rattles him, too. At nothing, he goes down.
+func hurt(how_much: float, vest: bool = true) -> void:
 	if is_busy() or how_much <= 0.0 or CaseState.health <= 0.0:
 		return
 	smoke(false)
 	_sore = SHAKES_OFF
 	CaseState.composure = maxf(0.0, CaseState.composure - how_much * 0.6)
-	CaseState.health = maxf(0.0, CaseState.health - how_much)
+	var soaked: float = minf(CaseState.armor, how_much) if vest else 0.0
+	CaseState.armor -= soaked
+	if soaked > 0.0:
+		SoundBank.play_flat("step_dirt", -4.0, 0.6)
+	CaseState.health = maxf(0.0, CaseState.health - (how_much - soaked))
 	if CaseState.health <= 0.5:
 		CaseState.health = 0.0
 		knocked_out.emit()
@@ -401,6 +417,8 @@ func wake_at(at: Vector3, toward: Vector3) -> void:
 	_sore = 0.0
 	CaseState.health = 100.0
 	CaseState.composure = 100.0
+	if CaseState.has_mod("vest"):
+		CaseState.armor = CaseState.BAR
 	drop_it()
 	look_at_point(toward)
 	_dip = -0.35
@@ -473,7 +491,7 @@ func _process(delta: float) -> void:
 	_breath += delta
 	# Slower than a clock and never the same way twice. He is fifty-one, and it's cold.
 	var drift: Vector3 = Vector3(sin(_breath * 0.83) * 0.0022 + sin(_breath * 0.37) * 0.0016, sin(_breath * 1.35) * 0.0034, 0.0) * lerpf(3.2, 1.0, CaseState.composure / 100.0)
-	var free: bool = not is_busy() and not high.hands_full()
+	var free: bool = not is_busy() and not high.hands_full() and _patching <= 0.0
 	_gun_up = move_toward(_gun_up, 1.0 if _drawn and free else 0.0, delta / RAISE)
 	_lamp_up = move_toward(_lamp_up, 1.0 if _lamp.light_energy > 0.0 and free and carrying < 0 and not smoking else 0.0, delta / RAISE)
 	var gun: float = 1.0 - smoothstep(0.0, 1.0, _gun_up)
@@ -585,17 +603,29 @@ func _land(speed: float) -> void:
 		return
 	_dip_speed = -minf(2.4, speed * 0.22)
 	var soft: bool = CaseState.has_mod("grip_liners")
-	var too_far: float = speed * speed / (2.0 * GRAVITY) - DROP
-	if too_far > 0.0:
+	var fell: float = speed * speed / (2.0 * GRAVITY)
+	if fell > DROP and CaseState.has_mod("insoles"):
+		# He comes down like somebody else, with a squeak.
+		SoundBank.play_at("squeak", global_position, -6.0, 0.6)
+		CaseState.think_once("insoles_land")
+	elif fell > DROP:
 		SoundBank.play_at("bone_thud", global_position, 0.0, randf_range(0.92, 1.04))
-		_dip_speed = -3.4
+		var bars: int = falling_costs(fell)
+		_dip_speed = -3.4 - bars * 0.8
 		_recoil_speed += Vector3(0.0, 0.0, 9.0 * (1.0 if randf() < 0.5 else -1.0))
-		_view_kick -= 0.12
+		_view_kick -= 0.08 + bars * 0.05
+		if bars > 1:
+			SoundBank.play_at("land", global_position, 4.0, 0.55)
 		if not is_busy():
-			CaseState.say_if_quiet("fall_hard")
-		hurt(too_far * DROP_HURTS * (0.5 if soft else 1.0))
+			CaseState.say_if_quiet("roof_drop" if bars > 1 else "fall_hard")
+		hurt(bars * CaseState.BAR + 0.1 * (bars / 3), false)
 	SoundBank.play_at("land", global_position, -10.0 + minf(speed, 9.0) - (9.0 if soft else 0.0))
 	CaseState.make_noise(global_position, minf(16.0, speed * 1.6) * (0.35 if soft else 1.0) * EnvironmentRig.value("steps"))
+
+
+## In bars, for a drop of so many meters.
+static func falling_costs(fell: float) -> int:
+	return 0 if fell <= DROP else (1 if fell < ROOF else (2 if fell < TOO_HIGH else 3))
 
 
 func _footsteps(delta: float) -> void:
@@ -650,14 +680,20 @@ func _mend(delta: float) -> void:
 		CaseState.composure = maxf(0.0, CaseState.composure - 2.5 * delta)
 	elif _sore <= 0.0:
 		CaseState.composure = minf(100.0, CaseState.composure + SETTLES * settle * delta)
-		if CaseState.health < BREATHER:
-			CaseState.health = minf(BREATHER, CaseState.health + BREATH_BACK * settle * delta)
+		var bar_ends: float = ceilf(CaseState.health / CaseState.BAR - 0.01) * CaseState.BAR
+		CaseState.health = minf(minf(100.0, bar_ends), CaseState.health + BREATH_BACK * settle * delta) if CaseState.health < bar_ends else CaseState.health
+	if _patching > 0.0:
+		_patching -= delta
+		if _patching <= 0.0:
+			_patched_up()
 	if not smoking:
 		return
 	_smoke_time += delta
 	if hunted or not is_on_floor() or Vector2(velocity.x, velocity.z).length() > 0.7:
 		smoke(false)
 	elif _smoke_time > PIPE_LIGHTS:
+		if CaseState.health >= 100.0 and CaseState.has_mod("vest"):
+			CaseState.armor = minf(CaseState.BAR, CaseState.armor + PIPE_HEALS * delta)
 		CaseState.health = minf(100.0, CaseState.health + PIPE_HEALS * delta)
 		CaseState.composure = minf(100.0, CaseState.composure + PIPE_SETTLES * delta)
 
@@ -688,6 +724,61 @@ func smoke(lit: bool) -> bool:
 	_briar.light_up(PIPE_LIGHTS)
 	CaseState.say_if_quiet("briar")
 	return true
+
+
+## B: gauze and tape, wherever he is and whoever is after him. Both hands, for a second and a half.
+func use_medkit() -> bool:
+	if _patching > 0.0 or is_busy() or high.hands_full():
+		return false
+	if CaseState.medkits <= 0:
+		CaseState.say_if_quiet("medkit_none")
+		return false
+	if CaseState.health >= 100.0 and (CaseState.armor >= CaseState.BAR or not CaseState.has_mod("vest")):
+		return false
+	smoke(false)
+	_drawn = false
+	_patching = KIT_TAKES
+	SoundBank.play_flat("paper", -8.0, 0.8)
+	_show_tool("medkit", KIT_TAKES)
+	return true
+
+
+func _patched_up() -> void:
+	CaseState.medkits -= 1
+	CaseState.health = minf(100.0, CaseState.health + CaseState.BAR * KIT_MENDS)
+	if CaseState.has_mod("vest"):
+		CaseState.armor = CaseState.BAR
+	CaseState.composure = minf(100.0, CaseState.composure + 15.0)
+	SoundBank.play_flat("step_dirt", -10.0, 1.4)
+	CaseState.say_if_quiet("medkit")
+	SaveManager.save_soon()
+
+
+## Busy with his hands: a bar under a lid, a pick in a lock.
+func work_with(tool_name: String, seconds: float) -> void:
+	smoke(false)
+	drop_it()
+	hold(true)
+	_show_tool(tool_name, seconds)
+	await get_tree().create_timer(seconds, false).timeout
+	hold(false)
+
+
+func _show_tool(tool_name: String, seconds: float) -> void:
+	for old: Node in _tool_hand.get_children().slice(1):
+		old.queue_free()
+	FirstPersonArm.hold_close(PropLoader.spawn(tool_name, _tool_hand, EvolutionCutscene.stand_in(tool_name)))
+	_tool_hand.visible = true
+	var rest: Vector3 = Vector3(0.12, -0.2, -0.42)
+	_tool_hand.position = rest + Vector3(0.05, -0.3, 0.1)
+	_tool_hand.rotation = Vector3(0.1, 0.25, 0.0)
+	var tween: Tween = create_tween().set_trans(Tween.TRANS_QUAD)
+	tween.tween_property(_tool_hand, "position", rest, seconds * 0.22).set_ease(Tween.EASE_OUT)
+	for i: int in 3:
+		tween.tween_property(_tool_hand, "rotation:x", 0.1 - 0.3 * (1.0 - i * 0.2), seconds * 0.1)
+		tween.tween_property(_tool_hand, "rotation:x", 0.1, seconds * 0.09)
+	tween.tween_property(_tool_hand, "position", rest + Vector3(0.05, -0.35, 0.1), seconds * 0.2).set_ease(Tween.EASE_IN)
+	tween.tween_callback(func() -> void: _tool_hand.visible = false)
 
 
 ## The left hand comes across to the rung, and pulls.
@@ -835,7 +926,7 @@ func _reach_out() -> void:
 
 
 func fire() -> bool:
-	if not _drawn or not keeps_it_holstered.is_empty() or _fire_wait > 0.0 or _reloading or high.hands_full() or is_busy():
+	if _patching > 0.0 or not _drawn or not keeps_it_holstered.is_empty() or _fire_wait > 0.0 or _reloading or high.hands_full() or is_busy():
 		return false
 	_fire_wait = FIRE_DELAY
 	if rounds <= 0:

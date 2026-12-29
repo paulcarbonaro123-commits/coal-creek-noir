@@ -60,6 +60,9 @@
 [ext_resource type="Script" path="res://scripts/world/floor_safe.gd" id="m25_14"]
 [ext_resource type="Script" path="res://scripts/world/light_lock.gd" id="m25_15"]
 [ext_resource type="Script" path="res://scripts/world/room_tone.gd" id="m25_16"]
+[ext_resource type="Script" path="res://scripts/play/doctor_shop.gd" id="m30_1"]
+[ext_resource type="Script" path="res://scripts/world/storm_grate.gd" id="m30_2"]
+[ext_resource type="Script" path="res://scripts/world/stuck_crate.gd" id="m30_3"]
 
 [node name="MarrowCreekHub" type="Node3D" unique_id=1187696515]
 script = ExtResource("1_f1g5b")
@@ -1233,3 +1236,34 @@ script = ExtResource("23_xxetu")
 color = Color(1, 0.66, 0.36, 1)
 energy = 2.6
 reach = 5.5
+
+[node name="DoctorShop" type="Node3D" parent="."]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -30.75, 0.15, -14.85)
+script = ExtResource("m30_1")
+
+[node name="Tools" type="Node3D" parent="."]
+
+[node name="GrateAlley" type="Node3D" parent="Tools"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -2.1, 0.003, -17.6)
+script = ExtResource("m30_2")
+other = NodePath("../GrateRoad")
+
+[node name="GrateRoad" type="Node3D" parent="Tools"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 22.3, 0.003, 21.6)
+script = ExtResource("m30_2")
+other = NodePath("../GrateAlley")
+
+[node name="CrateLot" type="Node3D" parent="Tools"]
+transform = Transform3D(0.906308, 0, -0.422618, 0, 1, 0, 0.422618, 0, 0.906308, 11.4, 0, -26.6)
+script = ExtResource("m30_3")
+inside = 10
+
+[node name="CrateCellar" type="Node3D" parent="Tools"]
+transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -1.0, 0, 0.0, -9.0, -3.0, -34.6)
+script = ExtResource("m30_3")
+inside = 12
+
+[node name="CrateRoad" type="Node3D" parent="Tools"]
+transform = Transform3D(-1.0, 0, 0.0, 0, 1, 0, -0.0, 0, -1.0, 26.2, 0, 34.9)
+script = ExtResource("m30_3")
+inside = 8

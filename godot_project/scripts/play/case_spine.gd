@@ -1,7 +1,7 @@
 class_name CaseSpine
 extends Node
 ## The case itself, one step after another: LoreDB.spine has the words, and CaseState.marks has what is done. Steps can be done early or out of order, and then they are
-## simply behind him. While the signposts are on, the strip and the bottle caps show where the open one is.
+## simply behind him. The strip along the top says what the open one is. `where` is for the tests.
 
 signal step_changed(step: Dictionary)
 

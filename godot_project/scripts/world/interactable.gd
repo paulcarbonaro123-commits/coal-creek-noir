@@ -7,7 +7,11 @@ signal used(by: Howard)
 const LAYER: int = 16
 
 @export var reach_radius: float = 0.35
-@export var enabled: bool = true
+## Off, it isn't in the way of whatever is behind it.
+@export var enabled: bool = true:
+	set(now):
+		enabled = now
+		collision_layer = LAYER if now else 0
 
 
 static func ball(parent: Node3D, radius: float, at: Vector3 = Vector3.ZERO) -> Interactable:
@@ -19,7 +23,7 @@ static func ball(parent: Node3D, radius: float, at: Vector3 = Vector3.ZERO) -> I
 
 
 func _ready() -> void:
-	collision_layer = LAYER
+	collision_layer = LAYER if enabled else 0
 	collision_mask = 0
 	monitoring = false
 	if find_children("*", "CollisionShape3D", false, false).is_empty():

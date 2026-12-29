@@ -26,6 +26,7 @@ Rigged, facing +Z (the glTF default), feet at the origin. Any size: each one is 
 - [ ] `bruiser.glb` : 6'7", enormous. Maroon tuxedo jacket with the sleeves cut off, mustache, back brace, pipe wrench. The grunts' clips
 - [ ] `foreman.glb` : Ambrose Tunn, sixties, 6'1". Good maroon tuxedo, fedora, waxed mustache, favors his right leg. Talk clip, and the grunts'
 - [ ] `vera.glb` : 54. Green velvet dress, cardigan, reading glasses on a chain. Sits at a bar
+- [ ] `dr_squip.glb` : Dr. Lionel Squip, 61, small and tidy. White coat, bow tie, very good shoes
 - [ ] `diner_regular.glb` : No age on record. Canvas work coat, wool cap. Sits or stands at a curb
 - [ ] `union_smoker.glb` : No age on record. Donkey jacket, one hand up with a cigarette
 - [ ] `bus_commuter.glb` : No age on record. Long parka, bag over a shoulder. Looks up the street
@@ -152,6 +153,12 @@ Origin on the ground, in the middle, unless it says otherwise. Collision stays a
 - [ ] `bat.glb` : Wooden bat, 0.8 m. Hangs down from the grip
 - [ ] `wrench.glb` : Pipe wrench, 0.9 m. Hangs down from the grip
 - [ ] `bottle_green.glb` : Full green bottle, 0.31 m, held by the neck
+- [ ] `medkit.glb` : Olive canvas first-aid pouch with a red cross, 0.2 m
+- [ ] `insoles.glb` : A pair of gel insoles, blue, 0.29 m, side by side
+- [ ] `vest.glb` : Padded canvas vest on a hanger, 0.5 m
+- [ ] `prybar.glb` : Steel prybar, 0.52 m along Z, claw toward -Z
+- [ ] `bolt_cutters.glb` : Red-handled bolt cutters, 0.6 m along Z, jaws toward -Z
+- [ ] `bypass_pick.glb` : Pistol-grip lock pick with a brass drum, 0.2 m, needle toward -Z
 - [ ] `brick.glb` : One red brick, 21 cm along X
 - [ ] `stick.glb` : Broken broom handle, 0.72 m along X
 - [x] `briar_pipe.glb` : Smoking pipe, 15 cm, bowl toward -Z

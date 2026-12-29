@@ -1,0 +1,86 @@
+---
+type: script
+role: "Dr. Squip and what he sells, the three tools that open the town up, and what Howard says at a door he can't open yet. Desktop version"
+status: review
+aliases:
+  - Tools and Medicine
+tags:
+  - dialogue
+  - hub
+---
+
+# Tools and Medicine
+
+What keeps the desktop (Godot) version's Howard in one piece, and what lets him in. Everything here is `review`. No dossier is to be changed to fit it.
+
+## Still under review
+
+| New thing | Status |
+| --- | --- |
+| Dr. Lionel Squip, who has the office next to Hollis Shoes | review. [[Hub_Street_Lines]] says that nobody has decided whose office it is. This is a suggestion |
+| Dr. Squip's Gel Insoles | review. They work, which surprises him as well |
+| Three tools: a prybar, bolt cutters and a bypass pick | review |
+| Health as three bars, and a vest as a fourth | review |
+
+## The doctor
+
+Sixty-one, small, tidy, and delighted to have company. He was a perfectly good doctor until he had one idea. The idea was insoles. He has two degrees and a patent, and he'll show you the patent. He never asks how
+it happened. He asks how far.
+
+He isn't [[Dr Emmett Gable|Gable]], and doesn't care for him. Gable has never once returned a call about the insoles.
+
+| Loop | Who | Line |
+| --- | --- | --- |
+| squip | SQUIP | "Come in, come in. Is it the chest, the head, or the stairs?" |
+| squip | SQUIP | "I don't ask what happened. I ask how far, and onto what." |
+| squip | SQUIP | "You've been shot at, or you've been to a wedding. It's the same dressing." |
+| squip_poor | SQUIP | "Ah. I'd put it on account, but I've seen what accounts do to this street." |
+| squip_fit | SQUIP | "There. Good as new, and I've seen you new." |
+| squip_medkit | SQUIP | "Gauze, tape, and a boiled sweet. The sweet does most of the work." |
+| squip_insoles | SQUIP | "My life's work, a size eleven. Go and fall off something, and write to me." |
+| squip_vest | SQUIP | "Under the coat, not over it. Over it, you're only a man in a vest." |
+| squip_done | SQUIP | "I've nothing left to sell you but advice. Don't, that's the advice." |
+
+## What he sells
+
+| Thing | What it does |
+| --- | --- |
+| Field First-Aid Pack | Two bars back, and the vest patched, in a second and a half. Works with somebody after him, which the pipe doesn't. He can carry three |
+| Dr. Squip's Gel Insoles | No fall hurts him any more, from anything. They squeak a little |
+| Padded Under-Coat Vest | A fourth bar, that goes before the other three. Only for people: it's no help with the ground |
+
+## The tools
+
+The machinist makes all three. Two of them can also be had for a favor.
+
+| Tool | What it opens | Another way to get it |
+| --- | --- | --- |
+| Tempered Prybar | Boarded doors, crate lids, storm grates | The night clerk at the Keystone |
+| Insulated Bolt Cutters | Chains, fence gates, padlocks | - |
+| Rotary Bypass Pick | Deadbolts, without a sound | The librarian |
+
+## What Howard says
+
+What's in the way, and never what to do about it.
+
+| Loop | Who | Line |
+| --- | --- | --- |
+| needs_prybar | HOWARD | "Boarded from the outside, with four-inch nails. Somebody was making a point." |
+| needs_prybar_crate | HOWARD | "Nailed at every corner, by somebody who was paid by the nail." |
+| needs_prybar_grate | HOWARD | "Cast iron, and rusted into its frame. There's air coming up, so it goes somewhere." |
+| needs_bolt_cutters | HOWARD | "Case-hardened chain, on a fence that wouldn't stop a goat. It's the chain they trusted." |
+| needs_bypass_pick | HOWARD | "A real deadbolt. I could knock it down, and wake the whole row doing it." |
+| crate_open | HOWARD | "Straw, brass, and a smell of oranges. Nobody's had an orange on this street since the fall." |
+| crate_open | HOWARD | "Company scrip, in a cigar box, in a crate, in the cold. Somebody had trust issues." |
+| grate_open | HOWARD | "A storm drain, dry enough. It runs the way that nobody's looking." |
+| chain_cut | HOWARD | "That's that. I've saved the county a bullet." |
+| machinist_tool | MACHINIST | "I made one of these for a burglar once. He paid up front, which is how I knew." |
+| medkit | HOWARD | "Gauze and good intentions. It'll hold." |
+| medkit_none | HOWARD | "Nothing in the pocket but a boiled sweet." |
+| roof_drop | HOWARD | "I used to be able to do that. I used to be able to do a lot of things." |
+| roof_drop | HOWARD | "Both knees filed a complaint." |
+| insoles_land | HOWARD | "Not a thing. I owe that ridiculous man a letter." |
+
+## See also
+
+[[Hub_Street_Lines]] for the machinist, the office and its books. [[Precinct_and_Heat]] for the other person who sends bills.

@@ -107,4 +107,4 @@ These come before the ones in [[World_1_The_Bottle]].
 
 ## See also
 
-[[Coal Creek Task Force]], [[Villain_Hierarchy_and_Bootleg_Link]], [[Desktop_Case_Kit]] for the rest of the phone.
+[[Coal Creek Task Force]], [[Villain_Hierarchy_and_Bootleg_Link]], [[Desktop_Case_Kit]] for the rest of the phone, and [[Tools_and_Medicine]] for what he can buy to stay out of trouble.

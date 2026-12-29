@@ -46,7 +46,7 @@ func _ready() -> void:
 	load_button = _button(case_row, "Load Last Save", _load)
 	new_button = _button(case_row, NEW_CASE, _new_case)
 	opening_button = _button(stack, "Watch the Opening Again", _watch_opening)
-	signposts = _check(stack, "Signposts here (strip, and bottle caps)", CaseState.bumpers(), _put_up_signposts)
+	signposts = _check(stack, "Story line at the top", CaseState.bumpers(), _put_up_signposts)
 
 	_presets = _choice(stack, "Graphics", GraphicsSettings.PRESET_NAMES, func(i: int) -> void:
 		GraphicsSettings.preset = i as GraphicsSettings.Preset

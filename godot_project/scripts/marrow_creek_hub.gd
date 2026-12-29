@@ -11,7 +11,6 @@ const BESIDE_CAR: Vector3 = Vector3(-31.4, 0.05, 1.9)
 
 var spine: CaseSpine
 var strip: SpineStrip
-var caps: BottleCaps
 var broll: IntroBroll
 var card: TerritoryCard
 
@@ -43,10 +42,6 @@ func _set_the_table() -> void:
 	strip = SpineStrip.new()
 	add_child(strip)
 	strip.watch(spine, howard)
-	caps = BottleCaps.new()
-	caps.spine = spine
-	caps.howard = howard
-	add_child(caps)
 	spine.step_changed.connect(func(step: Dictionary) -> void:
 		if step.is_empty() and not CaseState.marks.has("world_1"):
 			_close_the_file())

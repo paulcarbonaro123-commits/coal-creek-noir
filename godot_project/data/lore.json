@@ -3544,6 +3544,142 @@
     "text": "I'm looking at the bill for the noise. Go and be quiet somewhere, for about a week."
    }
   ],
+  "squip": [
+   {
+    "who": "SQUIP",
+    "text": "Come in, come in. Is it the chest, the head, or the stairs?"
+   },
+   {
+    "who": "SQUIP",
+    "text": "I don't ask what happened. I ask how far, and onto what."
+   },
+   {
+    "who": "SQUIP",
+    "text": "You've been shot at, or you've been to a wedding. It's the same dressing."
+   }
+  ],
+  "squip_poor": [
+   {
+    "who": "SQUIP",
+    "text": "Ah. I'd put it on account, but I've seen what accounts do to this street."
+   }
+  ],
+  "squip_fit": [
+   {
+    "who": "SQUIP",
+    "text": "There. Good as new, and I've seen you new."
+   }
+  ],
+  "squip_medkit": [
+   {
+    "who": "SQUIP",
+    "text": "Gauze, tape, and a boiled sweet. The sweet does most of the work."
+   }
+  ],
+  "squip_insoles": [
+   {
+    "who": "SQUIP",
+    "text": "My life's work, a size eleven. Go and fall off something, and write to me."
+   }
+  ],
+  "squip_vest": [
+   {
+    "who": "SQUIP",
+    "text": "Under the coat, not over it. Over it, you're only a man in a vest."
+   }
+  ],
+  "squip_done": [
+   {
+    "who": "SQUIP",
+    "text": "I've nothing left to sell you but advice. Don't, that's the advice."
+   }
+  ],
+  "needs_prybar": [
+   {
+    "who": "HOWARD",
+    "text": "Boarded from the outside, with four-inch nails. Somebody was making a point."
+   }
+  ],
+  "needs_prybar_crate": [
+   {
+    "who": "HOWARD",
+    "text": "Nailed at every corner, by somebody who was paid by the nail."
+   }
+  ],
+  "needs_prybar_grate": [
+   {
+    "who": "HOWARD",
+    "text": "Cast iron, and rusted into its frame. There's air coming up, so it goes somewhere."
+   }
+  ],
+  "needs_bolt_cutters": [
+   {
+    "who": "HOWARD",
+    "text": "Case-hardened chain, on a fence that wouldn't stop a goat. It's the chain they trusted."
+   }
+  ],
+  "needs_bypass_pick": [
+   {
+    "who": "HOWARD",
+    "text": "A real deadbolt. I could knock it down, and wake the whole row doing it."
+   }
+  ],
+  "crate_open": [
+   {
+    "who": "HOWARD",
+    "text": "Straw, brass, and a smell of oranges. Nobody's had an orange on this street since the fall."
+   },
+   {
+    "who": "HOWARD",
+    "text": "Company scrip, in a cigar box, in a crate, in the cold. Somebody had trust issues."
+   }
+  ],
+  "grate_open": [
+   {
+    "who": "HOWARD",
+    "text": "A storm drain, dry enough. It runs the way that nobody's looking."
+   }
+  ],
+  "chain_cut": [
+   {
+    "who": "HOWARD",
+    "text": "That's that. I've saved the county a bullet."
+   }
+  ],
+  "machinist_tool": [
+   {
+    "who": "MACHINIST",
+    "text": "I made one of these for a burglar once. He paid up front, which is how I knew."
+   }
+  ],
+  "medkit": [
+   {
+    "who": "HOWARD",
+    "text": "Gauze and good intentions. It'll hold."
+   }
+  ],
+  "medkit_none": [
+   {
+    "who": "HOWARD",
+    "text": "Nothing in the pocket but a boiled sweet."
+   }
+  ],
+  "roof_drop": [
+   {
+    "who": "HOWARD",
+    "text": "I used to be able to do that. I used to be able to do a lot of things."
+   },
+   {
+    "who": "HOWARD",
+    "text": "Both knees filed a complaint."
+   }
+  ],
+  "insoles_land": [
+   {
+    "who": "HOWARD",
+    "text": "Not a thing. I owe that ridiculous man a letter."
+   }
+  ],
   "call_ledger": [
    {
     "who": "MILES",

@@ -1,14 +1,10 @@
 class_name HideSpot
 extends Node3D
-## A tarp over a couple of crates, open on one side and too low to stand in. Crouched under it he can't be seen by anybody who didn't watch him go in. With the signposts on
-## there's a chalk mark on the ground by it. The node is on the ground in the middle, and +Z is the way in.
+## A tarp over a couple of crates, open on one side and too low to stand in. Crouched under it he can't be seen by anybody who didn't watch him go in. The node is on the ground in the middle, and +Z is the way in.
 
 const WIDE: float = 1.5
 const DEEP: float = 1.3
 const HEAD: float = 1.24
-
-var _chalk: MeshInstance3D
-
 
 static func hides(howard: Howard) -> bool:
 	if not howard.crouching:
@@ -35,23 +31,6 @@ func _ready() -> void:
 	batch.turned_box(Vector3(0.3, HEAD + 0.18, -0.2), Vector3(0.4, 0.2, 0.2), Vector3(0, 0.5, 0), PBRMaterialLibrary.material("concrete"), 0.01)
 	batch.solid(Vector3(-WIDE * 0.5 - 0.1, HEAD, -DEEP * 0.5), Vector3(WIDE * 0.5 + 0.1, HEAD + 0.09, DEEP * 0.5 + 0.1), "wood")
 	batch.commit("tarp")
-	var arrow: ImmediateMesh = ImmediateMesh.new()
-	arrow.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
-	for line: Array in [[Vector2(-0.16, 0.12), Vector2(0, -0.04)], [Vector2(0.16, 0.12), Vector2(0, -0.04)], [Vector2(-0.16, 0.26), Vector2(0, 0.1)], [Vector2(0.16, 0.26), Vector2(0, 0.1)]]:
-		var a: Vector2 = line[0]
-		var b: Vector2 = line[1]
-		var side: Vector2 = (b - a).orthogonal().normalized() * 0.016
-		for p: Vector2 in [a - side, a + side, b + side, a - side, b + side, b - side]:
-			arrow.surface_set_normal(Vector3.UP)
-			arrow.surface_add_vertex(Vector3(p.x, 0, p.y))
-	arrow.surface_end()
-	var chalk: StandardMaterial3D = PBRMaterialLibrary.plain(Color("d8d6cc"), 1.0).duplicate() as StandardMaterial3D
-	chalk.cull_mode = BaseMaterial3D.CULL_DISABLED
-	chalk.emission_enabled = true
-	chalk.emission = Color("8f8d84")
-	chalk.emission_energy_multiplier = 0.12
-	_chalk = MeshKit.instance(arrow, chalk, Vector3(0, 0.012, DEEP * 0.5 + 0.45))
-	add_child(_chalk)
 
 
 func covers(spot: Vector3) -> bool:
@@ -60,7 +39,6 @@ func covers(spot: Vector3) -> bool:
 
 
 func _process(_delta: float) -> void:
-	_chalk.visible = CaseState.bumpers()
 	var howard: Howard = get_tree().get_first_node_in_group(&"howard") as Howard
 	if howard != null and howard.crouching and covers(howard.global_position):
 		CaseState.think_once("hide_first")

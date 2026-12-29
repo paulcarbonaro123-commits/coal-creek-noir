@@ -29,7 +29,7 @@ const OUTFITS: Dictionary[String, Dictionary] = {
 	"foreman": {"jacket": 1.0, "build": 1.32, "fedora": 1.0, "mustache": 1.0},
 }
 const COAT_WORDS: Array[String] = ["coat", "jacket", "suit", "blazer", "tux", "top", "torso"]
-const TALL: Dictionary[String, float] = {"spotter": 1.74, "enforcer": 1.88, "bruiser": 2.0, "foreman": 1.86, "vera": 1.66, "captain": 1.68}
+const TALL: Dictionary[String, float] = {"spotter": 1.74, "enforcer": 1.88, "bruiser": 2.0, "foreman": 1.86, "vera": 1.66, "captain": 1.68, "dr_squip": 1.64}
 
 const LOOPED: Array[String] = ["idle", "talk", "walk", "run", "tense"]
 
