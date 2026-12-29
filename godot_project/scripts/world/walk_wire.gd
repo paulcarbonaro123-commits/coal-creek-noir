@@ -3,6 +3,7 @@ extends Node3D
 ## A heavy cable from one high place to another, slack in the middle. Howard can walk it. An end is a perch, or an anchor with a roof behind it to step down on.
 
 const CATCH: float = 0.75
+const DOWNHILL: float = 0.4
 
 var from: Vector3
 var to: Vector3
@@ -38,6 +39,11 @@ func _ready() -> void:
 func at(along: float) -> Vector3:
 	var t: float = clampf(along / length, 0.0, 1.0)
 	return from.lerp(to, t) - Vector3.UP * sag * 4.0 * t * (1.0 - t)
+
+
+## How hard it is going that way: `speed` over 0 is toward the `to` end. Coming down a hard one is a good deal easier than going up it.
+func effort(speed: float) -> float:
+	return 1.0 + (strain - 1.0) * (DOWNHILL if speed * (to.y - from.y) < -0.1 else 1.0)
 
 
 func heading() -> Vector3:

@@ -69,8 +69,9 @@ const ANCHORS: Dictionary[String, Array] = {
 }
 ## The old water tank on the liquor store's roof: [middle, how high its deck is]. Its ladder stops short of the roof, so there is a way down and no way up.
 const TANK: Array = [Vector3(-1.2, 6.0, 17.0), 13.05]
-## [from, to, slack, how hard]. A number is one of POLES. The last one is iced, uphill, and longer than a rested man can manage on nothing.
-const CABLES: Array[Array] = [["union", 3, 0.08], [3, 2, 0.85], [2, "bank", 0.4], [2, 1, 0.95], [1, "majestic", 0.4], [1, 0, 0.8], [0, "tank", 0.9, 1.5]]
+## [from, to, slack, how hard]. A number is one of POLES. The last one is iced, uphill, and longer than a rested man can manage on nothing, with or without resin on his gloves.
+## On a hot coffee there's a little left over. godot.test.js works that out.
+const CABLES: Array[Array] = [["union", 3, 0.08], [3, 2, 0.85], [2, "bank", 0.4], [2, 1, 0.95], [1, "majestic", 0.4], [1, 0, 0.8], [0, "tank", 0.9, 1.9]]
 
 ## [x, z, radius x, radius z, top it lies on]
 const SNOW: Array[Array] = [

@@ -120,6 +120,9 @@ var luck: String = ""
 ## Seconds he has been out here, and when he last had a reading, on the same clock.
 var played: float = 0.0
 var read_at: float = -LUCK_EVERY
+## Seconds left of whatever hot he had last, and what the hud calls that: "caffeinated" or "fed". Not saved: it would be cold.
+var surge_left: float = 0.0
+var surge: String = ""
 ## Tickets done at Sal's.
 var pizzas: int = 0
 ## Three ledgers. He never sees them. What comes of them, he does.
@@ -195,6 +198,8 @@ func reset() -> void:
 	armor = 0.0
 	medkits = 0
 	luck = ""
+	surge_left = 0.0
+	surge = ""
 	played = 0.0
 	read_at = -LUCK_EVERY
 	pizzas = 0

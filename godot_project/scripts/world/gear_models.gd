@@ -331,6 +331,21 @@ static func gus_apple(into: Node3D) -> void:
 		into.add_child(skin)
 
 
+## A paper cup to go: a sleeve, and no lid, because it's cold out. It stands on its origin.
+static func coffee_cup(into: Node3D) -> void:
+	_put(into, MeshKit.lathe(PackedVector2Array([Vector2(0, 0.004), Vector2(0.027, 0.0), Vector2(0.028, 0.002), Vector2(0.0385, 0.102), Vector2(0.0405, 0.104), Vector2(0.0385, 0.106), Vector2(0.0365, 0.103), Vector2(0.0355, 0.09)]), 28), PBRMaterialLibrary.plain(Color("e4ddca"), 0.7))
+	_put(into, MeshKit.lathe(PackedVector2Array([Vector2(0.0318, 0.032), Vector2(0.0332, 0.032), Vector2(0.0376, 0.078), Vector2(0.0362, 0.078)]), 28), PBRMaterialLibrary.worn(Color("8a6238"), 0.95))
+	_put(into, MeshKit.lathe(PackedVector2Array([Vector2(0.0362, 0.089), Vector2(0, 0.0891)]), 28), PBRMaterialLibrary.plain(Color("1a0d07"), 0.06))
+
+
+## A steel flask, dented, with its own cup screwed on top.
+static func coffee_flask(into: Node3D) -> void:
+	_put(into, MeshKit.lathe(PackedVector2Array([Vector2(0, 0), Vector2(0.041, 0), Vector2(0.043, 0.006), Vector2(0.043, 0.19), Vector2(0.034, 0.212), Vector2(0.034, 0.218)]), 28), PBRMaterialLibrary.worn(Color("3f5a4a"), 0.4, 0.3))
+	for y: float in [0.012, 0.178]:
+		_put(into, MeshKit.lathe(PackedVector2Array([Vector2(0.043, y), Vector2(0.0445, y + 0.004), Vector2(0.043, y + 0.008)]), 28), PBRMaterialLibrary.worn(Color("c4c6c8"), 0.25, 0.85))
+	_put(into, MeshKit.lathe(PackedVector2Array([Vector2(0.034, 0.216), Vector2(0.037, 0.218), Vector2(0.034, 0.268), Vector2(0.03, 0.274), Vector2(0, 0.275)]), 28), PBRMaterialLibrary.worn(Color("c4c6c8"), 0.25, 0.85))
+
+
 ## An urn, cups, and a tin for the money.
 static func coffee_trolley(into: Node3D) -> void:
 	var steel: Material = PBRMaterialLibrary.worn(Color("c4c6c8"), 0.22, 0.85, 0.4)

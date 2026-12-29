@@ -5,7 +5,7 @@ extends Interactable
 signal closed
 
 const TICKETS: int = 5
-## A slice is as good as two cups of coffee.
+## A slice is as good as a cup and a half of coffee.
 const SLICE_WARMS: float = 90.0
 
 var logic: PizzaLogic = null

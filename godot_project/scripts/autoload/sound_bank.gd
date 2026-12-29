@@ -22,6 +22,7 @@ const GROANS: Dictionary[String, Array] = {
 ## One name, several recordings: "punch" is any of punch_1 to punch_5, and never the same one twice running.
 const TAKES: Dictionary[String, int] = {
 	"punch": 5, "thunk": 2, "raven": 4, "songbird": 6, "bite": 3, "chew": 3, "nibble": 4, "sip": 3, "cutlery": 3, "cup_down": 1,
+	"breath": 4, "pant": 3, "gasp": 1, "slurp": 1, "warm_sigh": 1,
 }
 const NAMES: Array[String] = [
 	"step_asphalt", "step_concrete", "step_dirt", "step_snow", "step_tile", "step_metal", "step_wood",
@@ -29,7 +30,7 @@ const NAMES: Array[String] = [
 	"kick", "splinter", "land", "shot", "dry_fire", "lock_break", "clang", "lathe", "paper",
 	"wire_creak", "wood_clatter", "glass_clink", "tin", "dice_shake", "dice_wood", "shot_silenced", "phone_ring", "phone_buzz", "sleet", "creek", "weld",
 	"door_rattle", "door_clunk", "crunch", "squeak", "steam_puff", "pour",
-	"grip", "pant", "bone_thud", "sinking", "heartbeat", "match", "stone_crack", "stone_fall", "glass_break",
+	"grip", "bone_thud", "sinking", "heartbeat", "match", "stone_crack", "stone_fall", "glass_break",
 	"whistle", "evolve_jingle", "laser_sweep",
 	"coo", "flutter", "page",
 	"muzak_diner", "muzak_pizza", "muzak_cone", "muzak_byte", "muzak_zora", "muzak_gas",
@@ -248,8 +249,7 @@ func _make(sound: String) -> AudioStreamWAV:
 		"squeak": return _squeak()
 		"steam_puff": return _puff()
 		"pour": return _pour()
-		"grip": return _step(0.2, 0.5, 120.0, 0.6, 0.2)
-		"pant": return _breath()
+		"grip": return _leather_on_iron()
 		"bone_thud": return _bone()
 		"sinking": return _sink()
 		"heartbeat": return _twice(_step(0.2, 0.03, 48.0, 1.3, 0.0), 0.2)
@@ -484,16 +484,20 @@ func _puff() -> AudioStreamWAV:
 	return _pack(out, false)
 
 
-## Out, and then in, through his mouth.
-func _breath() -> AudioStreamWAV:
-	var out: PackedFloat32Array = _silence(0.62)
+## A glove going round cold pipe: it takes up, creaks once, and the pipe gives back a very little of it.
+func _leather_on_iron() -> AudioStreamWAV:
+	var out: PackedFloat32Array = _silence(0.34)
 	var low: float = 0.0
+	var slow: float = 0.0
 	for i: int in out.size():
 		var t: float = float(i) / RATE
-		var going_out: bool = t < 0.34
-		low = lerpf(low, _rng.randf_range(-1.0, 1.0), 0.16 if going_out else 0.34)
-		var shape: float = sin(clampf(t / 0.34, 0.0, 1.0) * PI) if going_out else sin(clampf((t - 0.38) / 0.22, 0.0, 1.0) * PI) * 0.6
-		out[i] = low * shape * (0.8 + 0.2 * sin(TAU * 96.0 * t))
+		var hiss: float = _rng.randf_range(-1.0, 1.0)
+		low = lerpf(low, hiss, 0.12)
+		slow = lerpf(slow, hiss, 0.03)
+		var palm: float = low * exp(-t * 34.0) * 0.9 + slow * exp(-t * 12.0) * 1.6
+		var creak: float = low * maxf(0.0, sin(TAU * (46.0 + 70.0 * t) * t)) * exp(-pow((t - 0.13) / 0.05, 2.0)) * 0.7
+		var iron: float = (sin(TAU * 412.0 * t) + 0.5 * sin(TAU * 1093.0 * t)) * exp(-t * 30.0) * 0.07
+		out[i] = palm + creak + iron + sin(TAU * 92.0 * t) * exp(-t * 36.0) * 0.35
 	return _pack(out, false)
 
 

@@ -26,7 +26,7 @@ const OFFERS: Array[Dictionary] = [
 	{"tab": 2, "gear": "breaching_sole", "to": 1, "price": 25, "needs": ["move", "kick"], "says": "machinist_fit", "model": "breaching_sole",
 		"name": "Steel-Shank Breaching Soles", "does": "The boot sends people and crates further.", "wants": "Needs the kick: six tapes"},
 	{"tab": 2, "gear": "grip_liners", "to": 1, "price": 20, "needs": ["gloves"], "says": "machinist_fit", "model": "grip_liners",
-		"name": "Resin-Treated Grip Liners", "does": "Climbs faster, and lands like somebody else.", "wants": "Needs the gloves: three tapes"},
+		"name": "Resin-Treated Grip Liners", "does": "Climbs faster, tires slower, and lands like somebody else.", "wants": "Needs the gloves: three tapes"},
 	{"tab": 3, "gear": "decoy", "to": 1, "price": 10, "needs": ["revolver", 1], "says": "machinist_decoy", "model": "decoy_token",
 		"name": "Weighted Brass Decoy Tokens", "does": "G throws one. Whoever is on watch goes to look. Three to a set.", "wants": ""},
 	{"tab": 0, "at": CAMP, "gear": "lock_slug", "to": 1, "price": 18, "needs": ["revolver", 1], "says": "welder_fit", "model": "lock_slug",

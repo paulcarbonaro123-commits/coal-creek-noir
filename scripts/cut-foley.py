@@ -14,6 +14,7 @@ RATE = 32000
 PAIN, STRAIN, HURT = "pain/*Track %d*", "strain/*-%02d.flac", "grunts/*.wav"
 HIT, GULP, CROWS = "hits/hits/hit%02d.*", "drink/*/swallow-%02d.flac", "crows/Crows.ogg"
 CAW, BIRDS, YARD = "caw/crow_caw.wav", "birds/*.ogg", "yard/*.wav"
+BREATH, DRINK = "owlish/Human/breath-male.wav", "owlish/Human/drink-sip-and-swallow.wav"
 # name: (file, from, seconds, pitch, loudest, seconds of fading in, and out). Pitch under 1 is deeper. The game varies it again.
 CUTS = {
     # A blow. Tiers are pitched again: see StreetGoon.CHEST.
@@ -44,6 +45,12 @@ CUTS = {
     "nibble_1": ("cucumber/crunch_5_0.ogg", 0.13, 0.2, 1.35, 0.5), "nibble_2": ("cucumber/crunch_5_0.ogg", 0.26, 0.2, 1.35, 0.5), "nibble_3": ("cucumber/crunch_1_0.ogg", 0.05, 0.2, 1.4, 0.5), "nibble_4": ("cucumber/crunch_1_0.ogg", 0.4, 0.2, 1.4, 0.5),
     "sip_1": (GULP % 5, 0.1, 0.8, 0.95, 0.45), "sip_2": (GULP % 1, 0.0, 0.33, 1.15, 0.45), "sip_3": (GULP % 3, 0.0, 0.45, 1.0, 0.45),
     "cutlery_1": ("cutlery/fork_on_dish_01.ogg", 0.0, 0.25, 1.0, 0.5), "cutlery_2": ("cutlery/fork_on_dish_03.ogg", 0.0, 0.37, 1.0, 0.5), "cutlery_3": ("cutlery/pick_cutlery_01.ogg", 0.0, 1.3, 1.0, 0.45),
+    # Howard's own breath. The first few are what's left after a run, and the rest are the same man getting it back.
+    "pant_1": (BREATH, 0.17, 0.6, 0.95, 0.6, 0.02, 0.12), "pant_2": (BREATH, 0.88, 0.6, 0.95, 0.6, 0.02, 0.12), "pant_3": (BREATH, 3.46, 0.55, 0.95, 0.6, 0.02, 0.12),
+    "breath_1": (BREATH, 6.0, 0.42, 0.95, 0.5, 0.03, 0.12), "breath_2": (BREATH, 6.88, 0.6, 0.95, 0.5, 0.03, 0.15), "breath_3": (BREATH, 7.85, 0.65, 0.95, 0.5, 0.03, 0.15), "breath_4": (BREATH, 19.0, 0.8, 0.95, 0.5, 0.03, 0.2),
+    "gasp_1": (BREATH, 1.95, 0.72, 1.02, 0.8, 0.008, 0.18),
+    # Black, and too hot. And then the noise a person makes.
+    "slurp_1": (DRINK, 0.0, 0.62, 0.95, 0.5, 0.01, 0.08), "warm_sigh_1": (DRINK, 1.5, 1.0, 0.95, 0.5, 0.03, 0.25),
     "cup_down_1": ("cutlery/cup_on_table_01.ogg", 0.0, 0.37, 1.0, 0.5),
 }
 

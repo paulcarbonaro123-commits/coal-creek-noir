@@ -2824,6 +2824,12 @@
     "text": "Arms are shaking. Cold gets into the hands first."
    }
   ],
+  "wire_long": [
+   {
+    "who": "HOWARD",
+    "text": "Not halfway, and I'm breathing like a bus on a hill."
+   }
+  ],
   "fall_hard": [
    {
     "who": "HOWARD",
@@ -3492,6 +3498,12 @@
    {
     "who": "HOWARD",
     "text": "It makes coffee the way that a radiator makes music."
+   }
+  ],
+  "coffee_precinct": [
+   {
+    "who": "HOWARD",
+    "text": "Miles's thermos, poured to a line. We don't discuss it in front of the machine."
    }
   ],
   "look_radiator": [

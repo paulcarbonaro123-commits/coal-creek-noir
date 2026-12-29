@@ -29,6 +29,8 @@ export const PACKS = {
     'crunch_6_0.ogg': 'c27034306379dc46327e7a131829b051c7ed7400dbbf5cacd853eba5ca89fdf8',
   } },
   drink: { page: 'liquid-bottle-drink-set', by: 'qubodup', files: { 'qubodup-bottle-and-drink-sounds.7z': '6d2b9dade6ff4c20cbe2b2a7c405cd219b901bfce7045b28f5ba8b8683c7a5e7' } },
+  // 142 MB, for two files in it. Only that folder is unpacked.
+  owlish: { page: 'sound-effects-pack', by: 'OwlishMedia', only: 'Human', files: { 'Owlish%20Media%20Sound%20Effects.zip': '57d7059fe2c0ea5f47c7554ace22a538ea22ab40bfc0906b71aa259afffd3d18' } },
   cutlery: { page: 'cutlery-sounds', by: 'TinyWorlds', files: {
     'cup_on_table_01.ogg': '1c57e37924e85a24ef7722f553522b32027142013afcb7e87f5f01bfed31d3c3',
     'fork_on_dish_01.ogg': '6d0015a87360bab3c2374922bc68b92786e5ef24941b25e32627645657c62286',
@@ -40,7 +42,7 @@ export const PACKS = {
 const root = fileURLToPath(new URL('..', import.meta.url));
 const HOME = join(root, '.voices', 'foley');
 
-async function fetchPack(name, { files }) {
+async function fetchPack(name, { files, only }) {
   const folder = join(HOME, name);
   mkdirSync(folder, { recursive: true });
   for (const [file, print] of Object.entries(files)) {
@@ -54,7 +56,7 @@ async function fetchPack(name, { files }) {
       writeFileSync(path, bytes);
     } else if (createHash('sha256').update(readFileSync(path)).digest('hex') !== print) throw new Error(`${path} has been changed. Delete it and run this again.`);
     // Windows and macOS have a tar that opens zip and 7z. Linux needs bsdtar.
-    if (/\.(zip|7z)$/.test(file)) execFileSync(process.platform === 'win32' ? join(process.env.SystemRoot ?? 'C:/Windows', 'System32/tar.exe') : process.platform === 'darwin' ? 'tar' : 'bsdtar', ['-xf', path, '-C', folder]);
+    if (/\.(zip|7z)$/.test(file)) execFileSync(process.platform === 'win32' ? join(process.env.SystemRoot ?? 'C:/Windows', 'System32/tar.exe') : process.platform === 'darwin' ? 'tar' : 'bsdtar', ['-xf', path, '-C', folder, ...(only ? [only] : [])]);
   }
 }
 

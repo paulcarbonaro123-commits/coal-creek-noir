@@ -2,7 +2,7 @@ class_name HighMoves
 extends Node
 ## Everything Howard does off the ground: pipes and ladders, wires, perches, and getting over things chest-high. While `mode` isn't NONE it moves the body and Howard's
 ## own walking waits. One tap of E takes hold. After that W and S climb, letting go of them holds still, and the mouse is always free.
-## Pipes and ladders make no sound at all, to him or to anybody listening.
+## Pipes and ladders make no sound at all to anybody listening. He hears a glove settle on iron, and himself breathing.
 
 enum Mode { NONE, PIPE, VAULT, WIRE, PERCH }
 
@@ -14,23 +14,35 @@ const LEAP_OUT: float = 4.8
 const LEAP_UP: float = 5.2
 ## After letting go on purpose, nothing catches him for this long.
 const LOCKOUT: float = 0.5
+## Off the top of it and onto his feet.
+const CREST: float = 0.68
 const CHEST: float = 1.68
 const KNEE: float = 0.42
-## Getting both hands round it, before he goes anywhere.
-const LATCH: float = 0.25
+## Getting both hands round it, before he goes anywhere, and how far into that the leather meets the iron.
+const LATCH: float = 0.28
+const TOUCHES: float = 0.62
+## Where his eyes go when he's got hold of it, up from level.
+const LOOKS_UP: float = 0.22
 ## What it takes out of him, a second: hauling, lowering, hanging on, walking a wire and standing on one. All of it is 1.
-const HAUL: float = 0.085
-const LOWER: float = 0.04
-const HANG: float = 0.03
+const HAUL: float = 0.12
+const LOWER: float = 0.05
+const HANG: float = 0.025
 const BALANCE: float = 0.045
 const TEETER: float = 0.03
 ## And what comes back: sitting on a perch, or with both feet on something.
 const PERCHED: float = 3.0
-const GROUNDED: float = 0.4
-## A black coffee is good for this long, and this much less effort.
-const WARM_FOR: float = 45.0
-const WARM: float = 0.4
-const TIRED: float = 0.55
+const GROUNDED: float = 0.45
+## With resin in the liners, everything is this much of the work.
+const LINERS: float = 0.75
+## A black coffee is good for this long. There's this much more in him, and his hands are this much quicker.
+const WARM_FOR: float = 60.0
+const WARM_POOL: float = 0.75
+const WARM_PACE: float = 1.2
+## However he comes by it, he's still fifty-one.
+const QUICKEST: float = 1.6
+## Breathing hard under the first. Under the second he's panting, and his hands shake.
+const WINDED: float = 0.5
+const SPENT: float = 0.2
 
 var mode: Mode = Mode.NONE
 var pipe: Climbable = null
@@ -39,10 +51,18 @@ var perch: SpirePerch = null
 ## For the camera: how far his weight is over to one side, and how far he has leaned out.
 var roll: float = 0.0
 var lean: float = 0.0
-## 1 is rested. At 0 his hands open.
+## Up or down, on top of wherever he's looking.
+var nod: float = 0.0
+## 1 is rested, and pool() is as much as he can have. At 0 his hands open.
 var stamina: float = 1.0
-## Seconds of coffee left.
-var warm: float = 0.0
+## Taking something out of him this moment.
+var draining: bool = false
+## Seconds of coffee left. It comes with him from one place to the next, so it's kept in CaseState.
+var warm: float:
+	get:
+		return CaseState.surge_left
+	set(now):
+		CaseState.surge_left = now
 
 var _howard: Howard
 var _climbed: float = 0.0
@@ -54,6 +74,7 @@ var _time: float = 0.0
 var _lockout: float = 0.0
 var _vault: Dictionary = {}
 var _latch: float = 0.0
+var _latch_from: Vector3 = Vector3.ZERO
 var _pant: float = 0.0
 
 
@@ -128,8 +149,9 @@ func take_pipe(on: Climbable, up: float) -> void:
 	pipe = on
 	_climbed = up
 	_latch = LATCH
-	_howard.grab_rung(LATCH)
-	SoundBank.play_flat("grip", -13.0, randf_range(0.92, 1.06))
+	_latch_from = _howard.global_position
+	_howard.cushion(0.5)
+	_howard.hands.take(on, up, LATCH * TOUCHES)
 
 
 ## Runs before his own walking. True means the body has been dealt with.
@@ -138,6 +160,7 @@ func step(delta: float) -> bool:
 	_lockout = maxf(0.0, _lockout - delta)
 	roll = lerpf(roll, 0.0, 1.0 - exp(-7.0 * delta))
 	lean = lerpf(lean, 0.0, 1.0 - exp(-7.0 * delta))
+	nod = lerpf(nod, 0.0, 1.0 - exp(-7.0 * delta))
 	_tire(delta)
 	match mode:
 		Mode.PIPE: _on_pipe(delta)
@@ -148,34 +171,74 @@ func step(delta: float) -> bool:
 	return mode != Mode.NONE
 
 
-## Two hands round something hot.
-func warm_up(seconds: float = WARM_FOR) -> void:
+## Two hands round something hot. `of` is what the hud calls it.
+func warm_up(seconds: float = WARM_FOR, of: String = "caffeinated") -> void:
+	if seconds >= warm:
+		CaseState.surge = of
 	warm = maxf(warm, seconds)
-	stamina = 1.0
+	stamina = pool()
+
+
+## As much as he can have in him.
+func pool() -> float:
+	return 1.0 + (WARM_POOL if warm > 0.0 else 0.0)
+
+
+func has_hold() -> bool:
+	return mode == Mode.PIPE and _latch <= 0.0
+
+
+## How badly his hands are shaking, 0 to 1.
+func tremor() -> float:
+	return smoothstep(SPENT + 0.08, 0.02, stamina) if mode == Mode.PIPE or mode == Mode.WIRE else 0.0
 
 
 ## What this second costs him, or gives him back. His breath says how it's going, and only to him.
 func _tire(delta: float) -> void:
-	warm = maxf(0.0, warm - delta)
+	# Nobody drinks up his coffee for him while he's held in a conversation.
+	if warm > 0.0 and not _howard.is_busy():
+		warm = maxf(0.0, warm - delta)
 	var before: float = stamina
 	var cost: float = 0.0
 	match mode:
 		Mode.PIPE: cost = HANG if absf(_speed) < 0.1 else (HAUL if _speed > 0.0 else LOWER)
-		Mode.WIRE: cost = (TEETER if absf(_speed) < 0.1 else BALANCE) * wire.strain
+		Mode.WIRE: cost = (TEETER if absf(_speed) < 0.1 else BALANCE) * wire.effort(_speed)
 		Mode.PERCH: cost = -PERCHED
 		Mode.NONE: cost = -GROUNDED if _howard.is_on_floor() else 0.0
-	if cost > 0.0:
-		cost *= (WARM if warm > 0.0 else 1.0)
-	stamina = clampf(stamina - cost * delta, 0.0, 1.0)
-	_pant -= delta
-	if stamina < TIRED and _pant <= 0.0 and mode != Mode.VAULT:
-		_pant = lerpf(0.42, 1.25, stamina / TIRED)
-		SoundBank.play_flat("pant", lerpf(-5.0, -20.0, stamina / TIRED), randf_range(0.94, 1.05) + (TIRED - stamina) * 0.25)
-	if stamina < 0.3 and before >= 0.3 and cost > 0.0:
+	draining = cost > 0.0
+	if draining and CaseState.has_mod("grip_liners"):
+		cost *= LINERS
+	stamina = clampf(stamina - cost * delta, 0.0, pool())
+	_breathe(delta)
+	var shake: float = tremor()
+	if shake > 0.0:
+		nod += (sin(_time * 37.0) + sin(_time * 23.3)) * 0.0011 * shake
+		roll += (sin(_time * 31.0) + sin(_time * 19.7)) * 0.0014 * shake
+	if draining and mode == Mode.WIRE and wire.strain > 1.2 and stamina < WINDED and before >= WINDED:
+		CaseState.think_once("wire_long")
+	if draining and stamina < SPENT and before >= SPENT:
 		CaseState.think_once("grip_going")
-	if stamina <= 0.0 and before > 0.0 and (mode == Mode.PIPE or mode == Mode.WIRE):
-		CaseState.say("grip_gone")
+	if stamina <= 0.0 and (mode == Mode.PIPE or mode == Mode.WIRE):
+		# Snatching at something on the way down is no good either, and he's already said so.
+		if before > 0.0:
+			SoundBank.play_flat("gasp", -4.0, randf_range(0.96, 1.03))
+			CaseState.say("grip_gone")
 		let_go(Vector3.ZERO)
+
+
+## In through the mouth, and louder the less there is left. Under SPENT each breath is on the heels of the last. Nobody else can hear it.
+func _breathe(delta: float) -> void:
+	_pant -= delta
+	if stamina >= WINDED or _pant > 0.0 or mode == Mode.VAULT:
+		return
+	if stamina >= SPENT:
+		var worse: float = inverse_lerp(WINDED, SPENT, stamina)
+		_pant = lerpf(1.6, 0.95, worse)
+		SoundBank.play_flat("breath", lerpf(-19.0, -11.0, worse), randf_range(0.95, 1.04))
+	else:
+		var last: float = inverse_lerp(SPENT, 0.0, stamina)
+		_pant = lerpf(0.8, 0.6, last)
+		SoundBank.play_flat("pant", lerpf(-10.0, -4.0, last), randf_range(0.97, 1.06))
 
 
 func let_go(push: Vector3) -> void:
@@ -187,15 +250,13 @@ func let_go(push: Vector3) -> void:
 # --------------------------------------------------------------------- pipes
 func _on_pipe(delta: float) -> void:
 	_howard.velocity = Vector3.ZERO
-	_latch = maxf(0.0, _latch - delta)
 	if _latch > 0.0:
-		# A pull, and his weight comes onto his arms.
-		lean = lerpf(lean, 0.05, 1.0 - exp(-18.0 * delta))
-		roll = lerpf(roll, -0.045, 1.0 - exp(-18.0 * delta))
+		_latch_on(delta)
+		return
 	var wish: float = 0.0 if _howard.is_busy() or _latch > 0.0 else Input.get_axis("move_back", "move_forward")
 	# Reach, pull, reach, pull.
 	var pull: float = 0.7 + 0.6 * absf(sin(_climbed / RUNG * PI)) if wish != 0.0 else 1.0
-	_speed = move_toward(_speed, wish * CLIMB_SPEED * pull * (1.45 if CaseState.has_mod("grip_liners") else 1.0), 14.0 * delta)
+	_speed = move_toward(_speed, wish * CLIMB_SPEED * pull * pace(), 14.0 * delta)
 	var before: int = int(floorf(_climbed / RUNG))
 	_climbed += _speed * delta
 	if int(floorf(_climbed / RUNG)) != before:
@@ -204,6 +265,7 @@ func _on_pipe(delta: float) -> void:
 	roll = lerpf(roll, _hand * 0.022 * effort, 1.0 - exp(-10.0 * delta))
 	lean = lerpf(lean, _hand * 0.035 * effort, 1.0 - exp(-10.0 * delta))
 	_howard.global_position = _howard.global_position.lerp(pipe.point(clampf(_climbed, 0.0, pipe.height)), 1.0 - exp(-16.0 * delta))
+	_howard.hands.climb(_climbed)
 	if not _howard.is_busy() and Input.is_action_just_pressed("jump"):
 		_leap(pipe.global_basis.z)
 	elif _climbed >= pipe.height and wish > 0.0:
@@ -211,10 +273,36 @@ func _on_pipe(delta: float) -> void:
 		if over.perch != null:
 			_land_on(over.perch, 0.45)
 		else:
-			_vault_to(over.top(), 0.42, 0.62, Callable())
+			_vault_to(over.top(), 0.42, CREST, Callable())
+		_vault["crest"] = true
+		_howard.hands.press_down(over)
 	elif _climbed <= 0.0 and wish < 0.0:
+		# The last rung is a step down, and his knees know it.
 		let_go(Vector3.ZERO)
+		_howard.cushion(0.6)
 	_climbed = clampf(_climbed, 0.0, pipe.height if pipe != null else _climbed)
+
+
+## Up from wherever he was standing, a little out and round, and in against it. His eyes come round with him, and the mouse can argue.
+func _latch_on(delta: float) -> void:
+	var before: float = _latch
+	_latch = maxf(0.0, _latch - delta)
+	var was: float = smoothstep(0.0, 1.0, 1.0 - before / LATCH)
+	var t: float = 1.0 - _latch / LATCH
+	var now: float = smoothstep(0.0, 1.0, t)
+	var out: Vector3 = pipe.global_basis.z
+	_howard.global_position = _latch_from.lerp(pipe.point(_climbed), now) + (out * 0.05 + Vector3.UP * 0.04) * sin(t * PI)
+	_howard.ease_view(atan2(out.x, out.z), LOOKS_UP, 1.0 if now >= 1.0 else (now - was) / (1.0 - was))
+	# Then a pull, and his weight comes onto his arms.
+	lean = 0.05 * sin(t * PI)
+	roll = -0.045 * sin(t * PI)
+	if t >= TOUCHES and 1.0 - before / LATCH < TOUCHES:
+		SoundBank.play_flat("grip", -11.0, randf_range(0.92, 1.06))
+
+
+## How much quicker than usual his hands are.
+func pace() -> float:
+	return minf(QUICKEST, (1.45 if CaseState.has_mod("grip_liners") else 1.0) * (WARM_PACE if warm > 0.0 else 1.0))
 
 
 ## Off the pipe, the way he is looking. If that is into the wall, it's along the wall and out.
@@ -250,15 +338,21 @@ func _in_the_air(delta: float) -> void:
 	var over: float = smoothstep(0.18, 1.0, t)
 	var up: float = sin(minf(t / 0.55, 1.0) * PI * 0.5)
 	var spot: Vector3 = from.lerp(to, over)
-	spot.y = lerpf(from.y, peak, up) if t < 0.55 else lerpf(peak, to.y, pow((t - 0.55) / 0.45, 2.0))
+	var crest: bool = _vault.get("crest", false)
+	# Over the top of a pipe he sets himself down. Over a crate he only lands.
+	spot.y = lerpf(from.y, peak, up) if t < 0.55 else lerpf(peak, to.y, smoothstep(0.0, 1.0, (t - 0.55) / 0.45) if crest else pow((t - 0.55) / 0.45, 2.0))
 	_howard.global_position = spot
 	roll = sin(t * PI) * 0.05
+	if crest:
+		# He looks where he's putting his hands, and then where he's putting his feet.
+		nod = -0.42 * sin(smoothstep(0.0, 1.0, t) * PI)
+		lean = 0.04 * sin(t * TAU)
 	if t < 1.0:
 		return
 	var then: Callable = _vault["then"]
 	mode = Mode.NONE
 	_howard.velocity = Vector3.ZERO
-	_howard.cushion(1.2)
+	_howard.cushion(1.5 if crest else 1.2)
 	if then.is_valid():
 		then.call()
 	# Going up is quiet. The one thing to hear is his boots settling, once, on something flat.
@@ -435,6 +529,8 @@ func _wish() -> Vector3:
 
 func _drop_everything() -> void:
 	mode = Mode.NONE
+	if pipe != null:
+		_howard.hands.let_go()
 	pipe = null
 	wire = null
 	perch = null

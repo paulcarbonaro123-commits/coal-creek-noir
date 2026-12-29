@@ -19,6 +19,7 @@ var _dark: ColorRect
 var _matchbook: Matchbook
 var _notebook: Notebook
 var _bars: HealthBars
+var arms: StaminaBar
 var _cheeks: Cheeks
 ## How hurt he is, besides the bars: dark at the edges, with some red in it. Under a third, his heart as well.
 var _hurt: TextureRect
@@ -90,6 +91,8 @@ func _ready() -> void:
 	add_child(_toast)
 	_bars = HealthBars.new()
 	add_child(_bars)
+	arms = StaminaBar.new()
+	add_child(arms)
 	_matchbook = Matchbook.new()
 	add_child(_matchbook)
 	_notebook = Notebook.new()
@@ -126,9 +129,6 @@ func _process(delta: float) -> void:
 		CaseState.on_tape = false
 	if not has_lines():
 		playing = ""
-	if _howard != null:
-		_dot.stamina = _howard.high.stamina
-		_dot.warm = _howard.high.warm > 0.0
 	var bad: float = 1.0 - CaseState.health / 100.0
 	_beat -= delta
 	if bad > 0.67 and _beat <= 0.0 and CaseState.health > 0.0:
@@ -148,6 +148,7 @@ func how_clear() -> float:
 
 func watch(howard: Howard) -> void:
 	_howard = howard
+	arms.high = howard.high
 	howard.reach_changed.connect(func(now: bool) -> void: _dot.in_reach = now)
 	howard.grip_changed.connect(_dot.set_grip)
 

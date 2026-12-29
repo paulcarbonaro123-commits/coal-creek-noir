@@ -69,6 +69,7 @@ Everything in `assets/audio/foley/` is cut and pitched by `scripts/cut-foley.py`
 | `bite_3` | [7 Eating Crunches](https://opengameart.org/content/7-eating-crunches) | StarNinjas, and Tito |
 | `bite_1`, `_2`, `chew_*`, `nibble_*` | [Crunch sounds (cucumber)](https://opengameart.org/content/crunch-sounds-cucumber) | cogitollc |
 | `sip_*` | [Liquid Bottle Drink Set](https://opengameart.org/content/liquid-bottle-drink-set) | qubodup |
+| `breath_*`, `pant_*`, `gasp_1`, `slurp_1`, `warm_sigh_1` | [Sound Effects Pack](https://opengameart.org/content/sound-effects-pack) | OwlishMedia |
 | `cutlery_*`, `cup_down_1` | [cutlery sounds](https://opengameart.org/content/cutlery-sounds) | TinyWorlds |
 
 ## Voices

@@ -159,6 +159,8 @@ Origin on the ground, in the middle, unless it says otherwise. Collision stays a
 - [ ] `gus_seeds.glb` : A twist of sunflower seeds, 9 cm
 - [ ] `gus_apple.glb` : Three slices of apple on wax paper, 15 cm
 - [ ] `coffee_trolley.glb` : Steel trolley, 0.96 m along X: a coffee urn on the left, a tray and a cash tin on the right, front along +Z
+- [ ] `coffee_cup.glb` : Paper takeaway cup of black coffee with a cardboard sleeve, no lid, 10.5 cm, standing on its origin
+- [ ] `coffee_flask.glb` : Dented steel vacuum flask with a cup for a lid, 27 cm, standing on its origin
 - [x] `raven.glb` : A raven, standing, about 0.45 m, facing +Z
 - [x] `whiskey_barrel.glb` : Oak barrel with steel hoops, 0.9 m, standing
 - [x] `turntable.glb` : Record player, about 0.5 m, lid open, front along +Z
@@ -213,12 +215,12 @@ One folder a slot, 1K. Inside, any names that contain `Color` (or `albedo`, `dif
 
 Each has a synthesized stand-in. `.ogg` or `.wav`, mono, by these names:
 
-`step_asphalt`, `step_concrete`, `step_dirt`, `step_snow`, `step_tile`, `step_metal`, `step_wood`, `rubber_thump`, `cloth_tear`, `fire`, `radiator`, `neon`, `hiss`, `wind`, `tape_hum`, `drip`, `knock`, `coin`, `cup`, `cassette`, `learn`, `kick`, `splinter`, `land`, `shot`, `dry_fire`, `lock_break`, `clang`, `lathe`, `paper`, `wire_creak`, `wood_clatter`, `glass_clink`, `tin`, `dice_shake`, `dice_wood`, `shot_silenced`, `phone_ring`, `phone_buzz`, `sleet`, `creek`, `weld`, `door_rattle`, `door_clunk`, `crunch`, `squeak`, `steam_puff`, `pour`, `grip`, `pant`, `bone_thud`, `sinking`, `heartbeat`, `match`, `stone_crack`, `stone_fall`, `glass_break`, `whistle`, `evolve_jingle`, `laser_sweep`, `coo`, `flutter`, `page`, `muzak_diner`, `muzak_pizza`, `muzak_cone`, `muzak_byte`, `muzak_zora`, `muzak_gas`, `dial_tick`, `tumbler`, `slit`, `needle`, `record_cellar`, `record_tram`, `record_snow`, `record_stools`, `jingle_wmcp`, `jingle_savings`, `jingle_weather`, `muzak_rexall`, `muzak_liquor`, `muzak_hall`, `muzak_doctor`
+`step_asphalt`, `step_concrete`, `step_dirt`, `step_snow`, `step_tile`, `step_metal`, `step_wood`, `rubber_thump`, `cloth_tear`, `fire`, `radiator`, `neon`, `hiss`, `wind`, `tape_hum`, `drip`, `knock`, `coin`, `cup`, `cassette`, `learn`, `kick`, `splinter`, `land`, `shot`, `dry_fire`, `lock_break`, `clang`, `lathe`, `paper`, `wire_creak`, `wood_clatter`, `glass_clink`, `tin`, `dice_shake`, `dice_wood`, `shot_silenced`, `phone_ring`, `phone_buzz`, `sleet`, `creek`, `weld`, `door_rattle`, `door_clunk`, `crunch`, `squeak`, `steam_puff`, `pour`, `grip`, `bone_thud`, `sinking`, `heartbeat`, `match`, `stone_crack`, `stone_fall`, `glass_break`, `whistle`, `evolve_jingle`, `laser_sweep`, `coo`, `flutter`, `page`, `muzak_diner`, `muzak_pizza`, `muzak_cone`, `muzak_byte`, `muzak_zora`, `muzak_gas`, `dial_tick`, `tumbler`, `slit`, `needle`, `record_cellar`, `record_tram`, `record_snow`, `record_stools`, `jingle_wmcp`, `jingle_savings`, `jingle_weather`, `muzak_rexall`, `muzak_liquor`, `muzak_hall`, `muzak_doctor`
 
 ## Recordings: `godot_project/assets/audio/foley/` and `vo/`
 
 Groans, punches, ravens, songbirds and food are real, CC0 and in git. A name ending in a number is one take of several. `npm run godot:foley` fetches and cuts them again. To swap one for a better take, keep the name.
 
-- [x] `foley/`: 54 of 54 there
+- [x] `foley/`: 64 of 64 there
 
 - `vo/` is every spoken line, made on each computer by `npm run godot:voices` and never in git. A human recording under the same name takes its place.

@@ -67,7 +67,7 @@
 [ext_resource type="Script" path="res://scripts/world/shop_room.gd" id="m30_5"]
 [ext_resource type="Script" path="res://scripts/world/kid_pack.gd" id="m30_6"]
 [ext_resource type="Script" path="res://scripts/world/pigeon_coop.gd" id="m30_7"]
-[ext_resource type="Script" path="res://scripts/world/counter_sale.gd" id="m30_8"]
+[ext_resource type="Script" path="res://scripts/world/coffee_pickup.gd" id="m30_8"]
 [ext_resource type="Script" path="res://scripts/play/fortune_table.gd" id="m30_9"]
 [ext_resource type="Script" path="res://scripts/play/pizza_counter.gd" id="m30_10"]
 [ext_resource type="Script" path="res://scripts/world/picked_door.gd" id="m30_11"]
@@ -1420,11 +1420,11 @@ script = ExtResource("m30_7")
 [node name="Counters" type="Node3D" parent="."]
 
 [node name="Marrow" type="Area3D" parent="Counters"]
-transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 22.4, 1.3, 63.7)
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 22.4, 1.2, 63.74)
 script = ExtResource("m30_8")
 price = 3
 line = "marrow"
-reach_radius = 0.42
+reach_radius = 0.3
 
 [node name="PizzaCounter" type="Area3D" parent="Counters"]
 transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 5.0, 1.2, 41.35)

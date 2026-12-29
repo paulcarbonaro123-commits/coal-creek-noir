@@ -1,9 +1,9 @@
 extends Node
 ## Plays the hub with real input and real physics, headless. Each part starts from a fresh scene and needs none of the others, so they can run side by side:
 ## godot --headless --fixed-fps 60 --path godot_project res://tests/smoke.tscn -- movement
-## Parts: movement, climbing, wires, tapes, kick, gate, clutter, goon, chase, gunfire, voices, foley, own_business, opening, precinct_and_heat, health_and_tools, falls_and_pipe, town_life, outer_districts, syndicate, clinic, locals, hints, arm, save, detective_kit, weather, table, dice, bench, favors, menus, art, spine_and_gus, stamina_and_physics, tiers_and_ledgers, bar_and_locks, and out at the creek: travel, camp_walk, camp_tapes, camp_favors, camp_crew, camp_bench, poker. No name runs them all.
+## Parts: movement, climbing, wires, tapes, kick, gate, clutter, goon, chase, gunfire, voices, foley, own_business, opening, precinct_and_heat, health_and_tools, falls_and_pipe, town_life, outer_districts, syndicate, clinic, locals, hints, arm, save, detective_kit, weather, table, dice, bench, favors, menus, art, spine_and_gus, stamina_and_physics, grip_and_coffee, tiers_and_ledgers, bar_and_locks, and out at the creek: travel, camp_walk, camp_tapes, camp_favors, camp_crew, camp_bench, poker. No name runs them all.
 
-const PARTS: Array[String] = ["movement", "climbing", "wires", "tapes", "kick", "gate", "clutter", "goon", "chase", "gunfire", "voices", "foley", "own_business", "opening", "precinct_and_heat", "health_and_tools", "falls_and_pipe", "town_life", "outer_districts", "syndicate", "clinic", "locals", "hints", "arm", "save", "detective_kit", "weather", "table", "dice", "bench", "favors", "menus", "art", "spine_and_gus", "stamina_and_physics", "tiers_and_ledgers", "bar_and_locks", "travel", "camp_walk", "camp_tapes", "camp_favors", "camp_crew", "camp_bench", "poker"]
+const PARTS: Array[String] = ["movement", "climbing", "wires", "tapes", "kick", "gate", "clutter", "goon", "chase", "gunfire", "voices", "foley", "own_business", "opening", "precinct_and_heat", "health_and_tools", "falls_and_pipe", "town_life", "outer_districts", "syndicate", "clinic", "locals", "hints", "arm", "save", "detective_kit", "weather", "table", "dice", "bench", "favors", "menus", "art", "spine_and_gus", "stamina_and_physics", "grip_and_coffee", "tiers_and_ledgers", "bar_and_locks", "travel", "camp_walk", "camp_tapes", "camp_favors", "camp_crew", "camp_bench", "poker"]
 
 ## Coal Street, or the camp: whichever is up. `place` is always one of them.
 var hub: MarrowCreekHub
@@ -906,7 +906,7 @@ func _part_foley() -> void:
 	check(sounds.count("bite") == 2 and sounds.count("chew") >= 2, "a slice, standing up")
 	howard.drink_coffee(10.0)
 	await _frames(200)
-	check(sounds.count("sip") >= 2, "and a coffee, carefully")
+	check(sounds.count("slurp") == 1 and sounds.rfind("warm_sigh") > sounds.find("slurp"), "and a coffee, too hot, and then what he thinks of it")
 	SoundBank.played.disconnect(ear)
 
 
@@ -1051,12 +1051,17 @@ func _part_precinct_and_heat() -> void:
 	var said: Array[String] = []
 	var note: Callable = func(_who: String, text: String) -> void: said.append(text)
 	CaseState.line_spoken.connect(note)
+	var flask: CoffeePickup = station.get_node("Coffee") as CoffeePickup
+	check(flask.flask and flask.line == "coffee_precinct" and LoreDB.has_loop(flask.line) and flask.price == 0, "Miles has a thermos")
 	check(howard.is_on_floor() and station.spine.step["id"] == "dossier" and station.strip.is_up() and SpineStrip.words().contains("maroon"), "he starts in the coat-check, and the line at the top is about a maroon file")
 	check(station.get_node("People").get_child_count() == 2 and station.get_node_or_null("People/Captain") != null and station.get_node_or_null("People/Miles") != null, "the Captain, and one man at a desk. Nobody else to remember")
 	await _until(func() -> bool: return _was_said(said, ["captain_desk"]), 1400)
 	check(_was_said(said, ["precinct_start"]) and _was_said(said, ["captain_desk"]), "she tells him which file is his, without being asked")
 	howard.draw_revolver()
 	check(not howard.fire(), "nobody draws in here")
+	await _reach_for(flask.global_position + Vector3.UP * 0.05, Vector3(-3.6, 0.05, -0.4))
+	await _tap("interact")
+	check(howard.high.warm > 58.0 and not CaseState.marks.has("coffee"), "he can have a cup of it, and it isn't the one outside Dottie's")
 	await _stand(Vector3(4.6, 0.05, 3.4))
 	howard.look_at_point(Vector3(4.6, 1.15, 4.2))
 	await _frames(3)
@@ -1604,7 +1609,7 @@ func _part_town_life() -> void:
 	var marrow: Node3D = hub.get_node("Counters/Marrow") as Node3D
 	await _reach_for(marrow.global_position, Vector3(22.4, 0.2, 62.5))
 	await _tap("interact")
-	check(CaseState.scrip == 17 and howard.high.warm > 40.0, "it's coffee, for a dollar more")
+	check(CaseState.scrip == 17 and howard.high.warm > 55.0 and CaseState.surge == "caffeinated", "it's coffee, for a dollar more")
 	for look: String in ["Checkout", "Tunnels", "Shelves", "Screen", "Oven", "Flavors", "Pulp1", "Pulp2", "Pulp3", "Palm", "Jukebox", "Pie"]:
 		check(LoreDB.has_loop((hub.get_node("Look" + look) as CloseLook).line), "he has something to say about the %s" % look.to_lower())
 	check(get_tree().get_nodes_in_group(&"upstairs").size() >= 14, "somebody's home upstairs (%d windows)" % get_tree().get_nodes_in_group(&"upstairs").size())
@@ -3451,7 +3456,7 @@ func _part_stamina_and_physics() -> void:
 	await _tap("interact")
 	var held_at: float = howard.global_position.y
 	await _frames(6)
-	check(howard.climbing == pipe and howard.global_position.y - held_at < 0.12 and howard._hook_hand.visible, "he gets hold of it before he goes up it")
+	check(howard.climbing == pipe and howard.global_position.y - held_at < 0.12 and howard.hands.visible, "he gets hold of it before he goes up it")
 	await _frames(30)
 	check(howard.global_position.y - held_at > 0.4, "a quarter of a second later he does (%.2f)" % (howard.global_position.y - held_at))
 	await _until(func() -> bool: return howard.high.mode == HighMoves.Mode.NONE, 500)
@@ -3473,14 +3478,14 @@ func _part_stamina_and_physics() -> void:
 	check(howard.high.stamina <= 0.01 and howard.global_position.x < -6.0, "on an empty stomach his hands go (%s)" % howard.global_position)
 	await _until(func() -> bool: return howard.is_on_floor(), 200)
 	await _frames(4)
-	check(CaseState.health < 95.0 or howard.is_busy(), "and it's a long way down (%.0f)" % CaseState.health)
+	check(CaseState.health < 95.0 or howard.is_busy() or howard.global_position.y > 5.5, "and it's the street, or somebody's roof with no way off it but down (%.0f, %s)" % [CaseState.health, howard.global_position])
 	await _until(func() -> bool: return not howard.is_busy(), 400)
 
 	# On coffee.
 	var urn: Node3D = hub.get_node("HonorBox") as Node3D
 	await _reach_for(urn.global_transform * Vector3(-0.24, 1.15, 0.2), urn.global_transform * Vector3(-0.24, 0.05, 1.1))
 	await _tap("interact")
-	check(howard.high.warm > 40.0, "forty-five seconds of coffee")
+	check(howard.high.warm > 55.0, "a minute of coffee")
 	await _get_on_perch(line.perches[0])
 	howard.high.warm = 30.0
 	howard.look_at_point(tank)
@@ -3960,6 +3965,196 @@ func _get_on_perch(perch: SpirePerch) -> void:
 	howard.velocity = Vector3(0, -1, 0)
 	await _until(func() -> bool: return howard.high.perch == perch, 60)
 	await _frames(70)
+
+
+## Whether the last thing SoundBank put in his own ears was one of those.
+func _hears(sound: String) -> bool:
+	var takes: Array[AudioStream] = [SoundBank._streams.get(sound) as AudioStream]
+	for i: int in SoundBank.TAKES.get(sound, 0):
+		takes.append(SoundBank._streams["%s_%d" % [sound, i + 1]])
+	for node: Node in SoundBank.get_children():
+		if node is AudioStreamPlayer and (node as AudioStreamPlayer).stream != null and takes.has((node as AudioStreamPlayer).stream):
+			return true
+	return false
+
+
+## Out along the iced wire, until his hands go or he's there.
+func _try_the_tank(line: Highline) -> void:
+	await _get_on_perch(line.perches[0])
+	howard.look_at_point(StreetLayout.ANCHORS["tank"][1])
+	Input.action_press("move_forward")
+	await _until(func() -> bool: return howard.high.mode == HighMoves.Mode.NONE, 1500)
+	Input.action_release("move_forward")
+
+
+## A hand on the iron, what it takes out of him, how it sounds, and the one wire in town that wants a coffee first.
+func _part_grip_and_coffee() -> void:
+	CaseState.gloves = true
+	var arms: StaminaBar = hub.hud.arms
+	var line: Highline = hub.get_node("Highline") as Highline
+	var pipe: Climbable = hub.get_node("UnionHallStandpipe") as Climbable
+	await _stand(pipe.foot() + pipe.global_basis.z * 0.35 + Vector3.UP * 0.05)
+	await _frames(40)
+	check(not arms.is_up() and not arms.visible and arms.size.x > 100.0, "on the sidewalk there's no bar")
+
+	# Taking hold.
+	howard.look_at_point(howard.eye_position() + pipe.global_basis.x)
+	var turned: float = howard.rotation.y
+	Input.action_press("move_forward")
+	howard.high.tap()
+	var from: float = howard.global_position.y
+	var took: int = 0
+	var biggest: float = 0.0
+	var turns: float = 0.0
+	var last: Vector3 = howard.eye_position()
+	var climbed: float = 0.0
+	while not howard.high.has_hold() and took < 60:
+		await _frames(1)
+		took += 1
+		biggest = maxf(biggest, howard.eye_position().distance_to(last))
+		turns = maxf(turns, absf(angle_difference(turned, howard.rotation.y)))
+		last = howard.eye_position()
+		turned = howard.rotation.y
+		climbed = maxf(climbed, howard.global_position.y - from)
+	check(absf(took / 60.0 - HighMoves.LATCH) < 0.035, "it takes him 0.28 seconds to get hold of it (%.2f)" % (took / 60.0))
+	check(climbed < 0.12, "and W waits until he has (%.2f m)" % climbed)
+	check(biggest < 0.08 and turns < 0.25, "his eyes go round in one arc, and nothing snaps (%.3f m, %.2f rad)" % [biggest, turns])
+	check(absf(angle_difference(howard.rotation.y, atan2(pipe.global_basis.z.x, pipe.global_basis.z.z))) < 0.05, "and end up on the pipe")
+	check(_hears("grip"), "leather, on iron")
+	await _frames(1)
+	check(howard.hands.visible, "in two gloves")
+	await _frames(30)
+	check(howard.global_position.y - from > 0.4, "then W goes up")
+	check(arms.is_up(), "and there's a bar")
+	Input.action_release("move_forward")
+	await _until(func() -> bool: return howard.hands.has_grip(), 60)
+	var gloves: Array[Vector3] = howard.hands._hold
+	check(gloves.all(func(at: Vector3) -> bool: return Vector2(at.x - pipe.global_position.x, at.z - pipe.global_position.z).length() < 0.2 and at.y > howard.global_position.y + 1.2), "both gloves are on the pipe itself (%s)" % str(gloves))
+
+	# What it takes out of him.
+	var spent: Array[float] = []
+	for how: Array in [["", ""], ["move_forward", ""], ["move_forward", "grip_liners"]]:
+		if not str(how[1]).is_empty():
+			CaseState.gear[how[1]] = 1
+		howard.high._climbed = 1.0
+		howard.high.stamina = 1.0
+		if not str(how[0]).is_empty():
+			Input.action_press(how[0])
+		await _frames(20)
+		var before: float = howard.high.stamina
+		await _frames(30)
+		spent.append((before - howard.high.stamina) * 2.0)
+		_let_go_of_everything()
+	check(spent[0] > 0.0 and spent[1] > spent[0] * 3.0, "hanging on costs a little, and going up costs a lot (%s)" % str(spent))
+	check(absf(spent[2] / spent[1] - 0.75) < 0.03, "a quarter less with resin on his gloves (%.2f)" % (spent[2] / spent[1]))
+	CaseState.gear.erase("grip_liners")
+
+	# How it sounds.
+	howard.high._climbed = 1.0
+	for left: Array in [[0.7, ""], [0.4, "breath"], [0.12, "pant"]]:
+		_quiet_down()
+		for node: Node in SoundBank.get_children():
+			if node is AudioStreamPlayer:
+				node.queue_free()
+		await _frames(2)
+		howard.high.stamina = left[0]
+		howard.high._pant = 0.0
+		await _frames(3)
+		check(_hears("breath") == (left[1] == "breath") and _hears("pant") == (left[1] == "pant"), "at %d%%: %s" % [roundi(float(left[0]) * 100.0), "nothing" if str(left[1]).is_empty() else left[1]])
+		check((howard.high.tremor() > 0.2) == (left[1] == "pant"), "and his hands %s" % ("shake" if left[1] == "pant" else "don't shake"))
+
+	# Nothing left, near the top.
+	for shoes: bool in [false, true]:
+		if shoes:
+			CaseState.gear["insoles"] = 1
+		CaseState.health = 100.0
+		howard._sore = 99.0
+		howard.high.let_go(Vector3.ZERO)
+		howard.global_position = pipe.point(7.2)
+		howard.high.take_pipe(pipe, 7.2)
+		await _frames(24)
+		howard.high.stamina = 0.004
+		await _until(func() -> bool: return howard.high.mode == HighMoves.Mode.NONE, 60)
+		check(_hears("gasp") and not howard.hands.visible, "at nothing, a gasp, and both hands open")
+		if not shoes:
+			howard.high.take_pipe(pipe, howard.global_position.y - pipe.foot().y)
+			await _frames(3)
+			check(howard.high.mode == HighMoves.Mode.NONE and not howard.hands.visible, "and there's no catching it again on the way past")
+		await _until(func() -> bool: return howard.is_on_floor(), 200)
+		await _frames(3)
+		var lost: float = 100.0 - CaseState.health
+		check(absf(lost - (0.0 if shoes else CaseState.BAR * 2.0)) < 1.0, "seven meters of nothing: %s (%.0f)" % ["gel" if shoes else "two bars", lost])
+	CaseState.gear.erase("insoles")
+	CaseState.health = 100.0
+	await _until(func() -> bool: return howard.high.stamina >= 1.0, 160)
+	check(howard.high.stamina >= 1.0, "it comes back in a couple of seconds, with his feet on something")
+	await _frames(70)
+	check(not arms.is_up(), "and the bar goes")
+
+	# The iced wire, dry. Then with resin. Then thinking better of it.
+	var iced: WalkWire = line.wires[-1]
+	await _try_the_tank(line)
+	var far: float = iced.nearest(howard.global_position) / iced.length
+	check(howard.high.stamina <= 0.01 and far > 0.5 and far < 0.8, "on nothing, he's done %d%% of the way" % roundi(far * 100.0))
+	check(CaseState.thought("wire_long"), "and he'd heard it coming")
+	await _until(func() -> bool: return howard.is_on_floor() and not howard.is_busy(), 700)
+	CaseState.health = 100.0
+	CaseState.gear["grip_liners"] = 1
+	await _try_the_tank(line)
+	check(howard.high.stamina <= 0.01 and iced.nearest(howard.global_position) < iced.length - 1.5, "resin gets him further, and not there (%.1f of %.1f m)" % [iced.nearest(howard.global_position), iced.length])
+	CaseState.gear.erase("grip_liners")
+	await _until(func() -> bool: return howard.is_on_floor() and not howard.is_busy(), 700)
+	CaseState.health = 100.0
+	await _get_on_perch(line.perches[0])
+	howard.look_at_point(StreetLayout.ANCHORS["tank"][1])
+	Input.action_press("move_forward")
+	await _until(func() -> bool: return howard.high.stamina < HighMoves.WINDED, 900)
+	Input.action_release("move_forward")
+	Input.action_press("move_back")
+	await _until(func() -> bool: return howard.high.mode != HighMoves.Mode.WIRE, 900)
+	_let_go_of_everything()
+	check(howard.high.perch == line.perches[0], "turning round when he's first out of breath gets him back to the pole")
+
+	# From the cup to the tank, the whole way, on one coffee.
+	howard.high.let_go(Vector3.ZERO)
+	Input.action_release("move_back")
+	var box: HonorBox = hub.get_node("HonorBox") as HonorBox
+	await _reach_for(box.cup.global_position + Vector3.UP * 0.05, box.global_transform * Vector3(-0.24, 0.05, 1.1))
+	check(howard.in_reach() == box.cup and box.cup._cup.visible, "there's a cup under the tap")
+	await _tap("interact")
+	check(not box.cup._cup.visible and howard._tool_hand.visible, "and then it's in his hand")
+	check(arms.surge_line() == "CAFFEINATED" and is_equal_approx(howard.high.pool(), 1.75) and howard.high.warm > 59.0, "a minute of it, and three quarters as much again (%.0f s)" % howard.high.warm)
+	howard.hold(true)
+	var paused: float = howard.high.warm
+	await _frames(60)
+	howard.hold(false)
+	check(is_equal_approx(howard.high.warm, paused), "it keeps while somebody has him talking")
+	check(CaseState.marks.has("coffee"), "the case knows")
+	await _frames(300)
+	check(box.cup._cup.visible and box.cup.enabled, "somebody pours another")
+	var pole: Climbable = null
+	for node: Node in get_tree().get_nodes_in_group(&"climbable"):
+		if (node as Climbable).perch == line.perches[0]:
+			pole = node as Climbable
+	await _stand(pole.foot() + Vector3.UP * 0.05)
+	howard.high.tap()
+	Input.action_press("move_forward")
+	await _until(func() -> bool: return howard.high.mode == HighMoves.Mode.PERCH, 600)
+	_let_go_of_everything()
+	await _frames(50)
+	howard.look_at_point(StreetLayout.ANCHORS["tank"][1])
+	Input.action_press("move_forward")
+	await _until(func() -> bool: return howard.high.mode == HighMoves.Mode.NONE, 1500)
+	_let_go_of_everything()
+	var over: float = howard.high.stamina
+	await _frames(20)
+	check(howard.is_on_floor() and howard.global_position.y > 12.9 and over > 0.1, "that's the tank, with some to spare (%.2f, %.0f s of coffee)" % [over, howard.high.warm])
+	howard.high.warm = 0.02
+	await _frames(4)
+	check(howard.high.stamina <= 1.0 and arms.surge_line().is_empty(), "then it wears off")
+	howard.eat(5.0)
+	check(arms.surge_line() == "WELL FED", "a slice does the same, and isn't coffee")
+	check(not CaseState.to_save().has("surge_left"), "nobody keeps a cup overnight")
 
 
 ## Gus, that way, waiting for the steam.

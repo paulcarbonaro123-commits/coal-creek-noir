@@ -1,5 +1,35 @@
 # Handoff
 
+## Prompt 05: a hand on the iron, what it costs him, and a coffee
+
+No new keys. The stamina, the urn and the iced wire were in 2.5 already. What changed:
+
+- **Taking hold** is 0.28 seconds. He goes in against the pipe in an arc, his eyes come round to it, and both gloves close on it with one creak of leather. `W` waits until then. While he climbs, each glove stays on the spot it has hold of and then
+  reaches for the next (`scripts/player/climbing_hands.gd`). Over the top he looks down at where he's putting his feet, and lands on his knees.
+- **The stamina bar** (`scripts/ui/stamina_bar.gd`) replaces the ring round the dot. It's under the dot, only while it's going down or coming back. Going up costs about five times what holding still does. Resin-Treated Grip Liners take a quarter off everything.
+- **Breath:** nothing until half. Then breathing, then panting under a fifth, with his hands and the picture shaking a little. At nothing there's a gasp and he's falling, at the usual price. These are recordings of a man (CC0). The old panting was synthesized, and is gone.
+- **Coffee** (`scripts/world/coffee_pickup.gd`) is sixty seconds of `CAFFEINATED`: three quarters more on the bar, in gold, and quicker hands. It used to be 45 seconds of doing everything for less.
+
+| Where | Price |
+| --- | --- |
+| The trolley at Dottie's window, x -18 | Free. This is the one the case asks for |
+| Miles's thermos, on his desk at the station | Free. It goes with him to Coal Street, if he's quick |
+| The counter at Bean and Byte | 3 |
+
+- **The puzzle (spoiler)** is the iced wire from the pole at x -36 to the water tank, and 25 scrip. Rested, he's done two thirds of the way along. It's harder than it was, because a quarter off from the grip liners would have been enough: now it takes a coffee or a slice of Sal's. If he turns
+  round when he first hears himself breathing, he gets back to the pole.
+- **A slice at Sal's** does the same for ninety seconds, and says `WELL FED`.
+- **Vault:** a table of what tires him in `Tools_and_Medicine`, and two new lines, `wire_long` and `coffee_precinct`. Everything is `review`.
+- **New slots:** `coffee_cup` and `coffee_flask`. Both have stand-ins.
+- **Checks:** smoke part `grip_and_coffee` (39), which goes out on that wire four times, and changes to the stamina test in `godot.test.js`.
+- **Measured** on the RTX 3050 laptop at 1080p High, one run: 8 to 11 ms and 1.59 to 1.63 GB.
+- **`npm run godot:foley`** now fetches a 142 MB pack for one folder in it. That's only for changing a cut.
+- **Not checked by a person:** how any of the breathing sounds, how loud it is, and whether the shaking is too much or too little.
+
+**For the user to decide:** falling off the iced wire mostly lands him on somebody's roof, three meters down, which is free. The two bars are for getting off the roof. If the fall itself should hurt, the wire has to move.
+
+---
+
 ## The Style Lab: five looks, side by side
 
 ```

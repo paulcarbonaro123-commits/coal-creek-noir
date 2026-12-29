@@ -10,6 +10,7 @@
 [ext_resource type="Script" path="res://scripts/world/payphone.gd" id="p8"]
 [ext_resource type="Script" path="res://scripts/world/way_out.gd" id="p9"]
 [ext_resource type="Script" path="res://scripts/world/room_tone.gd" id="p10"]
+[ext_resource type="Script" path="res://scripts/world/coffee_pickup.gd" id="p11"]
 
 [node name="Precinct" type="Node3D"]
 script = ExtResource("p1")
@@ -47,6 +48,13 @@ gap = 18.0
 [node name="CaseFile" type="Area3D" parent="."]
 transform = Transform3D(0.98, 0, 0.2, 0, 1, 0, -0.2, 0, 0.98, 1.2, 0.74, -0.55)
 script = ExtResource("p7")
+
+[node name="Coffee" type="Area3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -4.36, 0.742, -0.5)
+script = ExtResource("p11")
+line = "coffee_precinct"
+flask = true
+reach_radius = 0.2
 
 [node name="Payphone" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.7, 0, -4.1)

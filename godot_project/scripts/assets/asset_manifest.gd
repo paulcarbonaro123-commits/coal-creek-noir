@@ -154,6 +154,8 @@ const PROP_SLOTS: Dictionary[String, String] = {
 	"gus_seeds": "A twist of sunflower seeds, 9 cm",
 	"gus_apple": "Three slices of apple on wax paper, 15 cm",
 	"coffee_trolley": "Steel trolley, 0.96 m along X: a coffee urn on the left, a tray and a cash tin on the right, front along +Z",
+	"coffee_cup": "Paper takeaway cup of black coffee with a cardboard sleeve, no lid, 10.5 cm, standing on its origin",
+	"coffee_flask": "Dented steel vacuum flask with a cup for a lid, 27 cm, standing on its origin",
 	"raven": "A raven, standing, about 0.45 m, facing +Z",
 	"whiskey_barrel": "Oak barrel with steel hoops, 0.9 m, standing",
 	"turntable": "Record player, about 0.5 m, lid open, front along +Z",

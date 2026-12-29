@@ -81,6 +81,11 @@ const LAMP_FIST: Vector3 = Vector3(1.35, 0, 0)
 ## A brick in the left hand, and the pipe near his chin.
 const CARRY_AT: Vector3 = Vector3(-0.24, -0.22, -0.46)
 const PIPE_AT: Vector3 = Vector3(-0.05, -0.165, -0.34)
+## A paper cup, out of the picture and at his mouth, and how long it takes to get there.
+const CUP_LOW: Vector3 = Vector3(0.2, -0.5, -0.34)
+const CUP_HIGH: Vector3 = Vector3(0.05, -0.15, -0.34)
+const CUP_UP: float = 0.45
+const CUP_GRIP: float = 0.16
 const RAISE: float = 0.32
 const LIGHTS_OUT: float = 14.0
 const DAZZLE: float = 6.0
@@ -93,6 +98,7 @@ const SURFACES: Dictionary[String, Array] = {
 
 var crouching: bool = false
 var high: HighMoves
+var hands: ClimbingHands
 ## The pipe or ladder he is on, if he is on one.
 var climbing: Climbable:
 	get:
@@ -127,6 +133,8 @@ var _smoke_time: float = 0.0
 ## Seconds of gauze left, and whatever tool is in his hands.
 var _patching: float = 0.0
 var _tool_hand: Node3D
+var _tool_tween: Tween
+var _tool_grip: FirstPersonArm
 var knockout: KnockoutRig
 ## 0 is here, and 1 is a long way off, with the pipe going.
 var _gaze: float = 0.0
@@ -233,6 +241,9 @@ func _ready() -> void:
 	add_child(knockout)
 	knockout.fit(_hook_hand)
 	_hold_lamp()
+	hands = ClimbingHands.new()
+	hands.of = self
+	_camera.add_child(hands)
 	_carry_hand = Node3D.new()
 	_carry_hand.visible = false
 	_carry_hand.position = CARRY_AT
@@ -247,7 +258,10 @@ func _ready() -> void:
 	_tool_hand = Node3D.new()
 	_tool_hand.visible = false
 	_camera.add_child(_tool_hand)
-	_tool_hand.add_child(FirstPersonArm.make())
+	var grip: FirstPersonArm = FirstPersonArm.make()
+	_tool_hand.add_child(grip)
+	grip.close_fist()
+	_tool_grip = grip
 	_muzzle = OmniLight3D.new()
 	_muzzle.light_color = Color("ffb765")
 	_muzzle.light_energy = 0.0
@@ -419,17 +433,37 @@ func wake_at(at: Vector3, toward: Vector3) -> void:
 	_dip = -0.35
 
 
-## Both hands round a paper cup for a second.
+## Up, a good mouthful while it's too hot for one, and what comes after that.
 func drink_coffee(seconds: float = HighMoves.WARM_FOR) -> void:
 	_dip_speed -= 0.25
+	smoke(false)
 	high.warm_up(seconds)
-	_mouthfuls("sip", [1.7, 3.1])
+	_raise_cup()
+	_mouthfuls("slurp", [CUP_UP])
+	_mouthfuls("warm_sigh", [CUP_UP + 0.75])
+
+
+func _raise_cup() -> void:
+	if high.is_aloft() or is_busy():
+		return
+	var tween: Tween = _take_tool("coffee_cup", Transform3D(Basis.IDENTITY, Vector3(-0.004, -0.018, -0.008)))
+	_tool_grip.open_hand(true, CUP_GRIP)
+	_tool_hand.position = CUP_LOW
+	_tool_hand.rotation = Vector3(0.0, 0.35, 0.0)
+	tween.tween_property(_tool_hand, "position", CUP_HIGH, CUP_UP).set_ease(Tween.EASE_OUT)
+	tween.parallel().tween_property(_tool_hand, "rotation:x", 0.75, CUP_UP + 0.1)
+	tween.tween_interval(0.4)
+	tween.tween_property(_tool_hand, "rotation:x", 0.0, 0.3)
+	tween.parallel().tween_property(_tool_hand, "position", CUP_LOW.lerp(CUP_HIGH, 0.45), 0.35)
+	tween.tween_interval(0.5)
+	tween.tween_property(_tool_hand, "position", CUP_LOW, 0.35).set_ease(Tween.EASE_IN)
+	tween.tween_callback(func() -> void: _tool_hand.visible = false)
 
 
 ## Standing up, out of paper.
 func eat(seconds: float) -> void:
 	_dip_speed -= 0.25
-	high.warm_up(seconds)
+	high.warm_up(seconds, "fed")
 	_mouthfuls("bite", [0.25, 1.9])
 	_mouthfuls("chew", [0.95, 2.7])
 
@@ -443,6 +477,12 @@ func _mouthfuls(sound: String, when: Array[float]) -> void:
 ## Knees. Called when he comes down on something narrow.
 func cushion(speed: float) -> void:
 	_dip_speed -= speed
+
+
+## Part of the way round to face `yaw`, and up to `pitch`: 1 is all of it. For a hand on a rung.
+func ease_view(yaw: float, pitch: float, by: float) -> void:
+	rotation.y = lerp_angle(rotation.y, yaw, clampf(by, 0.0, 1.0))
+	_pitch = lerpf(_pitch, pitch, clampf(by, 0.0, 1.0))
 
 
 func camera() -> Camera3D:
@@ -501,7 +541,7 @@ func _process(delta: float) -> void:
 	_head.rotation.x = lerpf(_pitch + _dip * 0.18, KnockoutRig.UP, knockout.tip) + drifts * (0.035 + sin(_smoke_time * 0.41) * 0.022)
 	_camera.rotation.y = drifts * sin(_smoke_time * 0.29) * 0.045
 	_camera.position = Vector3(sway.x + high.lean, sway.y, 0.0)
-	_camera.rotation.x = _view_kick
+	_camera.rotation.x = _view_kick + high.nod
 	_camera.rotation.z = -sway.x * 0.25 + high.roll + _recoil.z * 0.06 + knockout.sunk * 0.2 + drifts * sin(_smoke_time * 0.21) * 0.008
 	# With the pipe going, everything stands off a little.
 	_camera.fov = lerpf(_camera.fov, 66.0 if smoking and _smoke_time > PIPE_LIGHTS else 72.0, 1.0 - exp(-1.2 * delta))
@@ -790,34 +830,30 @@ func work_with(tool_name: String, seconds: float) -> void:
 	hold(false)
 
 
-func _show_tool(tool_name: String, seconds: float) -> void:
+## Whatever was in that hand is put away first, and so is whatever it was doing.
+func _take_tool(tool_name: String, held: Transform3D = Transform3D.IDENTITY) -> Tween:
+	if _tool_tween != null:
+		_tool_tween.kill()
+	_tool_grip.open_hand(false)
 	for old: Node in _tool_hand.get_children().slice(1):
 		old.queue_free()
-	FirstPersonArm.hold_close(PropLoader.spawn(tool_name, _tool_hand, EvolutionCutscene.stand_in(tool_name)))
+	FirstPersonArm.hold_close(PropLoader.spawn(tool_name, _tool_hand, EvolutionCutscene.stand_in(tool_name), held))
 	_tool_hand.visible = true
+	_tool_tween = create_tween().set_trans(Tween.TRANS_QUAD)
+	return _tool_tween
+
+
+func _show_tool(tool_name: String, seconds: float) -> void:
+	var tween: Tween = _take_tool(tool_name)
 	var rest: Vector3 = Vector3(0.12, -0.2, -0.42)
 	_tool_hand.position = rest + Vector3(0.05, -0.3, 0.1)
 	_tool_hand.rotation = Vector3(0.1, 0.25, 0.0)
-	var tween: Tween = create_tween().set_trans(Tween.TRANS_QUAD)
 	tween.tween_property(_tool_hand, "position", rest, seconds * 0.22).set_ease(Tween.EASE_OUT)
 	for i: int in 3:
 		tween.tween_property(_tool_hand, "rotation:x", 0.1 - 0.3 * (1.0 - i * 0.2), seconds * 0.1)
 		tween.tween_property(_tool_hand, "rotation:x", 0.1, seconds * 0.09)
 	tween.tween_property(_tool_hand, "position", rest + Vector3(0.05, -0.35, 0.1), seconds * 0.2).set_ease(Tween.EASE_IN)
 	tween.tween_callback(func() -> void: _tool_hand.visible = false)
-
-
-## The left hand comes across to the rung, and pulls.
-func grab_rung(seconds: float) -> void:
-	_hook_hand.visible = true
-	_hook_hand.position = Vector3(-0.3, -0.36, -0.28)
-	_hook_hand.rotation = Vector3(0.5, -0.2, 0.0)
-	_dip_speed -= 0.5
-	var tween: Tween = create_tween().set_trans(Tween.TRANS_QUAD)
-	tween.tween_property(_hook_hand, "position", Vector3(-0.1, 0.02, -0.5), seconds * 0.5).set_ease(Tween.EASE_OUT)
-	tween.tween_property(_hook_hand, "position", Vector3(-0.12, -0.2, -0.42), seconds * 0.7).set_ease(Tween.EASE_IN)
-	tween.tween_property(_hook_hand, "position", Vector3(-0.3, -0.55, -0.3), 0.2)
-	tween.tween_callback(func() -> void: _hook_hand.visible = false)
 
 
 # ------------------------------------------------------------ bricks and sticks

@@ -305,6 +305,7 @@ test('World 1: the opening, the card and the steps are the vault\'s, all of it u
 });
 
 test('arms and knees: every wire but the iced one can be walked on nothing, and that one only on coffee', () => {
+  const tools = readFileSync(fileURLToPath(new URL('../vault/03_Cassettes_and_Episodes/Tools_and_Medicine.md', import.meta.url)), 'utf8');
   const high = text('scripts/player/high_moves.gd');
   const n = (name) => Number(high.match(new RegExp(`const ${name}: float = ([\\d.]+)`))[1]);
   const plan = text('scripts/world/street_layout.gd');
@@ -317,7 +318,22 @@ test('arms and knees: every wire but the iced one can be walked on nothing, and 
   const iced = cables.filter((c) => c[3] > 1);
   assert.equal(iced.length, 1);
   for (const c of cables.filter((k) => !(k[3] > 1))) assert.ok(cost(c) < 0.8, `${c}: ${cost(c)}`);
-  assert.ok(cost(iced[0]) > 1.05 && cost(iced[0]) * n('WARM') < 0.7, String(cost(iced[0])));
+  // Not with resin on his gloves either: that's something he can buy, and this is something he has to work out.
+  assert.ok(cost(iced[0]) * n('LINERS') > 1.1 && cost(iced[0]) < 1 + n('WARM_POOL') - 0.15, String(cost(iced[0])));
+  // Out of breath, he can still get back to the pole.
+  assert.ok(n('WINDED') >= 0.5 && n('PERCHED') > 1 && n('GROUNDED') > 0.3);
+  assert.equal(n('LATCH'), 0.28);
+  assert.equal(n('WARM_POOL'), 0.75);
+  assert.equal(n('WARM_FOR'), 60);
+  assert.ok(n('WARM_PACE') > 1);
+  assert.equal(n('LINERS'), 0.75);
+  assert.ok(n('HAUL') > n('LOWER') && n('LOWER') > n('HANG'));
+  assert.ok((8.2 / n('CLIMB_SPEED')) * n('HAUL') < 0.6, 'the tallest pipe in town leaves him something');
+  assert.match(tools, /\*\*A black coffee, hot\*\* \| Sixty seconds/);
+  const cups = ['scenes/marrow_creek_hub.tscn', 'scenes/precinct.tscn'].map((f) => (text(f).match(/coffee_pickup\.gd/g) ?? []).length);
+  assert.deepEqual(cups, [1, 1]);
+  assert.match(text('scripts/world/honor_box.gd'), /CoffeePickup\.new\(\)/);
+  for (const loop of ['coffee', 'marrow', 'coffee_precinct', 'wire_long', 'grip_going']) assert.ok(lore.lines[loop].every((l) => l.who === 'HOWARD' && l.text.length <= 125), loop);
   assert.match(text('project.godot'), /^smoke_pipe=\{/m);
   for (const loop of ['briar', 'briar_not_now', 'grip_gone', 'fall_hard', 'door_locked', 'door_lit']) assert.ok(lore.lines[loop].every((l) => l.who === 'HOWARD'), loop);
 });
@@ -378,7 +394,7 @@ test('foley: every groan, punch, raven and mouthful is a CC0 recording, small, c
     for (const [, pitch] of cutter.matchAll(/"raven_\d": \(\w+, [\d.]+, [\d.]+, ([\d.]+)/g)) assert.ok(Number(pitch) * slowest >= 0.87, `${file} at ${pitch} x ${slowest}`);
   }
   // Nothing alive is worked out sample by sample any more.
-  for (const old of ['_caw', '_punch', 'fmod(phase, 1.0) * 2.0 - 1.0\n\t\tout[i] = (saw * 0.42']) assert.ok(!bank.includes(old), old);
+  for (const old of ['_caw', '_punch', 'func _breath', 'fmod(phase, 1.0) * 2.0 - 1.0\n\t\tout[i] = (saw * 0.42']) assert.ok(!bank.includes(old), old);
   const credits = text('assets/CREDITS_OTHERS.md');
   for (const [name, { page, by, files: parts }] of Object.entries(PACKS)) {
     assert.ok(credits.includes(`https://opengameart.org/content/${page}`), `${name} is credited`);

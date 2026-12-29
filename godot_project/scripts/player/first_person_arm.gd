@@ -53,7 +53,7 @@ func _ready() -> void:
 	skeleton.set_bone_pose_scale(other, Vector3.ONE * 0.0001)
 	skeleton.set_bone_pose_position(other, skeleton.get_bone_pose_position(skeleton.find_bone("R_arm_024")))
 	if scale.x < 0.0:
-		_close_fist()
+		close_fist()
 	_add_cuff()
 	hold_close(self, WOOL)
 
@@ -63,13 +63,15 @@ func is_there() -> bool:
 
 
 ## The finger that was on a trigger goes round with the others.
-func _close_fist() -> void:
+func close_fist() -> void:
+	if skeleton == null:
+		return
 	for pair: Array in [["R_point1_031", "R_middle1_035"], ["R_point2_032", "R_middle2_036"], ["R_point3_033", "R_middle3_037"]]:
 		skeleton.set_bone_pose_rotation(skeleton.find_bone(pair[0]), skeleton.get_bone_pose_rotation(skeleton.find_bone(pair[1])))
 
 
-## Every finger straight, the way somebody reaches for a ledge, or as it was.
-func open_hand(now: bool) -> void:
+## Every finger straight, the way somebody reaches for a ledge, or some of the way there for something fat. Or as it was.
+func open_hand(now: bool, how_far: float = 0.85) -> void:
 	if skeleton == null:
 		return
 	for bone: int in skeleton.get_bone_count():
@@ -78,7 +80,7 @@ func open_hand(now: bool) -> void:
 			continue
 		if now:
 			_shut[bone] = skeleton.get_bone_pose_rotation(bone)
-			skeleton.set_bone_pose_rotation(bone, _shut[bone].slerp(skeleton.get_bone_rest(bone).basis.get_rotation_quaternion(), 0.85))
+			skeleton.set_bone_pose_rotation(bone, _shut[bone].slerp(skeleton.get_bone_rest(bone).basis.get_rotation_quaternion(), how_far))
 		elif _shut.has(bone):
 			skeleton.set_bone_pose_rotation(bone, _shut[bone])
 
