@@ -24,6 +24,7 @@ func _ready() -> void:
 	elif kind == Kind.ARC_LAMP:
 		PropLoader.spawn("lamp_v2", self, StandIns.lamp_v2, Transform3D(Basis.IDENTITY, Vector3(0, 0.04, 0)))
 	else:
+		add_to_group(&"loose_scrip")
 		for i: int in mini(scrip_value, 5):
 			var spread: Vector3 = Vector3(cos(i * 2.4) * 0.035, 0.0048 * (i if i < 3 else 0), sin(i * 2.4) * 0.035) if i > 0 else Vector3.ZERO
 			PropLoader.spawn("brass_scrip", self, StandIns.brass_scrip, Transform3D(Basis(Vector3.UP, i * 0.9), spread))

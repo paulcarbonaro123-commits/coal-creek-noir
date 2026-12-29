@@ -130,7 +130,13 @@ Godot 4.8, Forward+, Direct3D 12, Jolt. The target is a 4 GB RTX 3050 laptop at 
 - **Every cost has a preset:** `scripts/autoload/graphics_settings.gd`, Low, Medium and High. A shadow-casting lamp joins one of its two groups.
 - Texture streaming only applies to the *Streamed Texture* importer. The `streamed_textures` addon moves everything in `assets/textures/` onto it. Keep it enabled.
 - Things that do something are nodes in `scenes/marrow_creek_hub.tscn`, to be moved by hand in the editor. The block itself is numbers in `street_layout.gd`.
-- On-screen exceptions, on top of the four in section 2: the wager card at the shell game, the card at the machinist's bench, and the folding map on `M`.
+- On-screen exceptions, on top of the four in section 2: the wager cards at the shell game and the dice, the machinist's bench (`WorkbenchPanel`), and the folding map on `M`.
+- **What can be climbed glitters**, and nothing else does. `ClimbSparkle` goes on pipes, ladders, poles, perches and wires. This is the desktop version's one exception to "no glows on usable props".
+- **Climbing is one tap of `E`**, with no hold and no ring. `W` and `S` climb, `Space` leaps, `E` lets go. It all lives in `scripts/player/high_moves.gd`, and Howard's own walking waits while it runs.
+- **Nothing may pin him.** Anything that swings, falls or rolls opens away from him, or is on a layer he can push through. Small clutter never blocks. `smoke.gd` part `gate` is the example.
+- **Side characters' favors** are ids in `FavorBook`, with their words in `Hub_Street_Lines.md`. Optional, always, and each pays once.
+- **A model that doesn't fit its slot** gets a line in `AssetManifest.FITS`. The file itself is never edited.
+- **Licenses:** only CC0 and CC-BY models go in git, and a CC-BY one is credited in `assets/CREDITS_OTHERS.md`. Mixamo and non-commercial files stay local (`.gitignore`).
 - **The gate:** `npm run godot:check` (set `GODOT` to the console exe). It imports, loads every file, and plays the hub with real input. It must end with no
   failures. `--check-only` is no use here: it can't see autoloads.
 

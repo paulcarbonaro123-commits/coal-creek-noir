@@ -1,9 +1,9 @@
 @tool
 extends EditorPlugin
 ## Godot 4.8 streams only textures brought in by the "Streamed Texture" importer, and new images get the ordinary one.
-## This moves everything under assets/textures/ and the props' own textures across as soon as it has been imported, and marks normal maps as normal maps.
+## This moves everything under assets/textures/ and the props' own textures (Godot lifts them out of a .glb) across as soon as it has been imported, and marks normal maps as normal maps.
 
-const FOLDERS: Array[String] = ["res://assets/textures/", "res://assets/models/props/textures/"]
+const FOLDERS: Array[String] = ["res://assets/textures/", "res://assets/models/props/"]
 const PLAIN: String = "texture"
 const STREAMED: String = "streamed_texture_2d"
 
@@ -56,8 +56,7 @@ func _convert(paths: PackedStringArray) -> void:
 		# Models already point at this texture by its uid, so it has to stay the same one.
 		if settings.has_section_key("remap", "uid"):
 			fresh.set_value("remap", "uid", settings.get_value("remap", "uid"))
-		var name: String = path.get_file().to_lower()
-		fresh.set_value("params", "compress/normal_map", 1 if name.contains("normal") or name.contains("nor_gl") else 0)
+		fresh.set_value("params", "compress/normal_map", 1 if _is_normal(path) else 0)
 		fresh.save(path + ".import")
 		moved.append(path)
 	if moved.is_empty():
@@ -66,3 +65,28 @@ func _convert(paths: PackedStringArray) -> void:
 	EditorInterface.get_resource_filesystem().reimport_files(moved)
 	_working = false
 	print("Streamed PBR textures: %d moved to the streaming importer" % moved.size())
+
+
+## By its name, or, for revolver_v1_5.png, by asking revolver_v1.glb what its picture number 5 is for.
+func _is_normal(path: String) -> bool:
+	var name: String = path.get_file().get_basename()
+	if name.to_lower().contains("normal") or name.to_lower().contains("nor_gl"):
+		return true
+	var cut: int = name.rfind("_")
+	var model: String = path.get_base_dir().path_join(name.left(maxi(cut, 0)) + ".glb")
+	if cut < 1 or not name.substr(cut + 1).is_valid_int() or not FileAccess.file_exists(model):
+		return false
+	var file: FileAccess = FileAccess.open(model, FileAccess.READ)
+	file.seek(12)
+	var length: int = file.get_32()
+	file.seek(20)
+	var parsed: Variant = JSON.parse_string(file.get_buffer(length).get_string_from_utf8())
+	if not parsed is Dictionary:
+		return false
+	var gltf: Dictionary = parsed
+	for material: Dictionary in gltf.get("materials", []):
+		if material.has("normalTexture"):
+			var texture: Dictionary = gltf["textures"][int(material["normalTexture"]["index"])]
+			if int(texture.get("source", -1)) == name.substr(cut + 1).to_int():
+				return true
+	return false

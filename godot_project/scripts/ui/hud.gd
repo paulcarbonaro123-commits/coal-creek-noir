@@ -1,10 +1,10 @@
 class_name Hud
 extends CanvasLayer
-## Quiet on purpose: a dot, what people say, the grip ring at a pipe, and the card of whatever table he is sitting at.
+## Quiet on purpose: a dot, what people say, one line at a pipe, and the card of whatever table he is sitting at.
 
 const SPEAKERS: Dictionary[String, Color] = {
 	"HOWARD": Color("d8d2c2"), "LUTHER": Color("b9a37a"), "DEVIN": Color("e58a86"), "WES": Color("a8c4d8"), "STAN": Color("d9b36c"), "DENNY": Color("8fb4c9"),
-	"LOOKOUT": Color("a8a8a0"), "HUSTLER": Color("d6b36a"), "MACHINIST": Color("b98f6a"), "VANCE": Color("c98a7a"), "GABLE": Color("a9c3a0"), "PIKE": Color("9a9a9a"),
+	"LOOKOUT": Color("a8a8a0"), "HUSTLER": Color("d6b36a"), "MACHINIST": Color("b98f6a"), "VANCE": Color("c98a7a"), "GABLE": Color("a9c3a0"), "PIKE": Color("9a9a9a"), "WATCHER": Color("c8b4d6"), "SHOOTER": Color("c9a884"),
 }
 
 var _dot: Reticle
@@ -55,6 +55,7 @@ func _ready() -> void:
 	_toast = CassetteToast.new()
 	add_child(_toast)
 	CaseState.line_spoken.connect(show_line)
+	CaseState.lines_queued.connect(_on_lines)
 	CaseState.scrip_changed.connect(_on_scrip)
 	CaseState.tape_collected.connect(_on_tape)
 
@@ -89,6 +90,12 @@ func show_card(title: String, rows: PackedStringArray) -> void:
 	_dot.visible = title.is_empty()
 	_card_title.text = title
 	_card_rows.text = "\n".join(rows)
+
+
+## A few lines in a row. Whatever was queued before gives way.
+func _on_lines(lines: Array[Dictionary]) -> void:
+	_tape_lines.assign(lines)
+	_speech_left = 0.0
 
 
 func _on_scrip(total: int, _delta: int) -> void:

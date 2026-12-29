@@ -11,6 +11,8 @@ const HALF_VIEW: float = 1.05
 const PACE: float = 2.1
 const SHOVE: float = 5.5
 const STAGGER: float = 2.6
+## How long he will spend finding out what a noise was, if it was a good one.
+const CURIOUS: float = 9.0
 ## Shoved this hard into something solid, he stays put for longer.
 const WALL_SLAM: float = 1.8
 
@@ -28,12 +30,13 @@ var _interest: Vector3
 var _timer: float = 0.0
 var _chatter: float = 4.0
 var _shove_wait: float = 0.0
+var _lured: bool = false
 
 
 func _ready() -> void:
 	mass = 82.0
 	collision_layer = 4
-	collision_mask = 1 | 2 | 4 | 8
+	collision_mask = 1 | 2 | 4 | 8 | StreetClutter.HEAVY
 	lock_rotation = true
 	can_sleep = false
 	contact_monitor = true
@@ -54,6 +57,7 @@ func _ready() -> void:
 	_home = global_position
 	_facing = watch_direction.normalized()
 	add_to_group(&"flashable")
+	add_to_group(&"lookouts")
 	CaseState.noise_made.connect(_on_noise)
 
 
@@ -85,7 +89,11 @@ func _physics_process(delta: float) -> void:
 				_chatter = 14.0
 				CaseState.say_if_quiet("lookout")
 		State.SUSPICIOUS:
-			_turn(_interest - global_position, delta)
+			if _lured:
+				# He goes and looks. A closer look needs him standing over it.
+				_walk_to(_interest, delta, 0.7)
+			else:
+				_turn(_interest - global_position, delta)
 			if _timer <= 0.0:
 				_become(State.IDLE)
 				CaseState.say("lookout_lost")
@@ -112,6 +120,18 @@ func can_see(howard: Howard) -> bool:
 	return get_world_3d().direct_space_state.intersect_ray(query).is_empty()
 
 
+## A decoy has landed. If he can hear it he walks over, even if it's a little way off his patch.
+func go_and_look(at: Vector3, carries: float) -> void:
+	if not state in [State.IDLE, State.SUSPICIOUS] or at.distance_to(global_position) > carries or not territory.grow(9.0).has_point(at):
+		return
+	_interest = at
+	_become(State.SUSPICIOUS)
+	_lured = true
+	_timer = CURIOUS
+	CaseState.say_if_quiet("lookout_suspicious")
+	CaseState.spectacle.emit(global_position, "lookout")
+
+
 func flash_point() -> Vector3:
 	return global_position + Vector3.UP * 1.65
 
@@ -122,6 +142,7 @@ func flashed(seconds: float) -> void:
 	_become(State.DAZZLED)
 	_timer = seconds
 	CaseState.say("lookout_dark")
+	CaseState.spectacle.emit(global_position, "lookout")
 
 
 func take_kick(direction: Vector3, shove: float) -> void:
@@ -134,6 +155,7 @@ func take_kick(direction: Vector3, shove: float) -> void:
 	apply_central_impulse((direction + Vector3.UP * 0.25) * shove * mass)
 	SoundBank.play_at("land", global_position + Vector3.UP, 0.0)
 	CaseState.say("lookout_hit")
+	CaseState.spectacle.emit(global_position, "lookout")
 
 
 func take_shot(_version: int, direction: Vector3) -> void:
@@ -147,6 +169,7 @@ func take_shot(_version: int, direction: Vector3) -> void:
 
 func _become(next: State) -> void:
 	state = next
+	_lured = false
 	match next:
 		State.SUSPICIOUS:
 			_timer = 4.0
@@ -187,7 +210,7 @@ func _turn(toward: Vector3, delta: float) -> void:
 
 
 func _try_shove(howard: Howard) -> void:
-	if _shove_wait > 0.0 or howard.is_busy() or howard.climbing != null or howard.global_position.distance_to(global_position) > 1.25:
+	if _shove_wait > 0.0 or howard.is_busy() or howard.high.is_aloft() or howard.global_position.distance_to(global_position) > 1.25:
 		return
 	_shove_wait = 1.4
 	var away: Vector3 = (howard.global_position - global_position)

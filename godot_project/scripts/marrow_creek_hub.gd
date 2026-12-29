@@ -6,6 +6,7 @@ extends Node3D
 @onready var rig: EnvironmentRig = $Environment
 @onready var shell_game: ShellGame = $ShellGame
 @onready var bench: MachinistBench = $MachinistBench
+@onready var dice: BrassDice = $BrassDice
 
 var hud: Hud
 var map: RegionMap
@@ -24,9 +25,10 @@ func _ready() -> void:
 	map.watch(howard)
 	menu.watch(howard, rig.environment)
 	shell_game.card_changed.connect(hud.show_card)
-	bench.card_changed.connect(hud.show_card)
+	dice.card_changed.connect(hud.show_card)
 	CaseState.cutscene_wanted.connect(_play_evolution)
 	CaseState.move_learned.connect(_on_move_learned)
+	CaseState.gear_evolved.connect(_on_gear_evolved)
 
 	var wind: AudioStreamPlayer = AudioStreamPlayer.new()
 	wind.stream = SoundBank.stream("wind")
@@ -47,6 +49,14 @@ func _on_move_learned(move: String) -> void:
 	await get_tree().create_timer(1.6, false).timeout
 	_play_evolution(move)
 	CaseState.say(move)
+
+
+## The bench asks for its own cutscenes. The loupe is given on a roof, once the watcher has finished talking.
+func _on_gear_evolved(what: String, _version: int) -> void:
+	if what != "loupe":
+		return
+	await get_tree().create_timer(8.0, false).timeout
+	_play_evolution(what)
 
 
 func _play_evolution(what: String) -> void:

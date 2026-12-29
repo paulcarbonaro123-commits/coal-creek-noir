@@ -11,3 +11,11 @@ vault/00_Index/.obsidian/
 # Godot desktop project
 godot_project/.godot/
 godot_project/builds/
+
+# Models whose license doesn't let us pass the files on. They stay on this computer, and the game uses stand-ins without them.
+# A CC0 or CC-BY one can be added with `git add -f`, and a line in godot_project/assets/CREDITS_OTHERS.md.
+godot_project/assets/models/characters/*
+godot_project/assets/models/animations/*
+!godot_project/assets/models/characters/.gitkeep
+!godot_project/assets/models/animations/.gitkeep
+godot_project/assets/models/props/transit_bus*

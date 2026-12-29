@@ -13,6 +13,8 @@ var suspects: Array[Dictionary] = []
 var allies: Array[String] = []
 var pocket_items: Array[Dictionary] = []
 var regions: Array[Dictionary] = []
+## What the margin of the map says about each favor: id to { title, who, asked, ready }.
+var favors: Dictionary[String, Dictionary] = {}
 
 var _lines: Dictionary[String, Array] = {}
 var _cursor: Dictionary[String, int] = {}
@@ -31,6 +33,8 @@ func _ready() -> void:
 	allies.assign(lore["allies"])
 	pocket_items.assign(lore["pocket_items"])
 	regions.assign(lore["regions"])
+	for entry: Dictionary in lore["favors"]:
+		favors[str(entry["id"])] = entry
 	var lines: Dictionary = lore["lines"]
 	for key: String in lines:
 		_lines[key] = lines[key]
@@ -59,6 +63,15 @@ func level_tapes(level: String) -> Array[Dictionary]:
 
 func has_loop(loop: String) -> bool:
 	return _lines.has(loop)
+
+
+func all_lines(loop: String) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if not _lines.has(loop):
+		push_warning("LoreDB: no lines called '%s'" % loop)
+		return out
+	out.assign(_lines[loop])
+	return out
 
 
 ## The next line of a loop: { who, text }. Loops go round for ever, in order.

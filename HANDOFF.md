@@ -1,8 +1,8 @@
 # Handoff
 
-## Desktop version: Godot 4.8 milestone 1, the Coal Street hub. Playable, and waiting for its art
+## Desktop version: Godot 4.8 milestone 1.5. The Coal Street hub, with rooftops, favors and dice
 
-**Status:** opens and runs with F5 (checked by the user). `npm run godot:check` passes.
+**Status:** `npm run godot:check` passes. Nobody has played 1.5 by hand yet.
 
 The game is moving to Godot 4.8, in `godot_project/`. The browser version below still works and is still what gets published. The rules are in `CLAUDE.md` section 5.
 
@@ -10,32 +10,47 @@ The game is moving to Godot 4.8, in `godot_project/`. The browser version below 
 # open godot_project/project.godot in Godot 4.8, press F5
 npm run lore:godot     # after editing the vault: rewrites godot_project/data/lore.json
 npm run godot:assets   # fetches the starter CC0 art. Keeps what is already there. --force to fetch it all again
-npm run godot:check    # headless gate. Set GODOT to Godot_v4.8-stable_win64_console.exe first
+npm run godot:check    # headless gate, about 30 seconds. Set GODOT to Godot_v4.8-stable_win64_console.exe first
 ```
 
-**In it:** the whole block with its back lot, Gable's shop, the union hall roof and a cellar. Howard's movement, crouch, footsteps on seven surfaces, pipes and ladders.
-Neon, burn barrel, steam pipe, seven people and a lookout. Tapes 01 to 06, the gloves at three (his trunk), the Boot-Kick at six. Brass scrip, the shell game, the
-machinist's bench (upgrades and mods), the folding map. Pause menu with Low, Medium, High and FXAA or TAA.
+**From milestone 1:** the block with its back lot, Gable's shop, the union hall roof and a cellar. Tapes 01 to 06, the gloves at three, the Boot-Kick at six. The shell game, the folding
+map, the pause menu.
 
-**Keys that differ from the browser:** `M` is the folding map, not the compass marker. `1` draws and holsters the revolver. In the pause menu, *Playtest* hands over scrip, gloves and the kick.
+**New in 1.5**
 
-**Measured** on the RTX 3050 laptop at 1920x1080, High. The fetched art adds about 1 ms a frame, and video memory is about 1 GB. The total depends on the laptop: the same scene took 9 ms cool, and 17 ms once the GPU was hot and had slowed to 1.3 GHz (18 with the art). Medium was 11 to 13 ms then.
+- **Climbing.** What can be climbed glitters. One tap of `E` takes hold, `W` and `S` climb, letting go holds still, `Space` leaps, `E` lets go. `Space` into anything knee to chest high gets over it.
+- **The high road.** Every utility pole has a perch, and heavy cables join the union hall, the bank and the picture house. Both catch him if he comes down near them. All of it needs the gloves.
+- **Favors.** `E` asks, waits and pays: Stan and Denny (15 scrip, and 5 off everything at the bench), Luther (12, and a count of loose scrip on the map), Devin (12, and the dice
+  pay on ties), Wes (15, and a spare battery: the lamp holds two flashes). The watcher on the picture house roof has three riddles (8 at each place, 20 at the end, and the Usher's Loupe). Open ones are in the margin of the map, `M`.
+- **Dice.** Four-five-six by the side road fence, 5, 15 or 30. Three real Jolt dice, and what comes up is what is paid.
+- **The bench** is a full panel: four trays, nine pieces, each one turning under a lamp. A full set is 205 scrip.
+- **Loose things** in the alley and the lot. They clatter when kicked, shot or walked into, and the lookout hears it. `G` throws a decoy token, and he walks over to look.
+- **Fixed: the breaker gate** could swing into Howard and wedge him. It opens away from him, stops short of walls, and isn't solid to him until he is clear. `smoke.gd` part `gate` fails on the old code.
 
-**Art: the street has it, the people mostly don't.** `npm run godot:assets` (`scripts/fetch-cc0.mjs`) fetched a night sky, 13 of 16 surfaces and 12 props from Poly Haven, all CC0,
-listed in `godot_project/assets/CREDITS.md`. Luther has a Mixamo model (`luther_gaines.fbx`), in a T-pose: the file has no motion in it, so he needs an `idle` clip. It is also a young man in sunglasses, and the dossier says 62 and white-haired. The other seven people are still silhouette markers. What is missing is unticked in `godot_project/ASSETS_NEEDED.md`.
-Files are picked up by name when the scene loads, and the scene file does not change. Characters are scaled to their height in the vault, stood on the floor, and looped.
-To swap a fetched asset, change its id at the top of the script, delete the old file and run it again. GitHub refuses any file over 100 MB: a test fails at 50.
-Left out on purpose: Poly Haven's payphone (Korean labels), its pines (millions of polygons), and any sky with tower blocks in it.
+**Keys that differ from the browser:** `M` map, `1` draw the revolver, right mouse Arc-Flash, `G` decoy, `E` climb (tap). In the pause menu, *Playtest* hands over scrip, gloves and the kick.
 
-**Gun and lamp, decided:** Howard starts with a .357 and a pocket lamp. The arc lamp is on the crates in the back lot. The machinist only sells upgrades and mods: the .357 V2 and
-V3, and the Arc-Flash ballast (right mouse: lamps go out for 14 s, the lookout is blind for 6). It is written down in `Hub_Street_Lines`.
+**Measured** on the RTX 3050 laptop at 1920x1080, High: 8 to 10 ms a frame, 1.2 GB of video memory, with the GPU cool. Milestone 1 took about twice as long once the laptop was hot, so expect the same here.
 
-**Still `review`, until it has been playtested:** the three new places on the map, brass scrip, the hustler and the machinist. No canon dossier was changed. The two `review`
-articles on the revolver and the lamp still describe the browser version.
+**The user's models.** `revolver_v1.glb` is in Howard's hand, and V2 and V3 are built onto it. `transit_bus.glb` is Bus 17 (the slot used to be called `bus`). `Idle.fbx` moves Luther. `AssetManifest.FITS` places them.
+
+- **In git:** the revolver (CC-BY, so **the released game must credit ShutUL**). See `assets/CREDITS_OTHERS.md`.
+- **On this computer only:** the bus (CC-BY-NC, so **it can't be in a game that is sold**), Luther and every Mixamo file. A fresh clone shows stand-ins for them. `luther_gaines.fbx` is out of the branch now, but it is still in the
+  history of `758b879`. Taking it out of there means rewriting the branch, and that hasn't been done.
+
+**People still missing a model:** `devin_morales`, `wes_trimble`, `stan_wojcik`, `denny_rourke`, `lookout`, `hustler`, `machinist`, `rooftop_watcher`, `dice_shooter`. They are flat markers until then. Luther's model is a young man in sunglasses,
+and the dossier says 62 and white-haired. What each slot wants is in `godot_project/ASSETS_NEEDED.md`.
+
+**Still `review`, until it has been playtested:** everything in `Hub_Street_Lines`: the three new places, brass scrip, the hustler, the machinist, the watcher, the shooter, and the new favor lines for people who are otherwise canon. No dossier was changed.
+
+**Worth knowing**
+- The bus is a city bus, and the vault calls Bus 17 a school bus. A board with the route on it covers the old destination sign. The small Japanese lettering is still on the sides.
+- `The Red Snowblower` says the machine works and clears a driveway, so the favor is about the old carburetor and not the machine.
+- From the roofs you can see modern street lights in the sky photograph.
+- Falling off the edge of the block puts Howard back where he last stood.
 
 **Not in it yet:** conversations with choices, the phone, the notepad, seasons, Levels 1 to 3 as missions, saving, any recorded voice. The other three places on the map can't be visited.
 
-**Not checked by a person:** how it feels to play, how it sounds (every sound is synthesized), and how it performs once real models are in.
+**Not checked by a person:** how the climbing and the wires feel, how it sounds (every sound is synthesized), and whether the prices are right.
 
 ---
 

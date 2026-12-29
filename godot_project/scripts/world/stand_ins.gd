@@ -63,12 +63,12 @@ static func pine(into: Node3D) -> void:
 
 
 static func bus(into: Node3D) -> void:
-	var paint: Material = PBRMaterialLibrary.plain(Color("a8761d"), 0.42, 0.1)
-	var dark: Material = PBRMaterialLibrary.plain(Color("15181b"), 0.5)
-	var glass: Material = PBRMaterialLibrary.plain(Color("10151a"), 0.05)
+	var paint: Material = PBRMaterialLibrary.worn(Color("a8761d"), 0.42, 0.1)
+	var dark: Material = PBRMaterialLibrary.worn(Color("15181b"), 0.5)
+	var glass: Material = PBRMaterialLibrary.worn(Color("10151a"), 0.05)
 	_box(into, Vector3(-4.85, 0.55, -1.2), Vector3(3.7, 2.85, 1.2), paint, 0.16)
 	_box(into, Vector3(3.4, 0.55, -1.05), Vector3(4.9, 1.65, 1.05), paint, 0.18)
-	_box(into, Vector3(-4.6, 2.8, -1.02), Vector3(3.4, 2.98, 1.02), PBRMaterialLibrary.plain(Color("c9c4b4"), 0.5), 0.08)
+	_box(into, Vector3(-4.6, 2.8, -1.02), Vector3(3.4, 2.98, 1.02), PBRMaterialLibrary.worn(Color("c9c4b4"), 0.5), 0.08)
 	for side: float in [-1.0, 1.0]:
 		for i: int in 9:
 			_box(into, Vector3(-4.5 + i * 0.86, 1.72, side * 1.19), Vector3(-3.78 + i * 0.86, 2.42, side * 1.215), glass, 0.01)
@@ -88,13 +88,13 @@ static func bus(into: Node3D) -> void:
 	_box(into, Vector3(3.68, 1.75, -1.0), Vector3(3.72, 2.6, 1.0), glass, 0.01)
 	_box(into, Vector3(4.88, 0.6, -0.95), Vector3(5.0, 0.8, 0.95), dark, 0.04)
 	# The back: an emergency door with its window, and four lamps.
-	_box(into, Vector3(-4.88, 0.75, -0.42), Vector3(-4.84, 2.6, 0.42), PBRMaterialLibrary.plain(Color("946616"), 0.45, 0.1), 0.03)
+	_box(into, Vector3(-4.88, 0.75, -0.42), Vector3(-4.84, 2.6, 0.42), PBRMaterialLibrary.worn(Color("946616"), 0.45, 0.1), 0.03)
 	for pane: Array in [[-0.34, 0.34], [-1.0, -0.5], [0.5, 1.0]]:
 		_box(into, Vector3(-4.91, 1.75, pane[0]), Vector3(-4.85, 2.4, pane[1]), glass, 0.02)
 	_box(into, Vector3(-4.98, 0.55, -1.12), Vector3(-4.84, 0.75, 1.12), dark, 0.04)
 	for z: float in [-1.0, 1.0]:
 		for y: float in [1.2, 2.55]:
-			_put(into, MeshKit.bar(Vector3(-4.9, y, z), Vector3(-4.84, y, z), 0.07), PBRMaterialLibrary.plain(Color("5a0f0c"), 0.15))
+			_put(into, MeshKit.bar(Vector3(-4.9, y, z), Vector3(-4.84, y, z), 0.07), PBRMaterialLibrary.worn(Color("5a0f0c"), 0.15))
 	for z: float in [-0.8, 0.8]:
 		_put(into, MeshKit.bar(Vector3(4.86, 1.15, z), Vector3(4.92, 1.15, z), 0.12), PBRMaterialLibrary.glow(Color("ffd9a0"), 0.7))
 	for x: float in [-3.1, 3.55]:
@@ -103,9 +103,9 @@ static func bus(into: Node3D) -> void:
 
 
 static func sedan(into: Node3D, color: Color) -> void:
-	var paint: Material = PBRMaterialLibrary.plain(color, 0.22, 0.45)
-	var glass: Material = PBRMaterialLibrary.plain(Color("0c1013"), 0.04)
-	var chrome: Material = PBRMaterialLibrary.plain(Color("8d9196"), 0.2, 0.9)
+	var paint: Material = PBRMaterialLibrary.worn(color, 0.22, 0.45)
+	var glass: Material = PBRMaterialLibrary.worn(Color("0c1013"), 0.04)
+	var chrome: Material = PBRMaterialLibrary.worn(Color("8d9196"), 0.2, 0.9)
 	# Cut from a side view, so it has a hood, a rake and a trunk. (z here becomes the car's length.)
 	var side_view: PackedVector2Array = PackedVector2Array([
 		Vector2(-2.2, 0.35), Vector2(-2.24, 0.72), Vector2(-2.1, 0.93), Vector2(-1.35, 0.98), Vector2(0.95, 0.95), Vector2(1.95, 0.82), Vector2(2.2, 0.68), Vector2(2.22, 0.36), Vector2(1.9, 0.27), Vector2(-1.9, 0.27)])
@@ -123,8 +123,8 @@ static func sedan(into: Node3D, color: Color) -> void:
 	for x: float in [-2.27, 2.25]:
 		_box(into, Vector3(x - 0.05, 0.36, -0.84), Vector3(x + 0.05, 0.52, 0.84), chrome, 0.04)
 	for z: float in [-0.62, 0.62]:
-		_box(into, Vector3(-2.26, 0.66, z - 0.18), Vector3(-2.2, 0.8, z + 0.18), PBRMaterialLibrary.plain(Color("5a0f0c"), 0.15), 0.02)
-		_box(into, Vector3(2.14, 0.6, z - 0.17), Vector3(2.23, 0.72, z + 0.17), PBRMaterialLibrary.plain(Color("c8ccd0"), 0.08), 0.02)
+		_box(into, Vector3(-2.26, 0.66, z - 0.18), Vector3(-2.2, 0.8, z + 0.18), PBRMaterialLibrary.worn(Color("5a0f0c"), 0.15), 0.02)
+		_box(into, Vector3(2.14, 0.6, z - 0.17), Vector3(2.23, 0.72, z + 0.17), PBRMaterialLibrary.worn(Color("c8ccd0"), 0.08), 0.02)
 	for x: float in [-1.35, 1.4]:
 		for z: float in [-0.8, 0.8]:
 			_wheel(into, Vector3(x, 0.32, z), 0.32, 0.2)
@@ -134,8 +134,8 @@ static func _wheel(into: Node3D, at: Vector3, radius: float, wide: float) -> voi
 	var tread: PackedVector2Array = PackedVector2Array([
 		Vector2(0, -wide * 0.42), Vector2(radius * 0.55, -wide * 0.42), Vector2(radius * 0.62, -wide * 0.5), Vector2(radius * 0.92, -wide * 0.5), Vector2(radius, -wide * 0.36),
 		Vector2(radius, wide * 0.36), Vector2(radius * 0.92, wide * 0.5), Vector2(radius * 0.62, wide * 0.5), Vector2(radius * 0.55, wide * 0.42), Vector2(0, wide * 0.42)])
-	_put(into, MeshKit.lathe(tread, 26), PBRMaterialLibrary.plain(Color("131416"), 0.85), at, Vector3(PI * 0.5, 0, 0))
-	_put(into, MeshKit.lathe(PackedVector2Array([Vector2(0, -wide * 0.47), Vector2(radius * 0.5, -wide * 0.44), Vector2(radius * 0.5, wide * 0.44), Vector2(0, wide * 0.47)]), 20), PBRMaterialLibrary.plain(Color("6d7176"), 0.3, 0.8), at, Vector3(PI * 0.5, 0, 0))
+	_put(into, MeshKit.lathe(tread, 26), PBRMaterialLibrary.worn(Color("131416"), 0.85), at, Vector3(PI * 0.5, 0, 0))
+	_put(into, MeshKit.lathe(PackedVector2Array([Vector2(0, -wide * 0.47), Vector2(radius * 0.5, -wide * 0.44), Vector2(radius * 0.5, wide * 0.44), Vector2(0, wide * 0.47)]), 20), PBRMaterialLibrary.worn(Color("6d7176"), 0.3, 0.8), at, Vector3(PI * 0.5, 0, 0))
 
 
 static func tire(into: Node3D) -> void:
@@ -161,11 +161,11 @@ static func bench(into: Node3D) -> void:
 
 static func payphone(into: Node3D) -> void:
 	var steel: Material = PBRMaterialLibrary.material("metal", Color("c0c4c8"))
-	var black: Material = PBRMaterialLibrary.plain(Color("0f1012"), 0.35)
+	var black: Material = PBRMaterialLibrary.worn(Color("0f1012"), 0.35)
 	_put(into, MeshKit.lathe(PackedVector2Array([Vector2(0, 0), Vector2(0.17, 0), Vector2(0.17, 0.03), Vector2(0.05, 0.06), Vector2(0.05, 1.0), Vector2(0, 1.0)]), 20), steel)
 	_box(into, Vector3(-0.27, 0.92, -0.18), Vector3(0.27, 1.62, 0.02), steel, 0.04)
 	for x: float in [-0.28, 0.25]:
-		_box(into, Vector3(x, 0.9, -0.18), Vector3(x + 0.03, 1.66, 0.3), PBRMaterialLibrary.plain(Color("2b4a66"), 0.4), 0.012)
+		_box(into, Vector3(x, 0.9, -0.18), Vector3(x + 0.03, 1.66, 0.3), PBRMaterialLibrary.worn(Color("2b4a66"), 0.4), 0.012)
 	_box(into, Vector3(-0.28, 1.62, -0.18), Vector3(0.28, 1.72, 0.3), PBRMaterialLibrary.glow(Color("8fb4d8"), 0.5), 0.02)
 	_box(into, Vector3(-0.13, 1.0, 0.0), Vector3(0.17, 1.5, 0.08), black, 0.02)
 	_put(into, MeshKit.bar(Vector3(-0.19, 1.12, 0.08), Vector3(-0.19, 1.4, 0.08), 0.022), black)
@@ -190,15 +190,15 @@ static func dumpster(into: Node3D) -> void:
 	_box(into, Vector3(-1.02, 1.2, -1.36), Vector3(-0.92, 1.3, 1.36), skin)
 	_box(into, Vector3(0.92, 1.2, -1.36), Vector3(1.02, 1.3, 1.36), skin)
 	# The lid, thrown back against the wall, and what is in there.
-	_put(into, MeshKit.box(Vector3(0.05, 1.0, 2.5), 0.02), PBRMaterialLibrary.plain(Color("1c2220"), 0.6), Vector3(1.0, 1.75, 0), Vector3(0, 0, -0.06))
-	_put(into, MeshKit.mound(0.85, 1.15, 0.22, 21), PBRMaterialLibrary.plain(Color("17181b"), 0.35), Vector3(0, 0.24, 0))
+	_put(into, MeshKit.box(Vector3(0.05, 1.0, 2.5), 0.02), PBRMaterialLibrary.worn(Color("1c2220"), 0.6), Vector3(1.0, 1.75, 0), Vector3(0, 0, -0.06))
+	_put(into, MeshKit.mound(0.85, 1.15, 0.22, 21), PBRMaterialLibrary.worn(Color("17181b"), 0.35), Vector3(0, 0.24, 0))
 	for x: float in [-0.7, 0.7]:
 		for z: float in [-1.0, 1.0]:
-			_put(into, MeshKit.bar(Vector3(x - 0.03, 0.06, z), Vector3(x + 0.03, 0.06, z), 0.06), PBRMaterialLibrary.plain(Color("111214"), 0.8))
+			_put(into, MeshKit.bar(Vector3(x - 0.03, 0.06, z), Vector3(x + 0.03, 0.06, z), 0.06), PBRMaterialLibrary.worn(Color("111214"), 0.8))
 
 
 static func trash_bag(into: Node3D) -> void:
-	_put(into, MeshKit.mound(0.27, 0.24, 0.5, 31), PBRMaterialLibrary.plain(Color("101113"), 0.3))
+	_put(into, MeshKit.mound(0.27, 0.24, 0.5, 31), PBRMaterialLibrary.worn(Color("101113"), 0.3))
 
 
 static func covered_car(into: Node3D) -> void:
@@ -261,7 +261,7 @@ static func shot_cup(into: Node3D) -> void:
 static func machinist_bench(into: Node3D) -> void:
 	var wood: Material = PBRMaterialLibrary.material("wood", Color("c0a080"))
 	var iron: Material = PBRMaterialLibrary.material("metal")
-	var green: Material = PBRMaterialLibrary.plain(Color("2f4a3f"), 0.4, 0.3)
+	var green: Material = PBRMaterialLibrary.worn(Color("2f4a3f"), 0.4, 0.3)
 	_box(into, Vector3(-1.2, 0.84, -0.38), Vector3(1.2, 0.92, 0.38), wood)
 	_box(into, Vector3(-1.15, 0.22, -0.34), Vector3(1.15, 0.27, 0.34), wood)
 	for x: float in [-1.1, 1.1]:
@@ -271,7 +271,7 @@ static func machinist_bench(into: Node3D) -> void:
 	_box(into, Vector3(-1.05, 0.92, -0.26), Vector3(0.15, 1.02, -0.02), green)
 	_box(into, Vector3(-1.05, 1.02, -0.28), Vector3(-0.72, 1.32, 0.0), green, 0.05)
 	_put(into, MeshKit.bar(Vector3(-0.72, 1.18, -0.14), Vector3(-0.64, 1.18, -0.14), 0.09), iron)
-	_put(into, MeshKit.bar(Vector3(-0.64, 1.18, -0.14), Vector3(-0.1, 1.18, -0.14), 0.02), PBRMaterialLibrary.plain(Color("a9adb2"), 0.2, 0.95))
+	_put(into, MeshKit.bar(Vector3(-0.64, 1.18, -0.14), Vector3(-0.1, 1.18, -0.14), 0.02), PBRMaterialLibrary.worn(Color("a9adb2"), 0.2, 0.95))
 	_box(into, Vector3(-0.1, 1.02, -0.24), Vector3(0.08, 1.26, -0.04), green, 0.04)
 	# The vise, and a pegboard with everything where it should be.
 	_box(into, Vector3(0.62, 0.92, 0.1), Vector3(0.84, 1.06, 0.34), iron, 0.03)
@@ -286,11 +286,11 @@ static func machinist_bench(into: Node3D) -> void:
 
 
 static func cassette(into: Node3D) -> void:
-	var shell: Material = PBRMaterialLibrary.plain(Color("26282c"), 0.35)
+	var shell: Material = PBRMaterialLibrary.worn(Color("26282c"), 0.35)
 	_box(into, Vector3(-0.075, 0, -0.05), Vector3(0.075, 0.022, 0.05), shell, 0.005)
-	_box(into, Vector3(-0.06, 0.0215, -0.036), Vector3(0.06, 0.0235, 0.012), PBRMaterialLibrary.plain(Color("c9bfa4"), 0.8), 0.001)
+	_box(into, Vector3(-0.06, 0.0215, -0.036), Vector3(0.06, 0.0235, 0.012), PBRMaterialLibrary.worn(Color("c9bfa4"), 0.8), 0.001)
 	for x: float in [-0.03, 0.03]:
-		var reel: MeshInstance3D = _put(into, MeshKit.lathe(PackedVector2Array([Vector2(0.007, 0.0), Vector2(0.012, 0.0), Vector2(0.012, 0.004), Vector2(0.007, 0.004)]), 6), PBRMaterialLibrary.plain(Color("e8e4d8"), 0.5), Vector3(x, 0.0222, -0.008))
+		var reel: MeshInstance3D = _put(into, MeshKit.lathe(PackedVector2Array([Vector2(0.007, 0.0), Vector2(0.012, 0.0), Vector2(0.012, 0.004), Vector2(0.007, 0.004)]), 6), PBRMaterialLibrary.worn(Color("e8e4d8"), 0.5), Vector3(x, 0.0222, -0.008))
 		reel.name = "Reel"
 
 
@@ -306,16 +306,51 @@ static func revolver_v1(into: Node3D) -> void:
 
 
 static func revolver_v2(into: Node3D) -> void:
-	_revolver(into, 2)
+	if not _built_on_his(into, 2):
+		_revolver(into, 2)
 
 
 static func revolver_v3(into: Node3D) -> void:
-	_revolver(into, 3)
+	if not _built_on_his(into, 3):
+		_revolver(into, 3)
+
+
+## V2 and V3 are the gun he already had, with work done to it. When there is a model of that gun, the work goes on the model.
+static func _built_on_his(into: Node3D, version: int) -> bool:
+	if AssetManifest.find_model(AssetManifest.PROPS, "revolver_v1").is_empty():
+		return false
+	var gun: Node3D = PropLoader.spawn("revolver_v1", into, nothing)
+	var front: float = PropLoader.bounds_of(gun).position.z
+	var bore: float = 0.061
+	var steel: Material = PBRMaterialLibrary.material("gunsteel", Color("4a525c"))
+	var bright: Material = PBRMaterialLibrary.material("gunsteel")
+	var hole: Material = PBRMaterialLibrary.plain(Color("050505"), 1.0)
+	var muzzle: float = front - 0.045
+	# V2: a sleeve pinned over the barrel, eight flats, a compensator and a heavier lug under it.
+	_put(into, MeshKit.bar(Vector3(0, bore, front + 0.078), Vector3(0, bore, muzzle), 0.0145, 8), steel)
+	_put(into, MeshKit.bar(Vector3(0, bore, front + 0.012), Vector3(0, bore, front - 0.002), 0.0168, 24), bright)
+	_put(into, MeshKit.bar(Vector3(0, bore, muzzle - 0.0002), Vector3(0, bore, muzzle - 0.0006), 0.0062, 14), hole)
+	_box(into, Vector3(-0.0065, bore - 0.03, front - 0.03), Vector3(0.0065, bore - 0.008, front + 0.075), steel, 0.003)
+	_box(into, Vector3(-0.005, bore + 0.0125, muzzle + 0.006), Vector3(0.005, bore + 0.0185, front + 0.075), steel, 0.001)
+	for i: int in 3:
+		_box(into, Vector3(-0.0135, bore + 0.002, muzzle + 0.008 + i * 0.011), Vector3(0.0135, bore + 0.007, muzzle + 0.013 + i * 0.011), hole, 0.0005)
+	_put(into, MeshKit.cutout(PackedVector2Array([Vector2(muzzle + 0.004, bore + 0.018), Vector2(muzzle + 0.01, bore + 0.031), Vector2(muzzle + 0.026, bore + 0.018)]), 0.003), PBRMaterialLibrary.worn(Color("a33a24"), 0.5, 0.0, 0.05))
+	if version == 3:
+		# V3: a fat drilled shroud over all of it, and a sealed ring at the cylinder.
+		var shroud: Material = PBRMaterialLibrary.material("gunsteel", Color("5d625d"))
+		_put(into, MeshKit.bar(Vector3(0, bore, front + 0.066), Vector3(0, bore, muzzle - 0.035), 0.0225, 28), shroud)
+		_put(into, MeshKit.bar(Vector3(0, bore, muzzle - 0.0352), Vector3(0, bore, muzzle - 0.0356), 0.0075, 14), hole)
+		for i: int in 6:
+			var z: float = muzzle - 0.022 + i * 0.022
+			_put(into, MeshKit.bar(Vector3(-0.0228, bore + 0.003, z), Vector3(0.0228, bore + 0.003, z), 0.0052, 12), hole)
+			_put(into, MeshKit.bar(Vector3(0, bore, z + 0.011), Vector3(0, bore + 0.0228, z + 0.011), 0.0045, 12), hole)
+		_put(into, MeshKit.bar(Vector3(0, bore, front + 0.07), Vector3(0, bore, front + 0.076), 0.0245, 28), bright)
+	return true
 
 
 static func _revolver(into: Node3D, version: int) -> void:
-	var blued: Material = PBRMaterialLibrary.plain(Color("23282f") if version == 1 else Color("1a1d22"), 0.26, 0.9)
-	var bright: Material = PBRMaterialLibrary.plain(Color("9aa0a8"), 0.2, 0.95)
+	var blued: Material = PBRMaterialLibrary.material("gunsteel", Color("4a525c") if version == 1 else Color("3a4048"))
+	var bright: Material = PBRMaterialLibrary.material("gunsteel")
 	var barrel: float = 0.10 if version == 1 else 0.17
 	# (z, y): the muzzle is toward -Z.
 	_put(into, MeshKit.cutout(PackedVector2Array([
@@ -338,13 +373,13 @@ static func _revolver(into: Node3D, version: int) -> void:
 		last = at
 	var grip: PackedVector2Array = PackedVector2Array([
 		Vector2(0.016, 0.035), Vector2(0.046, 0.072), Vector2(0.056, 0.05), Vector2(0.066, 0.0), Vector2(0.078, -0.05), Vector2(0.066, -0.062), Vector2(0.038, -0.056), Vector2(0.034, -0.015)])
-	_put(into, MeshKit.cutout(grip, 0.027), PBRMaterialLibrary.material("wood", Color("a8745a")))
+	_put(into, MeshKit.cutout(grip, 0.027), PBRMaterialLibrary.material("walnut"))
 	if version == 1:
 		_box(into, Vector3(-0.0015, 0.086, -0.158), Vector3(0.0015, 0.097, -0.146), blued, 0.0005)
 		return
 	if version == 3:
 		# V3: a fat shroud over the barrel, drilled through, and a sealed face on the cylinder.
-		var parkerized: Material = PBRMaterialLibrary.plain(Color("2b2e2c"), 0.6, 0.6)
+		var parkerized: Material = PBRMaterialLibrary.material("gunsteel", Color("5a5f5a"))
 		_put(into, MeshKit.bar(Vector3(0, 0.074, -0.075), Vector3(0, 0.074, -0.27), 0.0205, 24), parkerized)
 		_put(into, MeshKit.bar(Vector3(0, 0.074, -0.2702), Vector3(0, 0.074, -0.2706), 0.0075, 12), PBRMaterialLibrary.plain(Color.BLACK, 1.0))
 		for i: int in 6:
@@ -357,7 +392,7 @@ static func _revolver(into: Node3D, version: int) -> void:
 	_put(into, MeshKit.cutout(PackedVector2Array([Vector2(-0.228, 0.098), Vector2(-0.222, 0.112), Vector2(-0.206, 0.098)]), 0.003), PBRMaterialLibrary.plain(Color("a33a24"), 0.5))
 	_box(into, Vector3(-0.006, 0.042, -0.2), Vector3(0.006, 0.062, -0.066), blued, 0.003)
 	for i: int in 5:
-		_put(into, MeshKit.box(Vector3(0.0292, 0.0132, 0.045), 0.002), PBRMaterialLibrary.plain(Color("8c7a5e"), 0.95), Vector3(0, 0.012 - i * 0.0135, 0.049 + i * 0.0035), Vector3(0.22, 0, 0))
+		_put(into, MeshKit.box(Vector3(0.0292, 0.0132, 0.045), 0.002), PBRMaterialLibrary.worn(Color("8c7a5e"), 0.75, 0.0, 0.05), Vector3(0, 0.012 - i * 0.0135, 0.049 + i * 0.0035), Vector3(0.22, 0, 0))
 
 
 static func lamp_v1(into: Node3D) -> void:
@@ -369,7 +404,7 @@ static func lamp_v2(into: Node3D) -> void:
 
 
 static func _lamp(into: Node3D, version: int) -> void:
-	var body: Material = PBRMaterialLibrary.plain(Color("2b2d30"), 0.35, 0.7)
+	var body: Material = PBRMaterialLibrary.material("gunsteel", Color("4c4f54"))
 	var lying: Vector3 = Vector3(-PI * 0.5, 0, 0)
 	var wide: float = 0.024 if version == 1 else 0.038
 	_put(into, MeshKit.lathe(PackedVector2Array([Vector2(0, -0.09), Vector2(0.015, -0.09), Vector2(0.016, -0.08), Vector2(0.016, 0.05), Vector2(wide, 0.075), Vector2(wide, 0.105), Vector2(wide - 0.004, 0.105), Vector2(wide - 0.006, 0.098)]), 26), body, Vector3.ZERO, lying)
@@ -378,7 +413,7 @@ static func _lamp(into: Node3D, version: int) -> void:
 	for i: int in 7:
 		_put(into, MeshKit.lathe(PackedVector2Array([Vector2(0.0165, -0.06 + i * 0.013), Vector2(0.0178, -0.056 + i * 0.013), Vector2(0.0165, -0.052 + i * 0.013)]), 20), body, Vector3.ZERO, lying)
 	if version == 2:
-		var copper: Material = PBRMaterialLibrary.plain(Color("b0683a"), 0.3, 0.9)
+		var copper: Material = PBRMaterialLibrary.material("gunsteel", Color("d08050"))
 		_box(into, Vector3(-0.02, 0.014, -0.03), Vector3(0.02, 0.046, 0.05), PBRMaterialLibrary.plain(Color("17191c"), 0.4), 0.004)
 		for i: int in 8:
 			_box(into, Vector3(-0.022, 0.018, -0.024 + i * 0.009), Vector3(0.022, 0.049, -0.019 + i * 0.009), copper, 0.002)
@@ -386,10 +421,10 @@ static func _lamp(into: Node3D, version: int) -> void:
 
 
 static func howard_boot(into: Node3D) -> void:
-	var leather: Material = PBRMaterialLibrary.plain(Color("15130f"), 0.2)
+	var leather: Material = PBRMaterialLibrary.worn(Color("15130f"), 0.2)
 	_put(into, MeshKit.cutout(PackedVector2Array([
 		Vector2(0.1, 0.018), Vector2(0.105, 0.08), Vector2(0.085, 0.13), Vector2(0.0, 0.14), Vector2(-0.04, 0.105), Vector2(-0.12, 0.075), Vector2(-0.18, 0.06), Vector2(-0.205, 0.035), Vector2(-0.2, 0.018)]), 0.085), leather)
-	_put(into, MeshKit.cutout(PackedVector2Array([Vector2(0.108, 0.0), Vector2(0.108, 0.02), Vector2(-0.212, 0.02), Vector2(-0.2, 0.004), Vector2(-0.06, 0.004), Vector2(0.02, 0.012), Vector2(0.03, 0.0)]), 0.096), PBRMaterialLibrary.plain(Color("2a1f14"), 0.7))
-	_put(into, MeshKit.lathe(PackedVector2Array([Vector2(0.05, 0.105), Vector2(0.07, 0.115), Vector2(0.066, 0.2), Vector2(0.069, 0.27), Vector2(0, 0.27)]), 24), PBRMaterialLibrary.plain(Color("33302b"), 0.95), Vector3(0, 0, 0.045))
+	_put(into, MeshKit.cutout(PackedVector2Array([Vector2(0.108, 0.0), Vector2(0.108, 0.02), Vector2(-0.212, 0.02), Vector2(-0.2, 0.004), Vector2(-0.06, 0.004), Vector2(0.02, 0.012), Vector2(0.03, 0.0)]), 0.096), PBRMaterialLibrary.worn(Color("2a1f14"), 0.7))
+	_put(into, MeshKit.lathe(PackedVector2Array([Vector2(0.05, 0.105), Vector2(0.07, 0.115), Vector2(0.066, 0.2), Vector2(0.069, 0.27), Vector2(0, 0.27)]), 24), PBRMaterialLibrary.worn(Color("33302b"), 0.95), Vector3(0, 0, 0.045))
 	for i: int in 4:
-		_box(into, Vector3(-0.03, 0.112 + i * 0.008, -0.05 + i * 0.016), Vector3(0.03, 0.118 + i * 0.008, -0.045 + i * 0.016), PBRMaterialLibrary.plain(Color("0a0908"), 0.8), 0.001)
+		_box(into, Vector3(-0.03, 0.112 + i * 0.008, -0.05 + i * 0.016), Vector3(0.03, 0.118 + i * 0.008, -0.045 + i * 0.016), PBRMaterialLibrary.worn(Color("0a0908"), 0.8), 0.001)

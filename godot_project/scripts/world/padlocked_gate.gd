@@ -1,22 +1,29 @@
 class_name PadlockedGate
 extends StaticBody3D
 ## A chain-link gate with hardened steel on it. A boot rattles it. The .357 as issued introduces itself. The V2 opens it.
-## Hinged at the node, with the gate running along its +X.
+## Hinged at the node, with the gate running along its +X. It always opens away from Howard, and it stops short of whatever is behind it.
 
 @export var width: float = 1.4
 @export var tall: float = 2.3
+
+const WIDE_OPEN: float = 1.75
+const THICK: float = 0.08
+const SWING: float = 1.3
 
 var open: bool = false
 
 var _lock: MeshInstance3D
 var _reach: Interactable
+var _swinging: bool = false
+## Whoever the gate has agreed not to touch until he is clear of it.
+var _ghost: Howard = null
 
 
 func _ready() -> void:
 	collision_layer = 1
 	set_meta(&"surface", "metal")
 	var shape: BoxShape3D = BoxShape3D.new()
-	shape.size = Vector3(width, tall, 0.08)
+	shape.size = Vector3(width, tall, THICK)
 	var collider: CollisionShape3D = CollisionShape3D.new()
 	collider.shape = shape
 	collider.position = Vector3(width * 0.5, tall * 0.5, 0)
@@ -29,7 +36,7 @@ func _ready() -> void:
 	var sheet: QuadMesh = QuadMesh.new()
 	sheet.size = Vector2(width - 0.06, tall - 0.1)
 	add_child(MeshKit.instance(sheet, StreetBuilder.chain_link(), Vector3(width * 0.5, tall * 0.5, 0)))
-	_lock = MeshKit.instance(MeshKit.box(Vector3(0.1, 0.09, 0.14), 0.015), PBRMaterialLibrary.plain(Color("b08a3e"), 0.28, 0.9), Vector3(width - 0.04, 1.05, 0))
+	_lock = MeshKit.instance(MeshKit.box(Vector3(0.1, 0.09, 0.14), 0.015), PBRMaterialLibrary.material("gunsteel", Color("d8a850")), Vector3(width - 0.04, 1.05, 0))
 	add_child(_lock)
 	_reach = Interactable.ball(self, 0.4, Vector3(width - 0.1, 1.1, 0))
 	_reach.used.connect(func(_by: Howard) -> void: CaseState.say("lock_heavy"))
@@ -62,5 +69,63 @@ func take_shot(version: int, _direction: Vector3) -> void:
 	fallen.global_transform = _lock.global_transform
 	_lock.reparent(fallen)
 	fallen.apply_central_impulse(Vector3(0, 1.2, 0))
+	_swing_away_from(get_tree().get_first_node_in_group(&"howard") as Howard)
+
+
+func _physics_process(_delta: float) -> void:
+	if _ghost == null or _swinging:
+		return
+	# The gate has stopped. It is only solid to him again once none of him is in it.
+	var out: Vector3 = _way_out(_ghost)
+	if out.is_zero_approx():
+		_ghost.remove_collision_exception_with(self)
+		_ghost = null
+	elif not _ghost.test_move(_ghost.global_transform, out):
+		_ghost.global_position += out
+	elif not _ghost.test_move(_ghost.global_transform, -out.normalized() * 0.1):
+		_ghost.global_position -= out.normalized() * 0.1
+
+
+## Turning by plus takes the free end toward -Z, so it goes plus when he is on the +Z side.
+func _swing_away_from(howard: Howard) -> void:
+	var side: float = 1.0
+	if howard != null:
+		side = 1.0 if (global_transform.affine_inverse() * howard.global_position).z >= 0.0 else -1.0
+		_ghost = howard
+		howard.add_collision_exception_with(self)
+	_swinging = true
 	var tween: Tween = create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT).set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
-	tween.tween_property(self, "rotation:y", rotation.y + 1.75, 1.3)
+	tween.tween_property(self, "rotation:y", rotation.y + side * _room(side), SWING)
+	tween.tween_callback(func() -> void: _swinging = false)
+
+
+## How far it can go that way before it meets a wall.
+func _room(side: float) -> float:
+	var shape: BoxShape3D = BoxShape3D.new()
+	# The hinge end is always against its own post, so ask about the rest.
+	shape.size = Vector3(width - 0.35, tall - 0.3, THICK)
+	var query: PhysicsShapeQueryParameters3D = PhysicsShapeQueryParameters3D.new()
+	query.shape = shape
+	query.collision_mask = 1
+	query.exclude = [get_rid()]
+	var good: float = 0.0
+	var turn: float = 0.15
+	while turn <= WIDE_OPEN:
+		query.transform = global_transform * Transform3D(Basis(Vector3.UP, side * turn), Vector3.ZERO) * Transform3D(Basis.IDENTITY, Vector3(0.35 + (width - 0.35) * 0.5, tall * 0.5 + 0.1, 0.0))
+		if not get_world_3d().direct_space_state.intersect_shape(query, 1).is_empty():
+			break
+		good = turn
+		turn += 0.05
+	return good
+
+
+## The shortest step that takes him clear of the gate, or zero if he already is.
+func _way_out(howard: Howard) -> Vector3:
+	var spot: Vector3 = global_transform.affine_inverse() * howard.global_position
+	var near: Vector2 = Vector2(clampf(spot.x, 0.0, width), clampf(spot.z, -THICK * 0.5, THICK * 0.5))
+	var gap: Vector2 = Vector2(spot.x, spot.z) - near
+	var need: float = Howard.RADIUS + 0.02 - gap.length()
+	if need <= 0.0:
+		return Vector3.ZERO
+	var way: Vector2 = gap.normalized() if gap.length() > 0.001 else Vector2(0.0, 1.0 if spot.z >= 0.0 else -1.0)
+	return global_basis * Vector3(way.x, 0.0, way.y) * minf(need + 0.01, 0.12)

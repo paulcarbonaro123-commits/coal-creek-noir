@@ -12,7 +12,8 @@ const CARDS: Dictionary[String, Array] = {
 	"revolver_v2": ["EVOLVED: Coal-Town .357 Custom (V2)", "Shatters Heavy Padlocks", "revolver_v1", "revolver_v2"],
 	"revolver_v3": ["EVOLVED: Ported Subsonic .357 (V3)", "Says It Quietly", "revolver_v2", "revolver_v3"],
 	"arc_lamp": ["FOUND: Overclocked Arc-Lamp", "Reads Hidden Ink (F)", "lamp_v1", "lamp_v2"],
-	"arc_flash": ["FITTED: Arc-Flash Ballast", "Blows Out Lights, and Blinds Whoever Is Looking (Right Mouse)", "lamp_v2", "lamp_v2"],
+	"arc_flash": ["FITTED: Arc-Flash Capacitor", "Blows Out Lights, and Blinds Whoever Is Looking (Right Mouse)", "lamp_v2", "lamp_v2"],
+	"loupe": ["FOUND: Usher's Loupe", "The Flash, and the Ink, Reach Further", "loupe", "loupe"],
 	"kick": ["LEARNED: Breaching Boot-Kick", "Splinters Padlocked Doors, and Moves People (V)", "howard_boot", "howard_boot"],
 }
 
@@ -57,12 +58,13 @@ func _start(what: String) -> void:
 	view.own_world_3d = true
 	view.msaa_3d = Viewport.MSAA_4X
 	box.add_child(view)
-	_stage(view)
-	_old = PropLoader.spawn(card[2], _table, _stand_in(card[2]))
-	_new = PropLoader.spawn(card[3], _table, _stand_in(card[3]))
+	_table = stage(view)
+	_table.rotation.y = 0.9
+	_old = PropLoader.spawn(card[2], _table, stand_in(card[2]))
+	_new = PropLoader.spawn(card[3], _table, stand_in(card[3]))
 	_new.visible = false
 	for model: Node3D in [_old, _new]:
-		_center(model)
+		center(model)
 	_wire = ShaderMaterial.new()
 	_wire.shader = load("res://shaders/wireframe.gdshader")
 
@@ -81,13 +83,20 @@ func _start(what: String) -> void:
 	_sounds.append(SoundBank.play_flat("lathe", -16.0))
 
 
-func _stand_in(slot: String) -> Callable:
+static func stand_in(slot: String) -> Callable:
 	match slot:
 		"revolver_v1": return StandIns.revolver_v1
 		"revolver_v2": return StandIns.revolver_v2
 		"revolver_v3": return StandIns.revolver_v3
 		"lamp_v1": return StandIns.lamp_v1
 		"lamp_v2": return StandIns.lamp_v2
+		"speedloader": return GearModels.speedloader
+		"uv_ballast": return GearModels.uv_ballast
+		"copper_coil": return GearModels.copper_coil
+		"breaching_sole": return GearModels.breaching_sole
+		"grip_liners": return GearModels.grip_liners
+		"decoy_token": return GearModels.decoy_token
+		"loupe": return GearModels.loupe
 	return StandIns.howard_boot
 
 
@@ -134,7 +143,8 @@ func end() -> void:
 	queue_free()
 
 
-func _stage(view: SubViewport) -> void:
+## A dark room with three lamps and a turntable in it. Returns the turntable.
+static func stage(view: SubViewport) -> Node3D:
 	var world: WorldEnvironment = WorldEnvironment.new()
 	var env: Environment = Environment.new()
 	env.background_mode = Environment.BG_COLOR
@@ -162,7 +172,7 @@ func _stage(view: SubViewport) -> void:
 	camera.near = 0.01
 	view.add_child(camera)
 	camera.position = Vector3(0, 0.12, 0.72)
-	camera.look_at(Vector3(0, -0.02, 0))
+	camera.look_at_from_position(camera.position, Vector3(0, -0.02, 0))
 	for lamp: Array in [[Vector3(0.9, 1.3, 1.1), Color("ffc58a"), 3.4], [Vector3(-1.2, 0.5, -0.8), Color("6f9be0"), 5.0], [Vector3(-0.6, -0.7, 1.2), Color("a06a4a"), 1.4]]:
 		var light: OmniLight3D = OmniLight3D.new()
 		light.position = lamp[0]
@@ -172,23 +182,18 @@ func _stage(view: SubViewport) -> void:
 		light.omni_range = 5.0
 		light.light_size = 0.15
 		view.add_child(light)
-	_table = Node3D.new()
-	_table.rotation.y = 0.9
-	view.add_child(_table)
+	var table: Node3D = Node3D.new()
+	view.add_child(table)
+	return table
 
 
 ## Puts the middle of a model on the turntable, at a size that fills the frame.
-func _center(model: Node3D) -> void:
-	var bounds: AABB = AABB()
-	var first: bool = true
-	for node: Node in model.find_children("*", "MeshInstance3D", true, false):
-		var part: MeshInstance3D = node as MeshInstance3D
-		var box: AABB = model.global_transform.affine_inverse() * part.global_transform * part.get_aabb()
-		bounds = box if first else bounds.merge(box)
-		first = false
+static func center(model: Node3D, size: float = 0.27, lift: float = 0.035) -> void:
+	model.transform = Transform3D.IDENTITY
+	var bounds: AABB = PropLoader.bounds_of(model)
 	var longest: float = maxf(bounds.size.x, maxf(bounds.size.y, bounds.size.z))
-	var fit: float = 0.27 / maxf(longest, 0.001)
-	model.transform = Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * fit), Vector3.UP * 0.035 - bounds.get_center() * fit)
+	var fit: float = size / maxf(longest, 0.001)
+	model.transform = Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * fit), Vector3.UP * lift - bounds.get_center() * fit)
 
 
 func _paint(model: Node3D, over: Material) -> void:

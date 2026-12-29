@@ -20,12 +20,14 @@ Rigged, facing +Z (the glTF default), feet at the origin. Any size: each one is 
 - [ ] `lookout.glb` : 23. Hooded coat, cold hands. Idle, walk, stagger and down clips
 - [ ] `hustler.glb` : No age on record. Long coat, quick hands. Seated or standing at a table
 - [ ] `machinist.glb` : No age on record. Leather apron, rolled sleeves
+- [ ] `rooftop_watcher.glb` : No age on record. Long usher's coat, scarf, gloves. Sits or stands by a brazier
+- [ ] `dice_shooter.glb` : No age on record. Work jacket, watch cap, one hand always closed
 
 ## Animations: `godot_project/assets/models/animations/` (optional)
 
 Clips inside a character file are used first, matched by these words anywhere in the name. A clip here is lent to every character with the same skeleton.
 
-- [ ] `idle.glb` : Standing, breathing. Looped
+- [x] `Idle.fbx` : Standing, breathing. Looped
 - [ ] `talk.glb` : Small hand gestures. Looped
 - [ ] `walk.glb` : In place, no root motion. Looped
 - [ ] `stagger.glb` : Thrown back a step, about 1.5 s
@@ -41,7 +43,7 @@ Origin on the ground, in the middle, unless it says otherwise. Collision stays a
 - [ ] `shot_cup.glb` : Brass or steel, upside down, 9 cm tall. Origin at the rim on the table
 - [ ] `machinist_bench.glb` : 2.4 m workbench with a lathe and a vise, 0.92 m top. Front along +Z
 - [ ] `dumpster.glb` : 1.9 x 1.3 x 2.6 m, open lid. Must be hollow
-- [ ] `bus.glb` : Bus 17. 9.8 m school-type bus along X
+- [x] `transit_bus.glb` : Bus 17. 10 to 11 m bus along X, front toward +X, tires on the ground
 - [ ] `sedan.glb` : 4.5 m four-door, 2000s, along X
 - [ ] `sedan_howard.glb` : Howard's dark 2009 sedan, along X, trunk toward -X
 - [ ] `payphone.glb` : 1.5 m pedestal or wall phone. Front along +Z
@@ -56,12 +58,30 @@ Origin on the ground, in the middle, unless it says otherwise. Collision stays a
 - [ ] `pine.glb` : 7 m hemlock or pine with snow
 - [ ] `cassette.glb` : Microcassette, 5 x 3.3 x 0.8 cm, modeled 3x size
 - [ ] `brass_scrip.glb` : Brass coin with a center hole, 3 cm
-- [ ] `revolver_v1.glb` : Service .357, short barrel. Barrel along -Z, origin at the grip
+- [x] `revolver_v1.glb` : Service .357, short barrel. Barrel along -Z, origin at the grip
 - [ ] `revolver_v2.glb` : Coal-Town .357 Custom, long ribbed barrel, taped grip
 - [ ] `revolver_v3.glb` : Ported Subsonic .357, the same gun with a fat ported shroud
 - [x] `lamp_v1.gltf` : Pocket flashlight along -Z
 - [ ] `lamp_v2.glb` : Same lamp, wide violet lens and an exposed ballast
 - [ ] `howard_boot.glb` : Right black oxford and trouser cuff, toe along -Z
+- [ ] `brazier.glb` : Small iron fire basket on legs, 0.55 m
+- [ ] `bottle.glb` : Empty pint bottle, 0.24 m, standing
+- [ ] `can.glb` : Dented soup can, 0.11 m, standing
+- [ ] `cinderblock.glb` : 0.4 x 0.2 x 0.2 m, long side along X
+- [ ] `loose_board.glb` : 1.1 m broken plank along X
+- [ ] `snowblower.glb` : A stripped red 1984 snowblower, about 0.9 m tall
+- [ ] `carburetor.glb` : Small engine carburetor, 9 cm
+- [ ] `clipboard.glb` : Aluminum clipboard with a transfer punch on a chain
+- [ ] `grease_trap.glb` : Steel floor box, 0.9 x 0.4 x 0.6 m, without its lid
+- [ ] `brass_die.glb` : 4.4 cm brass die, pips drilled. Opposite faces add to seven, 1 along +Y, 2 along +Z, 3 along +X
+- [ ] `dice_cup.glb` : Leather dice cup, 11 cm, open end up
+- [ ] `speedloader.glb` : Six .357 rounds in a chamfered brass ring
+- [ ] `uv_ballast.glb` : A wide violet lens and its ballast
+- [ ] `copper_coil.glb` : A rewound copper coil on a bakelite core
+- [ ] `breaching_sole.glb` : Boot sole with a steel shank, toe along -Z
+- [ ] `grip_liners.glb` : Glove liners and a tin of resin
+- [ ] `decoy_token.glb` : Weighted brass slug, 5 cm across
+- [ ] `loupe.glb` : An usher's brass loupe on a cord
 
 ## Surfaces: `godot_project/assets/textures/<slot>/`
 
@@ -83,6 +103,9 @@ One folder a slot, 1K. Inside, any names that contain `Color` (or `albedo`, `dif
 - [x] `rust/` : The barrel, the dumpster, the hoppers. Also found as: rust, rusted, corrugatedsteel
 - [ ] `copper/` : The steam pipe. Also found as: copper, verdigris
 - [x] `plaster/` : Walls indoors and in the cellar. Also found as: wallpaper, damaged_plaster
+- [ ] `gunsteel/` : Barrels, blades and machined parts, up close. Also found as: gunsteel, brushed_steel
+- [ ] `walnut/` : Grips and handles, up close. Also found as: walnut
+- [ ] `grime/` : What a winter leaves on paint, chrome and window glass. Only its bumps and shine are used. Also found as: grime, smudge
 
 ## Sky: `godot_project/assets/hdr/`
 
@@ -92,4 +115,4 @@ One folder a slot, 1K. Inside, any names that contain `Color` (or `albedo`, `dif
 
 Each has a synthesized stand-in. `.ogg` or `.wav`, mono, by these names:
 
-`step_asphalt`, `step_concrete`, `step_dirt`, `step_snow`, `step_tile`, `step_metal`, `step_wood`, `fire`, `neon`, `hiss`, `wind`, `tape_hum`, `drip`, `knock`, `coin`, `cup`, `cassette`, `learn`, `kick`, `splinter`, `land`, `shot`, `dry_fire`, `lock_break`, `clang`, `lathe`, `paper`
+`step_asphalt`, `step_concrete`, `step_dirt`, `step_snow`, `step_tile`, `step_metal`, `step_wood`, `fire`, `neon`, `hiss`, `wind`, `tape_hum`, `drip`, `knock`, `coin`, `cup`, `cassette`, `learn`, `kick`, `splinter`, `land`, `shot`, `dry_fire`, `lock_break`, `clang`, `lathe`, `paper`, `wire_creak`, `wood_clatter`, `glass_clink`, `tin`, `dice_shake`, `dice_wood`

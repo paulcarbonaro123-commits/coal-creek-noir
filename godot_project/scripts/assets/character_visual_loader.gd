@@ -103,23 +103,47 @@ func _borrow_clips(model: Node3D) -> void:
 		var source: Node = (load(path) as PackedScene).instantiate()
 		var players: Array[Node] = source.find_children("*", "AnimationPlayer", true, false)
 		if players.size() > 0:
-			var names: PackedStringArray = (players[0] as AnimationPlayer).get_animation_list()
-			if names.size() > 0:
+			var from: AnimationPlayer = players[0] as AnimationPlayer
+			var best: String = ""
+			for clip_name: String in from.get_animation_list():
+				if _moves(from.get_animation(clip_name)):
+					best = clip_name
+			if not best.is_empty():
 				if _player == null:
 					_player = AnimationPlayer.new()
 					model.add_child(_player)
 				var library: AnimationLibrary = AnimationLibrary.new()
-				var clip: Animation = (players[0] as AnimationPlayer).get_animation(names[0]).duplicate() as Animation
+				var clip: Animation = from.get_animation(best).duplicate() as Animation
+				_drop_strange_bones(clip, model)
 				clip.loop_mode = Animation.LOOP_LINEAR if slot in ["idle", "talk", "walk"] else Animation.LOOP_NONE
 				library.add_animation(slot, clip)
 				_player.add_animation_library("shared_" + slot, library)
 		source.free()
 
 
+## A clip lent by somebody with more bones than this one brings along tracks with nothing to move.
+func _drop_strange_bones(clip: Animation, model: Node3D) -> void:
+	for track: int in range(clip.get_track_count() - 1, -1, -1):
+		var path: NodePath = clip.track_get_path(track)
+		var bones: Skeleton3D = model.get_node_or_null(NodePath(path.get_concatenated_names())) as Skeleton3D
+		if bones == null or (path.get_subname_count() > 0 and bones.find_bone(path.get_subname(0)) < 0):
+			clip.remove_track(track)
+
+
+## Long enough to be a performance, and more than one pose in it. Mixamo's "Take 001" is nine seconds of standing still.
+static func _moves(clip: Animation) -> bool:
+	if clip.length < SHORTEST_CLIP:
+		return false
+	for track: int in clip.get_track_count():
+		if clip.track_get_key_count(track) > 1:
+			return true
+	return false
+
+
 func _clip_for(wanted: String) -> String:
 	var clips: Array[String] = []
 	for clip: String in _player.get_animation_list():
-		if _player.get_animation(clip).length >= SHORTEST_CLIP:
+		if _moves(_player.get_animation(clip)):
 			clips.append(clip)
 	for word: String in CLIP_WORDS.get(wanted, [wanted]):
 		for clip: String in clips:

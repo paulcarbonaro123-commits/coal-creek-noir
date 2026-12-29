@@ -3,8 +3,8 @@ extends CharacterBody3D
 ## Howard Roarke, fifty-one, in a good coat. He has weight: no double jump, no dash. He speeds up fast, stops faster, and dips when he lands.
 
 signal reach_changed(in_reach: bool)
-## 0 to 1 while his hands close on a pipe. -1 when there's nothing to hold.
-signal grip_changed(amount: float, label: String)
+## The small line under the dot at a pipe, a ladder or a wire. "" when there is nothing to hold.
+signal grip_changed(label: String)
 
 const WALK: float = 3.1
 const RUN: float = 5.0
@@ -22,19 +22,25 @@ const TALL: float = 1.85
 const LOW: float = 1.15
 const EYE_BELOW_CROWN: float = 0.12
 const REACH: float = 2.2
-const GRIP_TIME: float = 0.18
-const CLIMB_SPEED: float = 1.75
-const SLIDE_SPEED: float = 3.4
 const KICK_REACH: float = 2.3
 const KICK_STRIKE: float = 0.17
 const KICK_COOLDOWN: float = 0.95
 const KICK_SHOVE: float = 7.5
+## With a steel shank in the sole.
+const SHANK_SHOVE: float = 12.0
+const RELOAD: float = 1.8
+const QUICK_RELOAD: float = 0.75
+const TOSS: float = 9.5
 const FIRE_DELAY: float = 0.5
 const ROUNDS: int = 6
-## The revolver by version: how far a shot carries, how loud and how high it sounds, and the kick of it. V3 is the one nobody across the street looks up for.
-const SHOTS: Dictionary[int, Array] = {1: [50.0, 6.0, 1.0, 0.07], 2: [60.0, 6.0, 0.85, 0.1], 3: [13.0, -10.0, 1.35, 0.06]}
+## The revolver by version: how far a shot carries, how loud and how high it sounds, how hard it kicks, and how bright it is.
+## V3 is the one nobody across the street looks up for.
+const SHOTS: Dictionary[int, Array] = {1: [50.0, 6.0, 1.0, 1.0, 7.0], 2: [60.0, 6.0, 0.85, 1.3, 9.0], 3: [13.0, -10.0, 1.35, 0.75, 1.2]}
 const FLASH_REACH: float = 15.0
 const FLASH_COOLDOWN: float = 2.6
+const QUICK_FLASH: float = 1.1
+## Below this there is no town. He is put back where he last stood.
+const BOTTOM: float = -7.0
 const LIGHTS_OUT: float = 14.0
 const DAZZLE: float = 6.0
 
@@ -45,7 +51,11 @@ const SURFACES: Dictionary[String, Array] = {
 }
 
 var crouching: bool = false
-var climbing: Climbable = null
+var high: HighMoves
+## The pipe or ladder he is on, if he is on one.
+var climbing: Climbable:
+	get:
+		return high.pipe
 var rounds: int = ROUNDS
 
 var _busy: int = 0
@@ -70,21 +80,30 @@ var _bob: float = 0.0
 var _stride: float = 0.0
 var _since_floor: float = 0.0
 var _fall_speed: float = 0.0
-var _grip: float = 0.0
-var _climbed: float = 0.0
-var _latched: bool = false
+var _offer: String = ""
+var _last_safe: Vector3
+var _safe_wait: float = 0.0
 var _kick_wait: float = 0.0
 var _fire_wait: float = 0.0
-var _recoil: float = 0.0
+## The gun's kick: x is back, y is up, z is the twist of it. A spring brings it home, a little past, and home again.
+var _recoil: Vector3 = Vector3.ZERO
+var _recoil_speed: Vector3 = Vector3.ZERO
+var _view_kick: float = 0.0
+var _muzzle: OmniLight3D
+var _flare: MeshInstance3D
+var _flare_left: float = 0.0
+var _flare_peak: float = 0.0
+var _flare_look: StandardMaterial3D
 var _was_in_reach: bool = false
-var _flash_wait: float = 0.0
+## Flashes ready to go. One, or two with a spare battery.
+var _flashes: float = 1.0
 var _reloading: bool = false
 
 
 func _ready() -> void:
 	add_to_group(&"howard")
 	collision_layer = 2
-	collision_mask = 1 | 4
+	collision_mask = 1 | 4 | StreetClutter.HEAVY
 	floor_snap_length = 0.4
 	floor_max_angle = deg_to_rad(48.0)
 	# Flat-bottomed, so a curb is a step and not a slope.
@@ -109,7 +128,7 @@ func _ready() -> void:
 	_ray = RayCast3D.new()
 	_ray.target_position = Vector3(0, 0, -REACH)
 	_ray.collide_with_areas = true
-	_ray.collision_mask = 1 | 4 | Interactable.LAYER
+	_ray.collision_mask = 1 | 4 | StreetClutter.HEAVY | Interactable.LAYER
 	_ray.add_exception(self)
 	_camera.add_child(_ray)
 
@@ -129,12 +148,31 @@ func _ready() -> void:
 	_hand = Node3D.new()
 	_hand.position = Vector3(0.17, -0.17, -0.38)
 	_camera.add_child(_hand)
+	_muzzle = OmniLight3D.new()
+	_muzzle.light_color = Color("ffb765")
+	_muzzle.light_energy = 0.0
+	_muzzle.omni_range = 9.0
+	_muzzle.light_volumetric_fog_energy = 1.5
+	_hand.add_child(_muzzle)
+	var card: QuadMesh = QuadMesh.new()
+	card.size = Vector2(0.26, 0.26)
+	_flare_look = ClimbSparkle.glint().duplicate() as StandardMaterial3D
+	_flare_look.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	_flare_look.vertex_color_use_as_albedo = false
+	_flare = MeshKit.instance(card, _flare_look)
+	_flare.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_flare.visible = false
+	_hand.add_child(_flare)
 	_hold_revolver()
 	_boot = Node3D.new()
 	_boot.visible = false
 	_camera.add_child(_boot)
 	PropLoader.spawn("howard_boot", _boot, StandIns.howard_boot, Transform3D(Basis(Vector3.RIGHT, 1.15), Vector3.ZERO))
 	CaseState.gear_evolved.connect(_on_gear_evolved)
+	high = HighMoves.new()
+	add_child(high)
+	high.watch(self)
+	_last_safe = global_position
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -146,8 +184,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		_pitch = clampf(_pitch - move.y * (-1.0 if GraphicsSettings.invert_y else 1.0), -1.5, 1.5)
 	elif event.is_action_pressed("interact"):
 		var thing: Interactable = in_reach()
-		if thing != null and climbing == null:
-			_latched = true
+		if high.is_aloft() or thing == null:
+			high.tap()
+		else:
 			thing.use(self)
 	elif event.is_action_pressed("crouch_toggle"):
 		_set_crouch(not crouching)
@@ -165,6 +204,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		fire()
 	elif event.is_action_pressed("reload"):
 		_reload()
+	elif event.is_action_pressed("decoy"):
+		toss_decoy()
 
 
 # ---------------------------------------------------------------- who has him
@@ -176,7 +217,7 @@ func hold(still: bool) -> void:
 		velocity.z = 0.0
 		_hand.visible = false
 		_set_in_reach(false)
-		grip_changed.emit(-1.0, "")
+		_set_offer("")
 	else:
 		_hand.visible = _drawn
 
@@ -191,6 +232,11 @@ func eye_position() -> Vector3:
 
 func look_direction() -> Vector3:
 	return -_camera.global_basis.z
+
+
+## Knees. Called when he comes down on something narrow.
+func cushion(speed: float) -> void:
+	_dip_speed -= speed
 
 
 func camera() -> Camera3D:
@@ -223,31 +269,42 @@ func surface_below() -> String:
 func _process(delta: float) -> void:
 	_kick_wait = maxf(0.0, _kick_wait - delta)
 	_fire_wait = maxf(0.0, _fire_wait - delta)
-	_flash_wait = maxf(0.0, _flash_wait - delta)
+	_flashes = minf(2.0 if CaseState.has_mod("battery") else 1.0, _flashes + delta / (QUICK_FLASH if CaseState.has_mod("copper_coil") else FLASH_COOLDOWN))
 	_height = lerpf(_height, LOW if crouching else TALL, 1.0 - exp(-12.0 * delta))
 	_view_lag = lerpf(_view_lag, 0.0, 1.0 - exp(-14.0 * delta))
 	for i: int in 2:
 		_dip_speed += (-190.0 * _dip - 24.0 * _dip_speed) * delta * 0.5
 		_dip += _dip_speed * delta * 0.5
 	_dip = clampf(_dip, -0.35, 0.1)
-	_recoil = lerpf(_recoil, 0.0, 1.0 - exp(-9.0 * delta))
+	for i: int in 3:
+		_recoil_speed += (_recoil * -420.0 - _recoil_speed * 24.0) * delta / 3.0
+		_recoil += _recoil_speed * delta / 3.0
+	_view_kick = lerpf(_view_kick, 0.0, 1.0 - exp(-8.0 * delta))
+	_fade_flare(delta)
 	var pace: float = clampf(Vector2(velocity.x, velocity.z).length() / RUN, 0.0, 1.0) if is_on_floor() else 0.0
 	var sway: Vector2 = Vector2(cos(_bob * 0.5) * 0.014, -absf(sin(_bob * 0.5)) * 0.032) * pace
 	_head.position.y = _height - EYE_BELOW_CROWN + _view_lag + _dip
 	_head.rotation.x = _pitch + _dip * 0.18
-	_camera.position = Vector3(sway.x, sway.y, 0.0)
-	_camera.rotation.x = _recoil
-	_camera.rotation.z = -sway.x * 0.25
-	_hand.position = Vector3(0.17 + sway.x * 0.7, -0.17 + sway.y * 0.5 + _dip * 0.3, -0.38 + _recoil * 0.6)
-	_hand.rotation.x = _recoil * 2.2 - (0.7 if _reloading else 0.0)
+	_camera.position = Vector3(sway.x + high.lean, sway.y, 0.0)
+	_camera.rotation.x = _view_kick
+	_camera.rotation.z = -sway.x * 0.25 + high.roll + _recoil.z * 0.06
+	_hand.position = Vector3(0.17 + sway.x * 0.7, -0.17 + sway.y * 0.5 + _dip * 0.3 + _recoil.y * 0.1, -0.38 + _recoil.x)
+	_hand.rotation = Vector3(_recoil.y - (0.7 if _reloading else 0.0), 0.0, _recoil.z)
+	_hand.visible = _drawn and not is_busy() and not high.hands_full()
 	if not is_busy():
-		_set_in_reach(in_reach() != null)
+		var near: bool = in_reach() != null and not high.is_aloft()
+		_set_in_reach(near)
+		_set_offer("" if near else high.offer())
 
 
 func _physics_process(delta: float) -> void:
-	if climbing != null:
-		_climb(delta)
+	if high.step(delta):
+		_since_floor = COYOTE
+		_fall_speed = 0.0
 		return
+	if global_position.y < BOTTOM:
+		global_position = _last_safe + Vector3.UP * 0.1
+		velocity = Vector3.ZERO
 	var wish: Vector2 = Vector2.ZERO if is_busy() else Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 	if Input.is_action_just_released("crouch_hold") and crouching:
 		_set_crouch(false)
@@ -262,22 +319,29 @@ func _physics_process(delta: float) -> void:
 
 	if not grounded:
 		velocity.y -= GRAVITY * delta
-	if not is_busy() and Input.is_action_just_pressed("jump") and _since_floor < COYOTE and not crouching:
-		velocity.y = JUMP
-		_since_floor = COYOTE
+	if not is_busy() and Input.is_action_just_pressed("jump") and not crouching:
+		if high.try_mantle(direction):
+			return
+		if _since_floor < COYOTE:
+			velocity.y = JUMP
+			_since_floor = COYOTE
 	_fall_speed = -velocity.y
 
 	var before: float = global_position.y
 	if grounded and velocity.y <= 0.0:
 		_step_up(delta)
 	move_and_slide()
+	StreetClutter.brush_past(self)
 	# Going up or down a step, the body jumps and the eyes don't.
 	if grounded and is_on_floor():
 		_view_lag = clampf(_view_lag + before - global_position.y, -0.45, 0.45)
 	if not grounded and is_on_floor():
 		_land(_fall_speed)
 	_footsteps(delta)
-	_look_for_a_grip(delta)
+	_safe_wait = _safe_wait + delta if is_on_floor() else 0.0
+	if _safe_wait > 0.4:
+		_safe_wait = 0.0
+		_last_safe = global_position
 
 
 ## Friction first, then a push along the wish: the old Valve pair, so stopping is a decision and starting has weight.
@@ -324,8 +388,9 @@ func _land(speed: float) -> void:
 	if speed < 2.5:
 		return
 	_dip_speed = -minf(2.4, speed * 0.22)
-	SoundBank.play_at("land", global_position, -10.0 + minf(speed, 9.0))
-	CaseState.make_noise(global_position, minf(16.0, speed * 1.6))
+	var soft: bool = CaseState.has_mod("grip_liners")
+	SoundBank.play_at("land", global_position, -10.0 + minf(speed, 9.0) - (9.0 if soft else 0.0))
+	CaseState.make_noise(global_position, minf(16.0, speed * 1.6) * (0.35 if soft else 1.0))
 
 
 func _footsteps(delta: float) -> void:
@@ -364,89 +429,15 @@ func _set_in_reach(now: bool) -> void:
 		reach_changed.emit(now)
 
 
-# ------------------------------------------------------------------- climbing
-func _look_for_a_grip(delta: float) -> void:
-	if not Input.is_action_pressed("interact"):
-		_latched = false
-	if is_busy():
-		return
-	var near: Climbable = null
-	var end: String = ""
-	for node: Node in get_tree().get_nodes_in_group(&"climbable"):
-		end = (node as Climbable).end_near(global_position)
-		if not end.is_empty():
-			near = node as Climbable
-			break
-	if near == null or _was_in_reach:
-		if _grip >= 0.0:
-			_grip = -1.0
-			grip_changed.emit(-1.0, "")
-		return
-	_grip = maxf(_grip, 0.0)
-	var holding: bool = Input.is_action_pressed("interact") and not _latched
-	if near.needs_gloves and not CaseState.gloves:
-		if holding:
-			_latched = true
-			CaseState.say("pipe_cold")
-		return
-	_grip = minf(1.0, _grip + delta / GRIP_TIME) if holding else 0.0
-	grip_changed.emit(_grip, "Hold [E] %s" % ("Climb Ladder" if near.ladder else "Climb Pipe") if end == "bottom" else "Hold [E] Climb Down")
-	if _grip >= 1.0:
-		start_climb(near, end)
-
-
-func start_climb(on: Climbable, from: String) -> void:
-	climbing = on
-	velocity = Vector3.ZERO
-	_set_crouch(false)
-	_climbed = 0.0 if from == "bottom" else on.height - 0.3
-	# From above, the same press must not send him straight back up.
-	_latched = from == "top"
-	_stride = 0.0
-	grip_changed.emit(-1.0, "")
-
-
-func _climb(delta: float) -> void:
-	if not Input.is_action_pressed("interact"):
-		_latched = false
-	var up: bool = Input.is_action_pressed("interact") and not _latched and not is_busy()
-	var before: float = _climbed
-	if up:
-		# Pull, reach, pull.
-		_climbed += CLIMB_SPEED * (0.55 + 0.9 * absf(sin(_climbed * TAU))) * delta
-	elif _latched and Input.is_action_pressed("interact") or not is_busy():
-		_climbed -= SLIDE_SPEED * delta
-	_stride += absf(_climbed - before)
-	if _stride > 0.5 and up:
-		_stride = 0.0
-		SoundBank.play_at("step_metal", global_position + Vector3.UP * 1.6, -14.0, randf_range(0.7, 0.85))
-		CaseState.make_noise(global_position, 4.0)
-	var hang: Vector3 = climbing.point(clampf(_climbed, 0.0, climbing.height))
-	global_position = global_position.lerp(hang, 1.0 - exp(-14.0 * delta))
-	if Input.is_action_just_pressed("jump") and not is_busy():
-		_let_go()
-	elif _climbed >= climbing.height:
-		var step_off: Vector3 = climbing.top()
-		climbing = null
-		_latched = true
-		var tween: Tween = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
-		_busy += 1
-		tween.tween_property(self, "global_position", Vector3(global_position.x, step_off.y + 0.05, global_position.z), 0.28)
-		tween.tween_property(self, "global_position", step_off + Vector3.UP * 0.03, 0.25)
-		tween.tween_callback(func() -> void: _busy -= 1)
-	elif _climbed <= 0.0:
-		_let_go()
-
-
-func _let_go() -> void:
-	climbing = null
-	_latched = true
-	velocity = Vector3.ZERO
+func _set_offer(label: String) -> void:
+	if label != _offer:
+		_offer = label
+		grip_changed.emit(label)
 
 
 # ---------------------------------------------------------------- boot and gun
 func kick() -> bool:
-	if _kick_wait > 0.0 or not CaseState.moves.has("kick") or climbing != null or is_busy():
+	if _kick_wait > 0.0 or not CaseState.moves.has("kick") or high.is_aloft() or is_busy():
 		return false
 	_kick_wait = KICK_COOLDOWN
 	_boot.visible = true
@@ -469,25 +460,28 @@ func _kick_lands() -> void:
 	ball.radius = 0.4
 	var query: PhysicsShapeQueryParameters3D = PhysicsShapeQueryParameters3D.new()
 	query.shape = ball
-	query.collision_mask = 1 | 4 | 8
+	query.collision_mask = 1 | 4 | 8 | StreetClutter.HEAVY
 	query.exclude = [get_rid()]
 	var done: Array[Object] = []
+	var shove: float = SHANK_SHOVE if CaseState.has_mod("breaching_sole") else KICK_SHOVE
 	# From the hip outward, in short steps, so the nearest thing is hit and nothing is skipped.
-	for i: int in 5:
-		query.transform = Transform3D(Basis.IDENTITY, global_position + Vector3.UP * 0.95 + level * lerpf(0.5, KICK_REACH - 0.4, i / 4.0))
+	for i: int in 10:
+		# Hip high for doors and people, then along the ground for whatever is lying on it.
+		var low: bool = i >= 5
+		query.transform = Transform3D(Basis.IDENTITY, global_position + Vector3.UP * (0.42 if low else 0.95) + level * lerpf(0.5, KICK_REACH - 0.4, (i % 5) / 4.0))
 		for hit: Dictionary in get_world_3d().direct_space_state.intersect_shape(query, 16):
 			var thing: Object = hit["collider"]
-			if done.has(thing):
+			if done.has(thing) or (low and not thing is StreetClutter):
 				continue
 			done.append(thing)
 			if thing.has_method(&"take_kick"):
-				thing.call(&"take_kick", level, KICK_SHOVE)
+				thing.call(&"take_kick", level, shove)
 			elif thing is RigidBody3D:
-				(thing as RigidBody3D).apply_central_impulse((level + Vector3.UP * 0.35) * KICK_SHOVE * (thing as RigidBody3D).mass * 0.5)
+				(thing as RigidBody3D).apply_central_impulse((level + Vector3.UP * 0.35) * shove * (thing as RigidBody3D).mass * 0.5)
 
 
 func fire() -> bool:
-	if not _drawn or _fire_wait > 0.0 or _reloading or climbing != null or is_busy():
+	if not _drawn or _fire_wait > 0.0 or _reloading or high.hands_full() or is_busy():
 		return false
 	_fire_wait = FIRE_DELAY
 	if rounds <= 0:
@@ -496,11 +490,19 @@ func fire() -> bool:
 	rounds -= 1
 	var version: int = CaseState.gear["revolver"]
 	var shot: Array = SHOTS[version]
-	_recoil = shot[3]
+	var weight: float = shot[3]
+	# Straight back, then up and over, with a twist that is never the same twice.
+	_recoil_speed += Vector3(1.15, 5.6, randf_range(-1.6, 1.0)) * weight
+	_view_kick += 0.03 * weight
+	_dip_speed -= 0.12 * weight
+	_flare_left = 0.075
+	_flare.rotation.z = randf() * TAU
+	_flare.scale = Vector3.ONE * randf_range(0.8, 1.2)
+	_flare_peak = shot[4]
 	SoundBank.play_at("shot", eye_position() + look_direction() * 0.4, shot[1], shot[2])
 	CaseState.make_noise(global_position, shot[0])
 	var from: Vector3 = eye_position()
-	var query: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(from, from + look_direction() * 60.0, 1 | 4 | 8, [get_rid()])
+	var query: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(from, from + look_direction() * 60.0, 1 | 4 | 8 | StreetClutter.HEAVY, [get_rid()])
 	var hit: Dictionary = get_world_3d().direct_space_state.intersect_ray(query)
 	if not hit.is_empty():
 		var thing: Object = hit["collider"]
@@ -516,10 +518,33 @@ func _reload() -> void:
 		return
 	_reloading = true
 	SoundBank.play_at("cassette", eye_position(), -8.0, 0.8)
-	await get_tree().create_timer(1.8, false).timeout
+	await get_tree().create_timer(QUICK_RELOAD if CaseState.has_mod("speedloader") else RELOAD, false).timeout
 	rounds = ROUNDS
 	_reloading = false
 	SoundBank.play_at("dry_fire", eye_position(), -8.0, 0.8)
+
+
+## Two frames of daylight at the muzzle, and a smaller second bounce off the smoke.
+func _fade_flare(delta: float) -> void:
+	_flare_left = maxf(0.0, _flare_left - delta)
+	var t: float = _flare_left / 0.075
+	_muzzle.light_energy = _flare_peak * (t * t if t > 0.55 else 0.35 * sin(t / 0.55 * PI)) if _flare_left > 0.0 else 0.0
+	_flare.visible = t > 0.45
+	_flare_look.albedo_color = Color(3.2, 2.1, 1.0) * (_flare_peak / 7.0)
+
+
+## G: a weighted brass slug, underhand, into the dark. Whoever is minding something goes to see what it was.
+func toss_decoy() -> bool:
+	if CaseState.decoys <= 0 or high.hands_full() or is_busy():
+		return false
+	CaseState.decoys -= 1
+	var slug: DecoyToken = DecoyToken.new()
+	get_parent().add_child(slug)
+	slug.global_position = eye_position() + look_direction() * 0.45 + Vector3.DOWN * 0.15
+	slug.linear_velocity = look_direction() * TOSS + Vector3.UP * 2.2 + velocity * 0.5
+	slug.angular_velocity = Vector3(randf_range(-9, 9), randf_range(-9, 9), randf_range(-9, 9))
+	SoundBank.play_at("coin", eye_position(), -20.0, 0.8)
+	return true
 
 
 func draw_revolver() -> void:
@@ -533,18 +558,26 @@ func _hold_revolver() -> void:
 	var version: int = CaseState.gear["revolver"]
 	_held = PropLoader.spawn("revolver_v%d" % version, _hand, [StandIns.revolver_v1, StandIns.revolver_v2, StandIns.revolver_v3][version - 1], Transform3D(Basis(Vector3.UP, 0.04), Vector3.ZERO))
 	_hand.visible = _drawn and not is_busy()
+	var box: AABB = PropLoader.bounds_of(_held)
+	_muzzle.position = Vector3(0, 0.062, box.position.z - 0.06)
+	_flare.position = Vector3(0, 0.062, box.position.z - 0.03)
 
 
 # ---------------------------------------------------------------------- lamp
+## How far off his line of sight ink still shows. The wide ballast is for walls you haven't thought of looking at.
+func ink_cone() -> float:
+	return 0.95 if CaseState.has_mod("uv_ballast") else 0.5
+
+
 func lamp_reads_ink() -> bool:
 	return _lamp.light_energy > 0.0 and CaseState.gear["lamp"] >= 2
 
 
 ## The mod from the bench: one white second. Every lamp he can see goes out for a while, and anybody looking his way sees nothing.
 func arc_flash() -> bool:
-	if CaseState.gear["arc_flash"] < 1 or _flash_wait > 0.0 or climbing != null or is_busy():
+	if CaseState.gear["arc_flash"] < 1 or _flashes < 1.0 or high.hands_full() or is_busy():
 		return false
-	_flash_wait = FLASH_COOLDOWN
+	_flashes -= 1.0
 	SoundBank.play_at("lock_break", eye_position(), -6.0, 1.7)
 	CaseState.make_noise(global_position, 8.0)
 	var beam: float = _lamp.light_energy
@@ -552,7 +585,7 @@ func arc_flash() -> bool:
 	create_tween().tween_property(_lamp, "light_energy", beam, 0.35)
 	for node: Node in get_tree().get_nodes_in_group(&"flashable"):
 		var spot: Vector3 = node.call(&"flash_point")
-		if spot.distance_to(eye_position()) > FLASH_REACH or look_direction().angle_to(spot - eye_position()) > 1.0:
+		if spot.distance_to(eye_position()) > FLASH_REACH * (1.5 if CaseState.has_mod("loupe") else 1.0) or look_direction().angle_to(spot - eye_position()) > 1.0:
 			continue
 		var query: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(eye_position(), spot, 1)
 		var hit: Dictionary = get_world_3d().direct_space_state.intersect_ray(query)
@@ -569,7 +602,7 @@ func _lamp_power() -> float:
 func _fit_lamp() -> void:
 	var second: bool = CaseState.gear["lamp"] >= 2
 	_lamp.light_color = Color("9f94ff") if second else Color("ffe0a8")
-	_lamp.spot_angle = 27.0 if second else 21.0
+	_lamp.spot_angle = (42.0 if CaseState.has_mod("uv_ballast") else 27.0) if second else 21.0
 	_lamp.spot_range = 22.0 if second else 15.0
 	_lamp.spot_angle_attenuation = 0.8
 	if _lamp.light_energy > 0.0:
@@ -579,5 +612,5 @@ func _fit_lamp() -> void:
 func _on_gear_evolved(what: String, _version: int) -> void:
 	if what == "revolver":
 		_hold_revolver()
-	elif what == "lamp":
+	elif what == "lamp" or what == "uv_ballast":
 		_fit_lamp()

@@ -35,7 +35,7 @@ func _process(delta: float) -> void:
 	var wanted: float = 0.0
 	if howard != null and howard.lamp_reads_ink():
 		var to: Vector3 = global_position - howard.eye_position()
-		if to.length() < RANGE and howard.look_direction().angle_to(to) < 0.5:
+		if to.length() < RANGE * (1.5 if CaseState.has_mod("loupe") else 1.0) and howard.look_direction().angle_to(to) < howard.ink_cone():
 			wanted = 1.0
 	var now: float = _ink.get_shader_parameter("reveal") if _ink.get_shader_parameter("reveal") != null else 0.0
 	_ink.set_shader_parameter("reveal", move_toward(now, wanted, delta * 2.5))

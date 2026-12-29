@@ -10,6 +10,7 @@ const NAMES: Array[String] = [
 	"step_asphalt", "step_concrete", "step_dirt", "step_snow", "step_tile", "step_metal", "step_wood",
 	"fire", "neon", "hiss", "wind", "tape_hum", "drip", "knock", "coin", "cup", "cassette", "learn",
 	"kick", "splinter", "land", "shot", "dry_fire", "lock_break", "clang", "lathe", "paper",
+	"wire_creak", "wood_clatter", "glass_clink", "tin", "dice_shake", "dice_wood",
 ]
 
 var _streams: Dictionary[String, AudioStream] = {}
@@ -110,6 +111,12 @@ func _make(sound: String) -> AudioStreamWAV:
 		"splinter": return _burst(0.7, 0.55, 5.5, 60.0)
 		"shot": return _burst(0.8, 0.35, 7.0, 0.0)
 		"paper": return _burst(0.4, 0.8, 4.0, 45.0, 0.3)
+		"wire_creak": return _creak()
+		"wood_clatter": return _step(0.24, 0.3, 165.0, 1.1, 0.2)
+		"glass_clink": return _ring([2150.0, 3480.0, 5210.0], 0.32, 13.0, 0.4, 0.15)
+		"tin": return _ring([870.0, 1390.0, 2650.0, 3900.0], 0.3, 15.0, 0.4, 0.5)
+		"dice_wood": return _ring([1180.0, 2050.0], 0.07, 70.0, 0.5, 0.7)
+		"dice_shake": return _rattle()
 		"fire": return _fire()
 		"neon": return _hum([120.0, 240.0, 360.0, 600.0], 0.1, 0.02)
 		"tape_hum": return _hum([98.0, 196.0], 0.16, 0.01)
@@ -150,6 +157,37 @@ func _drip() -> AudioStreamWAV:
 	for i: int in out.size():
 		var t: float = float(i) / RATE
 		out[i] = sin(TAU * (780.0 * t + 2600.0 * t * t)) * exp(-t * 24.0) * 0.6
+	return _pack(out, false)
+
+
+## Steel rope taking a weight: a low groan that slips in little steps.
+func _creak() -> AudioStreamWAV:
+	var out: PackedFloat32Array = _silence(0.7)
+	var phase: float = 0.0
+	var slip: float = 0.0
+	for i: int in out.size():
+		var t: float = float(i) / RATE
+		if _rng.randf() < 90.0 / RATE:
+			slip = _rng.randf_range(0.4, 1.0)
+		slip *= 0.996
+		phase += (92.0 + 40.0 * sin(t * 5.0) + slip * 30.0) / RATE
+		var saw: float = fmod(phase, 1.0) * 2.0 - 1.0
+		out[i] = (saw * 0.25 * slip + sin(TAU * 410.0 * t) * 0.12 * slip) * sin(t / 0.7 * PI)
+	return _pack(out, false)
+
+
+## Three dice in a leather cup.
+func _rattle() -> AudioStreamWAV:
+	var out: PackedFloat32Array = _silence(0.9)
+	var knock: float = 0.0
+	var tone: float = 900.0
+	for i: int in out.size():
+		var t: float = float(i) / RATE
+		if _rng.randf() < (22.0 + 16.0 * sin(t * 21.0)) / RATE:
+			knock = _rng.randf_range(0.4, 1.0)
+			tone = _rng.randf_range(700.0, 1500.0)
+		knock *= 0.992
+		out[i] = (sin(TAU * tone * t) * 0.35 + _rng.randf_range(-0.4, 0.4)) * knock * minf(1.0, (0.9 - t) * 12.0)
 	return _pack(out, false)
 
 

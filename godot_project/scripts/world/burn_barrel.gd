@@ -1,8 +1,10 @@
 class_name BurnBarrel
 extends Node3D
-## A drum with a fire in it. Warm, and also a spotlight.
+## A drum with a fire in it, or a small iron basket. Warm, and also a spotlight.
 
 const FLICKER: float = 1.1
+
+@export var small: bool = false
 
 var _light: OmniLight3D
 var _noise: FastNoiseLite = FastNoiseLite.new()
@@ -10,16 +12,20 @@ var _time: float = 0.0
 
 
 func _ready() -> void:
-	PropLoader.spawn("burn_barrel", self, StandIns.burn_barrel)
+	if small:
+		PropLoader.spawn("brazier", self, GearModels.brazier)
+	else:
+		PropLoader.spawn("burn_barrel", self, StandIns.burn_barrel)
 	_noise.frequency = 1.0
 	_light = OmniLight3D.new()
 	_light.light_color = Color("ff7a2a")
-	_light.omni_range = 8.0
+	_light.omni_range = 5.5 if small else 8.0
 	_light.light_size = 0.25
 	_light.light_specular = 0.0
 	_light.light_volumetric_fog_energy = 2.2
-	_light.position.y = 1.25
-	_light.add_to_group(GraphicsSettings.KEY_LAMPS)
+	_light.position.y = 0.85 if small else 1.25
+	if not small:
+		_light.add_to_group(GraphicsSettings.KEY_LAMPS)
 	add_child(_light)
 	_flames()
 	_embers()
@@ -31,17 +37,17 @@ func _ready() -> void:
 	body.set_meta(&"surface", "metal")
 	var shape: CylinderShape3D = CylinderShape3D.new()
 	shape.radius = 0.32
-	shape.height = 0.9
+	shape.height = 0.55 if small else 0.9
 	var collider: CollisionShape3D = CollisionShape3D.new()
 	collider.shape = shape
-	collider.position.y = 0.45
+	collider.position.y = shape.height * 0.5
 	body.add_child(collider)
 	add_child(body)
 
 
 func _process(delta: float) -> void:
 	_time += delta
-	_light.light_energy = 3.4 + _noise.get_noise_1d(_time * 4.0) * FLICKER * 1.6
+	_light.light_energy = (3.4 + _noise.get_noise_1d(_time * 4.0) * FLICKER * 1.6) * (0.4 if small else 1.0)
 	_light.position.x = _noise.get_noise_1d(_time * 3.0 + 50.0) * 0.12
 
 
@@ -50,7 +56,7 @@ func _flames() -> void:
 	out.name = "Flames"
 	out.amount = 26
 	out.lifetime = 0.75
-	out.position.y = 0.72
+	out.position.y = 0.4 if small else 0.72
 	var move: ParticleProcessMaterial = ParticleProcessMaterial.new()
 	move.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
 	move.emission_sphere_radius = 0.17
@@ -72,9 +78,9 @@ func _flames() -> void:
 func _embers() -> void:
 	var out: GPUParticles3D = GPUParticles3D.new()
 	out.name = "Embers"
-	out.amount = 48
+	out.amount = 16 if small else 48
 	out.lifetime = 3.2
-	out.position.y = 0.8
+	out.position.y = 0.5 if small else 0.8
 	out.visibility_aabb = AABB(Vector3(-2, -1, -2), Vector3(4, 6, 4))
 	var move: ParticleProcessMaterial = ParticleProcessMaterial.new()
 	move.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE

@@ -2,14 +2,31 @@ class_name MachinistBench
 extends Node3D
 ## Down the steps behind the picture house. Company scrip goes in one side and a better argument comes out of the other.
 
-signal card_changed(title: String, rows: PackedStringArray)
-## Upgrades and mods only: Howard brings the gun and the lamp himself. `needs` is what must be in his pocket, and at what version, before it is offered.
-## Prices are tuning, not story.
+const TABS: Array[String] = ["SIDEARM", "OPTICS", "FIELD RIG", "POCKET"]
+## Upgrades and mods only: Howard brings the gun and the lamp himself. `needs` is what he must have, and at what version, before it can be fitted.
+## `card` plays an evolution. The rest are fitted while he waits. Prices are tuning, not story.
 const OFFERS: Array[Dictionary] = [
-	{"gear": "revolver", "to": 2, "price": 30, "needs": ["revolver", 1], "card": "revolver_v2", "says": "machinist_revolver", "name": "Coal-Town .357 Custom (V2)", "does": "Shatters heavy padlocks"},
-	{"gear": "revolver", "to": 3, "price": 45, "needs": ["revolver", 2], "card": "revolver_v3", "says": "machinist_revolver", "name": "Ported Subsonic .357 (V3)", "does": "Fires without the next street hearing it"},
-	{"gear": "arc_flash", "to": 1, "price": 20, "needs": ["lamp", 2], "card": "arc_flash", "says": "machinist_lamp", "name": "Arc-Flash Ballast (mod)", "does": "Blows out lights, blinds whoever is looking"},
+	{"tab": 0, "gear": "revolver", "to": 2, "price": 30, "needs": ["revolver", 1], "card": "revolver_v2", "says": "machinist_revolver", "model": "revolver_v2",
+		"name": "V2 Heavy Lockbreaker Barrel", "does": "Breaks hardened padlocks.", "wants": ""},
+	{"tab": 0, "gear": "revolver", "to": 3, "price": 45, "needs": ["revolver", 2], "card": "revolver_v3", "says": "machinist_revolver", "model": "revolver_v3",
+		"name": "V3 Ported Subsonic Shroud", "does": "Fires without the next street hearing it.", "wants": "Goes over the V2 barrel"},
+	{"tab": 0, "gear": "speedloader", "to": 1, "price": 15, "needs": ["revolver", 1], "says": "machinist_fit", "model": "speedloader",
+		"name": "Chamfered Speedloader", "does": "Six at once. Reloads in under a second.", "wants": ""},
+	{"tab": 1, "gear": "uv_ballast", "to": 1, "price": 20, "needs": ["lamp", 2], "says": "machinist_lamp", "model": "uv_ballast",
+		"name": "Wide-Beam UV Ballast", "does": "Hidden ink shows from the corner of the light.", "wants": "Needs the arc lamp"},
+	{"tab": 1, "gear": "arc_flash", "to": 1, "price": 20, "needs": ["lamp", 2], "card": "arc_flash", "says": "machinist_lamp", "model": "lamp_v2",
+		"name": "Arc-Flash Capacitor", "does": "Right mouse: blows out lamps, blinds whoever is looking.", "wants": "Needs the arc lamp"},
+	{"tab": 1, "gear": "copper_coil", "to": 1, "price": 20, "needs": ["arc_flash", 1], "says": "machinist_fit", "model": "copper_coil",
+		"name": "Rewound Copper Coil", "does": "The flash is ready again in about a second.", "wants": "Needs the capacitor"},
+	{"tab": 2, "gear": "breaching_sole", "to": 1, "price": 25, "needs": ["move", "kick"], "says": "machinist_fit", "model": "breaching_sole",
+		"name": "Steel-Shank Breaching Soles", "does": "The boot sends people and crates further.", "wants": "Needs the kick: six tapes"},
+	{"tab": 2, "gear": "grip_liners", "to": 1, "price": 20, "needs": ["gloves"], "says": "machinist_fit", "model": "grip_liners",
+		"name": "Resin-Treated Grip Liners", "does": "Climbs faster, and lands like somebody else.", "wants": "Needs the gloves: three tapes"},
+	{"tab": 3, "gear": "decoy", "to": 1, "price": 10, "needs": ["revolver", 1], "says": "machinist_decoy", "model": "decoy_token",
+		"name": "Weighted Brass Decoy Tokens", "does": "G throws one. Whoever is on watch goes to look. Three to a set.", "wants": ""},
 ]
+
+var panel: WorkbenchPanel
 
 var _howard: Howard
 var _light: SpotLight3D
@@ -42,22 +59,25 @@ func _ready() -> void:
 	add_child(spin)
 	spin.play()
 	Interactable.ball(self, 0.75, Vector3(0, 1.1, 0.1)).used.connect(open_card)
-	set_process_unhandled_input(false)
+	panel = WorkbenchPanel.new()
+	add_child(panel)
+	panel.wanted.connect(buy)
+	panel.left.connect(close_card)
 
 
 func open_card(howard: Howard) -> void:
 	_howard = howard
 	howard.hold(true)
-	set_process_unhandled_input(true)
-	CaseState.say("machinist_done" if _nothing_left() else "machinist")
-	_show()
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	CaseState.say("machinist_done" if OFFERS.all(is_done) else "machinist")
+	panel.open()
 
 
 func close_card() -> void:
 	if _howard == null:
 		return
-	set_process_unhandled_input(false)
-	card_changed.emit("", PackedStringArray())
+	panel.close()
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	_howard.hold(false)
 	_howard = null
 
@@ -65,49 +85,41 @@ func close_card() -> void:
 func buy(offer: int) -> bool:
 	var spec: Dictionary = OFFERS[offer]
 	if is_done(spec) or not is_open(spec):
+		SoundBank.play_flat("dry_fire", -12.0)
 		return false
-	if not CaseState.spend_scrip(spec["price"]):
+	if not CaseState.spend_scrip(price_of(spec)):
 		CaseState.say("machinist_poor")
 		return false
-	close_card()
-	CaseState.evolve(spec["gear"])
+	if spec["gear"] == "decoy":
+		CaseState.decoys = CaseState.DECOYS
+	if spec.has("card"):
+		close_card()
+	if CaseState.gear.get(spec["gear"], 0) < int(spec["to"]):
+		CaseState.evolve(spec["gear"])
 	CaseState.say(spec["says"])
-	CaseState.cutscene_wanted.emit(spec["card"])
+	if spec.has("card"):
+		CaseState.cutscene_wanted.emit(spec["card"])
+	else:
+		SoundBank.play_flat("lock_break", -10.0, 0.8)
+		panel.refresh()
 	return true
 
 
+## A set of tokens can be made up again once some of them are lying in an alley.
 static func is_done(spec: Dictionary) -> bool:
-	return CaseState.gear[spec["gear"]] >= int(spec["to"])
+	if spec["gear"] == "decoy":
+		return CaseState.decoys >= CaseState.DECOYS
+	return CaseState.gear.get(spec["gear"], 0) >= int(spec["to"])
 
 
 ## The step before it has been taken, or the thing it bolts onto has been found.
 static func is_open(spec: Dictionary) -> bool:
-	return CaseState.gear[spec["needs"][0]] >= int(spec["needs"][1])
+	var needs: Array = spec["needs"]
+	match needs[0]:
+		"move": return CaseState.moves.has(needs[1])
+		"gloves": return CaseState.gloves
+	return CaseState.gear.get(needs[0], 0) >= int(needs[1])
 
 
-func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("walk_away") or event.is_action_pressed("pause"):
-		get_viewport().set_input_as_handled()
-		close_card()
-		return
-	for i: int in OFFERS.size():
-		if event.is_action_pressed("choice_%d" % (i + 1)):
-			get_viewport().set_input_as_handled()
-			buy(i)
-			return
-
-
-func _nothing_left() -> bool:
-	return OFFERS.all(is_done)
-
-
-func _show() -> void:
-	var rows: PackedStringArray = PackedStringArray()
-	for i: int in OFFERS.size():
-		var o: Dictionary = OFFERS[i]
-		if is_done(o):
-			rows.append("     %s. Done." % o["name"])
-		elif is_open(o):
-			rows.append("[%d] %s. %s.   %d scrip" % [i + 1, o["name"], o["does"], o["price"]])
-	rows.append("[SPACE] Walk away")
-	card_changed.emit("THE BENCH    You have %d" % CaseState.scrip, rows)
+static func price_of(spec: Dictionary) -> int:
+	return CaseState.price_of(spec["price"])

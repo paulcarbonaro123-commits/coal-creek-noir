@@ -1,6 +1,7 @@
 class_name RegionMap
 extends CanvasLayer
 ## Howard's folding map, on M. Three panels open one after another onto the valley. Marrow Creek is home. The rest is drawn, and not built.
+## The margin is where he keeps track of what he has said he'd do.
 
 const PAPER: Vector2 = Vector2(1080, 640)
 const PANELS: int = 3
@@ -72,6 +73,8 @@ func toggle() -> void:
 	_root.scale = Vector2.ONE * minf(fit, 1.6)
 	if opened:
 		visible = true
+		for panel: Control in _panels:
+			(panel.get_child(0) as Sheet).queue_redraw()
 		_shade.modulate.a = 0.0
 		_tween.tween_property(_shade, "modulate:a", 1.0, 0.2)
 		_fold_to(0.0)
@@ -100,7 +103,7 @@ func _open_panel(amount: float, i: int) -> void:
 
 class Sheet:
 	extends Control
-	## Ink on old paper. Drawn once.
+	## Ink on old paper. Drawn again each time it is unfolded, because he writes on it.
 
 	const INK: Color = Color("3a2c20")
 	const RED: Color = Color("8c2f22")
@@ -148,6 +151,7 @@ class Sheet:
 		draw_string(font, Vector2(40, 52), "THE VALLEY", HORIZONTAL_ALIGNMENT_LEFT, -1, 26, INK)
 		draw_string(font, Vector2(40, 76), "March 2026. Corrected by hand.", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(INK, 0.8))
 		_compass(Vector2(1010, 70), font)
+		_margin(font)
 
 	func _ridges() -> void:
 		for band: int in 3:
@@ -202,3 +206,20 @@ class Sheet:
 		draw_line(at + Vector2(-16, 0), at + Vector2(16, 0), Color(INK, 0.6), 1.5, true)
 		draw_colored_polygon(PackedVector2Array([at + Vector2(0, -34), at + Vector2(-6, -18), at + Vector2(6, -18)]), RED)
 		draw_string(font, at + Vector2(-6, -38), "N", HORIZONTAL_ALIGNMENT_LEFT, -1, 15, INK)
+
+	## Pencil, down the left side: a note for each favor that is open, and Luther's count.
+	func _margin(font: Font) -> void:
+		var pencil: Color = Color(0.13, 0.13, 0.16, 0.92)
+		var y: float = 362.0
+		var notes: Array[PackedStringArray] = FavorBook.margin()
+		if not notes.is_empty():
+			draw_string(font, Vector2(34, y), "OWED", HORIZONTAL_ALIGNMENT_LEFT, -1, 15, RED)
+			draw_line(Vector2(34, y + 5), Vector2(300, y + 3), Color(RED, 0.6), 1.5, true)
+			y += 22.0
+		for note: PackedStringArray in notes:
+			draw_string(font, Vector2(34, y), "%s  (%s)" % [note[0], note[1]], HORIZONTAL_ALIGNMENT_LEFT, 290, 13, pencil)
+			var tall: float = font.get_multiline_string_size(note[2], HORIZONTAL_ALIGNMENT_LEFT, 285, 12).y
+			draw_multiline_string(font, Vector2(42, y + 15), note[2], HORIZONTAL_ALIGNMENT_LEFT, 285, 12, 3, Color(pencil, 0.8))
+			y += tall + 22.0
+		if CaseState.favor("manifest") == CaseState.Favor.DONE:
+			draw_string(font, Vector2(700, 610), "Luther's count: %d lots of brass still lying around the block" % get_tree().get_nodes_in_group(&"loose_scrip").size(), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, pencil)

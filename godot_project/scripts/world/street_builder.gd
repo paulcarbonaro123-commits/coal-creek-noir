@@ -115,8 +115,17 @@ func _building(b: Dictionary) -> void:
 		var rise: float = b["gable"]
 		var ridge_x: bool = b["ridge_x"]
 		var roof: ArrayMesh = MeshKit.gable(x1 - x0 + (0.0 if ridge_x else 0.5), DEPTH + (0.9 if ridge_x else 0.0), rise, ridge_x)
-		_batch.add(roof, _mat("shingle"), Transform3D(Basis.IDENTITY, Vector3((x0 + x1) * 0.5, h + 0.06, (face + back) * 0.5)))
+		var on_top: Transform3D = Transform3D(Basis.IDENTITY, Vector3((x0 + x1) * 0.5, h + 0.06, (face + back) * 0.5))
+		_batch.add(roof, _mat("shingle"), on_top)
+		# People go up there now.
+		_batch.solid_shape(roof.create_convex_shape(), on_top, "wood")
 	else:
+		# Tar and gravel, a hatch, and two vents nobody has looked at since the furnace went.
+		var tar: Material = _mat("asphalt", Color("8d9092"))
+		_batch.block(Vector3(x0 + 0.02, h - 0.02, minf(face - out * 0.3, back)), Vector3(x1 - 0.02, h + 0.012, maxf(face - out * 0.3, back)), tar, "asphalt", 0.0)
+		for vent: Vector2 in [Vector2(x0 + 2.2, face - out * 7.5), Vector2(x1 - 2.4, face - out * 9.4)]:
+			_batch.add(MeshKit.lathe(PackedVector2Array([Vector2(0.13, 0), Vector2(0.13, 0.5), Vector2(0.24, 0.52), Vector2(0.24, 0.6), Vector2(0, 0.74)]), 16), _mat("rust"), Transform3D(Basis.IDENTITY, Vector3(vent.x, h, vent.y)))
+			_batch.solid(Vector3(vent.x - 0.16, h, vent.y - 0.16), Vector3(vent.x + 0.16, h + 0.7, vent.y + 0.16), "metal")
 		_batch.block(Vector3(x0, h, face - out * 0.3), Vector3(x1, h + 0.55, face), wall)
 		_batch.box(Vector3(x0 - 0.04, h + 0.55, face - out * 0.38), Vector3(x1 + 0.04, h + 0.66, face + out * 0.08), trim)
 	# A downpipe with its straps.
@@ -174,7 +183,7 @@ func _storefront(b: Dictionary, face: float, out: float, trim: Material, wood: M
 				if not b.get("curtains", false):
 					_bottles(bay, face, out)
 			"soaped":
-				_face_box(bay.x, bay.y, 0.82, 2.78, face, out, 0.02, PBRMaterialLibrary.plain(Color("5b6064"), 0.22), 0.0)
+				_face_box(bay.x, bay.y, 0.82, 2.78, face, out, 0.02, PBRMaterialLibrary.worn(Color("5b6064"), 0.3), 0.0)
 			"boarded":
 				var y: float = 0.86
 				var row: int = 0
@@ -190,8 +199,8 @@ func _storefront(b: Dictionary, face: float, out: float, trim: Material, wood: M
 	_face_box(door0, door1, 0.15, 2.3, face, out, 0.05, wood)
 	for panel: float in [0.35, 1.3]:
 		_face_box(door0 + 0.16, door1 - 0.16, panel, panel + 0.8, face, out, 0.075, wood)
-	_face_box(door0, door1, 2.36, 2.8, face, out, 0.03, PBRMaterialLibrary.plain(Color("22272b"), 0.12), 0.0)
-	_batch.add(MeshKit.lathe(PackedVector2Array([Vector2(0, -0.035), Vector2(0.03, -0.02), Vector2(0.03, 0.02), Vector2(0, 0.035)]), 12), PBRMaterialLibrary.plain(Color("a07c3c"), 0.3, 0.9), Transform3D(Basis.IDENTITY, Vector3(door1 - 0.1, 1.15, face + out * 0.1)))
+	_face_box(door0, door1, 2.36, 2.8, face, out, 0.03, PBRMaterialLibrary.worn(Color("22272b"), 0.12), 0.0)
+	_batch.add(MeshKit.lathe(PackedVector2Array([Vector2(0, -0.035), Vector2(0.03, -0.02), Vector2(0.03, 0.02), Vector2(0, 0.035)]), 12), PBRMaterialLibrary.worn(Color("a07c3c"), 0.3, 0.9, 0.1), Transform3D(Basis.IDENTITY, Vector3(door1 - 0.1, 1.15, face + out * 0.1)))
 
 
 ## Something to see against a lit window.
@@ -220,7 +229,7 @@ func _upper_windows(b: Dictionary, face: float, out: float, trim: Material) -> v
 		for i: int in count:
 			var x: float = x0 + (i + 0.5) * step
 			var roll: int = hash(str(b["id"]) + str(i) + str(y)) % 10
-			var pane: Material = PBRMaterialLibrary.plain(Color("171b20"), 0.08)
+			var pane: Material = PBRMaterialLibrary.worn(Color("171b20"), 0.1)
 			if roll == 0:
 				pane = PBRMaterialLibrary.glow(Color("d98f3e"), 0.3)
 			_face_box(x - 0.5, x + 0.5, y, y + 1.4, face, out, 0.02, pane, 0.0)
@@ -285,15 +294,15 @@ func _shop() -> void:
 	_batch.block(Vector3(8.0, 1.02, 10.42), Vector3(11.5, 1.1, 11.18), _mat("wood", Color("c8a078")), "wood", 0.03)
 	_shelf(Vector3(x0 + 0.1, 0.15, wall_z - 0.32), Vector3(12.2, 2.4, wall_z), true)
 	_shelf(Vector3(x0 + 0.03, 0.15, 8.6), Vector3(x0 + 0.35, 2.4, 10.2), false)
-	_batch.box(Vector3(9.5, 1.1, 10.6), Vector3(10.0, 1.24, 10.98), PBRMaterialLibrary.plain(Color("39423f"), 0.45), 0.05)
-	_batch.box(Vector3(9.52, 1.22, 10.82), Vector3(9.98, 1.31, 10.94), PBRMaterialLibrary.plain(Color("22282a"), 0.4), 0.04)
+	_batch.box(Vector3(9.5, 1.1, 10.6), Vector3(10.0, 1.24, 10.98), PBRMaterialLibrary.worn(Color("39423f"), 0.45), 0.05)
+	_batch.box(Vector3(9.52, 1.22, 10.82), Vector3(9.98, 1.31, 10.94), PBRMaterialLibrary.worn(Color("22282a"), 0.4), 0.04)
 	_batch.box(Vector3(9.62, 1.3, 10.87), Vector3(9.88, 1.52, 10.875), _mat("plaster", Color("fff8e0")), 0.0)
 	for crate: Array in [[8.7, 13.7, 9.9, 1.0, 14.6], [7.75, 13.5, 8.6, 1.65, 14.6]]:
 		_batch.block(Vector3(crate[0], 0.15, crate[1]), Vector3(crate[2], crate[3], crate[4]), wood, "wood", 0.03)
 	_batch.commit("rexall")
 	_lamp_at(Vector3(9.6, 1.75, 10.8), Color("8fe0a4"), 1.1, 5.0, "GableLamp")
 	_batch.add_child(MeshKit.instance(MeshKit.lathe(PackedVector2Array([Vector2(0.13, 0.0), Vector2(0.11, 0.08), Vector2(0.03, 0.13), Vector2(0, 0.13)])), PBRMaterialLibrary.glow(Color("5fc97e"), 1.6), Vector3(8.4, 1.42, 10.8)))
-	_batch.add_child(MeshKit.instance(MeshKit.bar(Vector3.ZERO, Vector3(0, 0.33, 0), 0.015), PBRMaterialLibrary.plain(Color("a07c3c"), 0.3, 0.9), Vector3(8.4, 1.1, 10.8)))
+	_batch.add_child(MeshKit.instance(MeshKit.bar(Vector3.ZERO, Vector3(0, 0.33, 0), 0.015), PBRMaterialLibrary.worn(Color("a07c3c"), 0.3, 0.9, 0.1), Vector3(8.4, 1.1, 10.8)))
 
 
 func _shelf(low: Vector3, high: Vector3, along_x: bool) -> void:
@@ -328,7 +337,7 @@ func _back_lot() -> void:
 	# Backs of the buildings, so the alley has something to look at.
 	for x: float in [2.0, 5.5, 9.0]:
 		_batch.box(Vector3(x, 1.6, -20.12), Vector3(x + 1.1, 3.1, -20.0), cap)
-		_batch.box(Vector3(x + 0.1, 1.7, -20.14), Vector3(x + 1.0, 3.0, -20.1), PBRMaterialLibrary.plain(Color("171b20"), 0.1), 0.0)
+		_batch.box(Vector3(x + 0.1, 1.7, -20.14), Vector3(x + 1.0, 3.0, -20.1), PBRMaterialLibrary.worn(Color("171b20"), 0.1), 0.0)
 
 	# Fire escape: landing in the alley, catwalk along the back of the picture house.
 	for deck: Array in [[-5.0, -20.0, -3.6, -14.0], [-9.0, -21.4, -3.6, -20.0]]:
@@ -349,8 +358,23 @@ func _back_lot() -> void:
 	_fence(Vector3(-13.0, 0, -26.0), Vector3(-5.0, 0, -26.0), 2.4)
 	_fence(Vector3(-13.0, 0, -26.0), Vector3(-13.0, 0, -23.7), 2.4)
 	_fence(Vector3(-13.0, 0, -22.3), Vector3(-13.0, 0, -20.0), 2.4)
+	# And over the top of it, since the catwalk is a short step above.
+	_batch.solid(Vector3(-13.0, 2.4, -26.0), Vector3(-5.0, 2.45, -20.0), "metal")
+	var lid: QuadMesh = QuadMesh.new()
+	lid.size = Vector2(8.0, 6.0)
+	var weave: MeshInstance3D = MeshKit.instance(lid, chain_link(), Vector3(-9.0, 2.43, -23.0), Vector3(-PI * 0.5, 0, 0))
+	weave.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_batch.add_child(weave)
+	# The gap over the alley: a sign painter's plank on one side, a pigeon loft's ledge on the other.
+	var boards: Material = _mat("wood", Color("a39c92"))
+	_batch.block(Vector3(-6.2, 10.0, -13.4), Vector3(-3.1, 10.06, -12.2), boards, "wood", 0.01)
+	_batch.block(Vector3(-1.4, 8.44, -14.2), Vector3(0.6, 8.5, -11.4), boards, "wood", 0.01)
+	for z: float in [-13.9, -11.7]:
+		_batch.bar(Vector3(-1.3, 8.44, z), Vector3(0.0, 7.5, z), 0.03, metal)
+	for z: float in [-13.2, -12.4]:
+		_batch.bar(Vector3(-3.2, 10.0, z), Vector3(-5.0, 9.0, z), 0.03, metal)
 	_batch.box(Vector3(-11.4, 0.9, -20.3), Vector3(-10.6, 2.0, -20.0), metal, 0.04)
-	_batch.box(Vector3(-11.05, 1.3, -20.4), Vector3(-10.95, 1.6, -20.28), PBRMaterialLibrary.plain(Color("7c2a20"), 0.5), 0.02)
+	_batch.box(Vector3(-11.05, 1.3, -20.4), Vector3(-10.95, 1.6, -20.28), PBRMaterialLibrary.worn(Color("7c2a20"), 0.5), 0.02)
 	_batch.bar(Vector3(-11.0, 2.0, -20.12), Vector3(-11.0, 3.9, -20.12), 0.03, metal)
 
 	# Rails round the stairwell.
@@ -505,11 +529,11 @@ func _street_furniture() -> void:
 	var metal: Material = _mat("metal")
 	for i: int in StreetLayout.POLES.size():
 		var x: float = StreetLayout.POLES[i]
-		_batch.add(MeshKit.lathe(PackedVector2Array([Vector2(0.15, 0), Vector2(0.11, 9.0), Vector2(0, 9.02)]), 12), _mat("painted"), Transform3D(Basis.IDENTITY, Vector3(x, 0, 5.7)))
-		_batch.solid(Vector3(x - 0.13, 0, 5.57), Vector3(x + 0.13, 4, 5.83), "wood")
+		_batch.add(MeshKit.lathe(PackedVector2Array([Vector2(0.15, 0), Vector2(0.11, 8.4), Vector2(0, 8.4)]), 12), _mat("painted"), Transform3D(Basis.IDENTITY, Vector3(x, 0, 5.7)))
+		_batch.solid(Vector3(x - 0.13, 0, 5.57), Vector3(x + 0.13, 8.3, 5.83), "wood")
 		_batch.box(Vector3(x - 0.06, 8.3, 4.7), Vector3(x + 0.06, 8.45, 6.7), _mat("painted"))
 		if i > 0:
-			for z: float in [4.85, 5.7, 6.55]:
+			for z: float in [4.85, 6.55]:
 				_wire(Vector3(StreetLayout.POLES[i - 1], 8.5, z), Vector3(x, 8.5, z), 0.9)
 	_wire(Vector3(-16.5, 8.4, 5.7), Vector3(-9.0, 6.0, -8.0), 0.5)
 	_wire(Vector3(32.0, 8.4, 5.7), Vector3(33.0, 7.2, 8.0), 0.2)
@@ -529,8 +553,7 @@ func _street_furniture() -> void:
 	_batch.box(Vector3(37.225, y + 1.24, 13.5), Vector3(37.235, y + 1.34, 13.58), PBRMaterialLibrary.plain(Color("c99a3e"), 0.22, 0.95), 0.002)
 	_batch.commit("furniture")
 
-	PropLoader.spawn("bus", _batch, StandIns.bus, Transform3D(Basis.IDENTITY, Vector3(16, 0, -3.55)))
-	_batch.solid(Vector3(11.1, 0, -4.75), Vector3(20.9, 2.95, -2.35), "metal")
+	_bus()
 	PropLoader.spawn("bench", _batch, StandIns.bench, Transform3D(Basis.IDENTITY, Vector3(13.55, StreetLayout.CURB, -7.5)))
 	_batch.solid(Vector3(12.5, 0.15, -7.72), Vector3(14.6, 0.6, -7.28), "wood")
 	for car: Array in [[9.0, 3.8, Color("3d4a57")], [-17.0, 3.8, Color("5b3a33")]]:
@@ -559,6 +582,29 @@ func _street_furniture() -> void:
 		_batch.solid_shape(stack, Transform3D(turned, at + Vector3.UP * 0.5), "wood")
 	for bag: Vector3 in [Vector3(-0.5, 0, -11.75), Vector3(-0.95, 0, -11.95), Vector3(12.0, StreetLayout.CURB, -7.5), Vector3(3.2, StreetLayout.CURB, 7.6)]:
 		PropLoader.spawn("trash_bag", _batch, StandIns.trash_bag, Transform3D(Basis(Vector3.UP, bag.x * 3.0), bag))
+
+
+## Bus 17, at the curb. Whatever model is in the slot, the wall round it is the size of the model.
+func _bus() -> void:
+	var bus: Node3D = PropLoader.spawn("transit_bus", _batch, StandIns.bus, Transform3D(Basis.IDENTITY, Vector3(16, 0, -3.5)))
+	var box: AABB = PropLoader.bounds_of(bus)
+	var narrow: float = minf(box.size.z, 2.5) * 0.5
+	_batch.solid(Vector3(box.position.x, 0, box.get_center().z - narrow), Vector3(box.end.x, box.end.y - 0.05, box.get_center().z + narrow), "metal")
+	for node: Node in bus.find_children("*", "MeshInstance3D", true, false):
+		var part: MeshInstance3D = node as MeshInstance3D
+		if part.get_aabb().size.length() > 2.0:
+			part.material_overlay = PBRMaterialLibrary.road_dirt()
+	if AssetManifest.find_model(AssetManifest.PROPS, "transit_bus").is_empty():
+		return
+	# Whatever city it was bought from, the board says seventeen. Front and back.
+	for end: float in [-1.0, 1.0]:
+		var x: float = box.position.x if end < 0.0 else box.end.x
+		_batch.add_child(MeshKit.instance(MeshKit.box(Vector3(0.03, 0.44, 2.12), 0.01), PBRMaterialLibrary.worn(Color("0b0c0e"), 0.3), Vector3(x + end * 0.02, 2.47, box.get_center().z)))
+		var board: Label3D = _lettering("17  COAL CREEK", Color("ffb64a"), 0.0026)
+		board.shaded = false
+		board.position = Vector3(x + end * 0.04, 2.47, box.get_center().z)
+		board.rotation.y = end * PI * 0.5
+		_batch.add_child(board)
 
 
 func _car(slot: String, at: Vector3, stand_in: Callable) -> void:

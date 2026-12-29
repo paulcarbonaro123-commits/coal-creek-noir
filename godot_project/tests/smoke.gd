@@ -1,9 +1,9 @@
 extends Node
 ## Plays the hub with real input and real physics, headless. Each part starts from a fresh scene and needs none of the others, so they can run side by side:
 ## godot --headless --fixed-fps 60 --path godot_project res://tests/smoke.tscn -- movement
-## Parts: movement, climbing, tapes, kick, goon, table, bench, menus, art. No name runs them all.
+## Parts: movement, climbing, wires, tapes, kick, gate, clutter, goon, table, dice, bench, favors, menus, art. No name runs them all.
 
-const PARTS: Array[String] = ["movement", "climbing", "tapes", "kick", "goon", "table", "bench", "menus", "art"]
+const PARTS: Array[String] = ["movement", "climbing", "wires", "tapes", "kick", "gate", "clutter", "goon", "table", "dice", "bench", "favors", "menus", "art"]
 
 var hub: MarrowCreekHub
 var howard: Howard
@@ -93,40 +93,240 @@ func _part_climbing() -> void:
 	var pipe: Climbable = hub.get_node("UnionHallStandpipe") as Climbable
 	await _stand(pipe.foot() + Vector3.UP * 0.05)
 	howard.look_at_point(pipe.global_position + Vector3.UP * 3.0)
-	Input.action_press("interact")
-	await _frames(40)
+	await _tap("interact")
 	check(howard.climbing == null, "bare hands don't hold a frozen pipe")
-	Input.action_release("interact")
-	await _frames(5)
 	CaseState.gloves = true
-	Input.action_press("interact")
-	await _frames(4)
-	check(howard.climbing == null, "he has to hold it")
-	await _frames(20)
-	check(howard.climbing == pipe, "with the gloves he takes hold")
+	check(howard.high.offer() == "[E] Climb Pipe", "the line under the dot says what E does (%s)" % howard.high.offer())
+	await _tap("interact")
+	check(howard.climbing == pipe, "one tap takes hold")
+	await _frames(40)
+	check(absf(howard.global_position.y - pipe.foot().y) < 0.4, "and he stays put until he is told")
+	Input.action_press("move_forward")
 	await _until(func() -> bool: return howard.global_position.y > 3.0, 300)
-	Input.action_release("interact")
+	Input.action_release("move_forward")
+	await _frames(12)
 	var high: float = howard.global_position.y
+	var facing: float = howard.rotation.y
+	howard.look_at_point(howard.eye_position() + Vector3(-1, 0.2, 0.4))
+	await _frames(40)
+	check(absf(howard.global_position.y - high) < 0.05 and howard.climbing == pipe, "letting go of W holds him there (%.2f)" % (howard.global_position.y - high))
+	check(absf(angle_difference(facing, howard.rotation.y)) > 1.0, "and he can look behind him")
+	Input.action_press("move_back")
+	await _frames(40)
+	Input.action_release("move_back")
+	check(howard.global_position.y < high - 0.5, "S goes down")
+	howard.look_at_point(howard.eye_position() + Vector3(-1, 0.0, 0.0))
+	await _tap("jump")
+	check(howard.climbing == null and howard.velocity.x < -3.0, "Space leaps the way he looks (%s)" % howard.velocity)
+	await _frames(12)
+	howard.global_position = pipe.point(2.0) + Vector3(-0.2, 0, 0)
+	howard.velocity = Vector3(0, -1, 0)
+	await _tap("interact")
+	check(howard.climbing == pipe and howard.global_position.y > 1.2, "a tap in the middle of a jump catches the pipe")
+	await _tap("interact")
+	check(howard.climbing == null, "and another lets go")
+	await _stand(pipe.foot() + Vector3.UP * 0.05)
+	await _tap("interact")
+	Input.action_press("move_forward")
+	var steepest: float = 0.0
+	var last: Vector3 = howard.global_position
+	for i: int in 500:
+		await _frames(1)
+		steepest = maxf(steepest, howard.global_position.distance_to(last))
+		last = howard.global_position
+		if howard.high.mode == HighMoves.Mode.NONE:
+			break
+	Input.action_release("move_forward")
 	await _frames(20)
-	check(howard.global_position.y < high - 0.4, "letting go slides him down")
-	Input.action_press("interact")
-	await _until(func() -> bool: return howard.climbing == null and not howard.is_busy(), 700)
-	Input.action_release("interact")
-	await _frames(30)
-	check(howard.global_position.y > 8.0 and howard.is_on_floor(), "and he gets to the roof (%s)" % howard.global_position)
+	check(howard.global_position.y > 8.0 and howard.is_on_floor(), "W over the top puts him on the roof (%s)" % howard.global_position)
+	check(steepest < 0.16, "in one arc, with no jump in it (%.3f m a frame at most)" % steepest)
+	await _tap("interact")
+	await _until(func() -> bool: return howard.climbing == pipe, 80)
+	check(howard.climbing == pipe, "a tap at the edge takes him back over")
+	Input.action_press("move_back")
+	await _until(func() -> bool: return howard.high.mode == HighMoves.Mode.NONE, 500)
+	Input.action_release("move_back")
+	await _frames(12)
+	check(howard.is_on_floor() and howard.global_position.y < 0.3, "S at the bottom steps off")
 
 	CaseState.gloves = false
 	var ladder: Climbable = hub.get_node("FireEscape") as Climbable
 	await _stand(ladder.foot() + Vector3.UP * 0.05)
-	howard.look_at_point(ladder.global_position + Vector3.UP * 3.0)
-	Input.action_press("interact")
-	await _until(func() -> bool: return howard.global_position.y > 3.9 and howard.climbing == null and not howard.is_busy(), 500)
-	Input.action_release("interact")
+	await _tap("interact")
+	Input.action_press("move_forward")
+	await _until(func() -> bool: return howard.global_position.y > 3.9 and howard.high.mode == HighMoves.Mode.NONE, 500)
+	Input.action_release("move_forward")
 	await _frames(20)
 	check(howard.global_position.y > 3.9 and howard.is_on_floor(), "a ladder needs no gloves (%s)" % howard.global_position)
 	await _walk(howard.global_position, Vector3(0, 0, -1), 130)
 	await _walk(howard.global_position, Vector3(-1, 0, 0), 60)
 	check(howard.global_position.y > 3.9 and howard.global_position.x < -4.6, "the catwalk joins up (%s)" % howard.global_position)
+
+	# Chest-high things.
+	await _mantle(Vector3(12.0, 0.05, -33.3), Vector3(1, 0, 0))
+	check(howard.global_position.y > 0.95 and howard.is_on_floor(), "Space into the crates puts him on top (%s)" % howard.global_position)
+	await _mantle(Vector3(-2.75, 0.05, -13.4), Vector3(1, 0, 0))
+	check(howard.global_position.x > -1.9 and howard.global_position.y < 0.7, "and into the dumpster (%s)" % howard.global_position)
+	await _mantle(howard.global_position, Vector3(-1, 0, 0))
+	check(howard.global_position.x < -2.1, "and out of it again (%s)" % howard.global_position)
+	await _mantle(Vector3(-13.6, 0.05, -25.0), Vector3(1, 0, 0))
+	check(howard.global_position.x < -13.0, "but not over the cage")
+
+
+## The whole way round, off the ground: hall, pole, bank, pole, pole, picture house.
+func _part_wires() -> void:
+	CaseState.gloves = true
+	var line: Highline = hub.get_node("Highline") as Highline
+	check(line.perches.size() == StreetLayout.POLES.size() and line.wires.size() == StreetLayout.CABLES.size(), "a perch on every pole")
+	await _stand(StreetLayout.ANCHORS["union"][1])
+	check(howard.is_on_floor() and howard.high.offer() == "[E] Walk the Wire", "the hall roof has a wire on it")
+	await _tap("interact")
+	await _follow(line.perches[3], Vector3(0, 0, -1))
+	check(howard.high.perch == line.perches[3], "it goes to the pole by the hall")
+	await _frames(60)
+	check(howard.global_position.distance_to(line.perches[3].spot()) < 0.05, "where he stands and doesn't slip")
+	await _follow(line.perches[2], Vector3(-1, 0, 0))
+	check(howard.high.perch == line.perches[2], "then the long one, over the street (%s)" % howard.global_position)
+	await _hold_toward(Vector3(0, 0, -1), func() -> bool: return howard.high.mode == HighMoves.Mode.NONE and howard.is_on_floor(), 700)
+	check(howard.global_position.z < -8.4 and howard.global_position.y > 8.4, "then the bank's roof (%s)" % howard.global_position)
+	await _tap("interact")
+	await _follow(line.perches[2], Vector3(0, 0, 1))
+	await _follow(line.perches[1], Vector3(-1, 0, 0))
+	await _hold_toward(Vector3(0.1, 0, -1), func() -> bool: return howard.high.mode == HighMoves.Mode.NONE and howard.is_on_floor(), 700)
+	check(howard.global_position.z < -8.4 and howard.global_position.y > 9.9, "and the picture house, ten meters up (%s)" % howard.global_position)
+
+	# Forgiveness.
+	var perch: SpirePerch = line.perches[2]
+	howard.global_position = perch.spot() + Vector3(0.75, 0.9, 0.5)
+	howard.velocity = Vector3(0, -2, 0)
+	await _frames(40)
+	check(howard.high.perch == perch, "a jump that lands near a perch lands on it")
+	howard.look_at_point(howard.eye_position() + Vector3(0, 0, 1))
+	await _tap("jump")
+	check(howard.high.mode == HighMoves.Mode.NONE and howard.velocity.z > 3.0, "Space leaves it, the way he looks")
+	await _frames(90)
+	howard.global_position = perch.spot() + Vector3(-1.5, 0.3, 0.4)
+	howard.velocity = Vector3(0, 2, 0)
+	await _tap("interact")
+	await _frames(45)
+	check(howard.high.perch == perch, "and a tap in the air reaches it from further off")
+	await _tap("interact")
+	await _until(func() -> bool: return howard.climbing != null, 90)
+	check(howard.climbing != null and howard.climbing.perch == perch, "E climbs down the pole")
+	await _tap("interact")
+	await _frames(40)
+	var wire: WalkWire = line.wires[3]
+	howard.global_position = wire.at(wire.length * 0.5) + Vector3(0, 0.6, 0.5)
+	howard.velocity = Vector3(0, -2, 0)
+	await _frames(30)
+	check(howard.high.wire == wire, "a wire under him takes him in too")
+	await _tap("interact")
+	await _frames(80)
+	check(howard.is_on_floor() and howard.global_position.y < 0.4, "E lets go of it, and the street is still there")
+
+	# Roof to roof, over the alley.
+	await _stand(Vector3(-6.0, 10.1, -12.8))
+	howard.look_at_point(howard.eye_position() + Vector3(1, 0, 0))
+	Input.action_press("move_forward")
+	Input.action_press("run")
+	await _until(func() -> bool: return howard.global_position.x > -3.35, 120)
+	Input.action_press("jump")
+	await _frames(60)
+	_let_go_of_everything()
+	await _frames(20)
+	check(howard.global_position.x > -1.6 and howard.global_position.y > 8.3, "the plank makes the jump to the bank (%s)" % howard.global_position)
+	howard.global_position = Vector3(5, -8, -50)
+	await _frames(20)
+	check(howard.global_position.y > 0.0, "and falling off the edge of town puts him back (%s)" % howard.global_position)
+
+
+## Out of the cellar, lock shot off at arm's length, gate open, and nothing holds him. Then the same from the inside.
+func _part_gate() -> void:
+	var gate: PadlockedGate = hub.get_node("BreakerGate") as PadlockedGate
+	CaseState.evolve("revolver")
+	await _walk(Vector3(-15.6, -2.98, -27.5), Vector3(0, 0, 1), 260)
+	check(howard.global_position.y > -0.1, "up the cellar steps (%s)" % howard.global_position)
+	await _walk(howard.global_position, Vector3(1, 0, -0.15), 45)
+	await _walk(howard.global_position, Vector3(0, 0, -1), 40)
+	await _shoot_open(gate, Vector3(-13.36, 0.05, -23.0), "from the stairs")
+	await _free_to_go("on the stair side", [Vector3(-1, 0, 0), Vector3(0, 0, 1), Vector3(0, 0, -1)])
+	await _walk(Vector3(-13.9, 0.05, -23.0), Vector3(1, 0, 0), 90)
+	check(howard.global_position.x > -12.0, "and the way into the cage is clear (%s)" % howard.global_position)
+	await _walk(howard.global_position, Vector3(-1, 0, 0), 90)
+	check(howard.global_position.x < -13.5, "and out again (%s)" % howard.global_position)
+
+	hub.queue_free()
+	await _frames(3)
+	await _fresh()
+	CaseState.evolve("revolver")
+	gate = hub.get_node("BreakerGate") as PadlockedGate
+	await _shoot_open(gate, Vector3(-12.62, 0.05, -23.2), "from inside the cage")
+	await _free_to_go("on the cage side", [Vector3(1, 0, 0), Vector3(0, 0, 1), Vector3(0, 0, -1)])
+	await _walk(Vector3(-12.0, 0.05, -23.0), Vector3(-1, 0, 0), 100)
+	check(howard.global_position.x < -13.4, "and he can leave (%s)" % howard.global_position)
+
+
+func _shoot_open(gate: PadlockedGate, from: Vector3, what: String) -> void:
+	await _stand(from)
+	var side: float = signf((gate.global_transform.affine_inverse() * howard.global_position).z)
+	howard.look_at_point(gate.global_transform * Vector3(gate.width - 0.04, 1.05, 0.0))
+	howard.draw_revolver()
+	await _tap("fire")
+	check(gate.open, "the lock goes, %s" % what)
+	var before: Vector3 = howard.global_position
+	await _frames(120)
+	var free_end: Vector3 = gate.global_transform * Vector3(gate.width, 0, 0)
+	check(signf(free_end.x - (-13.0)) == side * -1.0 or absf(free_end.x + 13.0) < 0.1, "the gate goes away from him, %s (%s)" % [what, free_end])
+	check(howard.global_position.distance_to(before) < 0.6, "and doesn't carry him off (%.2f)" % howard.global_position.distance_to(before))
+	check(not howard.get_collision_exceptions().has(gate), "and is solid again once he is clear")
+
+
+func _free_to_go(what: String, ways: Array[Vector3]) -> void:
+	var home: Vector3 = howard.global_position
+	for way: Vector3 in ways:
+		await _walk(home, way, 30)
+		check(howard.global_position.distance_to(home) > 0.35, "he can walk %s, %s (%.2f m)" % [way, what, howard.global_position.distance_to(home)])
+
+
+func _part_clutter() -> void:
+	var all: Array[Node] = hub.get_node("Clutter").get_children()
+	check(all.size() >= 18, "%d loose things in the alleys" % all.size())
+	await _frames(120)
+	var heard: Array[float] = []
+	CaseState.noise_made.connect(func(_at: Vector3, radius: float) -> void: heard.append(radius))
+	await _frames(60)
+	check(heard.is_empty(), "and they lie quiet until somebody touches them (%d)" % heard.size())
+	check(all.all(func(n: Node) -> bool: return (n as Node3D).global_position.y > -0.05 and (n as RigidBody3D).linear_velocity.length() < 0.2), "all of them on the ground")
+	CaseState.moves.append("kick")
+	var crate: StreetClutter = hub.get_node("Clutter/Crate4") as StreetClutter
+	await _stand(crate.global_position + Vector3(0, -0.2, 1.35))
+	howard.look_at_point(crate.global_position)
+	var was: Vector3 = crate.global_position
+	await _tap("kick")
+	await _frames(70)
+	var plain: float = crate.global_position.distance_to(was)
+	check(plain > 0.5, "a boot moves a crate (%.2f m)" % plain)
+	check(heard.any(func(radius: float) -> bool: return radius > 5.0 and radius < 20.0), "and the crate says so")
+	CaseState.evolve("breaching_sole")
+	await _stand(crate.global_position + Vector3(0, -0.2, 1.35))
+	howard.look_at_point(crate.global_position)
+	was = crate.global_position
+	await _tap("kick")
+	await _frames(70)
+	check(crate.global_position.distance_to(was) > plain * 1.15, "a steel shank moves it further (%.2f m)" % crate.global_position.distance_to(was))
+	var can: StreetClutter = hub.get_node("Clutter/Can2") as StreetClutter
+	was = can.global_position
+	await _walk(was + Vector3(0, 0.0, 1.0), Vector3(0, 0, -1), 40)
+	check(can.global_position.distance_to(was) > 0.2, "a can goes off his shoe (%.2f m)" % can.global_position.distance_to(was))
+	check(howard.global_position.z < was.z - 0.3, "and doesn't stop him")
+	var bottle: StreetClutter = hub.get_node("Clutter/Bottle6") as StreetClutter
+	await _stand(bottle.global_position + Vector3(-2.5, 0, 0))
+	howard.look_at_point(bottle.global_position)
+	howard.draw_revolver()
+	was = bottle.global_position
+	await _tap("fire")
+	await _frames(50)
+	check(bottle.global_position.distance_to(was) > 0.3, "and a bottle jumps when it's shot (%.2f m)" % bottle.global_position.distance_to(was))
 
 
 ## Where he stands for each tape: found by hand, reached with E, and none of them needs a move or the gloves.
@@ -245,6 +445,35 @@ func _part_goon() -> void:
 	check(goon.state != StreetGoon.State.STAGGERED, "and he gets up")
 
 
+	# A decoy, from the street. He goes to it and not to Howard.
+	hub.queue_free()
+	await _frames(3)
+	await _fresh()
+	goon = hub.get_node("People/Lookout") as StreetGoon
+	await _stand(Vector3(3.0, 0.2, -6.5))
+	check(not howard.toss_decoy(), "nothing to throw yet")
+	CaseState.decoys = 3
+	howard.look_at_point(Vector3(-4.5, 1.6, -5.5))
+	await _tap("decoy")
+	check(CaseState.decoys == 2, "G throws one")
+	await _until(func() -> bool: return goon.state == StreetGoon.State.SUSPICIOUS, 120)
+	check(goon.state == StreetGoon.State.SUSPICIOUS, "it rings, and he hears it")
+	var post: Vector3 = goon.global_position
+	await _frames(240)
+	check(goon.global_position.distance_to(post) > 1.5, "and he walks over to look (%.1f m)" % goon.global_position.distance_to(post))
+	await _until(func() -> bool: return goon.state == StreetGoon.State.IDLE and goon.global_position.distance_to(post) < 0.6, 900)
+	check(goon.global_position.distance_to(post) < 0.6, "then goes back to being cold")
+	var slug: DecoyToken = null
+	for node: Node in hub.get_children():
+		if node is DecoyToken:
+			slug = node as DecoyToken
+	await _stand(slug.global_position + Vector3(0.5, 0.1, 0.9))
+	howard.look_at_point(slug.global_position)
+	await _frames(3)
+	await _tap("interact")
+	check(CaseState.decoys == 3, "and it can be picked up again")
+
+
 func _part_table() -> void:
 	# On paper first. A thousand hands, followed honestly.
 	var paper: ShellGameLogic = ShellGameLogic.new(7)
@@ -304,32 +533,121 @@ func _part_table() -> void:
 	await _frames(90)
 
 
+## The rules on paper, then the brass itself.
+func _part_dice() -> void:
+	for hand: Array in [[[4, 5, 6], 100], [[6, 4, 5], 100], [[1, 2, 3], -1], [[3, 1, 2], -1], [[6, 6, 6], 26], [[1, 1, 1], 21], [[2, 2, 5], 5], [[5, 2, 5], 2], [[1, 4, 4], 1], [[1, 2, 5], 0], [[2, 3, 4], 0]]:
+		var dice: Array[int] = []
+		dice.assign(hand[0])
+		check(BrassDiceLogic.worth(dice) == hand[1], "%s is worth %d (%d)" % [dice, hand[1], BrassDiceLogic.worth(dice)])
+	check(BrassDiceLogic.settle(100, 26) == BrassDiceLogic.Result.WIN and BrassDiceLogic.settle(21, 6) == BrassDiceLogic.Result.WIN and BrassDiceLogic.settle(3, 5) == BrassDiceLogic.Result.LOSE and BrassDiceLogic.settle(3, -1) == BrassDiceLogic.Result.WIN, "the better throw takes it")
+	check(BrassDiceLogic.pays(15, BrassDiceLogic.Result.WIN, false) == 30 and BrassDiceLogic.pays(15, BrassDiceLogic.Result.TIE, false) == 15 and BrassDiceLogic.pays(15, BrassDiceLogic.Result.TIE, true) == 30 and BrassDiceLogic.pays(15, BrassDiceLogic.Result.LOSE, true) == 0, "double, back, double if he knows, or gone")
+	for i: int in 6:
+		check(int(BrassDiceLogic.read(Basis(Quaternion(BrassDiceLogic.FACES[i], Vector3.UP) if i != 5 else Quaternion(Vector3.RIGHT, PI))).x) == i + 1, "%d on top reads %d" % [i + 1, i + 1])
+
+	var game: BrassDice = hub.dice
+	CaseState.scrip = 4
+	await _stand(game.global_transform * Vector3(0, 0.05, 1.35))
+	howard.look_at_point(game.global_position + Vector3.UP * 0.75)
+	await _frames(3)
+	await _tap("interact")
+	check(game.phase == BrassDice.Phase.AWAY and not howard.is_busy(), "five to sit down")
+	CaseState.scrip = 40
+	await _tap("interact")
+	check(game.phase == BrassDice.Phase.WAGER and howard.is_busy(), "E sits him down")
+	await _frames(80)
+	check(get_viewport().get_camera_3d().global_position.distance_to(game.table_view().origin) < 0.02, "the camera swoops to the crate")
+	await _tap("move_right")
+	check(game.stake() == 15, "five, fifteen")
+	await _tap("move_right")
+	check(game.stake() == 30, "or thirty")
+	await _tap("move_left")
+	await _tap("move_left")
+	# A fair number of throws, each one real.
+	var seen: Dictionary[int, bool] = {}
+	var flat: bool = true
+	for throw: int in 12:
+		await game._tumble(1.0 if throw % 2 == 0 else -1.0)
+		for die: RigidBody3D in game._dice:
+			var face: Vector2 = BrassDiceLogic.read(game.global_basis.inverse() * die.global_basis)
+			var spot: Vector3 = game.global_transform.affine_inverse() * die.global_position
+			seen[int(face.x)] = true
+			flat = flat and face.y >= BrassDice.FLAT and spot.y > BrassDice.TOP and absf(spot.x) < 0.42 and absf(spot.z) < 0.42
+	check(flat, "every die comes to rest flat, on the crate")
+	check(seen.size() == 6, "and all six faces turn up in thirty-six")
+	var purse: int = CaseState.scrip
+	await _tap("interact")
+	check(CaseState.scrip == purse - 5 and game.phase == BrassDice.Phase.ROLL, "five on the crate")
+	var ends: Array[int] = []
+	await _until(func() -> bool:
+		if game.phase == BrassDice.Phase.PAY and ends.is_empty():
+			ends.append(CaseState.scrip - purse)
+		return not ends.is_empty(), 6000)
+	check(not ends.is_empty() and ends[0] in [-5, 0, 5], "and it is settled one way or another (%s)" % str(ends))
+	await _until(func() -> bool: return game.phase == BrassDice.Phase.WAGER, 300)
+	purse = CaseState.scrip
+	await _tap("interact")
+	await _frames(20)
+	await _tap("walk_away")
+	await _frames(100)
+	check(not howard.is_busy() and CaseState.scrip == purse - 5 and game.phase == BrassDice.Phase.AWAY, "he can walk away, and leave it")
+
+
+func _offer(model: String) -> int:
+	for i: int in MachinistBench.OFFERS.size():
+		if MachinistBench.OFFERS[i]["model"] == model:
+			return i
+	return -1
+
+
+## Opens the right tray, moves down to the piece, and presses E.
+func _buy(model: String) -> void:
+	var at: int = _offer(model)
+	await _tap("choice_%d" % (int(MachinistBench.OFFERS[at]["tab"]) + 1))
+	for i: int in 4:
+		if hub.bench.panel.chosen != at:
+			await _tap("move_back")
+	check(hub.bench.panel.chosen == at, "%s is on the bench" % model)
+	await _tap("interact")
+
+
 func _part_bench() -> void:
-	var bench: MachinistBench = hub.bench
 	check(CaseState.gear["revolver"] == 1 and CaseState.gear["lamp"] == 1, "he starts with the gun and a pocket lamp")
 	howard.draw_revolver()
 	check(howard.fire(), "and the gun works")
+	await _frames(2)
+	check(howard._muzzle.light_energy > 0.5, "with a flash (%.1f)" % howard._muzzle.light_energy)
+	var kicked: float = howard._recoil.y
+	await _frames(3)
+	kicked = maxf(kicked, howard._recoil.y)
+	check(kicked > 0.08, "and a kick (%.2f)" % kicked)
+	await _frames(60)
+	check(howard._recoil.length() < 0.01 and is_zero_approx(howard._muzzle.light_energy), "that settles")
+	check(MachinistBench.OFFERS.size() >= 8 and MachinistBench.TABS.size() == 4, "four trays, %d pieces" % MachinistBench.OFFERS.size())
 	await _at_the_bench()
 	CaseState.scrip = 10
 	await _tap("interact")
-	check(howard.is_busy(), "the bench has a card")
-	await _tap("choice_1")
+	check(howard.is_busy() and hub.bench.panel.visible, "the bench opens")
+	await _buy("revolver_v2")
 	check(CaseState.gear["revolver"] == 1 and CaseState.scrip == 10, "ten isn't enough")
 	CaseState.scrip = 200
-	await _tap("choice_2")
-	await _tap("choice_3")
-	check(CaseState.scrip == 200, "no V3 before V2, and no mod for a lamp he hasn't found")
-	await _tap("choice_1")
+	await _buy("revolver_v3")
+	await _buy("lamp_v2")
+	await _buy("uv_ballast")
+	await _buy("copper_coil")
+	await _buy("breaching_sole")
+	await _buy("grip_liners")
+	check(CaseState.scrip == 200, "nothing for a gun, a lamp, a boot or gloves he hasn't got")
+	await _buy("revolver_v2")
 	check(CaseState.gear["revolver"] == 2 and CaseState.scrip == 170, "thirty buys the V2")
 	await _frames(5)
-	check(is_instance_valid(hub.cutscene) and howard.is_busy(), "and plays its cutscene")
+	check(is_instance_valid(hub.cutscene) and howard.is_busy() and not hub.bench.panel.visible, "and plays its cutscene")
 	await _tap("walk_away")
 	await _frames(4)
 	check(not is_instance_valid(hub.cutscene) and not howard.is_busy() and CaseState.gear["revolver"] == 2, "Space skips it and changes nothing")
 	await _tap("interact")
-	await _tap("choice_1")
+	await _buy("revolver_v2")
 	check(CaseState.scrip == 170, "it can't be bought twice")
-	await _tap("choice_2")
+	await _buy("revolver_v3")
 	check(CaseState.gear["revolver"] == 3 and CaseState.scrip == 125, "then forty-five buys the V3")
 	await _frames(5)
 	await _tap("walk_away")
@@ -343,6 +661,21 @@ func _part_bench() -> void:
 	CaseState.noise_made.disconnect(ear)
 	check(loud.size() == 1 and loud[0] < 15.0, "and nobody across the street hears it")
 
+	await _at_the_bench()
+	await _tap("interact")
+	await _buy("speedloader")
+	check(CaseState.has_mod("speedloader") and CaseState.scrip == 110 and hub.bench.panel.visible, "the small work is done while he waits")
+	await _buy("decoy_token")
+	check(CaseState.decoys == 3 and CaseState.scrip == 100, "three tokens for ten")
+	await _buy("decoy_token")
+	check(CaseState.scrip == 100, "and no more until he's thrown one")
+	await _tap("walk_away")
+	check(not howard.is_busy() and not hub.bench.panel.visible, "Space walks away")
+	howard.rounds = 1
+	await _tap("reload")
+	await _frames(55)
+	check(howard.rounds == Howard.ROUNDS, "six rounds in under a second")
+
 	var lamp: Pickup = hub.get_node("ArcLamp") as Pickup
 	await _stand(lamp.global_position + Vector3(0, -0.95, 1.3))
 	howard.look_at_point(lamp.global_position)
@@ -355,8 +688,10 @@ func _part_bench() -> void:
 	check(howard.lamp_reads_ink(), "and it reads ink")
 	await _at_the_bench()
 	await _tap("interact")
-	await _tap("choice_3")
-	check(CaseState.gear["arc_flash"] == 1 and CaseState.scrip == 105, "twenty fits the ballast")
+	await _buy("uv_ballast")
+	check(howard.ink_cone() > 0.8 and howard._lamp.spot_angle > 40.0 and CaseState.scrip == 80, "the wide ballast widens it")
+	await _buy("lamp_v2")
+	check(CaseState.gear["arc_flash"] == 1 and CaseState.scrip == 60, "twenty fits the capacitor")
 	await _frames(5)
 	await _tap("walk_away")
 	await _frames(4)
@@ -365,8 +700,112 @@ func _part_bench() -> void:
 	howard.look_at_point(street_lamp.flash_point())
 	await _tap("arc_flash")
 	check(is_zero_approx(street_lamp._light.light_energy), "the flash puts a street lamp out")
-	await _frames(900)
-	check(street_lamp._light.light_energy > 1.0, "and it comes back")
+	await _frames(80)
+	check(not howard.arc_flash(), "and takes a while to come back")
+	CaseState.evolve("copper_coil")
+	await _frames(70)
+	check(howard.arc_flash(), "but not so long with the coil")
+	await _frames(1000)
+	check(street_lamp._light.light_energy > 1.0, "and the lamp comes back")
+
+
+## Everybody asks, waits, gets what they asked for, and pays, once.
+func _part_favors() -> void:
+	check(LoreDB.favors.size() == 5 and FavorBook.PAY.size() == 5, "five favors in the vault, and five prices")
+	for id: String in FavorBook.PAY:
+		check(LoreDB.favors.has(id), "%s has its words" % id)
+	# Stan and Denny, in the order anybody would do it. Denny can be the one who takes it.
+	await _speak("Stan")
+	check(CaseState.favor("snowblower") == CaseState.Favor.ASKED and FavorBook.margin().size() == 1, "Stan asks, and it goes in the margin")
+	await _speak("Stan")
+	check(CaseState.favor("snowblower") == CaseState.Favor.ASKED, "asking again changes nothing")
+	await _pick_up("Carburetor", Vector3(-1.1, -0.95, 0.2))
+	check(CaseState.favor("snowblower") == CaseState.Favor.READY, "the carburetor is found")
+	var purse: int = CaseState.scrip
+	check(CaseState.price_of(30) == 30, "no favors at the bench yet")
+	await _speak("Denny")
+	check(CaseState.favor("snowblower") == CaseState.Favor.DONE and CaseState.scrip == purse + FavorBook.PAY["snowblower"], "and paid for")
+	check(CaseState.price_of(30) == 25, "and Stan has had a word downstairs")
+	await _speak("Stan")
+	check(CaseState.scrip == purse + FavorBook.PAY["snowblower"], "once")
+
+	# Luther's was found before he asked.
+	await _pick_up("Clipboard", Vector3(0.2, 0.03, 1.0))
+	check(CaseState.favor("manifest") == CaseState.Favor.NONE and CaseState.found.has("manifest"), "a thing can be found first")
+	await _speak("Luther")
+	check(CaseState.favor("manifest") == CaseState.Favor.READY, "and then it's already in his pocket")
+	await _speak("Luther")
+	check(CaseState.favor("manifest") == CaseState.Favor.DONE, "Luther has his sheet back")
+
+	await _speak("Devin")
+	await _pick_up("GreaseTrap", Vector3(1.2, 0.05, 0.0))
+	check(CaseState.favor("drop") == CaseState.Favor.READY and hub.has_node("Favors/GreaseTrap"), "the trap is emptied, and stays where it is")
+	await _speak("Devin")
+	check(CaseState.favor("drop") == CaseState.Favor.DONE, "Devin has a tip about the dice")
+
+	await _speak("Wes")
+	var wes: StreetStreamer = hub.get_node("People/Wes") as StreetStreamer
+	check(not wes.set_up, "Wes doesn't vanish while he's being looked at")
+	await _stand(Vector3(14.0, 0.1, 2.0))
+	howard.look_at_point(howard.eye_position() + Vector3(0.2, 0, 1))
+	await _until(func() -> bool: return wes.set_up, 120)
+	check(wes.set_up and wes.global_position.distance_to(wes.film_spot) < 0.1, "he goes and sets up")
+	CaseState.spectacle.emit(Vector3(31, 0, -5), "lamp")
+	check(CaseState.favor("live") == CaseState.Favor.ASKED, "what isn't in the frame doesn't count")
+	CaseState.gear["lamp"] = 2
+	CaseState.gear["arc_flash"] = 1
+	var lamp: StreetLamp = hub.get_node("Lamps/StreetLamp2") as StreetLamp
+	await _stand(Vector3(-8.5, 0.1, -1.5))
+	howard.look_at_point(lamp.flash_point())
+	await _tap("arc_flash")
+	check(CaseState.favor("live") == CaseState.Favor.READY, "a lamp going out is live enough")
+	await _speak("Wes")
+	check(CaseState.has_mod("battery"), "and he hands over a battery")
+	await _frames(330)
+	check(howard._flashes > 1.9, "so the lamp holds two")
+
+	# Three riddles.
+	await _speak("Watcher")
+	check(CaseState.riddle == 1 and FavorBook.margin().size() == 1, "the watcher has a riddle")
+	var spots: Dictionary[String, Vector3] = {"StashUnderpass": Vector3(1.1, 0.0, 0.1), "StashBank": Vector3(0.2, 0.0, 1.1), "StashHopper": Vector3(-1.1, 0.0, 0.0)}
+	await _pick_up("StashHopper", spots["StashHopper"])
+	check(CaseState.riddle == 1, "the third place gives nothing to somebody on the first")
+	var count: int = 0
+	for label: String in spots:
+		count += 1
+		await _pick_up(label, spots[label])
+		check(CaseState.riddle == mini(count + 1, 3), "%s, and on to the next (%d)" % [label, CaseState.riddle])
+	check(CaseState.favor("riddles") == CaseState.Favor.READY, "that's all three")
+	await _speak("Watcher")
+	check(CaseState.favor("riddles") == CaseState.Favor.DONE and CaseState.has_mod("loupe"), "and the loupe is his")
+	await _until(func() -> bool: return is_instance_valid(hub.cutscene), 700)
+	check(is_instance_valid(hub.cutscene), "with a look at it")
+	await _tap("walk_away")
+
+
+func _speak(who: String) -> void:
+	var person: Node3D = hub.get_node("People/" + who) as Node3D
+	var side: Vector3 = {"Stan": Vector3(-0.9, 0, -0.9), "Denny": Vector3(0.9, 0, -0.9), "Luther": Vector3(0.9, 0, -0.5), "Devin": Vector3(0, 0, -1.2), "Wes": Vector3(0.6, 0, -1.0), "Watcher": Vector3(0, 0, -1.2)}[who]
+	if who == "Wes" and (person as StreetStreamer).set_up:
+		side = Vector3(0.9, 0, 0.9)
+	await _stand(person.global_position + side + Vector3.UP * 0.05)
+	howard.look_at_point(person.global_position + Vector3.UP * 1.35)
+	await _frames(3)
+	check(howard.in_reach() != null, "%s is in reach" % who)
+	await _tap("interact")
+
+
+func _pick_up(label: String, from: Vector3) -> void:
+	var thing: Node3D = hub.get_node("Favors/" + label) as Node3D
+	var spot: Vector3 = thing.global_position
+	var feet: Vector3 = spot + from
+	if label.begins_with("Stash"):
+		feet.y = 0.2
+	await _stand(feet)
+	howard.look_at_point(spot + Vector3.UP * (0.3 if label == "GreaseTrap" else 0.04))
+	await _frames(3)
+	await _tap("interact")
+	await _frames(3)
 
 
 func _at_the_bench() -> void:
@@ -404,7 +843,8 @@ func _part_art() -> void:
 			box = bounds if first else box.merge(bounds)
 			first = false
 		check(not first and box.size.length() > 0.05 and box.size.length() < 12.0, "%s loads at a sane size (%s)" % [slot, box.size])
-		check(absf(box.position.y) < 0.02 or box.get_center().length() < 0.02, "%s stands on its origin (%s)" % [slot, box.position])
+		var held: bool = slot.begins_with("revolver") and box.has_point(Vector3.ZERO) and box.position.z < -0.15
+		check(held or absf(box.position.y) < 0.02 or box.get_center().length() < 0.02, "%s stands on its origin (%s)" % [slot, box.position])
 		holder.queue_free()
 
 
@@ -481,6 +921,31 @@ func _tap(action: String) -> void:
 		event.pressed = down
 		Input.parse_input_event(event)
 		await _frames(2)
+
+
+func _mantle(from: Vector3, toward: Vector3) -> void:
+	await _stand(from)
+	howard.look_at_point(howard.eye_position() + toward)
+	Input.action_press("move_forward")
+	await _frames(14)
+	Input.action_press("jump")
+	await _frames(3)
+	Input.action_release("jump")
+	Input.action_release("move_forward")
+	await _frames(60)
+
+
+func _hold_toward(toward: Vector3, done: Callable, most: int) -> void:
+	howard.look_at_point(howard.eye_position() + toward)
+	Input.action_press("move_forward")
+	await _frames(20)
+	await _until(done, most)
+	Input.action_release("move_forward")
+	await _frames(10)
+
+
+func _follow(to: SpirePerch, toward: Vector3) -> void:
+	await _hold_toward(toward, func() -> bool: return howard.high.perch == to, 1100)
 
 
 func _speed() -> float:

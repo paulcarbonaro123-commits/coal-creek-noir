@@ -62,6 +62,7 @@ func flash_point() -> Vector3:
 
 func flashed(seconds: float) -> void:
 	_out = seconds
+	CaseState.spectacle.emit(global_position, "lamp")
 	_light.light_energy = 0.0
 	_bulb.visible = false
 	set_process(true)

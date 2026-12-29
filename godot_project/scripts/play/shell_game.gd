@@ -1,30 +1,22 @@
 class_name ShellGame
-extends Node3D
+extends TableGame
 ## The hustler's oil drum. E sits Howard down, the camera swoops over, and three real cups move about on a real table.
 ## The node's +Z is the side Howard stands on.
-
-signal card_changed(title: String, rows: PackedStringArray)
-signal closed
 
 enum Phase { AWAY, WAGER, SHUFFLE, PICK, REVEAL }
 
 const TOP: float = 0.95
 const SPREAD: float = 0.17
-const SWOOP: float = 1.1
 
 var phase: Phase = Phase.AWAY
 var logic: ShellGameLogic = ShellGameLogic.new()
 var stake: int = 1
 
-var _howard: Howard
-var _camera: Camera3D
 var _light: SpotLight3D
 var _cups: Array[Node3D] = []
 var _touch: Array[Area3D] = []
 var _pea: MeshInstance3D
 var _hand: int = 0
-## Goes up when Howard leaves, so a shuffle still in flight knows to stop.
-var _sitting: int = 0
 
 
 func _ready() -> void:
@@ -78,21 +70,13 @@ func _ready() -> void:
 		add_child(MeshKit.instance(MeshKit.bar(piece[0], piece[1], 0.012, 8), metal))
 	add_child(MeshKit.instance(MeshKit.lathe(PackedVector2Array([Vector2(0.13, 0), Vector2(0.1, 0.08), Vector2(0.03, 0.14), Vector2(0, 0.14)]), 20), metal, Vector3(0.12, 2.37, 0.1)))
 
-	_camera = Camera3D.new()
-	_camera.fov = 46.0
-	_camera.near = 0.03
-	_camera.far = 160.0
-	add_child(_camera)
+	_build_camera()
 	Interactable.ball(self, 0.5, Vector3(0, TOP, 0)).used.connect(sit)
-	set_process_unhandled_input(false)
 
 
 func sit(howard: Howard) -> void:
 	if phase != Phase.AWAY:
 		return
-	_howard = howard
-	_howard.hold(true)
-	_sitting += 1
 	phase = Phase.WAGER
 	if CaseState.scrip <= 0:
 		# Nobody is stuck at nothing.
@@ -102,48 +86,23 @@ func sit(howard: Howard) -> void:
 	else:
 		CaseState.say("hustler")
 	stake = clampi(stake, 1, maxi(1, logic.most_allowed(CaseState.scrip)))
-	_swoop(howard.camera().global_transform, table_view(), howard.camera().fov, 46.0)
-	set_process_unhandled_input(true)
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	_sit_down(howard)
 	_show_wager()
 
 
 func leave() -> void:
 	if phase == Phase.AWAY:
 		return
-	_sitting += 1
 	logic.in_play = false
 	phase = Phase.AWAY
-	set_process_unhandled_input(false)
-	card_changed.emit("", PackedStringArray())
 	_settle_cups()
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	var howard: Howard = _howard
-	var home: Tween = _swoop(table_view(), howard.camera().global_transform, 46.0, howard.camera().fov)
-	home.finished.connect(func() -> void:
-		howard.camera().make_current()
-		howard.hold(false)
-		closed.emit())
+	_get_up()
 
 
 ## Where the camera ends up: over Howard's side, looking down at the cups.
 func table_view() -> Transform3D:
 	var eye: Vector3 = global_transform * Vector3(0, TOP + 0.52, 0.62)
 	return Transform3D(Basis.IDENTITY, eye).looking_at(global_transform * Vector3(0, TOP + 0.03, 0.0), Vector3.UP)
-
-
-func _swoop(from: Transform3D, to: Transform3D, from_fov: float, to_fov: float) -> Tween:
-	_camera.global_transform = from
-	_camera.fov = from_fov
-	_camera.make_current()
-	var tween: Tween = create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
-	tween.tween_method(func(t: float) -> void:
-		var at: Transform3D = from.interpolate_with(to, t)
-		# A little lift in the middle, so it swoops and doesn't slide.
-		at.origin.y += sin(t * PI) * 0.16
-		_camera.global_transform = at
-		_camera.fov = lerpf(from_fov, to_fov, t), 0.0, 1.0, SWOOP)
-	return tween
 
 
 func _unhandled_input(event: InputEvent) -> void:

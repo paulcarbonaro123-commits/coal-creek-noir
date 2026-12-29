@@ -21,6 +21,8 @@ const CHARACTER_SLOTS: Dictionary[String, String] = {
 	"lookout": "23. Hooded coat, cold hands. Idle, walk, stagger and down clips",
 	"hustler": "No age on record. Long coat, quick hands. Seated or standing at a table",
 	"machinist": "No age on record. Leather apron, rolled sleeves",
+	"rooftop_watcher": "No age on record. Long usher's coat, scarf, gloves. Sits or stands by a brazier",
+	"dice_shooter": "No age on record. Work jacket, watch cap, one hand always closed",
 }
 const ANIMATION_SLOTS: Dictionary[String, String] = {
 	"idle": "Standing, breathing. Looped",
@@ -36,7 +38,7 @@ const PROP_SLOTS: Dictionary[String, String] = {
 	"shot_cup": "Brass or steel, upside down, 9 cm tall. Origin at the rim on the table",
 	"machinist_bench": "2.4 m workbench with a lathe and a vise, 0.92 m top. Front along +Z",
 	"dumpster": "1.9 x 1.3 x 2.6 m, open lid. Must be hollow",
-	"bus": "Bus 17. 9.8 m school-type bus along X",
+	"transit_bus": "Bus 17. 10 to 11 m bus along X, front toward +X, tires on the ground",
 	"sedan": "4.5 m four-door, 2000s, along X",
 	"sedan_howard": "Howard's dark 2009 sedan, along X, trunk toward -X",
 	"payphone": "1.5 m pedestal or wall phone. Front along +Z",
@@ -57,17 +59,47 @@ const PROP_SLOTS: Dictionary[String, String] = {
 	"lamp_v1": "Pocket flashlight along -Z",
 	"lamp_v2": "Same lamp, wide violet lens and an exposed ballast",
 	"howard_boot": "Right black oxford and trouser cuff, toe along -Z",
+	"brazier": "Small iron fire basket on legs, 0.55 m",
+	"bottle": "Empty pint bottle, 0.24 m, standing",
+	"can": "Dented soup can, 0.11 m, standing",
+	"cinderblock": "0.4 x 0.2 x 0.2 m, long side along X",
+	"loose_board": "1.1 m broken plank along X",
+	"snowblower": "A stripped red 1984 snowblower, about 0.9 m tall",
+	"carburetor": "Small engine carburetor, 9 cm",
+	"clipboard": "Aluminum clipboard with a transfer punch on a chain",
+	"grease_trap": "Steel floor box, 0.9 x 0.4 x 0.6 m, without its lid",
+	"brass_die": "4.4 cm brass die, pips drilled. Opposite faces add to seven, 1 along +Y, 2 along +Z, 3 along +X",
+	"dice_cup": "Leather dice cup, 11 cm, open end up",
+	"speedloader": "Six .357 rounds in a chamfered brass ring",
+	"uv_ballast": "A wide violet lens and its ballast",
+	"copper_coil": "A rewound copper coil on a bakelite core",
+	"breaching_sole": "Boot sole with a steel shank, toe along -Z",
+	"grip_liners": "Glove liners and a tin of resin",
+	"decoy_token": "Weighted brass slug, 5 cm across",
+	"loupe": "An usher's brass loupe on a cord",
 }
+
+
+## A model that came in at its own size and angle, by file name. The file is left as it is: this is what it takes to stand it in its slot.
+## `turn` first, then either `rest` (middle of it over the origin, lowest point on the ground) or `origin` (the spot that goes to the origin).
+const FITS: Dictionary[String, Dictionary] = {
+	"revolver_v1.glb": {"turn": Vector3.ZERO, "origin": Vector3(0, -0.012, 0.1)},
+	"transit_bus.glb": {"turn": Vector3.ZERO, "rest": true},
+}
+
+static var _listed: Dictionary[String, PackedStringArray] = {}
 
 
 static func files_in(folder: String) -> PackedStringArray:
 	return ResourceLoader.list_directory(folder) if DirAccess.dir_exists_absolute(folder) else PackedStringArray()
 
 
-## The first file that fills a slot, or "" while it is empty.
+## The first file that fills a slot, or "" while it is empty. Idle.fbx fills `idle`: an exported build cares about capitals, so the real name is returned.
 static func find_model(folder: String, slot: String) -> String:
+	if not _listed.has(folder):
+		_listed[folder] = files_in(folder)
 	for ending: String in MODEL_ENDINGS:
-		var path: String = folder + slot + ending
-		if ResourceLoader.exists(path):
-			return path
+		for file: String in _listed[folder]:
+			if file.to_lower() == slot + ending:
+				return folder + file
 	return ""

@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 
 const GODOT = process.env.GODOT ?? 'godot';
 const project = fileURLToPath(new URL('../godot_project', import.meta.url));
-const PARTS = ['movement', 'climbing', 'tapes', 'kick', 'goon', 'table', 'bench', 'menus', 'art'];
+const PARTS = ['climbing', 'wires', 'favors', 'bench', 'dice', 'movement', 'goon', 'gate', 'clutter', 'tapes', 'kick', 'table', 'menus', 'art'];
 const AT_ONCE = 4;
 const LIMIT = 120_000;
 

@@ -11,12 +11,23 @@ signal cutscene_wanted(card: String)
 signal line_spoken(who: String, text: String)
 ## Everything loud goes through here, so the street hears what the player hears.
 signal noise_made(at: Vector3, radius: float)
+## Something worth filming: a lamp blown out, or a lookout off his mark. `what` is "lamp" or "lookout".
+signal spectacle(at: Vector3, what: String)
+signal favor_changed(id: String)
+## A few lines said one after another.
+signal lines_queued(lines: Array[Dictionary])
+
+## A favor is asked, then what it wants is done, then it is handed in and paid for.
+enum Favor { NONE, ASKED, READY, DONE }
 
 const TAPES_PER_LEVEL: int = 6
 const GLOVES_AT: int = 3
 const STARTING_SCRIP: int = 6
 ## He walks in with the .357 and a pocket lamp. The arc lamp is found. "arc_flash" is a mod for it: 0 until it is fitted.
 const STARTING_GEAR: Dictionary[String, int] = {"revolver": 1, "lamp": 1, "arc_flash": 0}
+const DECOYS: int = 3
+## Off the price of anything on the bench, once Stan has put in a word.
+const GOOD_WORD: int = 5
 const LINE_GAP: float = 3.4
 
 var scrip: int = STARTING_SCRIP
@@ -24,6 +35,13 @@ var tapes: Array[String] = []
 var moves: Array[String] = []
 var gear: Dictionary[String, int] = STARTING_GEAR.duplicate()
 var gloves: bool = false
+## Brass slugs in his pocket.
+var decoys: int = 0
+var favors: Dictionary[String, int] = {}
+## Things picked up for a favor, some of them before anybody asked.
+var found: Array[String] = []
+## Which of the watcher's riddles he is on: 1 to 3, and 0 before the first.
+var riddle: int = 0
 
 var _thoughts_had: Array[String] = []
 var _last_line_at: float = -10.0
@@ -35,6 +53,10 @@ func reset() -> void:
 	moves.clear()
 	gear = STARTING_GEAR.duplicate()
 	gloves = false
+	decoys = 0
+	favors.clear()
+	found.clear()
+	riddle = 0
 	_thoughts_had.clear()
 	_last_line_at = -10.0
 
@@ -70,6 +92,41 @@ func learn_move(move: String) -> void:
 func evolve(what: String) -> void:
 	gear[what] = gear.get(what, 0) + 1
 	gear_evolved.emit(what, gear[what])
+
+
+## Gear is a version number. A mod is there or it isn't.
+func has_mod(what: String) -> bool:
+	return gear.get(what, 0) > 0
+
+
+func price_of(full: int) -> int:
+	return maxi(1, full - (GOOD_WORD if favor("snowblower") == Favor.DONE else 0))
+
+
+func favor(id: String) -> Favor:
+	return favors.get(id, Favor.NONE) as Favor
+
+
+func set_favor(id: String, stage: Favor) -> void:
+	favors[id] = stage
+	favor_changed.emit(id)
+
+
+## What a favor wants has been found or done. Before anybody has asked, it waits in his pocket.
+func deliver(id: String) -> void:
+	if not found.has(id):
+		found.append(id)
+	if favor(id) == Favor.ASKED:
+		set_favor(id, Favor.READY)
+
+
+## Every line of a set, in order.
+func say_all(loop: String) -> void:
+	var all: Array[Dictionary] = LoreDB.all_lines(loop)
+	if all.is_empty():
+		return
+	_last_line_at = _now() + LINE_GAP * (all.size() - 1)
+	lines_queued.emit(all)
 
 
 func say(loop: String) -> void:

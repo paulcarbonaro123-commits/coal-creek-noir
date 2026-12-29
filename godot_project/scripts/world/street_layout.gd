@@ -42,6 +42,16 @@ const REXALL: Dictionary = {"x0": 7.6, "x1": 14.4, "z1": 14.8, "h": 3.2, "door0"
 
 const LAMPS: Array[Vector3] = [Vector3(-31, 0, -5.35), Vector3(-13.5, 0, -5.35), Vector3(8.5, 0, -5.35), Vector3(31, 0, -5.35), Vector3(-21, 0, 5.35), Vector3(18.6, 0, 5.35)]
 const POLES: Array[float] = [-36.0, -16.5, 10.6, 32.0]
+const POLE_Z: float = 5.7
+const PERCH_Y: float = 8.47
+## Roofs a cable is made fast to: [the anchor on the parapet, where he steps down behind it].
+const ANCHORS: Dictionary[String, Array] = {
+	"union": [Vector3(32.0, 8.92, 7.95), Vector3(32.0, 8.25, 9.1)],
+	"bank": [Vector3(10.6, 9.22, -7.95), Vector3(10.6, 8.55, -9.1)],
+	"majestic": [Vector3(-15.6, 10.72, -7.95), Vector3(-15.6, 10.05, -9.1)],
+}
+## [from, to, slack]. A number is one of POLES.
+const CABLES: Array[Array] = [["union", 3, 0.08], [3, 2, 0.85], [2, "bank", 0.4], [2, 1, 0.95], [1, "majestic", 0.4], [1, 0, 0.8]]
 
 ## [x, z, radius x, radius z, top it lies on]
 const SNOW: Array[Array] = [

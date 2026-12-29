@@ -3,7 +3,7 @@ extends RefCounted
 ## Surfaces by name. Finds an ambientCG or Poly Haven style folder in res://assets/textures/ and wires it into a StandardMaterial3D.
 ## A slot with no folder gets a painted stand-in at 256x256.
 
-enum Pattern { NOISE, BRICK, BOARDS, SHINGLE, TILE, PLASTER }
+enum Pattern { NOISE, BRICK, BOARDS, SHINGLE, TILE, PLASTER, BRUSHED, GRAIN, GRIME }
 
 ## `size` is how many meters one repeat covers.
 const SLOTS: Dictionary[String, Dictionary] = {
@@ -23,6 +23,9 @@ const SLOTS: Dictionary[String, Dictionary] = {
 	"rust": {"use": "The barrel, the dumpster, the hoppers", "aliases": ["rust", "rusted", "corrugatedsteel"], "size": 2.00, "pattern": Pattern.NOISE, "a": Color("3a2620"), "b": Color("74452c"), "rough": 0.84, "bump": 4.0, "metal": 0.35},
 	"copper": {"use": "The steam pipe", "aliases": ["copper", "verdigris"], "size": 0.8, "pattern": Pattern.NOISE, "a": Color("7a4a2c"), "b": Color("4f7d6c"), "rough": 0.42, "bump": 2.0, "metal": 0.8},
 	"plaster": {"use": "Walls indoors and in the cellar", "aliases": ["wallpaper", "damaged_plaster"], "size": 1.85, "pattern": Pattern.PLASTER, "a": Color("5f5a4d"), "b": Color("7c7564"), "rough": 0.92, "bump": 2.0},
+	"gunsteel": {"use": "Barrels, blades and machined parts, up close", "aliases": ["gunsteel", "brushed_steel"], "size": 0.09, "held": true, "pattern": Pattern.BRUSHED, "a": Color("8f949b"), "b": Color("c4c9d0"), "rough": 0.36, "bump": 1.6, "metal": 0.95},
+	"walnut": {"use": "Grips and handles, up close", "aliases": ["walnut"], "size": 0.11, "held": true, "pattern": Pattern.GRAIN, "a": Color("3a2015"), "b": Color("7a4a2c"), "rough": 0.5, "bump": 2.2},
+	"grime": {"use": "What a winter leaves on paint, chrome and window glass. Only its bumps and shine are used", "aliases": ["grime", "smudge"], "size": 0.7, "held": true, "pattern": Pattern.GRIME, "a": Color("8c8a84"), "b": Color("ffffff"), "rough": 0.8, "bump": 1.2},
 }
 ## What the words in a texture file's name mean. The last one in the name wins, since the front of it is what the surface is called:
 ## rusty_metal_04_diff_1k is a color map, whatever it says about metal.
@@ -75,7 +78,8 @@ static func material(slot: String, tint: Color = Color.WHITE) -> StandardMateria
 	if not maps.has("roughness") and not maps.has("arm"):
 		out.roughness = spec["rough"]
 	out.uv1_triplanar = true
-	out.uv1_world_triplanar = true
+	# A gun carries its grain with it. A wall takes it from where it stands.
+	out.uv1_world_triplanar = not spec.get("held", false)
 	out.uv1_scale = Vector3.ONE / float(spec["size"])
 	out.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 	_materials[key] = out
@@ -149,6 +153,36 @@ static func plain(color: Color, roughness: float, metallic: float = 0.0) -> Stan
 		out.metallic = metallic
 		_materials[key] = out
 	return _materials[key] as StandardMaterial3D
+
+
+## Painted metal, chrome, rubber or window glass that has been outside: one color, with scratches, salt and thumbprints from the `grime` surface.
+static func worn(color: Color, roughness: float, metallic: float = 0.0, size: float = 0.7) -> StandardMaterial3D:
+	var key: String = "worn%s%.2f%.2f%.2f" % [color.to_html(), roughness, metallic, size]
+	if not _materials.has(key):
+		var maps: Dictionary = maps_for("grime")
+		var out: StandardMaterial3D = plain(color, roughness, metallic).duplicate() as StandardMaterial3D
+		out.resource_name = "worn"
+		out.normal_enabled = true
+		out.normal_texture = maps.get("normal")
+		out.normal_scale = 0.6
+		out.roughness = clampf(roughness * 1.35, 0.05, 1.0)
+		out.roughness_texture = maps.get("roughness", maps.get("arm"))
+		out.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_GREEN if maps.has("arm") else BaseMaterial3D.TEXTURE_CHANNEL_RED
+		out.uv1_triplanar = true
+		out.uv1_scale = Vector3.ONE / size
+		_materials[key] = out
+	return _materials[key] as StandardMaterial3D
+
+
+## Salt and road dirt laid over a finished vehicle, thickest at the sills. It goes on as a second pass, so the paint underneath is untouched.
+static func road_dirt() -> ShaderMaterial:
+	if not _materials.has("road_dirt"):
+		var out: ShaderMaterial = ShaderMaterial.new()
+		out.shader = load("res://shaders/road_dirt.gdshader")
+		out.set_shader_parameter("grime", maps_for("grime")["albedo"])
+		out.set_shader_parameter("bumps", maps_for("grime").get("normal"))
+		_materials["road_dirt"] = out
+	return _materials["road_dirt"] as ShaderMaterial
 
 
 static func has_textures(slot: String) -> bool:
@@ -258,6 +292,18 @@ static func _paint(slot: String) -> Dictionary:
 					var rim: int = mini(mini(x % 64, 63 - x % 64), mini(y % 64, 63 - y % 64))
 					lift = smoothstep(0.0, 2.0, float(rim))
 					shade = 0.32 if (x / 64 + y / 64) % 2 == 0 else -0.32
+				Pattern.BRUSHED:
+					# Long scratches one way, and a little staining.
+					var line: float = fine[(y * 7 % size) * size + (x / 24) % size] / 255.0
+					lift = 0.55 + 0.45 * line
+					shade = (line - 0.5) * 0.5
+				Pattern.GRAIN:
+					var ring: float = sin((y + wash * 60.0) * TAU / 32.0)
+					lift = 0.72 + 0.28 * ring
+					shade = ring * 0.3
+				Pattern.GRIME:
+					lift = 0.55 + wash * 0.45
+					shade = -0.35 if grain > 0.62 else 0.1
 				Pattern.PLASTER:
 					lift = 0.75 + (wash - 0.5) * 0.3
 				_:
