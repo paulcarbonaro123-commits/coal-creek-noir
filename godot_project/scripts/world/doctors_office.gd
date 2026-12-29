@@ -19,6 +19,19 @@ func _wood(tint: Color = Color("a88468")) -> Material:
 	return PBRMaterialLibrary.material("wood", tint)
 
 
+func _has(slot: String) -> bool:
+	return not AssetManifest.find_model(AssetManifest.PROPS, slot).is_empty()
+
+
+## A piece of furniture, and something `size` meters big to walk into.
+func _prop(slot: String, at: Vector3, turn: float, size: Vector3) -> void:
+	PropLoader.spawn(slot, _batch, StandIns.nothing, Transform3D(Basis(Vector3.UP, turn), at))
+	if size.y > 0.0:
+		var shape: BoxShape3D = BoxShape3D.new()
+		shape.size = size
+		_batch.solid_shape(shape, Transform3D(Basis(Vector3.UP, turn), at + Vector3.UP * size.y * 0.5), "wood")
+
+
 func _waiting_room() -> void:
 	var c: Dictionary = StreetLayout.CLINIC
 	var west: float = c["x0"]
@@ -26,7 +39,10 @@ func _waiting_room() -> void:
 	var floor_y: float = StreetLayout.CURB
 	var leather: Material = PBRMaterialLibrary.worn(Color("4a2a20"), 0.42, 0.0, 0.3)
 	for z: float in [-8.75, -9.45, -10.15]:
-		_chair(Vector3(west + 0.4, floor_y, z), 1.0, leather)
+		if _has("waiting_chair"):
+			_prop("waiting_chair", Vector3(west + 0.4, floor_y, z), PI * 0.5 + (z + 9.45) * 0.15, Vector3(0.44, 0.47, 0.5))
+		else:
+			_chair(Vector3(west + 0.4, floor_y, z), 1.0, leather)
 	# A table with the radio on it, and magazines from a better decade.
 	_batch.block(Vector3(east - 0.62, floor_y + 0.5, -10.7), Vector3(east - 0.08, floor_y + 0.54, -9.7), _wood(), "wood", 0.012)
 	for x: float in [east - 0.57, east - 0.13]:
@@ -99,6 +115,12 @@ func _surgery() -> void:
 					_batch.add(bottle, brown, Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * (0.85 + (i % 3) * 0.16)), Vector3(west + 0.2 + i * 0.125, floor_y + shelf, back + 0.2)))
 	for x: float in [west + 0.1, west + 1.27]:
 		_batch.box(Vector3(x, floor_y + 0.75, back + 0.05), Vector3(x + 0.03, floor_y + 1.9, back + 0.4), enamel, 0.004)
+	if _has("doctor_desk"):
+		_prop("doctor_desk", Vector3(west + 2.7, floor_y, back + 0.5), 0.0, Vector3(1.55, 0.62, 0.7))
+		_prop("doctor_stool", Vector3(west + 2.55, floor_y, back + 1.25), 0.4, Vector3(0.3, 0.6, 0.3))
+		_prop("microscope", Vector3(west + 3.15, floor_y + 0.612, back + 0.45), 0.6, Vector3.ZERO)
+		_batch.turned_box(Vector3(west + 2.55, floor_y + 0.615, back + 0.55), Vector3(0.2, 0.003, 0.28), Vector3(0, 0.2, 0), PBRMaterialLibrary.plain(Color("c4bca4"), 0.9), 0.0)
+		return
 	_batch.block(Vector3(west + 1.9, floor_y + 0.72, back + 0.12), Vector3(west + 3.5, floor_y + 0.77, back + 0.82), _wood(), "wood", 0.012)
 	for x: float in [west + 1.95, west + 3.05]:
 		_batch.block(Vector3(x, floor_y, back + 0.15), Vector3(x + 0.4, floor_y + 0.72, back + 0.78), _wood(), "wood", 0.01)

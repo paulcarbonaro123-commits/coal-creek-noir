@@ -2,6 +2,9 @@ class_name PropLoader
 extends RefCounted
 ## Puts a dropped-in model in a slot, or the stand-in that `fallback` builds.
 
+static var _painted: Dictionary[String, BaseMaterial3D] = {}
+static var _melts: Dictionary[String, ArrayMesh] = {}
+
 
 ## The box round everything in a prop, as its parent sees it.
 static func bounds_of(prop: Node3D) -> AABB:
@@ -28,7 +31,7 @@ static func spawn(slot: String, parent: Node3D, fallback: Callable, at: Transfor
 		if scene != null:
 			node = scene.instantiate() as Node3D
 			if node != null and AssetManifest.FITS.has(path.get_file()):
-				node = _fitted(node, AssetManifest.FITS[path.get_file()])
+				node = _fitted(node, AssetManifest.FITS[path.get_file()], slot)
 	if node == null:
 		node = Node3D.new()
 		fallback.call(node)
@@ -39,17 +42,80 @@ static func spawn(slot: String, parent: Node3D, fallback: Callable, at: Transfor
 
 
 ## Stands somebody else's model in a slot: at the slot's angle, on the slot's origin.
-static func _fitted(model: Node3D, fit: Dictionary) -> Node3D:
+static func _fitted(model: Node3D, fit: Dictionary, slot: String) -> Node3D:
 	_unskin(model)
+	for node: Node in model.find_children("*", "MeshInstance3D", true, false):
+		if fit.has("drop") and (node as MeshInstance3D).mesh.surface_get_material(0).resource_name.contains(str(fit["drop"])):
+			node.free()
+	if fit.has("paint"):
+		_repaint(model, fit["paint"])
 	var holder: Node3D = Node3D.new()
 	holder.add_child(model)
 	model.transform = Transform3D(Basis.from_euler(fit["turn"]), Vector3.ZERO) * model.transform
+	# To size: so many meters along one axis, or a plain multiple.
+	if fit.has("long"):
+		var wanted: Vector3 = fit["long"]
+		var now: Vector3 = bounds_of(model).size
+		var axis: int = wanted.max_axis_index()
+		model.transform = Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * wanted[axis] / now[axis]), Vector3.ZERO) * model.transform
+	if fit.has("box"):
+		model.transform = Transform3D(Basis.IDENTITY.scaled((fit["box"] as Vector3) / bounds_of(model).size), Vector3.ZERO) * model.transform
 	var away: Vector3 = fit.get("origin", Vector3.ZERO)
 	if fit.get("rest", false):
 		var box: AABB = bounds_of(model)
 		away = Vector3(box.get_center().x, box.position.y, box.get_center().z)
 	model.position -= away
-	return holder
+	return _melted(holder, slot) if fit.get("melt", false) else holder
+
+
+## Another color for a named material: a car isn't always the one in the brochure. The rest of it is as it came.
+static func _repaint(model: Node3D, paints: Dictionary) -> void:
+	for node: Node in model.find_children("*", "MeshInstance3D", true, false):
+		var part: MeshInstance3D = node as MeshInstance3D
+		for i: int in part.mesh.get_surface_count():
+			var skin: BaseMaterial3D = part.mesh.surface_get_material(i) as BaseMaterial3D
+			if skin == null or not paints.has(skin.resource_name):
+				continue
+			var key: String = "%s/%s" % [part.mesh.resource_path, skin.resource_name]
+			if not _painted.has(key):
+				var coat: Array = paints[skin.resource_name]
+				var fresh: BaseMaterial3D = skin.duplicate() as BaseMaterial3D
+				fresh.albedo_color = coat[0]
+				fresh.metallic = coat[1]
+				fresh.roughness = coat[2]
+				_painted[key] = fresh
+			part.set_surface_override_material(i, _painted[key])
+
+
+## A tree that comes as sixty branches, or a car in fifty pieces, made into one mesh with a surface for each material. Every copy shares it.
+static func _melted(holder: Node3D, slot: String) -> Node3D:
+	if not _melts.has(slot):
+		var tools: Dictionary[Material, SurfaceTool] = {}
+		for node: Node in holder.find_children("*", "MeshInstance3D", true, false):
+			var part: MeshInstance3D = node as MeshInstance3D
+			var at: Transform3D = Transform3D.IDENTITY
+			var step: Node = part
+			while step != holder:
+				if step is Node3D:
+					at = (step as Node3D).transform * at
+				step = step.get_parent()
+			for i: int in part.mesh.get_surface_count():
+				var skin: Material = part.get_active_material(i) if part.is_inside_tree() else (part.get_surface_override_material(i) if part.get_surface_override_material(i) != null else part.mesh.surface_get_material(i))
+				if not tools.has(skin):
+					tools[skin] = SurfaceTool.new()
+				tools[skin].append_from(part.mesh, i, at)
+		var whole: ArrayMesh = ArrayMesh.new()
+		for skin: Material in tools:
+			tools[skin].set_material(skin)
+			tools[skin].commit(whole)
+		_melts[slot] = whole
+	holder.free()
+	var out: Node3D = Node3D.new()
+	var body: MeshInstance3D = MeshInstance3D.new()
+	body.name = "Body"
+	body.mesh = _melts[slot]
+	out.add_child(body)
+	return out
 
 
 ## A gun exported with a skeleton says its box is somewhere it isn't. Nothing here bends, so every part is put where its bone holds it, and the skin comes off.

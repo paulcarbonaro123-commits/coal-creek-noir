@@ -14,7 +14,7 @@ const HARD_LANDING: float = 0.9
 const KINDS: Array[Array] = [
 	["crate", 14.0, Vector3(0.58, 0.5, 1.2), "wood_clatter", 0.75, 15.0],
 	["bottle", 0.45, Vector3(0.072, 0.24, 0.072), "glass_clink", 1.0, 12.0],
-	["can", 0.12, Vector3(0.068, 0.11, 0.068), "tin", 1.0, 11.0],
+	["can", 0.12, Vector3(0.09, 0.11, 0.09), "tin", 1.0, 11.0],
 	["cinderblock", 13.0, Vector3(0.4, 0.2, 0.2), "step_concrete", 0.6, 9.0],
 	["loose_board", 1.6, Vector3(1.1, 0.03, 0.14), "wood_clatter", 1.15, 11.0],
 ]

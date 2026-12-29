@@ -40,6 +40,7 @@
 [ext_resource type="Script" path="res://scripts/world/doctors_bookshelf.gd" id="m16_4"]
 [ext_resource type="Script" path="res://scripts/world/thought_spot.gd" id="m16_5"]
 [ext_resource type="Script" path="res://scripts/world/wall_light.gd" id="m16_6"]
+[ext_resource type="Script" path="res://scripts/world/payphone.gd" id="m17_1"]
 
 [node name="MarrowCreekHub" type="Node3D" unique_id=1187696515]
 script = ExtResource("1_f1g5b")
@@ -811,3 +812,55 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31.7, 1, -9.6)
 script = ExtResource("m16_5")
 thought = "look_clinic"
 radius = 1.0
+
+[node name="Payphone" type="Node3D" parent="."]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 4.2, 0.15, 7.5)
+script = ExtResource("m17_1")
+
+[node name="Regular" type="Node3D" parent="People"]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, -19.4, 0.15, 5.7)
+script = ExtResource("m15_5")
+character_id = "diner_regular"
+loop = "local_regular"
+hear_radius = 5.0
+gap = 15.0
+
+[node name="Smoker" type="Node3D" parent="People"]
+transform = Transform3D(-0.951057, 0, 0.309017, 0, 1, 0, -0.309017, 0, -0.951057, 38.6, 0.15, 6.9)
+script = ExtResource("m15_5")
+character_id = "union_smoker"
+loop = "local_smoker"
+hear_radius = 5.0
+gap = 15.0
+
+[node name="Commuter" type="Node3D" parent="People"]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 10.1, 0.15, -5.8)
+script = ExtResource("m15_5")
+character_id = "bus_commuter"
+loop = "local_commuter"
+hear_radius = 5.0
+gap = 15.0
+
+[node name="Sweeper" type="Node3D" parent="People"]
+transform = Transform3D(0.939373, 0, 0.342898, 0, 1, 0, -0.342898, 0, 0.939373, -9.3, 0.15, -6.6)
+script = ExtResource("m15_5")
+character_id = "theater_sweeper"
+loop = "local_sweeper"
+hear_radius = 5.0
+gap = 15.0
+
+[node name="Shopper" type="Node3D" parent="People"]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, -20.3, 0.15, -7.1)
+script = ExtResource("m15_5")
+character_id = "window_shopper"
+loop = "local_shopper"
+hear_radius = 5.0
+gap = 15.0
+
+[node name="Caretaker" type="Node3D" parent="People"]
+transform = Transform3D(-0.951057, 0, -0.309017, 0, 1, 0, 0.309017, 0, -0.951057, -29.6, 0.15, 7.2)
+script = ExtResource("m15_5")
+character_id = "rink_caretaker"
+loop = "local_caretaker"
+hear_radius = 5.0
+gap = 15.0

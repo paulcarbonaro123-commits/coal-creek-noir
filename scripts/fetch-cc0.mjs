@@ -38,6 +38,15 @@ const PROPS = {
   drill_press: { id: 'old_drill_press' },
   wall_lamp: { id: 'industrial_wall_lamp', height: 0.34, origin: 'center' },
   lamp_v1: { id: 'small_plastic_torch', origin: 'center' },
+  can: { id: 'can_rusted', height: 0.11 },
+  clipboard: { id: 'clipboard', height: 0.03 },
+  broom: { id: 'wooden_broom', height: 1.4 },
+  doctor_desk: { id: 'metal_office_desk', length: 1.55 },
+  doctor_stool: { id: 'metal_stool_01', height: 0.62 },
+  waiting_chair: { id: 'painted_wooden_chair_01', height: 0.92 },
+  microscope: { id: 'vintage_microscope', height: 0.36 },
+  book_set: { id: 'book_encyclopedia_set_01' },
+  bottle: { id: 'wine_bottles_01', only: /bordeaux/, height: 0.24 },
 };
 const MAPS = { Diffuse: 'diff', nor_gl: 'nor_gl', Rough: 'rough' };
 

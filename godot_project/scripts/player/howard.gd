@@ -5,6 +5,8 @@ extends CharacterBody3D
 signal reach_changed(in_reach: bool)
 ## The small line under the dot at a pipe, a ladder or a wire. "" when there is nothing to hold.
 signal grip_changed(label: String)
+## The third heavy blow. MarrowCreekHub sees to the rest.
+signal knocked_out
 
 const WALK: float = 3.1
 const RUN: float = 5.0
@@ -42,6 +44,16 @@ const FLASH_COOLDOWN: float = 2.6
 const QUICK_FLASH: float = 1.1
 ## Below this there is no town. He is put back where he last stood.
 const BOTTOM: float = -7.0
+## Three from a man who means it, close together, and he goes down.
+const BLOWS: int = 3
+const SHAKES_OFF: float = 14.0
+## Where his hands are, from his eyes: the gun low on the right, the lamp low on the left.
+const GUN_AT: Vector3 = Vector3(0.15, -0.165, -0.36)
+const LAMP_AT: Vector3 = Vector3(-0.2, -0.2, -0.4)
+## How the gun sits in the glove, and how the other fist turns to hold a lamp level.
+const GUN_IN_HAND: Vector3 = Vector3(0, 0, 0)
+const LAMP_FIST: Vector3 = Vector3(1.35, 0, 0)
+const RAISE: float = 0.32
 const LIGHTS_OUT: float = 14.0
 const DAZZLE: float = 6.0
 
@@ -69,6 +81,14 @@ var _lamp: SpotLight3D
 var _feet: AudioStreamPlayer3D
 var _hand: Node3D
 var _held: Node3D
+var _arm: FirstPersonArm
+## The other hand, and the lamp in it.
+var _lamp_hand: Node3D
+var _lamp_held: Node3D
+## 0 is down by his side, 1 is up. Each hand takes a moment.
+var _gun_up: float = 0.0
+var _lamp_up: float = 0.0
+var _breath: float = 0.0
 var _boot: Node3D
 var _drawn: bool = false
 
@@ -76,6 +96,9 @@ var _pitch: float = 0.0
 var _height: float = TALL
 var _view_lag: float = 0.0
 var _dip: float = 0.0
+## Blows taken, and how long until he has shaken them off.
+var _blows: int = 0
+var _sore: float = 0.0
 var _dip_speed: float = 0.0
 var _bob: float = 0.0
 var _stride: float = 0.0
@@ -138,6 +161,7 @@ func _ready() -> void:
 	_lamp.visible = true
 	_lamp.light_energy = 0.0
 	_lamp.light_volumetric_fog_energy = 0.7
+	_lamp.light_cull_mask = 0xFFFFFFFF & ~FirstPersonArm.LAYER
 	_lamp.add_to_group(GraphicsSettings.EXTRA_LAMPS)
 	_camera.add_child(_lamp)
 	_fit_lamp()
@@ -147,8 +171,17 @@ func _ready() -> void:
 	add_child(_feet)
 
 	_hand = Node3D.new()
-	_hand.position = Vector3(0.17, -0.17, -0.38)
+	_hand.position = GUN_AT
 	_camera.add_child(_hand)
+	_arm = FirstPersonArm.make()
+	_hand.add_child(_arm)
+	_lamp_hand = Node3D.new()
+	_lamp_hand.visible = false
+	_camera.add_child(_lamp_hand)
+	var fist: FirstPersonArm = FirstPersonArm.make(true)
+	fist.rotation = LAMP_FIST
+	_lamp_hand.add_child(fist)
+	_hold_lamp()
 	_muzzle = OmniLight3D.new()
 	_muzzle.light_color = Color("ffb765")
 	_muzzle.light_energy = 0.0
@@ -198,7 +231,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		kick()
 	elif event.is_action_pressed("draw_revolver"):
 		_drawn = not _drawn
-		_hand.visible = _drawn
+		SoundBank.play_at("step_dirt", eye_position(), -24.0, 1.5)
 	elif event.is_action_pressed("fire"):
 		fire()
 	elif event.is_action_pressed("reload"):
@@ -215,10 +248,9 @@ func hold(still: bool) -> void:
 		velocity.x = 0.0
 		velocity.z = 0.0
 		_hand.visible = false
+		_lamp_hand.visible = false
 		_set_in_reach(false)
 		_set_offer("")
-	else:
-		_hand.visible = _drawn
 
 
 func is_busy() -> bool:
@@ -246,6 +278,26 @@ func take_shove(push: Vector3) -> void:
 	velocity += push
 	_dip_speed -= 1.1
 	_view_kick += 0.05
+	if is_busy():
+		return
+	_blows += 1
+	_sore = SHAKES_OFF
+	if _blows >= BLOWS:
+		_blows = 0
+		knocked_out.emit()
+
+
+## On his feet at `at`, facing `toward`, with nothing in his hands and nothing missing from his pockets.
+func wake_at(at: Vector3, toward: Vector3) -> void:
+	high.let_go(Vector3.ZERO)
+	velocity = Vector3.ZERO
+	global_position = at
+	_last_safe = at
+	_set_crouch(false)
+	_drawn = false
+	_blows = 0
+	look_at_point(toward)
+	_dip = -0.35
 
 
 ## Knees. Called when he comes down on something narrow.
@@ -282,6 +334,9 @@ func surface_below() -> String:
 # ---------------------------------------------------------------- every frame
 func _process(delta: float) -> void:
 	_kick_wait = maxf(0.0, _kick_wait - delta)
+	_sore = maxf(0.0, _sore - delta)
+	if _sore <= 0.0:
+		_blows = 0
 	_fire_wait = maxf(0.0, _fire_wait - delta)
 	_flashes = minf(2.0 if CaseState.has_mod("battery") else 1.0, _flashes + delta / (QUICK_FLASH if CaseState.has_mod("copper_coil") else FLASH_COOLDOWN))
 	_height = lerpf(_height, LOW if crouching else TALL, 1.0 - exp(-12.0 * delta))
@@ -302,9 +357,21 @@ func _process(delta: float) -> void:
 	_camera.position = Vector3(sway.x + high.lean, sway.y, 0.0)
 	_camera.rotation.x = _view_kick
 	_camera.rotation.z = -sway.x * 0.25 + high.roll + _recoil.z * 0.06
-	_hand.position = Vector3(0.17 + sway.x * 0.7, -0.17 + sway.y * 0.5 + _dip * 0.3 + _recoil.y * 0.1, -0.38 + _recoil.x)
-	_hand.rotation = Vector3(_recoil.y - (0.7 if _reloading else 0.0), 0.0, _recoil.z)
-	_hand.visible = _drawn and not is_busy() and not high.hands_full()
+	_breath += delta
+	# Slower than a clock and never the same way twice. He is fifty-one, and it's cold.
+	var drift: Vector3 = Vector3(sin(_breath * 0.83) * 0.0022 + sin(_breath * 0.37) * 0.0016, sin(_breath * 1.35) * 0.0034, 0.0)
+	var free: bool = not is_busy() and not high.hands_full()
+	_gun_up = move_toward(_gun_up, 1.0 if _drawn and free else 0.0, delta / RAISE)
+	_lamp_up = move_toward(_lamp_up, 1.0 if _lamp.light_energy > 0.0 and free else 0.0, delta / RAISE)
+	var gun: float = 1.0 - smoothstep(0.0, 1.0, _gun_up)
+	var carry: Vector3 = Vector3(sway.x * 0.7, sway.y * 0.5 + _dip * 0.3, 0.0) + drift
+	_hand.position = GUN_AT + carry + Vector3(gun * 0.07, _recoil.y * 0.1 - gun * 0.3, _recoil.x + gun * 0.1)
+	_hand.rotation = Vector3(_recoil.y - (0.7 if _reloading else 0.0) - gun * 0.9 + drift.y * 1.5, gun * -0.25 + drift.x * 2.0, _recoil.z + gun * 0.35)
+	_hand.visible = _gun_up > 0.0 and free
+	var lamp: float = 1.0 - smoothstep(0.0, 1.0, _lamp_up)
+	_lamp_hand.position = LAMP_AT + Vector3(-carry.x, carry.y, 0.0) + Vector3(-lamp * 0.08, -lamp * 0.32, lamp * 0.05)
+	_lamp_hand.rotation = Vector3(-lamp * 0.6, 0.0, -lamp * 0.3)
+	_lamp_hand.visible = _lamp_up > 0.0 and free
 	if not is_busy():
 		var near: bool = in_reach() != null and not high.is_aloft()
 		_set_in_reach(near)
@@ -564,24 +631,29 @@ func toss_decoy() -> bool:
 
 func draw_revolver() -> void:
 	_drawn = true
-	_hand.visible = not is_busy()
 
 
 func _hold_revolver() -> void:
 	if _held != null:
 		_held.queue_free()
 	var version: int = CaseState.gear["revolver"]
-	_held = PropLoader.spawn("revolver_v%d" % version, _hand, [StandIns.revolver_v1, StandIns.revolver_v2, StandIns.revolver_v3][version - 1], Transform3D(Basis(Vector3.UP, 0.04), Vector3.ZERO))
+	_held = PropLoader.spawn("revolver_v%d" % version, _hand, [StandIns.revolver_v1, StandIns.revolver_v2, StandIns.revolver_v3][version - 1], Transform3D(Basis(Vector3.UP, 0.0), GUN_IN_HAND))
 	# It's inches from his eyes and nowhere near the street. A lamp would throw it across the road like a crane.
-	for node: Node in _held.find_children("*", "GeometryInstance3D", true, false):
-		(node as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_hand.visible = _drawn and not is_busy()
+	FirstPersonArm.hold_close(_held)
 	var box: AABB = PropLoader.bounds_of(_held)
 	_muzzle.position = Vector3(0, 0.062, box.position.z - 0.06)
 	_flare.position = Vector3(0, 0.062, box.position.z - 0.03)
 
 
 # ---------------------------------------------------------------------- lamp
+func _hold_lamp() -> void:
+	if _lamp_held != null:
+		_lamp_held.queue_free()
+	var second: bool = CaseState.gear["lamp"] >= 2
+	_lamp_held = PropLoader.spawn("lamp_v2" if second else "lamp_v1", _lamp_hand, StandIns.lamp_v2 if second else StandIns.lamp_v1)
+	FirstPersonArm.hold_close(_lamp_held)
+
+
 ## How far off his line of sight ink still shows. The wide ballast is for walls you haven't thought of looking at.
 func ink_cone() -> float:
 	return 0.95 if CaseState.has_mod("uv_ballast") else 0.5
@@ -631,4 +703,5 @@ func _on_gear_evolved(what: String, _version: int) -> void:
 	if what == "revolver":
 		_hold_revolver()
 	elif what == "lamp" or what == "uv_ballast":
+		_hold_lamp()
 		_fit_lamp()

@@ -19,3 +19,7 @@ godot_project/assets/models/animations/*
 !godot_project/assets/models/characters/.gitkeep
 !godot_project/assets/models/animations/.gitkeep
 godot_project/assets/models/props/transit_bus*
+
+# Tokens. Never in git.
+.env
+.env.*

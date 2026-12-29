@@ -44,6 +44,10 @@ var favors: Dictionary[String, int] = {}
 var found: Array[String] = []
 ## Which of the watcher's riddles he is on: 1 to 3, and 0 before the first.
 var riddle: int = 0
+## How many times Howard has been put on the ground.
+var knockouts: int = 0
+## Where the night desk said to look, if she has: in world space. INF when there is nothing pencilled in.
+var circled: Vector3 = Vector3.INF
 ## True while a line is coming off a cassette, so nobody on the street moves his lips to it.
 var on_tape: bool = false
 
@@ -61,6 +65,8 @@ func reset() -> void:
 	favors.clear()
 	found.clear()
 	riddle = 0
+	knockouts = 0
+	circled = Vector3.INF
 	_thoughts_had.clear()
 	_last_line_at = -10.0
 
@@ -140,6 +146,12 @@ func say(loop: String) -> void:
 		return
 	_last_line_at = _now()
 	line_spoken.emit(str(line["who"]), text)
+
+
+## A line from a pool that belongs to nobody, in the mouth of whoever is saying it.
+func say_as(loop: String, who: String) -> void:
+	_last_line_at = _now()
+	line_spoken.emit(who, str(LoreDB.next_line(loop)["text"]))
 
 
 ## Somebody's loop on the street. It waits its turn: nobody talks over anybody.

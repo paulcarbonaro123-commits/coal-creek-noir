@@ -4,7 +4,8 @@ extends CanvasLayer
 
 const SPEAKERS: Dictionary[String, Color] = {
 	"HOWARD": Color("d8d2c2"), "LUTHER": Color("b9a37a"), "DEVIN": Color("e58a86"), "WES": Color("a8c4d8"), "STAN": Color("d9b36c"), "DENNY": Color("8fb4c9"),
-	"LOOKOUT": Color("a8a8a0"), "HUSTLER": Color("d6b36a"), "MACHINIST": Color("b98f6a"), "VANCE": Color("c98a7a"), "GABLE": Color("a9c3a0"), "PIKE": Color("9a9a9a"), "WATCHER": Color("c8b4d6"), "SHOOTER": Color("c9a884"), "ENFORCER": Color("b08d84"),
+	"LOOKOUT": Color("a8a8a0"), "HUSTLER": Color("d6b36a"), "MACHINIST": Color("b98f6a"), "VANCE": Color("c98a7a"), "GABLE": Color("a9c3a0"), "PIKE": Color("9a9a9a"), "WATCHER": Color("c8b4d6"), "SHOOTER": Color("c9a884"), "ENFORCER": Color("b08d84"), "OPERATOR": Color("e0b070"),
+	"REGULAR": Color("b5b09c"), "SMOKER": Color("a39a94"), "COMMUTER": Color("9fb0ba"), "SWEEPER": Color("b8a88c"), "SHOPPER": Color("a9b59a"), "CARETAKER": Color("a8a0b4"),
 }
 
 const TYPE: int = 21
@@ -12,6 +13,8 @@ const TYPE: int = 21
 const TYPE_FAR: int = 16
 
 var _dot: Reticle
+var _dark: ColorRect
+var _matchbook: Matchbook
 var _speech: RichTextLabel
 var _speech_left: float = 0.0
 ## Whoever is saying it, if he is standing somewhere.
@@ -63,6 +66,13 @@ func _ready() -> void:
 	_build_card()
 	_toast = CassetteToast.new()
 	add_child(_toast)
+	_matchbook = Matchbook.new()
+	add_child(_matchbook)
+	_dark = ColorRect.new()
+	_dark.color = Color(0.005, 0.005, 0.007, 0.0)
+	_dark.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_dark.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_dark)
 	CaseState.line_spoken.connect(show_line)
 	CaseState.lines_queued.connect(_on_lines)
 	CaseState.scrip_changed.connect(_on_scrip)
@@ -98,6 +108,24 @@ func watch(howard: Howard) -> void:
 	_howard = howard
 	howard.reach_changed.connect(func(now: bool) -> void: _dot.in_reach = now)
 	howard.grip_changed.connect(_dot.set_grip)
+
+
+func show_matchbook_for(guide: HintGuide) -> void:
+	guide.lit_changed.connect(func(now: bool) -> void: _matchbook.wanted = now)
+
+
+func fade_out(seconds: float) -> void:
+	await _fade_dark(1.0, seconds)
+
+
+func fade_in(seconds: float) -> void:
+	await _fade_dark(0.0, seconds)
+
+
+func _fade_dark(to: float, seconds: float) -> void:
+	var tween: Tween = create_tween()
+	tween.tween_property(_dark, "color:a", to, seconds)
+	await tween.finished
 
 
 func set_dot_visible(shown: bool) -> void:
@@ -169,3 +197,38 @@ func _build_card() -> void:
 	_card.add_child(stack)
 	_card.visible = false
 	add_child(_card)
+
+
+## A matchbook, bottom right, with a phone on the flap. It is there while the payphone is ringing, and it doesn't blink.
+class Matchbook:
+	extends Control
+
+	const AMBER: Color = Color("e0a44a")
+	const CARD: Vector2 = Vector2(46, 56)
+
+	var wanted: bool = false
+
+	func _ready() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+		offset_left = -CARD.x - 34
+		offset_top = -CARD.y - 52
+		offset_right = -34
+		offset_bottom = -52
+		modulate.a = 0.0
+
+	func _process(delta: float) -> void:
+		modulate.a = move_toward(modulate.a, 0.82 if wanted else 0.0, delta * 0.9)
+		visible = modulate.a > 0.0
+
+	func _draw() -> void:
+		draw_rect(Rect2(Vector2(2, 3), CARD), Color(0, 0, 0, 0.35))
+		draw_rect(Rect2(Vector2.ZERO, CARD), Color("4a2a18"))
+		draw_rect(Rect2(Vector2(3, 3), CARD - Vector2(6, 15)), AMBER, false, 1.2, true)
+		draw_rect(Rect2(Vector2(0, CARD.y - 9), Vector2(CARD.x, 9)), Color("241813"))
+		# The receiver, off its hook.
+		draw_arc(Vector2(23, 31), 11.0, PI * 1.12, PI * 1.88, 18, AMBER, 4.0, true)
+		for side: float in [-1.0, 1.0]:
+			draw_circle(Vector2(23 + side * 10.6, 28.5), 3.8, AMBER, true, -1.0, true)
+		var font: Font = get_theme_default_font()
+		draw_string(font, Vector2(0, CARD.y + 17), "[H]", HORIZONTAL_ALIGNMENT_CENTER, CARD.x, 13, Color(AMBER, 0.9))

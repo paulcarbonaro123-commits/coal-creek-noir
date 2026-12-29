@@ -33,15 +33,30 @@ var _light: SpotLight3D
 
 
 func _ready() -> void:
-	PropLoader.spawn("machinist_bench", self, StandIns.machinist_bench)
-	PropLoader.spawn("revolver_v2", self, StandIns.revolver_v2, Transform3D(Basis(Vector3.UP, 1.2) * Basis(Vector3.BACK, PI * 0.5), Vector3(0.3, 0.94, 0.12)))
+	var bench: Node3D = PropLoader.spawn("machinist_bench", self, StandIns.machinist_bench)
+	var bought: bool = not AssetManifest.find_model(AssetManifest.PROPS, "machinist_bench").is_empty()
+	var top: float = 1.0 if bought else 0.92
+	var wide: float = PropLoader.bounds_of(bench).size.x
+	PropLoader.spawn("revolver_v2", self, StandIns.revolver_v2, Transform3D(Basis(Vector3.UP, 1.2) * Basis(Vector3.BACK, PI * 0.5), Vector3(0.3, top + 0.02, 0.12)))
+	# The lathe, older than the town's excuses, against the east wall.
+	if bought:
+		PropLoader.spawn("lathe", self, StandIns.nothing, Transform3D(Basis(Vector3.UP, -PI * 0.5), Vector3(4.05, 0.0, 2.9)))
+		var iron: StaticBody3D = StaticBody3D.new()
+		iron.set_meta(&"surface", "metal")
+		var block: BoxShape3D = BoxShape3D.new()
+		block.size = Vector3(0.75, 1.3, 1.95)
+		var round_it: CollisionShape3D = CollisionShape3D.new()
+		round_it.shape = block
+		round_it.position = Vector3(4.05, 0.65, 2.9)
+		iron.add_child(round_it)
+		add_child(iron)
 	var body: StaticBody3D = StaticBody3D.new()
 	body.set_meta(&"surface", "wood")
 	var shape: BoxShape3D = BoxShape3D.new()
-	shape.size = Vector3(2.4, 0.95, 0.76)
+	shape.size = Vector3(wide, top + 0.03, 0.76)
 	var collider: CollisionShape3D = CollisionShape3D.new()
 	collider.shape = shape
-	collider.position.y = 0.475
+	collider.position.y = shape.size.y * 0.5
 	body.add_child(collider)
 	add_child(body)
 	_light = SpotLight3D.new()

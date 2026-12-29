@@ -15,6 +15,12 @@ var _reach: Interactable
 func _ready() -> void:
 	var builders: Dictionary[String, Callable] = {"carburetor": GearModels.carburetor, "clipboard": GearModels.clipboard, "grease_trap": GearModels.grease_trap}
 	PropLoader.spawn(slot, self, builders.get(slot, StandIns.nothing))
+	if slot == "clipboard" and not AssetManifest.find_model(AssetManifest.PROPS, slot).is_empty():
+		var sheet: Node3D = Node3D.new()
+		sheet.scale = Vector3(0.68, 1.0, 0.72)
+		add_child(sheet)
+		sheet.add_child(MeshKit.instance(MeshKit.box(Vector3(0.2, 0.002, 0.27), 0.0), PBRMaterialLibrary.worn(Color("cfc6ac"), 0.9), Vector3(0, 0.0075, 0.015)))
+		GearModels.last_run(sheet)
 	if is_box:
 		_lid = Node3D.new()
 		_lid.position = Vector3(0, 0.4, -0.3)

@@ -638,16 +638,22 @@ func _street_furniture() -> void:
 	_bus()
 	PropLoader.spawn("bench", _batch, StandIns.bench, Transform3D(Basis.IDENTITY, Vector3(13.55, StreetLayout.CURB, -7.5)))
 	_batch.solid(Vector3(12.5, 0.15, -7.72), Vector3(14.6, 0.6, -7.28), "wood")
-	for car: Array in [[9.0, 3.8, Color("3d4a57")], [-17.0, 3.8, Color("5b3a33")]]:
-		_car("sedan", Vector3(car[0], 0, car[1]), StandIns.sedan.bind(car[2]))
+	for car: Array in [["sedan", 9.0, Color("3d4a57")], ["sedan_b", -17.0, Color("5b3a33")]]:
+		_salted(_car(car[0], Vector3(car[1], 0, 3.8), StandIns.sedan.bind(car[2])))
+	# The sweeper has leaned it on the wall to think.
+	PropLoader.spawn("broom", _batch, StandIns.nothing, Transform3D(Basis(Vector3.UP, 0.4) * Basis(Vector3.RIGHT, -0.12), Vector3(-9.75, StreetLayout.CURB, -7.0)))
+	# Out for the plows that never came, in front of the hardware store.
+	PropLoader.spawn("snowblower", _batch, StandIns.nothing, Transform3D(Basis(Vector3.UP, 0.5), Vector3(-25.4, StreetLayout.CURB, -7.1)))
+	_batch.solid(Vector3(-25.8, 0.15, -7.45), Vector3(-25.0, 0.8, -6.75), "metal")
 	_car("covered_car", Vector3(27.5, 0, -3.7), StandIns.covered_car)
 	_car("sedan_howard", Vector3(-31.8, 0, 3.6), StandIns.sedan.bind(Color("1d2126")))
-	PropLoader.spawn("payphone", _batch, StandIns.payphone, Transform3D(Basis(Vector3.UP, PI), Vector3(4.2, StreetLayout.CURB, 7.5)))
-	_batch.solid(Vector3(3.9, 0.15, 7.25), Vector3(4.5, 1.7, 7.8), "metal")
 	PropLoader.spawn("trash_drum", _batch, StandIns.trash_drum, Transform3D(Basis.IDENTITY, Vector3(11.35, StreetLayout.CURB, -7.05)))
 	_batch.solid(Vector3(11.06, 0.15, -7.34), Vector3(11.64, 1.0, -6.76), "metal")
 	# Hollow, so a hand can go in.
 	PropLoader.spawn("dumpster", _batch, StandIns.dumpster, Transform3D(Basis.IDENTITY, Vector3(-1.05, 0, -13.7)))
+	if not AssetManifest.find_model(AssetManifest.PROPS, "dumpster").is_empty():
+		for bag: Vector3 in [Vector3(-1.35, 0.1, -14.4), Vector3(-0.75, 0.05, -14.0), Vector3(-1.4, 0.0, -13.5), Vector3(-1.45, 0.0, -12.85)]:
+			PropLoader.spawn("trash_bag", _batch, StandIns.trash_bag, Transform3D(Basis(Vector3.UP, bag.z * 2.0).scaled(Vector3.ONE * 0.8), bag))
 	for side: Array in [[-2.0, -15.0, -1.92, -12.4], [-0.18, -15.0, -0.1, -12.4], [-2.0, -15.0, -0.1, -14.92], [-2.0, -12.48, -0.1, -12.4]]:
 		_batch.solid(Vector3(side[0], 0, side[1]), Vector3(side[2], 1.25, side[3]), "metal")
 	_batch.solid(Vector3(-2.0, 0, -15.0), Vector3(-0.1, 0.42, -12.4), "metal")
@@ -672,10 +678,7 @@ func _bus() -> void:
 	var box: AABB = PropLoader.bounds_of(bus)
 	var narrow: float = minf(box.size.z, 2.5) * 0.5
 	_batch.solid(Vector3(box.position.x, 0, box.get_center().z - narrow), Vector3(box.end.x, box.end.y - 0.05, box.get_center().z + narrow), "metal")
-	for node: Node in bus.find_children("*", "MeshInstance3D", true, false):
-		var part: MeshInstance3D = node as MeshInstance3D
-		if part.get_aabb().size.length() > 2.0:
-			part.material_overlay = PBRMaterialLibrary.road_dirt()
+	_salted(bus)
 	if AssetManifest.find_model(AssetManifest.PROPS, "transit_bus").is_empty():
 		return
 	# Whatever city it was bought from, the board says seventeen. Front and back.
@@ -689,10 +692,18 @@ func _bus() -> void:
 		_batch.add_child(board)
 
 
-func _car(slot: String, at: Vector3, stand_in: Callable) -> void:
-	PropLoader.spawn(slot, _batch, stand_in, Transform3D(Basis.IDENTITY, at))
+func _car(slot: String, at: Vector3, stand_in: Callable) -> Node3D:
+	var car: Node3D = PropLoader.spawn(slot, _batch, stand_in, Transform3D(Basis.IDENTITY, at))
 	_batch.solid(at + Vector3(-2.2, 0.15, -0.88), at + Vector3(2.2, 0.95, 0.88), "metal")
 	_batch.solid(at + Vector3(-1.3, 0.95, -0.75), at + Vector3(0.9, 1.42, 0.75), "metal")
+	return car
+
+
+## A winter's worth of road on the doors.
+func _salted(car: Node3D) -> void:
+	for node: Node in car.find_children("*", "MeshInstance3D", true, false):
+		if (node as MeshInstance3D).get_aabb().size.length() > 2.0:
+			(node as MeshInstance3D).material_overlay = PBRMaterialLibrary.road_dirt()
 
 
 func _wire(from: Vector3, to: Vector3, sag: float) -> void:

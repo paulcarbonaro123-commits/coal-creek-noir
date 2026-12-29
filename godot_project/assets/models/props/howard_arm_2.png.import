@@ -1,0 +1,26 @@
+[remap]
+
+importer="streamed_texture_2d"
+type="StreamedTexture2D"
+uid="uid://jua1bk0x07kv"
+path.s3tc="res://.godot/imported/howard_arm_2.png-0393c00221d27c87381ab7471bef5589.s3tc.stex"
+metadata={
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
+}
+
+[deps]
+
+source_file="res://assets/models/props/howard_arm_2.png"
+dest_files=["res://.godot/imported/howard_arm_2.png-0393c00221d27c87381ab7471bef5589.s3tc.stex"]
+
+[params]
+
+compress/high_quality=false
+compress/hdr_compression=1
+compress/normal_map=1
+compress/channel_pack=0
+roughness/mode=0
+roughness/src_normal=""
+streaming/min_lod_override=0
+streaming/max_lod_override=0

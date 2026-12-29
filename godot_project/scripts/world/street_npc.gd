@@ -3,6 +3,9 @@ extends Node3D
 ## Somebody on the street. They run their loop while Howard is near. If he speaks to them they ask a favor, once, then wait for it, then pay for it.
 ## A loud gun stops all of that: they duck, somebody says what they think of it, and nobody does business until they have calmed down.
 
+## One time in this many, a person who is bothered says something else entirely.
+const RARE: float = 0.05
+const ATTENDS: float = 4.0
 const DUCKS: float = 2.6
 const FLINCH: float = 0.35
 
@@ -13,7 +16,12 @@ const FLINCH: float = 0.35
 @export var favor: String = ""
 @export var hear_radius: float = 7.0
 @export var gap: float = 6.5
-@export var turns_to_look: bool = true
+## Nobody follows him with their eyes. People face what they are doing, and look round for a moment if he speaks to them.
+@export var turns_to_look: bool = false
+
+
+## Where the luck comes from: 0 to 1. A test can hold the dice.
+static var luck: Callable = randf
 
 var _visual: CharacterVisualLoader
 var _wait: float = 1.5
@@ -23,6 +31,8 @@ var _heat: StreetHeat
 ## The end of their lines about gunfire: shot_luther, heat_luther. "" for somebody who has none.
 var _nerves: String = ""
 var _ducking: float = 0.0
+var _attending: float = 0.0
+var _was_rare: bool = false
 
 
 func _ready() -> void:
@@ -57,8 +67,11 @@ func _process(delta: float) -> void:
 	if howard == null:
 		return
 	var near: bool = howard.global_position.distance_to(global_position) < hear_radius
-	if turns_to_look and howard.global_position.distance_to(global_position) < 3.5:
+	_attending = maxf(0.0, _attending - delta)
+	if _attending > 0.0 or (turns_to_look and howard.global_position.distance_to(global_position) < 3.5):
 		_visual.face(howard.global_position, delta)
+	elif not turns_to_look:
+		_visual.rotation.y = lerp_angle(_visual.rotation.y, 0.0, 1.0 - exp(-2.5 * delta))
 	_talking = maxf(0.0, _talking - delta)
 	_ducking = maxf(0.0, _ducking - delta)
 	_visual.set_pose("flinch" if _ducking > 0.0 else ("talk" if _talking > 0.0 else "idle"))
@@ -75,6 +88,9 @@ func _spoken_to(_by: Howard) -> void:
 	if refuses():
 		return
 	_wait = gap
+	_attending = ATTENDS
+	if _says_something_else():
+		return
 	match CaseState.favor(favor) if not favor.is_empty() else CaseState.Favor.DONE:
 		CaseState.Favor.NONE: FavorBook.ask(favor, "favor_%s_ask" % favor)
 		CaseState.Favor.ASKED: CaseState.say("favor_%s_wait" % favor)
@@ -95,9 +111,32 @@ func is_rattled() -> bool:
 
 ## Says so, if they are in no mood.
 func refuses() -> bool:
-	if not _heat.is_hot() or _nerves.is_empty():
+	if not _heat.is_hot():
 		return false
-	CaseState.say("heat_" + _nerves)
+	# Not everybody has a line for it. They keep their heads down either way.
+	if not _nerves.is_empty():
+		CaseState.say("heat_" + _nerves)
+	return true
+
+
+## Whether being bothered now would get a favor asked, or paid for. Nobody jokes over that.
+func has_business() -> bool:
+	return not favor.is_empty() and CaseState.favor(favor) in [CaseState.Favor.NONE, CaseState.Favor.READY]
+
+
+## What goes in front of their lines: the first name of somebody the vault knows, and what anybody else does.
+func tag() -> String:
+	var words: PackedStringArray = character_id.split("_")
+	return (words[0] if LoreDB.characters.has(character_id) else words[-1]).to_upper()
+
+
+## One time in twenty, and never twice running.
+func _says_something_else() -> bool:
+	if has_business() or _was_rare or float(luck.call()) >= RARE:
+		_was_rare = false
+		return false
+	_was_rare = true
+	CaseState.say_as("rare_bother", tag())
 	return true
 
 

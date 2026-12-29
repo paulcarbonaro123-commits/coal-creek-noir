@@ -14,6 +14,8 @@ const BOOKS: Array[Array] = [
 	["book_atlas", 2, -0.2, 0.066, 0.36, Color("55603f"), "SUBSIDENCE & SEAM ATLAS  1974", Color("d8cfae")],
 	["book_ledger", 2, 0.72, 0.058, 0.32, Color("3b2a1c"), "MATERIA MEDICA    LEDGER", Color("a8895a")],
 ]
+## The encyclopedia, on the top shelf. Nobody has needed volume Q.
+const SET_AT: float = 0.4
 const CLOTHS: Array[Color] = [Color("3a2a22"), Color("4a3a2c"), Color("2c3430"), Color("3d1f1c"), Color("26303c"), Color("5a5140"), Color("2a2622"), Color("4b4636")]
 
 ## Each of the four, by its line.
@@ -40,6 +42,8 @@ func _ready() -> void:
 		batch.bar(Vector3(x, TALL + 0.03, DEEP), Vector3(x, TALL + 0.12, DEEP + 0.3), 0.008, brass)
 	batch.bar(Vector3(-0.5, TALL + 0.12, DEEP + 0.3), Vector3(0.5, TALL + 0.12, DEEP + 0.3), 0.025, brass)
 	batch.commit("bookcase")
+	if not AssetManifest.find_model(AssetManifest.PROPS, "book_set").is_empty():
+		PropLoader.spawn("book_set", self, StandIns.nothing, Transform3D(Basis.IDENTITY, Vector3(SET_AT, SHELVES[4], 0.14)))
 	for x: float in [-0.55, 0.55]:
 		var light: SpotLight3D = SpotLight3D.new()
 		light.position = Vector3(x, TALL + 0.1, DEEP + 0.42)
@@ -86,6 +90,8 @@ func _cloth(roll: int) -> Material:
 
 
 func _is_taken(shelf: int, x: float, wide: float) -> bool:
+	if shelf == 4 and x + wide > SET_AT - 0.29 and x < SET_AT + 0.29 and not AssetManifest.find_model(AssetManifest.PROPS, "book_set").is_empty():
+		return true
 	for book: Array in BOOKS:
 		if int(book[1]) == shelf and x < float(book[2]) + float(book[3]) + 0.004 and x + wide > float(book[2]) - 0.004:
 			return true

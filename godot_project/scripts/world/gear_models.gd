@@ -116,6 +116,11 @@ static func clipboard(into: Node3D) -> void:
 	_box(into, Vector3(-0.115, 0, -0.16), Vector3(0.115, 0.006, 0.16), _steel(Color("b8bcc0")), 0.002)
 	_box(into, Vector3(-0.1, 0.0062, -0.13), Vector3(0.1, 0.0085, 0.15), PBRMaterialLibrary.worn(Color("cfc6ac"), 0.9), 0.001)
 	_box(into, Vector3(-0.05, 0.006, -0.158), Vector3(0.05, 0.02, -0.125), _steel(), 0.004)
+	last_run(into)
+
+
+## The sheet on the clipboard, and the punch beside it on its chain.
+static func last_run(into: Node3D) -> void:
 	for i: int in 9:
 		_box(into, Vector3(-0.085, 0.0086, -0.1 + i * 0.026), Vector3(0.05 + 0.03 * (i % 2), 0.0089, -0.098 + i * 0.026), PBRMaterialLibrary.plain(Color("3b3a38"), 0.9), 0.0001)
 	# The punch, on its chain.

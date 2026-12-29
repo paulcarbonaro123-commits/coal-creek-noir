@@ -107,6 +107,8 @@ class Sheet:
 
 	const INK: Color = Color("3a2c20")
 	const RED: Color = Color("8c2f22")
+	const CHECK: Vector2 = Vector2(296, 262)
+	const PER_METER: float = 3.5
 
 	var _stains: NoiseTexture2D
 
@@ -152,6 +154,8 @@ class Sheet:
 		draw_string(font, Vector2(40, 76), "March 2026. Corrected by hand.", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(INK, 0.8))
 		_compass(Vector2(1010, 70), font)
 		_margin(font)
+		if CaseState.circled != Vector3.INF:
+			_block(font)
 
 	func _ridges() -> void:
 		for band: int in 3:
@@ -200,6 +204,30 @@ class Sheet:
 		draw_string(font, Vector2(left, at.y + 38), str(region["name"]).to_upper(), HORIZONTAL_ALIGNMENT_CENTER, note_width, 18 if home else 16, RED if home else INK)
 		draw_string(font, Vector2(left, at.y + 55), region["kind"], HORIZONTAL_ALIGNMENT_CENTER, note_width, 12, Color(INK, 0.85))
 		draw_multiline_string(font, Vector2(left, at.y + 74), region["note"], HORIZONTAL_ALIGNMENT_CENTER, note_width, 13, 4, Color(0.16, 0.2, 0.36, 0.9))
+
+	## The back of a diner check, tucked in over the ridges: his own drawing of Coal Street, and where the night desk said to look.
+	func _block(font: Font) -> void:
+		draw_set_transform(Vector2(388, 84), 0.018)
+		draw_rect(Rect2(Vector2(3, 4), CHECK), Color(0, 0, 0, 0.3))
+		draw_rect(Rect2(Vector2.ZERO, CHECK), Color("e4dcc0"))
+		var pencil: Color = Color(0.13, 0.13, 0.16, 0.75)
+		for building: Dictionary in StreetLayout.BUILDINGS:
+			var z: float = 8.0 if building.get("south", false) else -20.0
+			var box: Rect2 = Rect2(on_check(Vector3(building["x0"], 0, z)), Vector2((float(building["x1"]) - float(building["x0"])) * PER_METER, 12.0 * PER_METER))
+			draw_rect(box, Color(pencil, 0.1))
+			draw_rect(box, pencil, false, 1.2, true)
+		for line: Array in [[Vector3(-40, 0, -5), Vector3(40, 0, -5)], [Vector3(-40, 0, 5), Vector3(19.5, 0, 5)], [Vector3(27, 0, 5), Vector3(40, 0, 5)], [Vector3(19.5, 0, 20), Vector3(19.5, 0, 36)], [Vector3(27, 0, 20), Vector3(27, 0, 36)],
+				[Vector3(-17, 0, -20), Vector3(-17, 0, -36)], [Vector3(-17, 0, -36), Vector3(14, 0, -36)], [Vector3(14, 0, -36), Vector3(14, 0, -20)]]:
+			draw_line(on_check(line[0]), on_check(line[1]), Color(pencil, 0.55), 1.2, true)
+		draw_string(font, on_check(Vector3(-39, 0, 1.2)), "Coal Street", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, pencil)
+		# Twice round, not quite on the same line.
+		var at: Vector2 = on_check(CaseState.circled)
+		for go: int in 2:
+			draw_arc(at + Vector2(go * 1.4, go * -1.0), 11.0 + go * 1.6, 0.4 + go, 0.4 + go + TAU * 0.96, 30, Color(0.86, 0.55, 0.14, 0.8), 2.2, true)
+		draw_set_transform(Vector2.ZERO)
+
+	static func on_check(at: Vector3) -> Vector2:
+		return CHECK * 0.5 + Vector2(at.x, at.z) * PER_METER
 
 	func _compass(at: Vector2, font: Font) -> void:
 		draw_line(at + Vector2(0, 26), at + Vector2(0, -24), INK, 2.0, true)

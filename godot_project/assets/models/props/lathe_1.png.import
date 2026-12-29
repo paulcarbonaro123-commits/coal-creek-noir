@@ -1,0 +1,26 @@
+[remap]
+
+importer="streamed_texture_2d"
+type="StreamedTexture2D"
+uid="uid://br6bfe0lrxjx4"
+path.s3tc="res://.godot/imported/lathe_1.png-71065d82a8d4ae00a1e95c8b2bf63b8d.s3tc.stex"
+metadata={
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
+}
+
+[deps]
+
+source_file="res://assets/models/props/lathe_1.png"
+dest_files=["res://.godot/imported/lathe_1.png-71065d82a8d4ae00a1e95c8b2bf63b8d.s3tc.stex"]
+
+[params]
+
+compress/high_quality=false
+compress/hdr_compression=1
+compress/normal_map=0
+compress/channel_pack=0
+roughness/mode=0
+roughness/src_normal=""
+streaming/min_lod_override=0
+streaming/max_lod_override=0

@@ -2,6 +2,7 @@ class_name MarrowCreekHub
 extends Node3D
 ## Coal Street, home base. Introduces everything in the scene to everything else, and otherwise stays out of the way.
 
+const BESIDE_CAR: Vector3 = Vector3(-31.4, 0.05, 1.9)
 const WIND_DB: float = -17.0
 ## What is left of it with a roof on.
 const WIND_INDOORS_DB: float = -31.0
@@ -17,6 +18,7 @@ var map: RegionMap
 var menu: PauseMenu
 var cutscene: EvolutionCutscene
 var nav: StreetNav
+var guide: HintGuide
 var wind: AudioStreamPlayer
 
 
@@ -36,6 +38,12 @@ func _ready() -> void:
 	CaseState.move_learned.connect(_on_move_learned)
 	CaseState.gear_evolved.connect(_on_gear_evolved)
 
+	guide = HintGuide.new()
+	add_child(guide)
+	guide.watch(howard)
+	(get_node("Payphone") as Payphone).listen_to(guide)
+	hud.show_matchbook_for(guide)
+	howard.knocked_out.connect(_on_knocked_out)
 	nav = StreetNav.new()
 	add_child(nav)
 	nav.build(self)
@@ -58,6 +66,21 @@ func _process(delta: float) -> void:
 	var ear: Vector3 = howard.eye_position()
 	var inside: bool = StreetLayout.INDOORS.any(func(room: AABB) -> bool: return room.has_point(ear))
 	wind.volume_db = lerpf(wind.volume_db, WIND_INDOORS_DB if inside else WIND_DB, 1.0 - exp(-1.9 * delta))
+
+
+## Dark, a car door, and the west end of the street. Nobody has been through his pockets.
+func _on_knocked_out() -> void:
+	CaseState.knockouts += 1
+	howard.hold(true)
+	SoundBank.play_flat("land", 0.0, 0.6)
+	await hud.fade_out(0.35)
+	get_tree().call_group(&"lookouts", &"stand_down")
+	howard.wake_at(BESIDE_CAR, BESIDE_CAR + Vector3(6.0, 1.6, -0.6))
+	await get_tree().create_timer(1.1, false).timeout
+	SoundBank.play_flat("clang", -22.0, 0.5)
+	howard.hold(false)
+	CaseState.say("knockout")
+	await hud.fade_in(1.4)
 
 
 func _on_move_learned(move: String) -> void:

@@ -295,6 +295,16 @@ func _give_up() -> void:
 	_say("lost")
 
 
+## He's done what he was paid for. Back to standing still.
+func stand_down() -> void:
+	if state in [State.DOWN, State.STAGGERED, State.DAZZLED]:
+		return
+	_become(State.COOLDOWN)
+	_timer = 5.0
+	strikes = 0
+	_crowded = false
+
+
 func _look_for(at: Vector3) -> void:
 	if strikes >= STRIKES:
 		last_seen = at

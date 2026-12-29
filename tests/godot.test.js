@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { ARGUMENT, BARKS, DEVIN_ASIDES, LUTHER_ASIDES } from '../src/data/dialogue.js';
 import { TAPES } from '../src/data/cassettes.js';
 import { MIRROR, mirrorText, sentences } from '../scripts/godot-lore.mjs';
+import { LICENSES, PICKS, pack, refusal, unzip } from '../scripts/fetch-sketchfab.mjs';
 
 const project = fileURLToPath(new URL('../godot_project', import.meta.url));
 const text = (path) => readFileSync(join(project, path), 'utf8').replace(/\r\n/g, '\n');
@@ -103,6 +104,80 @@ test('climbing is quiet and nothing glitters', () => {
   assert.ok(existsSync(join(project, 'shaders/climb_sheen.gdshader')));
   assert.ok(!text('scripts/player/high_moves.gd').includes('step_metal'));
   assert.match(text('scripts/player/howard.gd'), /cast_shadow = GeometryInstance3D\.SHADOW_CASTING_SETTING_OFF/);
+});
+
+test('the token stays on this computer', () => {
+  const root = join(project, '..');
+  const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8' });
+  assert.equal(git('check-ignore', '.env').trim(), '.env');
+  assert.equal(git('ls-files', '.env', '.env.*'), '');
+  assert.match(text('../scripts/fetch-sketchfab.mjs'), /process\.env\.SKETCHFAB_TOKEN/);
+  const files = git('ls-files', '-co', '--exclude-standard').split('\n').filter((f) => /\.(m?js|json|md|gd|tscn|yml|godot)$/.test(f) && existsSync(join(root, f)));
+  const secret = existsSync(join(root, '.env')) ? readFileSync(join(root, '.env'), 'utf8').match(/^SKETCHFAB_TOKEN=(\S+)/m)?.[1] : undefined;
+  for (const f of files) {
+    const body = readFileSync(join(root, f), 'utf8');
+    assert.ok(!/SKETCHFAB_TOKEN=[0-9a-f]{16}/.test(body), f);
+    if (secret) assert.ok(!body.includes(secret), f);
+  }
+});
+
+test('Sketchfab: only what we may pass on, and nothing that looks like a toy', () => {
+  const fine = { name: 'Old Dumpster', license: { slug: 'by' }, isDownloadable: true, faceCount: 1400, tags: [{ name: 'dirty' }], archives: { glb: { size: 4e6, textureCount: 3 } } };
+  assert.equal(refusal(fine), '');
+  assert.equal(refusal({ ...fine, license: { slug: 'cc0' } }), '');
+  assert.equal(refusal({ ...fine, license: { label: 'CC Attribution' } }), '');
+  for (const slug of ['by-nc', 'by-nd', 'by-sa', 'by-nc-sa', 'ed', 'st', undefined]) assert.match(refusal({ ...fine, license: { slug } }), /^license/, String(slug));
+  assert.match(refusal({ ...fine, license: { label: 'CC Attribution-NonCommercial' } }), /^license/);
+  assert.match(refusal({ ...fine, faceCount: 90000 }), /triangles/);
+  assert.match(refusal({ ...fine, archives: { glb: { size: 60e6, textureCount: 3 } } }), /too big/);
+  for (const name of ['lowpoly', 'Low Poly', 'cartoon', 'stylized', 'voxel', 'anime', 'toy']) assert.match(refusal({ ...fine, tags: [{ name }] }), /^style/, name);
+});
+
+test('Sketchfab: a zipped glTF comes out as one .glb with the same bytes in it', () => {
+  const image = Buffer.from([0x89, 0x50, 0x4e, 0x47, 1, 2, 3]);
+  const files = new Map([['a/scene.gltf', Buffer.from(JSON.stringify({ buffers: [{ uri: 'scene.bin', byteLength: 5 }], bufferViews: [{ buffer: 0, byteLength: 5 }], images: [{ uri: 'textures/x%20y.png' }] }))], ['a/scene.bin', Buffer.from([9, 8, 7, 6, 5])], ['a/textures/x y.png', image]]);
+  const glb = pack(files);
+  assert.equal(glb.readUInt32LE(0), 0x46546c67);
+  assert.equal(glb.readUInt32LE(8), glb.length);
+  const length = glb.readUInt32LE(12);
+  const gltf = JSON.parse(glb.toString('utf8', 20, 20 + length));
+  const view = gltf.bufferViews[gltf.images[0].bufferView];
+  assert.deepEqual(glb.subarray(28 + length + view.byteOffset, 28 + length + view.byteOffset + view.byteLength), image);
+  assert.equal(gltf.images[0].mimeType, 'image/png');
+  assert.throws(() => unzip(Buffer.alloc(40)));
+});
+
+test('every model from Sketchfab is here, fitted, and credited by name, author, link and license', () => {
+  const credits = text('assets/CREDITS_OTHERS.md');
+  const manifest = text('scripts/assets/asset_manifest.gd');
+  for (const [slot, uid] of Object.entries(PICKS)) {
+    assert.ok(existsSync(join(project, `assets/models/props/${slot}.glb`)), slot);
+    assert.match(manifest, new RegExp(`^\t"${slot}": "`, 'm'), `${slot} has a slot`);
+    // FirstPersonArm fits the arm itself.
+    if (slot !== 'howard_arm') assert.match(manifest, new RegExp(`^\t"${slot}\\.glb": \\{"turn"`, 'm'), `${slot} is fitted`);
+    const line = credits.split('\n').find((l) => l.startsWith(`| \`models/props/${slot}.glb\` |`));
+    assert.ok(line, `${slot} is credited`);
+    assert.match(line, new RegExp(`\\[[^\\]]+\\]\\(https://sketchfab\\.com/3d-models/${uid}\\) \\| \\[[^\\]]+\\]\\(https://sketchfab\\.com/[^)]+\\) \\| \\[(${Object.values(LICENSES).join('|')})\\]`), slot);
+  }
+});
+
+test('nobody stares, the odd line is one in twenty, and every hint has words', () => {
+  const npc = text('scripts/world/street_npc.gd');
+  assert.match(npc, /@export var turns_to_look: bool = false/);
+  assert.match(npc, /const RARE: float = 0\.05/);
+  const hub = text('scenes/marrow_creek_hub.tscn');
+  assert.ok(!hub.includes('turns_to_look = true'));
+  assert.ok(lore.lines.rare_bother.length >= 10);
+  for (const who of ['regular', 'smoker', 'commuter', 'sweeper', 'shopper', 'caretaker']) {
+    assert.ok(hub.includes(`loop = "local_${who}"`), who);
+    assert.ok(lore.lines[`local_${who}`].length >= 3 && lore.lines[`local_${who}`].every((l) => l.who === who.toUpperCase()), who);
+  }
+  const guide = text('scripts/world/hint_guide.gd');
+  assert.match(guide, /const KNOCKOUTS: int = 4/);
+  assert.match(guide, /const STALL: float = 210\.0/);
+  const wanted = [...lore.favors.filter((f) => f.id !== 'riddles').flatMap((f) => [`${f.id}_asked`, `${f.id}_ready`]), 'riddles_ready', 'riddle_1', 'riddle_2', 'riddle_3', 'trunk', ...TAPES.filter((t) => t.level === 'street').map((t) => t.id)];
+  for (const id of wanted) assert.ok(lore.lines[`hint_${id}`]?.every((l) => l.who === 'OPERATOR'), id);
+  assert.match(text('project.godot'), /^hint=\{/m);
 });
 
 test('git holds no model we may not pass on, and credits the ones we may', () => {

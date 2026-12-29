@@ -19,6 +19,12 @@ Rigged, facing +Z (the glTF default), feet at the origin. Any size: each one is 
 - [ ] `denny_rourke.glb` : 68. Beer distributor's jacket. Shrugs
 - [ ] `lookout.glb` : 23. Hooded coat, cold hands. Idle, walk, stagger and down clips
 - [ ] `enforcer.glb` : No age on record, fifties. Heavy car coat, watch cap, one stiff knee. Idle, walk, run, tense, stagger and down clips
+- [ ] `diner_regular.glb` : No age on record. Canvas work coat, wool cap. Sits or stands at a curb
+- [ ] `union_smoker.glb` : No age on record. Donkey jacket, one hand up with a cigarette
+- [ ] `bus_commuter.glb` : No age on record. Long parka, bag over a shoulder. Looks up the street
+- [ ] `theater_sweeper.glb` : No age on record. Old usher's vest over a sweater, both hands on a broom
+- [ ] `window_shopper.glb` : No age on record. Raincoat, hands behind the back, leaning in
+- [ ] `rink_caretaker.glb` : No age on record. Coveralls, a very large ring of keys
 - [ ] `hustler.glb` : No age on record. Long coat, quick hands. Seated or standing at a table
 - [ ] `machinist.glb` : No age on record. Leather apron, rolled sleeves
 - [ ] `rooftop_watcher.glb` : No age on record. Long usher's coat, scarf, gloves. Sits or stands by a brazier
@@ -45,23 +51,26 @@ Origin on the ground, in the middle, unless it says otherwise. Collision stays a
 - [x] `burn_barrel.gltf` : 0.9 m oil drum, open top, punched holes
 - [x] `oil_drum_table.gltf` : 0.95 m drum with a round wooden top, 0.45 m radius
 - [ ] `shot_cup.glb` : Brass or steel, upside down, 9 cm tall. Origin at the rim on the table
-- [ ] `machinist_bench.glb` : 2.4 m workbench with a lathe and a vise, 0.92 m top. Front along +Z
-- [ ] `dumpster.glb` : 1.9 x 1.3 x 2.6 m, open lid. Must be hollow
+- [x] `machinist_bench.glb` : 2.4 m workbench with a lathe and a vise, 0.92 m top. Front along +Z
+- [x] `dumpster.glb` : 1.9 x 1.3 x 2.6 m, open lid. Must be hollow
 - [x] `transit_bus.glb` : Bus 17. 10 to 11 m bus along X, front toward +X, tires on the ground
-- [ ] `sedan.glb` : 4.5 m four-door, 2000s, along X
-- [ ] `sedan_howard.glb` : Howard's dark 2009 sedan, along X, trunk toward -X
-- [ ] `payphone.glb` : 1.5 m pedestal or wall phone. Front along +Z
+- [x] `sedan.glb` : 4.8 m four-door, 1990s, weathered, along X, front toward +X
+- [x] `sedan_b.glb` : Another one, a few years newer
+- [x] `sedan_howard.glb` : Howard's dark 2009 sedan, along X, trunk toward -X
+- [x] `payphone.glb` : 1.5 m pedestal or wall phone. Front along +Z
 - [x] `bench.gltf` : 2.1 m bus stop bench along X, 0.45 m seat
-- [ ] `radio.glb` : Tabletop radio, 0.3 m wide, face along +Z
+- [x] `radio.glb` : Tabletop radio, 0.3 m wide, face along +Z
 - [x] `tire.gltf` : 0.62 m tire lying flat
 - [x] `crate.gltf` : Long wooden crate, 0.5 m tall, about 0.6 x 1.25 m. They get stacked in twos
 - [x] `covered_car.gltf` : A car under a tarp, 4.4 m along X
 - [x] `trash_bag.gltf` : A full black bag, 0.55 m
+- [x] `lathe.glb` : Floor-standing industrial lathe, 1.9 m along X, front along +Z
+- [x] `howard_arm.glb` : Two rigged first-person arms, coat sleeve and dark leather gloves, right hand closed on a revolver
 - [x] `drill_press.gltf` : Bench drill, about 1 m tall. Front along +Z
 - [x] `wall_lamp.gltf` : Caged wall lamp, 0.34 m tall, back flat against the wall, facing +Z. Origin in the middle
 - [x] `trash_drum.gltf` : 0.86 m litter drum
-- [ ] `pine.glb` : 7 m hemlock or pine with snow
-- [ ] `cassette.glb` : Microcassette, 5 x 3.3 x 0.8 cm, modeled 3x size
+- [x] `pine.glb` : 7 m hemlock or pine with snow
+- [x] `cassette.glb` : Microcassette, 5 x 3.3 x 0.8 cm, modeled 3x size
 - [ ] `brass_scrip.glb` : Brass coin with a center hole, 3 cm
 - [x] `revolver_v1.glb` : Service .357, short barrel. Barrel along -Z, origin at the grip
 - [ ] `revolver_v2.glb` : Coal-Town .357 Custom, long ribbed barrel, taped grip
@@ -69,15 +78,21 @@ Origin on the ground, in the middle, unless it says otherwise. Collision stays a
 - [x] `lamp_v1.gltf` : Pocket flashlight along -Z
 - [ ] `lamp_v2.glb` : Same lamp, wide violet lens and an exposed ballast
 - [ ] `howard_boot.glb` : Right black oxford and trouser cuff, toe along -Z
-- [ ] `brazier.glb` : Small iron fire basket on legs, 0.55 m
-- [ ] `bottle.glb` : Empty pint bottle, 0.24 m, standing
-- [ ] `can.glb` : Dented soup can, 0.11 m, standing
-- [ ] `cinderblock.glb` : 0.4 x 0.2 x 0.2 m, long side along X
+- [x] `brazier.glb` : Small iron fire basket on legs, 0.55 m
+- [x] `bottle.gltf` : Empty pint bottle, 0.24 m, standing
+- [x] `can.gltf` : Dented soup can, 0.11 m, standing
+- [x] `cinderblock.glb` : 0.4 x 0.2 x 0.2 m, long side along X
 - [ ] `loose_board.glb` : 1.1 m broken plank along X
-- [ ] `snowblower.glb` : A stripped red 1984 snowblower, about 0.9 m tall
+- [x] `snowblower.glb` : A used snowblower, about 1 m tall. Not the red one: that is working for a living
 - [ ] `carburetor.glb` : Small engine carburetor, 9 cm
-- [ ] `clipboard.glb` : Aluminum clipboard with a transfer punch on a chain
+- [x] `clipboard.gltf` : Aluminum clipboard with a transfer punch on a chain
 - [ ] `grease_trap.glb` : Steel floor box, 0.9 x 0.4 x 0.6 m, without its lid
+- [x] `broom.gltf` : Push broom, 1.4 m, standing
+- [x] `book_set.gltf` : Twenty matching volumes, 0.55 m along X, spines along +Z
+- [x] `doctor_desk.gltf` : Steel desk, 1.55 m along X, 0.61 m tall, drawers along +Z
+- [x] `doctor_stool.gltf` : Stool, 0.62 m
+- [x] `waiting_chair.gltf` : Plain wooden chair, 0.92 m, facing +Z
+- [x] `microscope.gltf` : Brass microscope, 0.36 m
 - [ ] `brass_die.glb` : 4.4 cm brass die, pips drilled. Opposite faces add to seven, 1 along +Y, 2 along +Z, 3 along +X
 - [ ] `dice_cup.glb` : Leather dice cup, 11 cm, open end up
 - [ ] `speedloader.glb` : Six .357 rounds in a chamfered brass ring
@@ -120,4 +135,4 @@ One folder a slot, 1K. Inside, any names that contain `Color` (or `albedo`, `dif
 
 Each has a synthesized stand-in. `.ogg` or `.wav`, mono, by these names:
 
-`step_asphalt`, `step_concrete`, `step_dirt`, `step_snow`, `step_tile`, `step_metal`, `step_wood`, `fire`, `neon`, `hiss`, `wind`, `tape_hum`, `drip`, `knock`, `coin`, `cup`, `cassette`, `learn`, `kick`, `splinter`, `land`, `shot`, `dry_fire`, `lock_break`, `clang`, `lathe`, `paper`, `wire_creak`, `wood_clatter`, `glass_clink`, `tin`, `dice_shake`, `dice_wood`, `shot_silenced`, `muzak_rexall`, `muzak_liquor`, `muzak_hall`, `muzak_doctor`, `murmur_ah`, `murmur_eh`, `murmur_oh`, `murmur_oo`, `murmur_uh`
+`step_asphalt`, `step_concrete`, `step_dirt`, `step_snow`, `step_tile`, `step_metal`, `step_wood`, `fire`, `neon`, `hiss`, `wind`, `tape_hum`, `drip`, `knock`, `coin`, `cup`, `cassette`, `learn`, `kick`, `splinter`, `land`, `shot`, `dry_fire`, `lock_break`, `clang`, `lathe`, `paper`, `wire_creak`, `wood_clatter`, `glass_clink`, `tin`, `dice_shake`, `dice_wood`, `shot_silenced`, `phone_ring`, `muzak_rexall`, `muzak_liquor`, `muzak_hall`, `muzak_doctor`, `murmur_ah`, `murmur_eh`, `murmur_oh`, `murmur_oo`, `murmur_uh`

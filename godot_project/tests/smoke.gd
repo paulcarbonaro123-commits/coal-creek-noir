@@ -1,9 +1,9 @@
 extends Node
 ## Plays the hub with real input and real physics, headless. Each part starts from a fresh scene and needs none of the others, so they can run side by side:
 ## godot --headless --fixed-fps 60 --path godot_project res://tests/smoke.tscn -- movement
-## Parts: movement, climbing, wires, tapes, kick, gate, clutter, goon, chase, gunfire, voices, clinic, table, dice, bench, favors, menus, art. No name runs them all.
+## Parts: movement, climbing, wires, tapes, kick, gate, clutter, goon, chase, gunfire, voices, clinic, locals, hints, arm, table, dice, bench, favors, menus, art. No name runs them all.
 
-const PARTS: Array[String] = ["movement", "climbing", "wires", "tapes", "kick", "gate", "clutter", "goon", "chase", "gunfire", "voices", "clinic", "table", "dice", "bench", "favors", "menus", "art"]
+const PARTS: Array[String] = ["movement", "climbing", "wires", "tapes", "kick", "gate", "clutter", "goon", "chase", "gunfire", "voices", "clinic", "locals", "hints", "arm", "table", "dice", "bench", "favors", "menus", "art"]
 
 var hub: MarrowCreekHub
 var howard: Howard
@@ -529,6 +529,8 @@ func _was_said(said: Array[String], loops: Array[String]) -> bool:
 func _part_chase() -> void:
 	await _until(hub.nav.is_ready, 6000)
 	check(hub.nav.is_ready(), "the street has been measured for walking")
+	# This is about being followed. Part `hints` is about being caught.
+	howard.knocked_out.disconnect(hub._on_knocked_out)
 	await _frames(5)
 	var goon: StreetGoon = hub.get_node("People/Enforcer") as StreetGoon
 	var way: PackedVector3Array = StreetNav.way(goon, Vector3(11.0, 0.2, 9.5))
@@ -793,6 +795,206 @@ func _part_clinic() -> void:
 		said.clear()
 		await _tap("interact")
 		check(looked.has(line) and _was_said(said, [line]), "and Howard has something to say about it")
+
+
+## People mind their own business, say the same four things, and one time in twenty say something else.
+func _part_locals() -> void:
+	var tags: Array[String] = []
+	for node: Node in hub.get_node("People").get_children():
+		if node is StreetNPC:
+			check(not (node as StreetNPC).turns_to_look, "%s isn't following him about" % node.name)
+			tags.append((node as StreetNPC).tag())
+			check(VoiceBox.of(get_tree(), (node as StreetNPC).tag()).get_parent() == node, "%s answers to %s" % [node.name, (node as StreetNPC).tag()])
+	for who: String in ["REGULAR", "SMOKER", "COMMUTER", "SWEEPER", "SHOPPER", "CARETAKER"]:
+		check(tags.has(who) and LoreDB.all_lines("local_" + who.to_lower()).size() >= 3, "%s is out, with a few things to say" % who)
+	check(LoreDB.all_lines("rare_bother").size() >= 10, "%d odd things" % LoreDB.all_lines("rare_bother").size())
+	var shopper: StreetNPC = hub.get_node("People/Shopper") as StreetNPC
+	await _stand(shopper.global_position + Vector3(1.6, 0.05, 1.4))
+	var facing: float = shopper._visual.global_rotation.y
+	for i: int in 90:
+		howard.global_position.x -= 0.03
+		await _frames(1)
+	check(absf(angle_difference(facing, shopper._visual.global_rotation.y)) < 0.02, "he walks past, and the window is still more interesting")
+
+	var said: Array[String] = []
+	CaseState.line_spoken.connect(func(who: String, text: String) -> void:
+		if who == "SHOPPER":
+			said.append(text))
+	StreetNPC.luck = func() -> float: return 0.5
+	await _bother(shopper)
+	check(_was_said(said, ["local_shopper"]), "bothered, he says something dull")
+	check(absf(angle_difference(facing, shopper._visual.global_rotation.y)) > 0.3 or shopper._attending > 0.0, "and looks round, since he was asked")
+	said.clear()
+	StreetNPC.luck = func() -> float: return 0.049
+	await _bother(shopper)
+	check(_was_said(said, ["rare_bother"]), "one time in twenty it's something else (%s)" % str(said))
+	said.clear()
+	await _bother(shopper)
+	check(_was_said(said, ["local_shopper"]) and not _was_said(said, ["rare_bother"]), "and the next time it's hinges again")
+	StreetNPC.luck = func() -> float: return 0.05
+	await _bother(shopper)
+	said.clear()
+	await _bother(shopper)
+	check(not _was_said(said, ["rare_bother"]), "a twentieth is a twentieth")
+	await _frames(430)
+	check(absf(angle_difference(facing, shopper._visual.global_rotation.y)) < 0.1, "and he goes back to the glass")
+	var odd: int = 0
+	for i: int in 40000:
+		odd += 1 if randf() < StreetNPC.RARE else 0
+	check(absf(odd / 40000.0 - 0.05) < 0.006, "on real dice too (%.3f)" % (odd / 40000.0))
+
+	# Nobody jokes over business.
+	StreetNPC.luck = func() -> float: return 0.0
+	await _speak("Stan")
+	check(CaseState.favor("snowblower") == CaseState.Favor.ASKED, "a favor gets asked, whatever the dice say")
+	await _speak("Stan")
+	CaseState.deliver("snowblower")
+	await _speak("Stan")
+	check(CaseState.favor("snowblower") == CaseState.Favor.DONE, "and paid")
+	StreetNPC.luck = randf
+
+
+func _bother(who: StreetNPC) -> void:
+	await _stand(who.global_position + Vector3(0.75, 0.05, 0.75))
+	howard.look_at_point(who.global_position + Vector3.UP * 1.35)
+	await _frames(3)
+	await _tap("interact")
+	await _frames(3)
+
+
+## Three blows and he's down. Four times down, or three and a half minutes stuck, and somebody rings.
+func _part_hints() -> void:
+	var guide: HintGuide = hub.guide
+	var phone: Payphone = hub.get_node("Payphone") as Payphone
+	await _frames(5)
+	check(not guide.lit and not phone.ringing and guide.objective() == "tape_bus" or guide.objective().begins_with("tape_"), "nobody rings at the start (%s)" % guide.objective())
+	await _tap("hint")
+	check(CaseState.circled == Vector3.INF, "H does nothing until then")
+
+	var goon: StreetGoon = hub.get_node("People/Lookout") as StreetGoon
+	CaseState.scrip = 33
+	CaseState.evolve("revolver")
+	await _stand(Vector3(-2.6, 0.05, -8.4))
+	goon._lose_patience()
+	await _until(func() -> bool: return CaseState.knockouts == 1, 900)
+	check(CaseState.knockouts == 1, "three good shoves put him on the ground")
+	await _until(func() -> bool: return not howard.is_busy(), 300)
+	check(howard.global_position.distance_to(MarrowCreekHub.BESIDE_CAR) < 0.5 and howard.is_on_floor(), "and he wakes up by his car (%s)" % howard.global_position)
+	check(CaseState.scrip == 33 and CaseState.gear["revolver"] == 2 and not howard.is_busy(), "with everything he had")
+	check(not goon.is_angry(), "and nobody follows him there")
+	await _until(func() -> bool: return hub.hud._dark.color.a <= 0.01, 200)
+	check(hub.hud._dark.color.a <= 0.01, "the lights come back up")
+
+	CaseState.knockouts = 3
+	await _frames(5)
+	check(not guide.lit, "three isn't enough for anybody to notice")
+	CaseState.knockouts = 4
+	await _frames(5)
+	check(guide.lit and phone.ringing and phone._reach.enabled, "four is: the payphone rings")
+	await _frames(90)
+	check(phone._light.light_energy > 0.2 and hub.hud._matchbook.modulate.a > 0.5, "with a light in the hood, and a matchbook in the corner (%.2f, %.2f)" % [phone._light.light_energy, hub.hud._matchbook.modulate.a])
+	var said: Array[String] = []
+	CaseState.line_spoken.connect(func(who: String, text: String) -> void:
+		if who == "OPERATOR":
+			said.append(text))
+	var stuck_on: String = guide.objective()
+	await _stand(phone.global_position + Vector3(0, 0.05, -1.2))
+	howard.look_at_point(phone.global_position + Vector3.UP * 1.3)
+	await _frames(3)
+	check(howard.in_reach() != null, "it can be reached")
+	await _tap("interact")
+	check(_was_said(said, ["hint_" + stuck_on]), "the operator knows about %s" % stuck_on)
+	check(not guide.lit and not phone.ringing and not phone._reach.enabled, "and rings off")
+	check(CaseState.circled.distance_to(guide.where(stuck_on)) < 0.01, "and it's pencilled on the map (%s)" % CaseState.circled)
+	await _tap("map")
+	await _frames(60)
+	check(Rect2(Vector2.ZERO, RegionMap.Sheet.CHECK).has_point(RegionMap.Sheet.on_check(CaseState.circled)), "on the paper, and not off the edge of it")
+	await _tap("map")
+	await _frames(30)
+
+	# Getting nowhere.
+	guide.stall_seconds = HintGuide.STALL - 1.0
+	await _frames(30)
+	check(not guide.lit, "three and a half minutes, and not before")
+	CaseState.set_favor("snowblower", CaseState.Favor.ASKED)
+	await _frames(3)
+	check(guide.stall_seconds < 1.0 and CaseState.circled == Vector3.INF, "getting somewhere starts the clock again, and rubs out the pencil")
+	guide.stall_seconds = HintGuide.STALL - 0.5
+	await _frames(60)
+	check(guide.lit, "then she rings")
+	said.clear()
+	await _tap("hint")
+	check(_was_said(said, ["hint_snowblower_asked"]) and not guide.lit, "H answers from anywhere, about the thing in hand")
+
+	# Every hint there is has words, and somewhere to point.
+	var all: Array[String] = ["trunk"]
+	for id: String in FavorBook.PAY:
+		all.append(id + "_ready")
+		if id != "riddles":
+			all.append(id + "_asked")
+	for i: int in range(1, 4):
+		all.append("riddle_%d" % i)
+	for entry: Dictionary in LoreDB.level_tapes("street"):
+		all.append(entry["id"])
+	for id: String in all:
+		var spot: Vector3 = guide.where(id)
+		check(LoreDB.has_loop("hint_" + id) and spot != Vector3.INF and Rect2(Vector2.ZERO, RegionMap.Sheet.CHECK).has_point(RegionMap.Sheet.on_check(spot)), "%s has a hint and a place" % id)
+	CaseState.favors.clear()
+	for entry: Dictionary in LoreDB.level_tapes("street"):
+		CaseState.tapes.append(entry["id"])
+	CaseState.gloves = true
+	guide.stall_seconds = 500.0
+	await _frames(3)
+	check(guide.objective().is_empty() and not guide.lit, "with nothing left to do, nobody rings")
+
+
+## His arm is on the end of the gun.
+func _part_arm() -> void:
+	check(not howard._hand.visible and not howard._lamp_hand.visible, "his hands are in his pockets")
+	var arm: FirstPersonArm = howard._arm
+	check(arm.is_there() and arm.get_parent() == howard._hand and howard._held.get_parent() == howard._hand, "the arm and the gun move as one")
+	howard.draw_revolver()
+	await _frames(6)
+	var halfway: Vector3 = howard._hand.position
+	check(howard._hand.visible and halfway.y < Howard.GUN_AT.y - 0.03, "it comes up from below (%.2f)" % halfway.y)
+	await _frames(30)
+	check(howard._hand.position.distance_to(Howard.GUN_AT) < 0.03, "to where he holds it")
+	var glove: Vector3 = howard._hand.global_transform.affine_inverse() * (arm.skeleton.global_transform * arm.skeleton.get_bone_global_pose(arm.skeleton.find_bone("R_middle1_035")).origin)
+	check(glove.length() < 0.08, "the glove is on the grip (%.3f m off)" % glove.length())
+	var elbow: Vector3 = howard._hand.global_transform.affine_inverse() * (arm.skeleton.global_transform * arm.skeleton.get_bone_global_pose(arm.skeleton.find_bone("R_elbow_025")).origin)
+	check(elbow.x > 0.04 and elbow.z > 0.15 and elbow.y < 0.0, "and the sleeve goes back to his right shoulder (%s)" % elbow)
+	check(arm.has_node("Cuff"), "with some shirt showing")
+	var parts: Array[Node] = howard._hand.find_children("*", "MeshInstance3D", true, false)
+	var close: bool = parts.size() > 3
+	for node: Node in parts:
+		var part: MeshInstance3D = node as MeshInstance3D
+		if part == howard._flare:
+			continue
+		close = close and part.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		for i: int in part.mesh.get_surface_count():
+			var skin: BaseMaterial3D = part.get_active_material(i) as BaseMaterial3D
+			close = close and skin != null and skin.use_z_clip_scale and skin.use_fov_override
+	check(close, "none of it throws a shadow or goes through a wall (%d parts)" % parts.size())
+	var low: float = INF
+	var high: float = -INF
+	for i: int in 300:
+		await _frames(1)
+		low = minf(low, howard._hand.position.y)
+		high = maxf(high, howard._hand.position.y)
+	check(high - low > 0.003 and high - low < 0.02, "standing still, he breathes (%.4f m)" % (high - low))
+	howard.fire()
+	await _frames(4)
+	check(howard._hand.rotation.x > 0.05, "the kick goes up the arm (%.2f)" % howard._hand.rotation.x)
+	await _frames(40)
+	await _tap("draw_revolver")
+	await _frames(40)
+	check(not howard._hand.visible, "and it goes away again")
+	await _tap("lamp")
+	await _frames(40)
+	check(howard._lamp_hand.visible and howard._lamp_held.get_parent() == howard._lamp_hand, "the lamp has a hand on it too")
+	await _tap("lamp")
+	await _frames(40)
+	check(not howard._lamp_hand.visible, "until it's off")
 
 
 func _part_table() -> void:
@@ -1151,7 +1353,8 @@ func _part_art() -> void:
 		var sky: PanoramaSkyMaterial = hub.rig.environment.sky.sky_material as PanoramaSkyMaterial
 		check(sky != null and sky.panorama != null and sky.panorama.get_width() >= 1024, "the .hdr is the sky")
 	for slot: String in AssetManifest.PROP_SLOTS:
-		if AssetManifest.find_model(AssetManifest.PROPS, slot).is_empty():
+		# The arms are two and a half meters of somebody else's units, and FirstPersonArm sizes them.
+		if slot == "howard_arm" or AssetManifest.find_model(AssetManifest.PROPS, slot).is_empty():
 			continue
 		var holder: Node3D = Node3D.new()
 		hub.add_child(holder)
@@ -1167,6 +1370,27 @@ func _part_art() -> void:
 		var held: bool = slot.begins_with("revolver") and box.has_point(Vector3.ZERO) and box.position.z < -0.15
 		check(held or absf(box.position.y) < 0.02 or box.get_center().length() < 0.02, "%s stands on its origin (%s)" % [slot, box.position])
 		holder.queue_free()
+
+	# Everything with a line in FITS is in the scene at the size it says, and stands on something.
+	var sizes: Dictionary[String, Array] = {"sedan_howard": [4.9, 5.2, 1.3, 1.7], "sedan": [4.6, 5.0, 1.3, 1.9], "sedan_b": [4.6, 5.0, 1.3, 1.7], "dumpster": [1.6, 1.9, 1.2, 1.5], "payphone": [0.3, 0.7, 1.6, 1.9],
+		"machinist_bench": [1.7, 2.1, 1.2, 1.7], "lathe": [1.7, 2.1, 0.9, 1.6], "pine": [4.0, 8.0, 6.5, 7.5], "brazier": [0.4, 0.8, 0.5, 0.6], "snowblower": [0.7, 1.4, 0.9, 1.1], "cassette": [0.14, 0.16, 0.015, 0.05],
+		"radio": [0.3, 0.38, 0.15, 0.3], "cinderblock": [0.38, 0.42, 0.18, 0.22]}
+	for slot: String in sizes:
+		var bench: Node3D = Node3D.new()
+		hub.add_child(bench)
+		var model: Node3D = PropLoader.spawn(slot, bench, StandIns.nothing)
+		var bounds: AABB = PropLoader.bounds_of(model)
+		var want: Array = sizes[slot]
+		check(bounds.size.x >= want[0] and bounds.size.x <= want[1] and bounds.size.y >= want[2] and bounds.size.y <= want[3], "%s is the size of one (%s)" % [slot, bounds.size.snappedf(0.01)])
+		check(absf(bounds.position.y) < 0.005 and absf(bounds.get_center().x) < 0.3 and absf(bounds.get_center().z) < 0.3, "%s stands flat, over its mark (%s)" % [slot, bounds.position.snappedf(0.001)])
+		for node: Node in model.find_children("*", "MeshInstance3D", true, false):
+			var part: MeshInstance3D = node as MeshInstance3D
+			for i: int in part.mesh.get_surface_count():
+				var skin: BaseMaterial3D = part.get_active_material(i) as BaseMaterial3D
+				if skin != null and skin.albedo_texture != null:
+					# One that Godot had to mix from two pictures stays inside the .glb.
+					check(skin.albedo_texture is StreamedTexture2D or skin.albedo_texture.resource_path.contains("::"), "%s goes through the streaming budget" % slot)
+		bench.queue_free()
 
 
 func _part_menus() -> void:

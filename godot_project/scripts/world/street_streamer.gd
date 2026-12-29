@@ -21,8 +21,6 @@ func _process(delta: float) -> void:
 	super(delta)
 	if not set_up and CaseState.favor(favor) == CaseState.Favor.ASKED:
 		_try_to_move()
-	elif set_up and CaseState.favor(favor) == CaseState.Favor.ASKED:
-		_visual.face(points_at, delta)
 
 
 ## He moves while nobody is looking, like anybody carrying a tripod.
@@ -35,8 +33,8 @@ func _try_to_move() -> void:
 		if to.length() < 7.0 or (to.length() < 40.0 and howard.look_direction().angle_to(to) < 0.95):
 			return
 	set_up = true
-	turns_to_look = false
 	global_position = film_spot
+	global_rotation.y = atan2(points_at.x - film_spot.x, points_at.z - film_spot.z)
 
 
 func _on_spectacle(at: Vector3, _what: String) -> void:
@@ -46,5 +44,4 @@ func _on_spectacle(at: Vector3, _what: String) -> void:
 	var frame: Vector3 = Vector3(points_at.x - global_position.x, 0.0, points_at.z - global_position.z)
 	if to.length() < LENS and frame.angle_to(to) < HALF_FRAME:
 		CaseState.deliver(favor)
-		turns_to_look = true
 		CaseState.say_if_quiet("found_live")

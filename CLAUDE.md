@@ -130,7 +130,8 @@ Godot 4.8, Forward+, Direct3D 12, Jolt. The target is a 4 GB RTX 3050 laptop at 
 - **Every cost has a preset:** `scripts/autoload/graphics_settings.gd`, Low, Medium and High. A shadow-casting lamp joins one of its two groups.
 - Texture streaming only applies to the *Streamed Texture* importer. The `streamed_textures` addon moves everything in `assets/textures/` onto it. Keep it enabled.
 - Things that do something are nodes in `scenes/marrow_creek_hub.tscn`, to be moved by hand in the editor. The block itself is numbers in `street_layout.gd`.
-- On-screen exceptions, on top of the four in section 2: the wager cards at the shell game and the dice, the machinist's bench (`WorkbenchPanel`), and the folding map on `M`.
+- On-screen exceptions, on top of the four in section 2: the wager cards at the shell game and the dice, the machinist's bench (`WorkbenchPanel`), the folding map on `M`, and the matchbook
+  in the corner while the payphone rings (`[H]`).
 - **What can be climbed has chalk and moonlight on it**, and nothing floats, glitters or blinks. `ClimbSheen` goes on pipes, ladders, poles, perches and wires, and shows within about 12 m or along
   his line of sight. Keep it faint. This is the desktop version's one exception to "no glows on usable props".
 - **Climbing is silent.** No sound for each pull, and nothing for a grunt to hear. One soft settle of the boots at the top.
@@ -140,9 +141,15 @@ Godot 4.8, Forward+, Direct3D 12, Jolt. The target is a 4 GB RTX 3050 laptop at 
 - **Gunfire** goes through `CaseState.make_gunfire()`. A loud shot rattles everybody in earshot (`StreetHeat`): they duck, and favors and tables shut for a while. The suppressed one never does.
 - **Anybody who talks has a `VoiceBox`.** The subtitle fades with the distance to it. Howard's thoughts and tapes don't fade.
 - **Things to look at** are a `CloseLook` with a set of lines. Howard says what he sees, never what to do about it.
-- **Nothing held in his hands casts a shadow.**
+- **Nothing held in his hands casts a shadow**, or goes through a wall: everything in them goes through `FirstPersonArm.hold_close()`. Nothing he holds floats: it is in a glove.
+- **Nobody stares.** `turns_to_look` is off. People face what they are doing, and look round for four seconds if he speaks to them. One time in twenty, being bothered gets a line from `rare_bother`,
+  and never while there is a favor to ask or pay.
+- **Help is optional and has to be asked for.** `HintGuide` rings the payphone after four knockouts or 210 seconds stuck. A new favor, riddle or tape needs a `hint_<id>` line, and a place in `where()`.
+- **Being beaten costs nothing but the walk back.** Three blows and he wakes by his car with everything he had.
 - **Side characters' favors** are ids in `FavorBook`, with their words in `Hub_Street_Lines.md`. Optional, always, and each pays once.
 - **A model that doesn't fit its slot** gets a line in `AssetManifest.FITS`. The file itself is never edited.
+- **Sketchfab models** go through `scripts/fetch-sketchfab.mjs`: search, **look at the thumbnails**, read the author's description, then add the id to `PICKS`. CC0 and CC-BY only, under 35,000 triangles, realistic.
+  Skip anything ripped from a commercial game, whatever license the uploader ticked. The token is in `.env`, which is never in git.
 - **Licenses:** only CC0 and CC-BY models go in git, and a CC-BY one is credited in `assets/CREDITS_OTHERS.md`. Mixamo and non-commercial files stay local (`.gitignore`).
 - **The gate:** `npm run godot:check` (set `GODOT` to the console exe). It imports, loads every file, and plays the hub with real input. It must end with no
   failures. `--check-only` is no use here: it can't see autoloads.

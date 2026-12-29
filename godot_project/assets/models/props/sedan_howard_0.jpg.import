@@ -1,0 +1,26 @@
+[remap]
+
+importer="streamed_texture_2d"
+type="StreamedTexture2D"
+uid="uid://d0mggtvv3cmnn"
+path.s3tc="res://.godot/imported/sedan_howard_0.jpg-22e70794aa92e8677023361160043927.s3tc.stex"
+metadata={
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
+}
+
+[deps]
+
+source_file="res://assets/models/props/sedan_howard_0.jpg"
+dest_files=["res://.godot/imported/sedan_howard_0.jpg-22e70794aa92e8677023361160043927.s3tc.stex"]
+
+[params]
+
+compress/high_quality=false
+compress/hdr_compression=1
+compress/normal_map=0
+compress/channel_pack=0
+roughness/mode=0
+roughness/src_normal=""
+streaming/min_lod_override=0
+streaming/max_lod_override=0

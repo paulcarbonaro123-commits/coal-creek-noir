@@ -1,8 +1,8 @@
 # Handoff
 
-## Desktop version: Godot 4.8 milestone 1.6. The Coal Street hub, and it notices him now
+## Desktop version: Godot 4.8 milestone 1.7. The Coal Street hub, with real cars, an arm on the gun, and somebody to ring
 
-**Status:** `npm run godot:check` passes. Nobody has played 1.6 by hand yet.
+**Status:** `npm run godot:check` passes. Nobody has played 1.7 by hand yet.
 
 The game is moving to Godot 4.8, in `godot_project/`. The browser version below still works and is still what gets published. The rules are in `CLAUDE.md` section 5.
 
@@ -10,6 +10,7 @@ The game is moving to Godot 4.8, in `godot_project/`. The browser version below 
 # open godot_project/project.godot in Godot 4.8, press F5
 npm run lore:godot     # after editing the vault: rewrites godot_project/data/lore.json
 npm run godot:assets   # fetches the starter CC0 art. Keeps what is already there. --force to fetch it all again
+npm run godot:sketchfab # fetches the CC-BY models in PICKS. Needs SKETCHFAB_TOKEN in .env. -- --search "words" --out folder to look for more
 npm run godot:muzak    # only after changing a tune in scripts/godot-muzak.mjs: rewrites the four radio loops
 npm run godot:check    # headless gate, about 30 seconds. Set GODOT to Godot_v4.8-stable_win64_console.exe first
 ```
@@ -17,11 +18,21 @@ npm run godot:check    # headless gate, about 30 seconds. Set GODOT to Godot_v4.
 **From milestone 1:** the block with its back lot, Gable's shop, the union hall roof and a cellar. Tapes 01 to 06, the gloves at three, the Boot-Kick at six. The shell game, the folding
 map, the pause menu.
 
-**New in 1.6**
+**New in 1.7**
+
+- **Real models** for the blockiest stand-ins: Howard's car, two parked cars, dumpster, payphone, workbench, a lathe, pines, the watcher's fire basket, a snowblower, tapes, radios and cinderblocks from Sketchfab (CC-BY),
+  and cans, bottles, a clipboard, a broom, an encyclopedia and the doctor's furniture from Poly Haven (CC0). **The game must credit everybody in `CREDITS_OTHERS.md`.**
+- **His arm.** The .357 is in a gloved hand, on the end of a dark coat sleeve with some cuff showing. It breathes, sways, kicks and comes up from below when drawn (`1`). The lamp is in his other hand while it's lit (`F`).
+- **Nobody stares.** People face what they're doing. Six new locals with four dull lines each, and one time in twenty (`E`) anybody says something odd instead.
+- **Being beaten.** Three shoves close together and Howard goes down, and wakes beside his car with everything he had.
+- **The night desk.** After four knockouts, or 210 seconds without getting anywhere, the payphone outside Gable's rings and a matchbook comes up in the corner. `E` at the phone, or `H` anywhere, gets one line about what he's
+  stuck on and an amber circle on a sketch of the street on the map (`M`). Leaving it costs nothing.
+
+**From 1.6**
 
 - **Grunts with patience.** Stand in the lookout's space (2.6 m) and he warns once. Stay 3.5 s, or come back within 18 s, and he warns again with a hand in his coat. The third time, or a gun held on him, or a loud
   shot near him, and he chases: faster than a walk, slower than a run, round corners, to wherever he last saw Howard. He gives up once Howard is out of sight and 13 m off, walks home, and remembers for a while.
-  A second man, the enforcer, walks the side road. All he can do is shove: **the desktop version has no health yet**, so nobody can be beaten.
+  A second man, the enforcer, walks the side road. There is no health bar: see being beaten, above.
 - **Gunfire matters.** A loud .357 makes everybody in earshot duck, and somebody complains. Favors, the drum and the dice are shut for 14 s.
 - **V3 is a threaded suppressor** now: 3.5 m of noise, no flash, no panic. It still breaks padlocks. The browser version keeps its ported cylinder.
 - **Voices** come from where people stand, as a murmur in the rhythm of the line, and fade out by 24 m. The subtitle fades and shrinks with them.
@@ -43,6 +54,8 @@ map, the pause menu.
 
 **Keys that differ from the browser:** `M` map, `1` draw the revolver, right mouse Arc-Flash, `G` decoy, `E` climb (tap). In the pause menu, *Playtest* hands over scrip, gloves and the kick.
 
+**Measured in 1.7** on the RTX 3050 laptop at 1920x1080, High, GPU at 51 to 61 C: 7 to 11 ms a frame, 1.34 GB of video memory.
+
 **Measured in 1.6** at 1920x1080, High, GPU at about 60 C: 8 to 10 ms of GPU time a frame, 1.24 GB of video memory. Whole frames were 9 to 14 ms, with a build and the tests running at the same time.
 
 **Measured in 1.5** on the RTX 3050 laptop at 1920x1080, High: 8 to 10 ms a frame, 1.2 GB of video memory, with the GPU cool. Milestone 1 took about twice as long once the laptop was hot, so expect the same here.
@@ -53,12 +66,15 @@ map, the pause menu.
 - **On this computer only:** the bus (CC-BY-NC, so **it can't be in a game that is sold**), Luther and every Mixamo file. A fresh clone shows stand-ins for them. `luther_gaines.fbx` was taken out of this branch's
   history too, so commit ids from `758b879` on have changed. Local copies are backed up in `C:\Projects\coal-street-local-backup`.
 
-**People still missing a model:** `devin_morales`, `wes_trimble`, `stan_wojcik`, `denny_rourke`, `lookout`, `enforcer`, `hustler`, `machinist`, `rooftop_watcher`, `dice_shooter`. They are flat markers until then. Luther's model is a young man in sunglasses,
+**People still missing a model:** `devin_morales`, `wes_trimble`, `stan_wojcik`, `denny_rourke`, `lookout`, `enforcer`, `hustler`, `machinist`, `rooftop_watcher`, `dice_shooter`, and the six locals (`diner_regular`, `union_smoker`, `bus_commuter`, `theater_sweeper`, `window_shopper`, `rink_caretaker`). They are flat markers until then. Luther's model is a young man in sunglasses,
 and the dossier says 62 and white-haired. What each slot wants is in `godot_project/ASSETS_NEEDED.md`.
 
-**Still `review`, until it has been playtested:** everything in `Hub_Street_Lines`: the three new places, brass scrip, the hustler, the machinist, the watcher, the shooter, the enforcer, everything either grunt says, the gunfire lines, the painted walls, the doctor's office, and the new favor lines for people who are otherwise canon. No dossier was changed.
+**Still `review`, until it has been playtested:** everything in `Hub_Street_Lines`: the three new places, brass scrip, the hustler, the machinist, the watcher, the shooter, the enforcer, everything either grunt says, the gunfire lines, the painted walls, the doctor's office, the six locals, the odd lines, the night-desk operator, waking up by the car, and the new favor lines for people who are otherwise canon. No dossier was changed.
 
 **Worth knowing**
+- Howard's car is a dark 2001 Chevrolet Impala. The vault says a dark 2009 sedan and names no make. One parked car is a recognizable Mercedes. Real makes may be worth a second look before anything is sold.
+- The snowblower by the hardware store is a black one, for sale. The red one is clearing the Pruitt driveway, as the vault says.
+- Models were picked from thumbnails and their authors' descriptions. Several nicer cars were left alone because they looked taken from commercial games.
 - The bus is a city bus, and the vault calls Bus 17 a school bus. A board with the route on it covers the old destination sign. The small Japanese lettering is still on the sides.
 - `The Red Snowblower` says the machine works and clears a driveway, so the favor is about the old carburetor and not the machine.
 - From the roofs you can see modern street lights in the sky photograph.

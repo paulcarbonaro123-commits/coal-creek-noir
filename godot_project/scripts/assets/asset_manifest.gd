@@ -20,6 +20,12 @@ const CHARACTER_SLOTS: Dictionary[String, String] = {
 	"denny_rourke": "68. Beer distributor's jacket. Shrugs",
 	"lookout": "23. Hooded coat, cold hands. Idle, walk, stagger and down clips",
 	"enforcer": "No age on record, fifties. Heavy car coat, watch cap, one stiff knee. Idle, walk, run, tense, stagger and down clips",
+	"diner_regular": "No age on record. Canvas work coat, wool cap. Sits or stands at a curb",
+	"union_smoker": "No age on record. Donkey jacket, one hand up with a cigarette",
+	"bus_commuter": "No age on record. Long parka, bag over a shoulder. Looks up the street",
+	"theater_sweeper": "No age on record. Old usher's vest over a sweater, both hands on a broom",
+	"window_shopper": "No age on record. Raincoat, hands behind the back, leaning in",
+	"rink_caretaker": "No age on record. Coveralls, a very large ring of keys",
 	"hustler": "No age on record. Long coat, quick hands. Seated or standing at a table",
 	"machinist": "No age on record. Leather apron, rolled sleeves",
 	"rooftop_watcher": "No age on record. Long usher's coat, scarf, gloves. Sits or stands by a brazier",
@@ -43,7 +49,8 @@ const PROP_SLOTS: Dictionary[String, String] = {
 	"machinist_bench": "2.4 m workbench with a lathe and a vise, 0.92 m top. Front along +Z",
 	"dumpster": "1.9 x 1.3 x 2.6 m, open lid. Must be hollow",
 	"transit_bus": "Bus 17. 10 to 11 m bus along X, front toward +X, tires on the ground",
-	"sedan": "4.5 m four-door, 2000s, along X",
+	"sedan": "4.8 m four-door, 1990s, weathered, along X, front toward +X",
+	"sedan_b": "Another one, a few years newer",
 	"sedan_howard": "Howard's dark 2009 sedan, along X, trunk toward -X",
 	"payphone": "1.5 m pedestal or wall phone. Front along +Z",
 	"bench": "2.1 m bus stop bench along X, 0.45 m seat",
@@ -52,6 +59,8 @@ const PROP_SLOTS: Dictionary[String, String] = {
 	"crate": "Long wooden crate, 0.5 m tall, about 0.6 x 1.25 m. They get stacked in twos",
 	"covered_car": "A car under a tarp, 4.4 m along X",
 	"trash_bag": "A full black bag, 0.55 m",
+	"lathe": "Floor-standing industrial lathe, 1.9 m along X, front along +Z",
+	"howard_arm": "Two rigged first-person arms, coat sleeve and dark leather gloves, right hand closed on a revolver",
 	"drill_press": "Bench drill, about 1 m tall. Front along +Z",
 	"wall_lamp": "Caged wall lamp, 0.34 m tall, back flat against the wall, facing +Z. Origin in the middle",
 	"trash_drum": "0.86 m litter drum",
@@ -69,10 +78,16 @@ const PROP_SLOTS: Dictionary[String, String] = {
 	"can": "Dented soup can, 0.11 m, standing",
 	"cinderblock": "0.4 x 0.2 x 0.2 m, long side along X",
 	"loose_board": "1.1 m broken plank along X",
-	"snowblower": "A stripped red 1984 snowblower, about 0.9 m tall",
+	"snowblower": "A used snowblower, about 1 m tall. Not the red one: that is working for a living",
 	"carburetor": "Small engine carburetor, 9 cm",
 	"clipboard": "Aluminum clipboard with a transfer punch on a chain",
 	"grease_trap": "Steel floor box, 0.9 x 0.4 x 0.6 m, without its lid",
+	"broom": "Push broom, 1.4 m, standing",
+	"book_set": "Twenty matching volumes, 0.55 m along X, spines along +Z",
+	"doctor_desk": "Steel desk, 1.55 m along X, 0.61 m tall, drawers along +Z",
+	"doctor_stool": "Stool, 0.62 m",
+	"waiting_chair": "Plain wooden chair, 0.92 m, facing +Z",
+	"microscope": "Brass microscope, 0.36 m",
 	"brass_die": "4.4 cm brass die, pips drilled. Opposite faces add to seven, 1 along +Y, 2 along +Z, 3 along +X",
 	"dice_cup": "Leather dice cup, 11 cm, open end up",
 	"speedloader": "Six .357 rounds in a chamfered brass ring",
@@ -86,10 +101,26 @@ const PROP_SLOTS: Dictionary[String, String] = {
 
 
 ## A model that came in at its own size and angle, by file name. The file is left as it is: this is what it takes to stand it in its slot.
-## `turn` first, then either `rest` (middle of it over the origin, lowest point on the ground) or `origin` (the spot that goes to the origin).
+## `drop` leaves out the parts whose material has that word in its name. `paint` gives a named material [color, metallic, roughness]. `turn` comes next, then `long` (its size in meters along
+## the one axis that isn't zero) or `box` (all three, for something that has to fit a hole), then either `rest` (middle of it over the origin, lowest point on the ground) or `origin` (the spot that goes to the origin).
+## `melt` makes it one mesh, for something in many pieces or many copies.
 const FITS: Dictionary[String, Dictionary] = {
 	"revolver_v1.glb": {"turn": Vector3.ZERO, "origin": Vector3(0, -0.012, 0.1)},
 	"transit_bus.glb": {"turn": Vector3.ZERO, "rest": true},
+	"sedan_howard.glb": {"turn": Vector3(0, PI * 0.5, 0), "long": Vector3(5.08, 0, 0), "rest": true, "melt": true, "paint": {"Plane1__0": [Color("1a2230"), 0.45, 0.24], "Piece110011Mtl": [Color("1a2230"), 0.4, 0.3]}},
+	"sedan.glb": {"turn": Vector3(0, PI * 0.5, 0), "long": Vector3(4.79, 0, 0), "rest": true, "melt": true},
+	"sedan_b.glb": {"turn": Vector3.ZERO, "long": Vector3(4.8, 0, 0), "rest": true, "melt": true, "drop": "Concrete", "paint": {"SEDAN": [Color("94524a"), 0.25, 0.34]}},
+	"dumpster.glb": {"turn": Vector3(0, PI * 0.5, 0), "box": Vector3(1.75, 1.36, 2.6), "rest": true, "melt": true},
+	"payphone.glb": {"turn": Vector3(0, -PI * 0.5, 0), "long": Vector3(0, 1.74, 0), "rest": true},
+	"machinist_bench.glb": {"turn": Vector3(0, -PI * 0.5, 0), "long": Vector3(1.85, 0, 0), "rest": true, "melt": true},
+	"lathe.glb": {"turn": Vector3.ZERO, "long": Vector3(1.9, 0, 0), "rest": true, "melt": true},
+	"pine.glb": {"turn": Vector3.ZERO, "long": Vector3(0, 7.0, 0), "rest": true, "melt": true},
+	"brazier.glb": {"turn": Vector3.ZERO, "long": Vector3(0, 0.55, 0), "rest": true},
+	"snowblower.glb": {"turn": Vector3.ZERO, "long": Vector3(0, 1.0, 0), "rest": true},
+	"cassette.glb": {"turn": Vector3(-PI * 0.5, 0, 0), "long": Vector3(0.15, 0, 0), "rest": true, "melt": true},
+	"radio.glb": {"turn": Vector3(0, -PI * 0.5, 0), "long": Vector3(0.34, 0, 0), "rest": true},
+	"waiting_chair.gltf": {"turn": Vector3.ZERO, "rest": true, "paint": {"painted_wooden_chair_01": [Color("7a6a52"), 0.0, 0.7]}},
+	"cinderblock.glb": {"turn": Vector3.ZERO, "long": Vector3(0.4, 0, 0), "rest": true},
 }
 
 static var _listed: Dictionary[String, PackedStringArray] = {}
