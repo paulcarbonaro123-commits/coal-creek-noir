@@ -18,7 +18,8 @@ The desktop (Godot) version opens on [[Coal Street]] as a place to come back to.
 > 125 characters at most.
 
 **Already canon, word for word:** [[Route 17 Bus Driver Luther Gaines|Luther]], [[Devin Morales|Devin]], [[Wes Trimble Wiki|Wes]], [[Stan and Denny]] and
-[[The Twelve-Dollar Lookout]]. **New, and still `review`:** see the table. The two new people have no names on purpose.
+[[The Twelve-Dollar Lookout]], in the street loops. **New, and still `review`:** see the table, and everything any of them says in [[#Street favors]]. The four new
+people have no names on purpose.
 
 ## Still under review
 
@@ -32,6 +33,10 @@ Nothing here is canon until it has been playtested and locked. No dossier is to 
 | Brass scrip that still spends | review |
 | The hustler, and the shell game | review |
 | The machinist, and the bench | review |
+| The favors, and every new line in them for Stan, Denny, Luther, Devin and Wes | review |
+| The watcher on the picture house roof, and the three riddles | review |
+| The dice shooter by the side road fence, and four-five-six | review |
+| Walking the cables, and the glitter on things that can be climbed | review |
 
 ## What he carries, and where it comes from
 
@@ -43,7 +48,15 @@ Decided for the desktop version. The browser version still does it the old way, 
 | Overclocked Arc-Lamp | Found, in the lot behind the bank. Reads hidden ink |
 | Coal-Town .357 Custom (V2) | The machinist. Shatters heavy padlocks |
 | Ported Subsonic .357 (V3) | The machinist, after V2. Fires without the next street hearing it |
-| Arc-Flash Ballast | The machinist, once he has the arc lamp. Blows out lights |
+| Arc-Flash Capacitor | The machinist, once he has the arc lamp. Blows out lights, and blinds whoever is looking |
+| Chamfered Speedloader | The machinist. Six at once |
+| Wide-Beam UV Ballast | The machinist, once he has the arc lamp. Ink shows from the corner of the light |
+| Rewound Copper Coil | The machinist, after the capacitor. The flash is ready again sooner |
+| Steel-Shank Breaching Soles | The machinist, once he has the kick. It moves more |
+| Resin-Treated Grip Liners | The machinist, once he has the gloves. Climbs faster, lands quieter |
+| Weighted Brass Decoy Tokens | The machinist. Three of them. Somebody always goes to look |
+| Spare battery | [[Wes Trimble Wiki|Wes]], for a favor. The lamp holds a second flash |
+| Usher's Loupe | The watcher on the roof, for three riddles. The lamp's flash and the ink both reach further |
 
 The machinist sells upgrades and mods, and never a thing he hasn't already got.
 
@@ -116,6 +129,94 @@ A bench, down a flight of steps behind the picture house. The lathe is older tha
 | machinist_lamp | MACHINIST | "Violet glass and a bad idea. Don't look into it." |
 | machinist_done | MACHINIST | "That's as far as I take it. Go and be careful." |
 
+| machinist_fit | MACHINIST | "It'll hold. I've put my mark on worse." |
+| machinist_decoy | MACHINIST | "It's a slug with good manners. Throw it where you aren't." |
+
+## Street favors
+
+Small things, for people who would do the same. Nobody on this list says more than they would to a neighbor. Everything here is `review`.
+
+**The Borrowed Snowblower.** The carburetor, in a coffee can on the crates behind the bank. The machine itself is where [[The Red Snowblower]] says it is.
+
+| Loop | Who | Line |
+| --- | --- | --- |
+| favor_snowblower_ask | STAN | "There's a carburetor missing. A man doesn't lose a carburetor by accident." |
+| favor_snowblower_ask | DENNY | "I took off one part, once. It's behind the bank, if nobody's improved the place." |
+| favor_snowblower_wait | STAN | "It's about so big, and it's mine." |
+| favor_snowblower_wait | DENNY | "He'll know it when he sees it. That's the trouble with him." |
+| favor_snowblower_done | STAN | "There. So it was a snowblower." |
+| favor_snowblower_done | DENNY | "Now it's a wheelbarrow and a carburetor." |
+| favor_snowblower_done | STAN | "I did tool and die. I'll tell the bench downstairs that you're all right." |
+| found_snowblower | HOWARD | "A carburetor, in a coffee can with the lid on. Somebody always meant to give it back." |
+
+**Last Run Manifest.** The clipboard and the transfer punch, inside the breaker cage.
+
+| Loop | Who | Line |
+| --- | --- | --- |
+| favor_manifest_ask | LUTHER | "My clipboard's behind that padlocked gate, with the last run on it. The punch is on the chain." |
+| favor_manifest_ask | LUTHER | "I don't leave things. Somebody moved it." |
+| favor_manifest_wait | LUTHER | "I could recite that sheet to you. I'd rather hold it." |
+| favor_manifest_done | LUTHER | "All there, and the punch too. I'm obliged to you." |
+| favor_manifest_done | LUTHER | "I've counted what's still lying around this block. I'll put the number on your map." |
+| found_manifest | HOWARD | "The last run, in golf pencil. The punch is still on its chain." |
+
+**Alley Drop.** A grease trap down the side of Gable's, that somebody has been using as a mailbox. What was in it is never shown or named.
+
+| Loop | Who | Line |
+| --- | --- | --- |
+| favor_drop_ask | DEVIN | "Somebody's been in the grease trap, down the side of Gable's. I cook, honey, I don't do deliveries." |
+| favor_drop_wait | DEVIN | "Side road, steel box. You'll know it by the smell of regret." |
+| favor_drop_done | DEVIN | "Good, it's gone. People's kids cut through there." |
+| favor_drop_done | DEVIN | "The dice fella by the fence pays on a tie, if you look like you already know." |
+| found_drop | HOWARD | "Taped, weighed and priced, in a grease trap. The storm drain can have it." |
+
+**Live Proof.** A lamp blown out, or the lookout off his mark, where Wes can film it.
+
+| Loop | Who | Line |
+| --- | --- | --- |
+| favor_live_ask | WES | "I need something live. Lights going out, that lookout running, anything with a pulse." |
+| favor_live_ask | WES | "I'll set up at the mouth of the alley. I was never there, and neither were you." |
+| favor_live_wait | WES | "Still rolling. Nothing's happening, and it's doing okay." |
+| favor_live_done | WES | "That's the best eight seconds I've ever had." |
+| favor_live_done | WES | "Spare battery. It fits that lamp, and don't ask me how I know." |
+| found_live | HOWARD | "Somewhere behind me, a man is whispering that they're live." |
+
+## The watcher on the roof
+
+Behind the sign that says goodnight. An usher's coat, and a small fire. He won't say how long he's been up there, or what he's watching for.
+
+| Loop | Who | Line |
+| --- | --- | --- |
+| watcher_ask | WATCHER | "Somebody finally looked up. I've got three riddles and nobody to spend them on." |
+| watcher_wait | WATCHER | "Take your time. The street isn't going anywhere." |
+| watcher_done | WATCHER | "Three for three. Nobody's done that since the lights were on." |
+| watcher_done | WATCHER | "An usher's loupe. You'll see further with it, which isn't always a kindness." |
+| watcher_after | WATCHER | "Mind the wire on your way down. It minds you." |
+| riddle_1 | WATCHER | "A mouth at the end of the street, bricked shut in the middle of a yawn. Look by its right-hand jaw." |
+| riddle_2 | WATCHER | "I kept everybody's money and nobody's promise. My left foot is loose." |
+| riddle_3 | WATCHER | "Three of us came for coal and never left. The last one keeps something under its last rib." |
+| stash_1 | HOWARD | "Brass, and a slip of paper with the next line of the same bad poem." |
+| stash_2 | HOWARD | "A loose brick in a bank. It's the only honest vault they had." |
+| stash_3 | HOWARD | "Coal dust and brass. That's the whole town in one hand." |
+
+## The dice
+
+Four-five-six, on a chalked crate by the side road fence. Three brass dice, and they are only as honest as gravity.
+
+| Loop | Who | Line |
+| --- | --- | --- |
+| dice | SHOOTER | "Four-five-six, friend. The crate's level, which is more than I can say for the town." |
+| dice_broke | SHOOTER | "Five to sit down. The cold's free." |
+| dice_roll | SHOOTER | "Shake it like you mean it." |
+| dice_nothing | SHOOTER | "That's nothing at all. Go again." |
+| dice_point | SHOOTER | "That's a number. Let me see if I've got a better one." |
+| dice_456 | SHOOTER | "Four-five-six. Now I'll have to find a new friend." |
+| dice_123 | SHOOTER | "One-two-three. That's just the dice clearing their throat." |
+| dice_win | SHOOTER | "There it goes. Take it before I count it." |
+| dice_lose | SHOOTER | "That's the night air. It gets into the brass." |
+| dice_tie | SHOOTER | "Same as mine. Take yours back." |
+| dice_tie_paid | SHOOTER | "Same as mine, and somebody's told you I pay those." |
+
 ## What Howard thinks
 
 He says what's wrong. He never says what to do about it.
@@ -135,7 +236,20 @@ He says what's wrong. He never says what to do about it.
 | arc_lamp | HOWARD | "County property, violet glass, and a ballast it wasn't born with. Somebody left in a hurry." |
 | kick | HOWARD | "Twenty-two years of knocking first. I'm cured." |
 | board | HOWARD | "Local 214's board. Old hooks, and new brass." |
+| perch | HOWARD | "Fifty-one years old, and standing on the telephone company." |
 | ink | HOWARD | "Ink that waits for the right light. It wasn't left for me." |
+
+## In the margin of the map
+
+What Howard writes down about each favor. The riddles are written down as they were told to him.
+
+| Id | Title | Who | While it's open | When it's done |
+| --- | --- | --- | --- | --- |
+| snowblower | The Borrowed Snowblower | Stan and Denny | "One carburetor. Somewhere behind the bank." | "Got it. Back to the liquor store." |
+| manifest | Last Run Manifest | Luther | "Clipboard and punch, behind the padlocked gate in the back lot." | "Got it. Back to the bus." |
+| drop | Alley Drop | Devin | "Grease trap, side road, by Gable's wall." | "Cleared. Tell Devin." |
+| live | Live Proof | Wes | "He's at the mouth of the alley. He wants a light out, or the lookout moving." | "He got it. Go and collect." |
+| riddles | Goodnight | The watcher | "Three riddles." | "All three. Back up to the roof." |
 
 ## The folding map
 

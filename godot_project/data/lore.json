@@ -1022,6 +1022,280 @@
     "text": "That's as far as I take it. Go and be careful."
    }
   ],
+  "machinist_fit": [
+   {
+    "who": "MACHINIST",
+    "text": "It'll hold. I've put my mark on worse."
+   }
+  ],
+  "machinist_decoy": [
+   {
+    "who": "MACHINIST",
+    "text": "It's a slug with good manners. Throw it where you aren't."
+   }
+  ],
+  "favor_snowblower_ask": [
+   {
+    "who": "STAN",
+    "text": "There's a carburetor missing. A man doesn't lose a carburetor by accident."
+   },
+   {
+    "who": "DENNY",
+    "text": "I took off one part, once. It's behind the bank, if nobody's improved the place."
+   }
+  ],
+  "favor_snowblower_wait": [
+   {
+    "who": "STAN",
+    "text": "It's about so big, and it's mine."
+   },
+   {
+    "who": "DENNY",
+    "text": "He'll know it when he sees it. That's the trouble with him."
+   }
+  ],
+  "favor_snowblower_done": [
+   {
+    "who": "STAN",
+    "text": "There. So it was a snowblower."
+   },
+   {
+    "who": "DENNY",
+    "text": "Now it's a wheelbarrow and a carburetor."
+   },
+   {
+    "who": "STAN",
+    "text": "I did tool and die. I'll tell the bench downstairs that you're all right."
+   }
+  ],
+  "found_snowblower": [
+   {
+    "who": "HOWARD",
+    "text": "A carburetor, in a coffee can with the lid on. Somebody always meant to give it back."
+   }
+  ],
+  "favor_manifest_ask": [
+   {
+    "who": "LUTHER",
+    "text": "My clipboard's behind that padlocked gate, with the last run on it. The punch is on the chain."
+   },
+   {
+    "who": "LUTHER",
+    "text": "I don't leave things. Somebody moved it."
+   }
+  ],
+  "favor_manifest_wait": [
+   {
+    "who": "LUTHER",
+    "text": "I could recite that sheet to you. I'd rather hold it."
+   }
+  ],
+  "favor_manifest_done": [
+   {
+    "who": "LUTHER",
+    "text": "All there, and the punch too. I'm obliged to you."
+   },
+   {
+    "who": "LUTHER",
+    "text": "I've counted what's still lying around this block. I'll put the number on your map."
+   }
+  ],
+  "found_manifest": [
+   {
+    "who": "HOWARD",
+    "text": "The last run, in golf pencil. The punch is still on its chain."
+   }
+  ],
+  "favor_drop_ask": [
+   {
+    "who": "DEVIN",
+    "text": "Somebody's been in the grease trap, down the side of Gable's. I cook, honey, I don't do deliveries."
+   }
+  ],
+  "favor_drop_wait": [
+   {
+    "who": "DEVIN",
+    "text": "Side road, steel box. You'll know it by the smell of regret."
+   }
+  ],
+  "favor_drop_done": [
+   {
+    "who": "DEVIN",
+    "text": "Good, it's gone. People's kids cut through there."
+   },
+   {
+    "who": "DEVIN",
+    "text": "The dice fella by the fence pays on a tie, if you look like you already know."
+   }
+  ],
+  "found_drop": [
+   {
+    "who": "HOWARD",
+    "text": "Taped, weighed and priced, in a grease trap. The storm drain can have it."
+   }
+  ],
+  "favor_live_ask": [
+   {
+    "who": "WES",
+    "text": "I need something live. Lights going out, that lookout running, anything with a pulse."
+   },
+   {
+    "who": "WES",
+    "text": "I'll set up at the mouth of the alley. I was never there, and neither were you."
+   }
+  ],
+  "favor_live_wait": [
+   {
+    "who": "WES",
+    "text": "Still rolling. Nothing's happening, and it's doing okay."
+   }
+  ],
+  "favor_live_done": [
+   {
+    "who": "WES",
+    "text": "That's the best eight seconds I've ever had."
+   },
+   {
+    "who": "WES",
+    "text": "Spare battery. It fits that lamp, and don't ask me how I know."
+   }
+  ],
+  "found_live": [
+   {
+    "who": "HOWARD",
+    "text": "Somewhere behind me, a man is whispering that they're live."
+   }
+  ],
+  "watcher_ask": [
+   {
+    "who": "WATCHER",
+    "text": "Somebody finally looked up. I've got three riddles and nobody to spend them on."
+   }
+  ],
+  "watcher_wait": [
+   {
+    "who": "WATCHER",
+    "text": "Take your time. The street isn't going anywhere."
+   }
+  ],
+  "watcher_done": [
+   {
+    "who": "WATCHER",
+    "text": "Three for three. Nobody's done that since the lights were on."
+   },
+   {
+    "who": "WATCHER",
+    "text": "An usher's loupe. You'll see further with it, which isn't always a kindness."
+   }
+  ],
+  "watcher_after": [
+   {
+    "who": "WATCHER",
+    "text": "Mind the wire on your way down. It minds you."
+   }
+  ],
+  "riddle_1": [
+   {
+    "who": "WATCHER",
+    "text": "A mouth at the end of the street, bricked shut in the middle of a yawn. Look by its right-hand jaw."
+   }
+  ],
+  "riddle_2": [
+   {
+    "who": "WATCHER",
+    "text": "I kept everybody's money and nobody's promise. My left foot is loose."
+   }
+  ],
+  "riddle_3": [
+   {
+    "who": "WATCHER",
+    "text": "Three of us came for coal and never left. The last one keeps something under its last rib."
+   }
+  ],
+  "stash_1": [
+   {
+    "who": "HOWARD",
+    "text": "Brass, and a slip of paper with the next line of the same bad poem."
+   }
+  ],
+  "stash_2": [
+   {
+    "who": "HOWARD",
+    "text": "A loose brick in a bank. It's the only honest vault they had."
+   }
+  ],
+  "stash_3": [
+   {
+    "who": "HOWARD",
+    "text": "Coal dust and brass. That's the whole town in one hand."
+   }
+  ],
+  "dice": [
+   {
+    "who": "SHOOTER",
+    "text": "Four-five-six, friend. The crate's level, which is more than I can say for the town."
+   }
+  ],
+  "dice_broke": [
+   {
+    "who": "SHOOTER",
+    "text": "Five to sit down. The cold's free."
+   }
+  ],
+  "dice_roll": [
+   {
+    "who": "SHOOTER",
+    "text": "Shake it like you mean it."
+   }
+  ],
+  "dice_nothing": [
+   {
+    "who": "SHOOTER",
+    "text": "That's nothing at all. Go again."
+   }
+  ],
+  "dice_point": [
+   {
+    "who": "SHOOTER",
+    "text": "That's a number. Let me see if I've got a better one."
+   }
+  ],
+  "dice_456": [
+   {
+    "who": "SHOOTER",
+    "text": "Four-five-six. Now I'll have to find a new friend."
+   }
+  ],
+  "dice_123": [
+   {
+    "who": "SHOOTER",
+    "text": "One-two-three. That's just the dice clearing their throat."
+   }
+  ],
+  "dice_win": [
+   {
+    "who": "SHOOTER",
+    "text": "There it goes. Take it before I count it."
+   }
+  ],
+  "dice_lose": [
+   {
+    "who": "SHOOTER",
+    "text": "That's the night air. It gets into the brass."
+   }
+  ],
+  "dice_tie": [
+   {
+    "who": "SHOOTER",
+    "text": "Same as mine. Take yours back."
+   }
+  ],
+  "dice_tie_paid": [
+   {
+    "who": "SHOOTER",
+    "text": "Same as mine, and somebody's told you I pay those."
+   }
+  ],
   "start": [
    {
     "who": "HOWARD",
@@ -1100,6 +1374,12 @@
     "text": "Local 214's board. Old hooks, and new brass."
    }
   ],
+  "perch": [
+   {
+    "who": "HOWARD",
+    "text": "Fifty-one years old, and standing on the telephone company."
+   }
+  ],
   "ink": [
    {
     "who": "HOWARD",
@@ -1131,6 +1411,43 @@
    "name": "City Hall and the Estate",
    "kind": "Up the hill",
    "note": "Where the ribbons are kept. The old company manager's house is behind it."
+  }
+ ],
+ "favors": [
+  {
+   "id": "snowblower",
+   "title": "The Borrowed Snowblower",
+   "who": "Stan and Denny",
+   "asked": "One carburetor. Somewhere behind the bank.",
+   "ready": "Got it. Back to the liquor store."
+  },
+  {
+   "id": "manifest",
+   "title": "Last Run Manifest",
+   "who": "Luther",
+   "asked": "Clipboard and punch, behind the padlocked gate in the back lot.",
+   "ready": "Got it. Back to the bus."
+  },
+  {
+   "id": "drop",
+   "title": "Alley Drop",
+   "who": "Devin",
+   "asked": "Grease trap, side road, by Gable's wall.",
+   "ready": "Cleared. Tell Devin."
+  },
+  {
+   "id": "live",
+   "title": "Live Proof",
+   "who": "Wes",
+   "asked": "He's at the mouth of the alley. He wants a light out, or the lookout moving.",
+   "ready": "He got it. Go and collect."
+  },
+  {
+   "id": "riddles",
+   "title": "Goodnight",
+   "who": "The watcher",
+   "asked": "Three riddles.",
+   "ready": "All three. Back up to the roof."
   }
  ]
 }

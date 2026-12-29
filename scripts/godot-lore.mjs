@@ -44,8 +44,8 @@ export function buildLore() {
   const hub = read('vault/03_Cassettes_and_Episodes/Hub_Street_Lines.md');
   const people = characters();
   const lines = {};
-  for (const heading of ['Street loops', 'The hustler', 'The machinist', 'What Howard thinks']) {
-    for (const [loop, who, text] of rows(section(hub, heading)).slice(1)) (lines[loop] ??= []).push({ who, text: unquote(text) });
+  for (const heading of ['Street loops', 'The hustler', 'The machinist', 'Street favors', 'The watcher on the roof', 'The dice', 'What Howard thinks']) {
+    for (const [loop, who, text] of rows(section(hub, heading)).filter((row) => row[0] !== 'Loop')) (lines[loop] ??= []).push({ who, text: unquote(text) });
   }
   const web = read('vault/05_Red_Herrings/Red_Herring_Web.md').split(/^## /m)[0];
   return {
@@ -61,6 +61,7 @@ export function buildLore() {
     }),
     lines,
     regions: rows(section(hub, 'The folding map')).slice(1).map(([id, name, kind, note]) => ({ id, name, kind, note: unquote(note) })),
+    favors: rows(section(hub, 'In the margin of the map')).slice(1).map(([id, title, who, asked, ready]) => ({ id, title, who, asked: unquote(asked), ready: unquote(ready) })),
   };
 }
 export const mirrorText = () => `${JSON.stringify(buildLore(), null, 1)}\n`;
