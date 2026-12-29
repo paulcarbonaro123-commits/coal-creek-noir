@@ -65,8 +65,8 @@ static func _strip(batch: StaticBatch, side: String, room: AABB, run: Vector2, y
 static func pendant(batch: StaticBatch, at: Vector3, ceiling: float, color: Color, energy: float, reach: float, shade: Color = Color("2f463c")) -> OmniLight3D:
 	if shade.a > 0.0:
 		batch.bar(at + Vector3.UP * 0.12, Vector3(at.x, ceiling, at.z), 0.006, PBRMaterialLibrary.plain(Color("0c0d0f"), 0.7))
-		batch.add(MeshKit.lathe(PackedVector2Array([Vector2(0.2, 0), Vector2(0.17, 0.07), Vector2(0.05, 0.14), Vector2(0, 0.15)]), 20), paint(shade, 0.4), Transform3D(Basis.IDENTITY, at))
-		batch.add(MeshKit.lathe(PackedVector2Array([Vector2(0, -0.03), Vector2(0.04, -0.01), Vector2(0.045, 0.03), Vector2(0, 0.06)]), 12), PBRMaterialLibrary.glow(color, 3.0), Transform3D(Basis.IDENTITY, at))
+		batch.add_arrays(MeshKit.lathe_arrays(PackedVector2Array([Vector2(0.2, 0), Vector2(0.17, 0.07), Vector2(0.05, 0.14), Vector2(0, 0.15)]), 20), paint(shade, 0.4), Transform3D(Basis.IDENTITY, at))
+		batch.add_arrays(MeshKit.lathe_arrays(PackedVector2Array([Vector2(0, -0.03), Vector2(0.04, -0.01), Vector2(0.045, 0.03), Vector2(0, 0.06)]), 12), PBRMaterialLibrary.glow(color, 3.0), Transform3D(Basis.IDENTITY, at))
 	var light: OmniLight3D = OmniLight3D.new()
 	light.light_color = color
 	light.light_energy = energy
@@ -97,14 +97,14 @@ static func words(parent: Node3D, text: String, at: Vector3, turn: float, tall: 
 
 
 ## A sheet of paper on a wall with something printed on it. The first line is the big one.
-static func poster(batch: StaticBatch, at: Vector3, turn: float, size: Vector2, lines: PackedStringArray, sheet: Color = Color("c9bd9c"), ink: Color = INK, tilt: float = 0.0) -> void:
+static func poster(batch: StaticBatch, at: Vector3, turn: float, size: Vector2, lines: Array, sheet: Color = Color("c9bd9c"), ink: Color = INK, tilt: float = 0.0) -> void:
 	var face: Basis = Basis(Vector3.UP, turn) * Basis(Vector3.BACK, tilt)
-	batch.add(MeshKit.box(Vector3(size.x, size.y, 0.006), 0.0), PBRMaterialLibrary.worn(sheet, 0.9), Transform3D(face, at))
+	batch.add_arrays(MeshKit.box_arrays(Vector3(size.x, size.y, 0.006), 0.0), PBRMaterialLibrary.worn(sheet, 0.9), Transform3D(face, at))
 	var rows: float = 1.6 + (lines.size() - 1)
 	var row: float = size.y * 0.86 / rows
 	var y: float = size.y * 0.43 - row * 0.8
 	for i: int in lines.size():
-		var letters: Label3D = words(batch, lines[i], at + face * Vector3(0, y, 0.007), turn, minf(row * (0.95 if i == 0 else 0.62), size.x * 1.7 / maxf(4.0, lines[i].length())), ink)
+		var letters: Label3D = words(batch, str(lines[i]), at + face * Vector3(0, y, 0.007), turn, minf(row * (0.95 if i == 0 else 0.62), size.x * 1.7 / maxf(4.0, str(lines[i]).length())), ink)
 		letters.rotation.z = tilt
 		y -= row * (1.3 if i == 0 else 1.0)
 
@@ -115,7 +115,7 @@ static func picture(batch: StaticBatch, at: Vector3, turn: float, size: Vector2,
 	var frame: Material = wood([Color("6b4a34"), Color("a2844c"), Color("3a2c24")][which % 3])
 	for edge: Array in [[Vector3(0, size.y * 0.5, 0), Vector3(size.x + 0.08, 0.05, 0.035)], [Vector3(0, -size.y * 0.5, 0), Vector3(size.x + 0.08, 0.05, 0.035)],
 			[Vector3(size.x * 0.5, 0, 0), Vector3(0.05, size.y, 0.035)], [Vector3(-size.x * 0.5, 0, 0), Vector3(0.05, size.y, 0.035)]]:
-		batch.add(MeshKit.box(edge[1], 0.008), frame, Transform3D(face, at + face * (edge[0] as Vector3)))
+		batch.add_arrays(MeshKit.box_arrays(edge[1], 0.008), frame, Transform3D(face, at + face * (edge[0] as Vector3)))
 	var canvas: QuadMesh = QuadMesh.new()
 	canvas.size = size
 	var out: MeshInstance3D = MeshKit.instance(canvas, _painting(which % 5), at + face * Vector3(0, 0, 0.012), Vector3(0, turn, 0))
@@ -171,12 +171,11 @@ static func _painting(which: int) -> StandardMaterial3D:
 	return out
 
 
-## A run of books on one shelf, standing. `titles` are used in order, starting at `first`, and each goes down its own spine. Returns the next one to use.
-static func books(batch: StaticBatch, from: Vector3, to: Vector3, face: Vector3, titles: PackedStringArray, first: int) -> int:
+## A run of books on one shelf, standing. With `titled`, one after another gets its own title down the spine, starting at `first`. Returns the next one to use.
+static func books(batch: StaticBatch, from: Vector3, to: Vector3, face: Vector3, titled: bool, first: int) -> int:
 	var along: Vector3 = (to - from).normalized()
 	var length: float = from.distance_to(to)
-	var turn: float = atan2(face.x, face.z)
-	var basis: Basis = Basis(Vector3.UP, turn)
+	var basis: Basis = Basis(Vector3.UP, atan2(face.x, face.z))
 	var at: float = 0.02
 	var n: int = first
 	while at < length - 0.05:
@@ -186,43 +185,48 @@ static func books(batch: StaticBatch, from: Vector3, to: Vector3, face: Vector3,
 			continue
 		var wide: float = 0.03 + (roll % 7) * 0.0045
 		var tall: float = 0.2 + (roll % 11) * 0.008
-		var cloth: Color = CLOTHS[(roll / 7) % CLOTHS.size()]
 		var middle: Vector3 = from + along * (at + wide * 0.5) + Vector3.UP * tall * 0.5
-		batch.add(MeshKit.box(Vector3(wide, tall, 0.16), 0.004), PBRMaterialLibrary.worn(cloth, 0.7, 0.0, 0.3), Transform3D(basis, middle))
-		if not titles.is_empty():
-			batch.add(_lettering(titles[n % titles.size()], minf(wide * 0.62, 0.021), tall * 0.88), _gilt(cloth.get_luminance() > 0.32),
-					Transform3D(basis * Basis(Vector3.BACK, -PI * 0.5), middle + face * 0.0815))
+		batch.add_arrays(_book(wide, tall), PBRMaterialLibrary.worn(CLOTHS[(roll / 7) % CLOTHS.size()], 0.7, 0.0, 0.3), Transform3D(basis, middle))
+		if titled:
+			batch.add_arrays(SpineAtlas.strip(n % TownSigns.TITLES.size(), minf(wide * 0.8, 0.026), tall * 0.94), SpineAtlas.ink(), Transform3D(basis * Basis(Vector3.BACK, -PI * 0.5), middle + face * 0.0808))
 			n += 1
 		at += wide + 0.002
 	return n
 
 
-static var _spines: Dictionary[String, Mesh] = {}
+static var _volumes: Dictionary[Vector2i, Array] = {}
 
 
-static func _lettering(title: String, tall: float, long: float) -> Mesh:
-	var key: String = "%s%.3f%.3f" % [title, tall, long]
-	if not _spines.has(key):
-		var text: TextMesh = TextMesh.new()
-		text.text = title
-		text.font_size = 24
-		text.depth = 0.0
-		text.curve_step = 8.0
-		text.pixel_size = tall / 24.0
-		var wide: float = text.get_aabb().size.x
-		if wide > long:
-			text.pixel_size *= long / wide
-		_spines[key] = text
-	return _spines[key]
-
-
-static func _gilt(dark: bool) -> Material:
-	return PBRMaterialLibrary.plain(Color("241a12") if dark else Color("d9b565"), 0.45)
+## The four sides of a book that anybody sees on a shelf: the spine, the two boards and the top.
+static func _book(wide: float, tall: float) -> Array:
+	var key: Vector2i = Vector2i(roundi(wide * 10000.0), roundi(tall * 1000.0))
+	if _volumes.has(key):
+		return _volumes[key]
+	var h: Vector3 = Vector3(wide, tall, 0.16) * 0.5
+	var points: PackedVector3Array = PackedVector3Array()
+	var normals: PackedVector3Array = PackedVector3Array()
+	var faces: PackedInt32Array = PackedInt32Array()
+	for side: Array in [[Vector3.BACK, Vector3.RIGHT, Vector3.UP], [Vector3.LEFT, Vector3.BACK, Vector3.UP], [Vector3.RIGHT, Vector3.FORWARD, Vector3.UP], [Vector3.UP, Vector3.RIGHT, Vector3.FORWARD]]:
+		var out: Vector3 = side[0]
+		var across: Vector3 = side[1]
+		var up: Vector3 = side[2]
+		var base: int = points.size()
+		for corner: Vector2 in [Vector2(-1, -1), Vector2(-1, 1), Vector2(1, 1), Vector2(1, -1)]:
+			points.append((out + across * corner.x + up * corner.y) * h)
+			normals.append(out)
+		faces.append_array(PackedInt32Array([base, base + 1, base + 2, base, base + 2, base + 3]))
+	var arrays: Array = []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = points
+	arrays[Mesh.ARRAY_NORMAL] = normals
+	arrays[Mesh.ARRAY_INDEX] = faces
+	_volumes[key] = arrays
+	return arrays
 
 
 static func stool(batch: StaticBatch, at: Vector3, tall: float, seat: Color = Color("5a1f22")) -> void:
-	batch.add(MeshKit.lathe(PackedVector2Array([Vector2(0, tall - 0.06), Vector2(0.17, tall - 0.055), Vector2(0.18, tall - 0.02), Vector2(0.16, tall), Vector2(0, tall)]), 18), PBRMaterialLibrary.worn(seat, 0.5), Transform3D(Basis.IDENTITY, at))
-	batch.add(MeshKit.lathe(PackedVector2Array([Vector2(0, 0), Vector2(0.17, 0), Vector2(0.17, 0.015), Vector2(0.025, 0.05), Vector2(0.025, tall - 0.05), Vector2(0, tall - 0.05)]), 14), steel(), Transform3D(Basis.IDENTITY, at))
+	batch.add_arrays(MeshKit.lathe_arrays(PackedVector2Array([Vector2(0, tall - 0.06), Vector2(0.17, tall - 0.055), Vector2(0.18, tall - 0.02), Vector2(0.16, tall), Vector2(0, tall)]), 18), PBRMaterialLibrary.worn(seat, 0.5), Transform3D(Basis.IDENTITY, at))
+	batch.add_arrays(MeshKit.lathe_arrays(PackedVector2Array([Vector2(0, 0), Vector2(0.17, 0), Vector2(0.17, 0.015), Vector2(0.025, 0.05), Vector2(0.025, tall - 0.05), Vector2(0, tall - 0.05)]), 14), steel(), Transform3D(Basis.IDENTITY, at))
 
 
 ## Two benches with a table between them, along Z.
@@ -237,7 +241,7 @@ static func booth(batch: StaticBatch, at: Vector3, seat: Color) -> void:
 
 ## A round table for two, and where the cup goes.
 static func small_table(batch: StaticBatch, at: Vector3, top: Color = Color("8a6444")) -> void:
-	batch.add(MeshKit.lathe(PackedVector2Array([Vector2(0, 0), Vector2(0.24, 0), Vector2(0.24, 0.02), Vector2(0.03, 0.05), Vector2(0.03, 0.7), Vector2(0.36, 0.71), Vector2(0.36, 0.74), Vector2(0, 0.745)]), 24), wood(top), Transform3D(Basis.IDENTITY, at))
+	batch.add_arrays(MeshKit.lathe_arrays(PackedVector2Array([Vector2(0, 0), Vector2(0.24, 0), Vector2(0.24, 0.02), Vector2(0.03, 0.05), Vector2(0.03, 0.7), Vector2(0.36, 0.71), Vector2(0.36, 0.74), Vector2(0, 0.745)]), 24), wood(top), Transform3D(Basis.IDENTITY, at))
 	var shape: CylinderShape3D = CylinderShape3D.new()
 	shape.radius = 0.34
 	shape.height = 0.74
@@ -245,7 +249,7 @@ static func small_table(batch: StaticBatch, at: Vector3, top: Color = Color("8a6
 
 
 static func cup(batch: StaticBatch, at: Vector3, color: Color = Color("c9c2b0")) -> void:
-	batch.add(MeshKit.lathe(PackedVector2Array([Vector2(0, 0), Vector2(0.028, 0), Vector2(0.038, 0.08), Vector2(0.034, 0.08), Vector2(0.025, 0.01), Vector2(0, 0.01)]), 14), PBRMaterialLibrary.plain(color, 0.3), Transform3D(Basis.IDENTITY, at))
+	batch.add_arrays(MeshKit.lathe_arrays(PackedVector2Array([Vector2(0, 0), Vector2(0.028, 0), Vector2(0.038, 0.08), Vector2(0.034, 0.08), Vector2(0.025, 0.01), Vector2(0, 0.01)]), 14), PBRMaterialLibrary.plain(color, 0.3), Transform3D(Basis.IDENTITY, at))
 
 
 ## A counter with a top on it, solid.
@@ -258,8 +262,8 @@ static func counter(batch: StaticBatch, low: Vector3, high: Vector3, front: Mate
 static func clock(batch: StaticBatch, at: Vector3, turn: float) -> void:
 	var face: Basis = Basis(Vector3.UP, turn)
 	var flat: Basis = face * Basis(Vector3.RIGHT, PI * 0.5)
-	batch.add(MeshKit.lathe(PackedVector2Array([Vector2(0.17, 0), Vector2(0.18, 0.03), Vector2(0.155, 0.045), Vector2(0.15, 0.03)]), 28), PBRMaterialLibrary.plain(Color("241e1a"), 0.4), Transform3D(flat, at))
-	batch.add(MeshKit.lathe(PackedVector2Array([Vector2(0.155, 0.02), Vector2(0, 0.02)]), 28), PBRMaterialLibrary.plain(Color("d8d0b8"), 0.6), Transform3D(flat, at))
+	batch.add_arrays(MeshKit.lathe_arrays(PackedVector2Array([Vector2(0.17, 0), Vector2(0.18, 0.03), Vector2(0.155, 0.045), Vector2(0.15, 0.03)]), 28), PBRMaterialLibrary.plain(Color("241e1a"), 0.4), Transform3D(flat, at))
+	batch.add_arrays(MeshKit.lathe_arrays(PackedVector2Array([Vector2(0.155, 0.02), Vector2(0, 0.02)]), 28), PBRMaterialLibrary.plain(Color("d8d0b8"), 0.6), Transform3D(flat, at))
 	for hand: Array in [[TAU * 52.0 / 60.0, 0.12, 0.007], [TAU * 8.87 / 12.0, 0.08, 0.011]]:
 		var way: Vector3 = face * Vector3(sin(hand[0]), cos(hand[0]), 0.0)
 		var up: Vector3 = at + face * Vector3(0, 0, 0.027)

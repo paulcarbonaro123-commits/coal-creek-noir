@@ -131,12 +131,12 @@ export function buildLore() {
     pockets: kit.flatMap((text) => table(text, 'What is in his pockets', 'Id').map(([id, name, when, line]) => ({ id, name, when, line: unquote(line) }))),
     field_notes: Object.fromEntries(kit.flatMap((text) => table(text, 'Field notes', 'Id').map(([id, line]) => [id, unquote(line)]))),
     territory: Object.fromEntries(table(bottle, 'The territory', 'Key').map(([key, words]) => [key, words])),
-    spine: [...later, bottle].flatMap((text) => table(text, 'The case, step by step', 'Id')).map(([id, act, title, step]) => ({ id, act: Number(act), title, step })),
+    spine: [bottle, ...later].flatMap((text) => table(text, 'The case, step by step', 'Id')).sort((a, b) => a[1] - b[1]).map(([id, act, title, step]) => ({ id, act: Number(act), title, step })),
     password: table(bottle, 'The slot in the door', 'Say').filter((row) => row.length === 2).map(([say, right]) => ({ say: unquote(say), right: right === 'yes' })),
     records: table(bottle, 'The shelf', 'Id').filter(([id]) => id.startsWith('record_')).filter((row) => row.length === 4).map(([id, title, by, hers]) => ({ id, title, by, hers: hers === 'yes' })),
     odd_voices: ODD,
     regions: rows(section(hub, 'The folding map')).slice(1).map(([id, name, kind, note]) => ({ id, name, kind, note: unquote(note) })),
-    favors: [['marrow_creek', hub], ['new_marrow_creek', camp], ...later.map((text) => ['marrow_creek', text])].flatMap(([zone, note]) => rows(section(note, 'In the margin of the map')).slice(1).map(([id, title, who, asked, ready]) => ({ id, title, who, zone, asked: unquote(asked), ready: unquote(ready) }))),
+    favors: [['marrow_creek', rows(section(hub, 'In the margin of the map'))], ['new_marrow_creek', rows(section(camp, 'In the margin of the map'))], ...later.map((text) => ['marrow_creek', rows(text)])].flatMap(([zone, all]) => all.filter((row) => row.length === 5 && /^"/.test(row[3])).map(([id, title, who, asked, ready]) => ({ id, title, who, zone, asked: unquote(asked), ready: unquote(ready) }))),
   };
 }
 export const mirrorText = () => `${JSON.stringify(buildLore(), null, 1)}\n`;

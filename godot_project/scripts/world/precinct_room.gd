@@ -91,7 +91,7 @@ func _desks() -> void:
 		shape.size = Vector3(1.55, 0.62, 0.72)
 		_batch.solid_shape(shape, Transform3D(turn, (desk[0] as Vector3) + Vector3.UP * 0.31), "metal")
 	for lamp: Vector3 in [Vector3(-2.45, F + 0.62, -2.75), Vector3(1.65, F + 0.62, -0.9)]:
-		_batch.add(MeshKit.lathe(PackedVector2Array([Vector2(0, 0), Vector2(0.08, 0), Vector2(0.08, 0.015), Vector2(0.012, 0.03), Vector2(0.012, 0.3), Vector2(0, 0.3)]), 16), RoomKit.brass(), Transform3D(Basis.IDENTITY, lamp))
+		_batch.add_arrays(MeshKit.lathe_arrays(PackedVector2Array([Vector2(0, 0), Vector2(0.08, 0), Vector2(0.08, 0.015), Vector2(0.012, 0.03), Vector2(0.012, 0.3), Vector2(0, 0.3)]), 16), RoomKit.brass(), Transform3D(Basis.IDENTITY, lamp))
 		_batch.turned_box(lamp + Vector3(0.03, 0.32, 0.03), Vector3(0.24, 0.05, 0.11), Vector3(0.2, 0, 0), PBRMaterialLibrary.glow(Color("3f7a52"), 0.7), 0.02)
 	# Statements on the middle desk, squared off by somebody who sews.
 	for i: int in 3:
@@ -132,7 +132,7 @@ func _corner() -> void:
 	_batch.block(Vector3(west + 0.05, F, 1.3), Vector3(west + 0.7, 0.82, 2.2), RoomKit.wood(Color("7a5a40")), "wood", 0.015)
 	_batch.box(Vector3(west + 0.2, 0.82, 1.55), Vector3(west + 0.58, 1.3, 1.95), PBRMaterialLibrary.plain(Color("1f2022"), 0.35), 0.03)
 	_batch.box(Vector3(west + 0.57, 1.2, 1.6), Vector3(west + 0.585, 1.27, 1.9), PBRMaterialLibrary.glow(Color("c8452a"), 1.2), 0.0)
-	_batch.add(MeshKit.lathe(PackedVector2Array([Vector2(0, 0), Vector2(0.075, 0), Vector2(0.085, 0.1), Vector2(0.05, 0.16), Vector2(0.045, 0.16), Vector2(0, 0.02)]), 18), PBRMaterialLibrary.plain(Color("3a2416"), 0.08), Transform3D(Basis.IDENTITY, Vector3(west + 0.45, 0.86, 1.75)))
+	_batch.add_arrays(MeshKit.lathe_arrays(PackedVector2Array([Vector2(0, 0), Vector2(0.075, 0), Vector2(0.085, 0.1), Vector2(0.05, 0.16), Vector2(0.045, 0.16), Vector2(0, 0.02)]), 18), PBRMaterialLibrary.plain(Color("3a2416"), 0.08), Transform3D(Basis.IDENTITY, Vector3(west + 0.45, 0.86, 1.75)))
 	for z: float in [1.4, 2.08]:
 		RoomKit.cup(_batch, Vector3(west + 0.45, 0.82, z))
 	for i: int in 3:
@@ -145,7 +145,7 @@ func _corner() -> void:
 	PropLoader.spawn("radio_set", _batch, StandIns.nothing, Transform3D(Basis(Vector3.UP, -PI * 0.5), Vector3(6.05, 1.35, 1.3)))
 	# The fern is older than anybody in the room but one.
 	var pot: Vector3 = Vector3(-3.3, F, -3.75)
-	_batch.add(MeshKit.lathe(PackedVector2Array([Vector2(0, 0), Vector2(0.15, 0), Vector2(0.21, 0.34), Vector2(0.19, 0.34), Vector2(0, 0.3)]), 20), RoomKit.paint(Color("8a4a30"), 0.8), Transform3D(Basis.IDENTITY, pot))
+	_batch.add_arrays(MeshKit.lathe_arrays(PackedVector2Array([Vector2(0, 0), Vector2(0.15, 0), Vector2(0.21, 0.34), Vector2(0.19, 0.34), Vector2(0, 0.3)]), 20), RoomKit.paint(Color("8a4a30"), 0.8), Transform3D(Basis.IDENTITY, pot))
 	_batch.solid(pot + Vector3(-0.2, 0, -0.2), pot + Vector3(0.2, 0.36, 0.2), "tile")
 	for i: int in 26:
 		var turn: float = i * 2.4

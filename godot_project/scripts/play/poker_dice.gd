@@ -140,6 +140,8 @@ func _settle() -> void:
 	if back > 0:
 		CaseState.win(back, stake())
 		SoundBank.play_at("coin", global_position + Vector3.UP * TOP, 0.0)
+	else:
+		CaseState.lose(stake())
 	CaseState.say("tailgate_" + PokerDiceLogic.LINES[hand])
 	card_changed.emit(PokerDiceLogic.NAMES[hand], PackedStringArray([_faces(), "PAID: %d" % back if back > 0 else "GONE"]))
 

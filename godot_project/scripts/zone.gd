@@ -176,6 +176,7 @@ func _process(delta: float) -> void:
 	var inside: bool = indoors().any(func(room: AABB) -> bool: return room.has_point(ear))
 	_under_roof = lerpf(_under_roof, 1.0 if inside else 0.0, 1.0 - exp(-1.9 * delta))
 	_clock += delta
+	CaseState.played += delta
 	if not howard.is_busy():
 		CaseState.gus_hunger = minf(1.0, CaseState.gus_hunger + delta / CaseState.GUS_EMPTIES)
 	# Three slow waves that never line up, so a gust is always a surprise.

@@ -13,7 +13,7 @@ func _ready() -> void:
 		var foot: Vector3 = CampLayout.SEATS[i][0]
 		foot.y = CampLayout.height(foot.x, foot.z)
 		var tall: float = CampLayout.SEATS[i][1]
-		batch.add(MeshKit.lathe(PackedVector2Array([Vector2(0.27, -0.3), Vector2(0.21, 1.2), Vector2(0.15, tall), Vector2(0.09, tall + 3.6), Vector2(0, tall + 3.7)]), 16), PBRMaterialLibrary.material("bark"), Transform3D(Basis.IDENTITY, foot))
+		batch.add_arrays(MeshKit.lathe_arrays(PackedVector2Array([Vector2(0.27, -0.3), Vector2(0.21, 1.2), Vector2(0.15, tall), Vector2(0.09, tall + 3.6), Vector2(0, tall + 3.7)]), 16), PBRMaterialLibrary.material("bark"), Transform3D(Basis.IDENTITY, foot))
 		batch.solid(foot + Vector3(-0.17, 0, -0.17), foot + Vector3(0.17, tall - 0.4, 0.17), "wood")
 		# Branches somebody sawed off to get up here, and the ones he left.
 		for stub: int in 9:

@@ -2,14 +2,26 @@ class_name MeshKit
 extends RefCounted
 ## Shapes for stand-in architecture and props: rounded boxes, turned pieces, cut profiles. Never people.
 
-static var _boxes: Dictionary[String, ArrayMesh] = {}
+## Shapes that have been worked out once, in ordinary memory. A mesh made of one only stays on the graphics card for as long as something is showing it.
+static var _shapes: Dictionary[String, Array] = {}
+static var _shown: Dictionary[String, WeakRef] = {}
 
 
 ## A box with its edges taken off and smoothed, so it catches a highlight.
 static func box(size: Vector3, bevel: float = 0.02) -> ArrayMesh:
 	var key: String = "%.3f,%.3f,%.3f,%.3f" % [size.x, size.y, size.z, bevel]
-	if _boxes.has(key):
-		return _boxes[key]
+	var there: ArrayMesh = (_shown[key] as WeakRef).get_ref() as ArrayMesh if _shown.has(key) else null
+	if there == null:
+		there = _from_arrays(box_arrays(size, bevel))
+		_shown[key] = weakref(there)
+	return there
+
+
+## The same box as mesh arrays, for a StaticBatch.
+static func box_arrays(size: Vector3, bevel: float = 0.02) -> Array:
+	var key: String = "%.3f,%.3f,%.3f,%.3f" % [size.x, size.y, size.z, bevel]
+	if _shapes.has(key):
+		return _shapes[key]
 	var half: Vector3 = size * 0.5
 	var cut: float = minf(bevel, minf(half.x, minf(half.y, half.z)) * 0.8)
 	var points: PackedVector3Array = PackedVector3Array()
@@ -38,13 +50,16 @@ static func box(size: Vector3, bevel: float = 0.02) -> ArrayMesh:
 			_quad(faces, points, normals, low * 3 + j, high * 3 + j, high * 3 + k, low * 3 + k)
 	for corner: int in 8:
 		_triangle(faces, points, normals, corner * 3, corner * 3 + 1, corner * 3 + 2)
-	var out: ArrayMesh = _mesh(points, normals, faces)
-	_boxes[key] = out
-	return out
+	_shapes[key] = _arrays(points, normals, faces)
+	return _shapes[key]
 
 
 ## Turned on a lathe: `profile` is (radius, height) from the bottom up. Repeat a point to get a hard edge.
 static func lathe(profile: PackedVector2Array, sides: int = 24) -> ArrayMesh:
+	return _from_arrays(lathe_arrays(profile, sides))
+
+
+static func lathe_arrays(profile: PackedVector2Array, sides: int = 24) -> Array:
 	var points: PackedVector3Array = PackedVector3Array()
 	var normals: PackedVector3Array = PackedVector3Array()
 	var faces: PackedInt32Array = PackedInt32Array()
@@ -66,16 +81,22 @@ static func lathe(profile: PackedVector2Array, sides: int = 24) -> ArrayMesh:
 		for side: int in sides:
 			var at: int = base + side * 2
 			_quad(faces, points, normals, at, at + 1, at + 3, at + 2)
-	return _mesh(points, normals, faces)
+	return _arrays(points, normals, faces)
+
+
+## A round bar standing on the origin. Bars of one thickness are all the same bar, stretched.
+static func bar_arrays(length: float, radius: float, sides: int = 12) -> Array:
+	var key: String = "bar%.4f,%.3f,%d" % [radius, length, sides]
+	if not _shapes.has(key):
+		_shapes[key] = lathe_arrays(PackedVector2Array([Vector2(0, 0), Vector2(radius, 0), Vector2(radius, length), Vector2(0, length)]), sides)
+	return _shapes[key]
 
 
 ## A straight round bar from one point to another, closed at both ends.
 static func bar(from: Vector3, to: Vector3, radius: float, sides: int = 12) -> ArrayMesh:
-	var length: float = from.distance_to(to)
-	var straight: ArrayMesh = lathe(PackedVector2Array([Vector2(0, 0), Vector2(radius, 0), Vector2(radius, length), Vector2(0, length)]), sides)
-	var tool: SurfaceTool = SurfaceTool.new()
-	tool.append_from(straight, 0, Transform3D(_basis_along(to - from), from))
-	return tool.commit()
+	var straight: Array = bar_arrays(from.distance_to(to), radius, sides)
+	var turn: Transform3D = Transform3D(_basis_along(to - from), from)
+	return _mesh(turn * (straight[Mesh.ARRAY_VERTEX] as PackedVector3Array), Transform3D(turn.basis, Vector3.ZERO) * (straight[Mesh.ARRAY_NORMAL] as PackedVector3Array), straight[Mesh.ARRAY_INDEX])
 
 
 ## A flat outline given thickness along X. `outline` is (z, y). For grips, frames, boots.
@@ -176,11 +197,19 @@ static func _triangle(faces: PackedInt32Array, points: PackedVector3Array, norma
 
 
 static func _mesh(points: PackedVector3Array, normals: PackedVector3Array, faces: PackedInt32Array) -> ArrayMesh:
+	return _from_arrays(_arrays(points, normals, faces))
+
+
+static func _arrays(points: PackedVector3Array, normals: PackedVector3Array, faces: PackedInt32Array) -> Array:
 	var arrays: Array = []
 	arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX] = points
 	arrays[Mesh.ARRAY_NORMAL] = normals
 	arrays[Mesh.ARRAY_INDEX] = faces
+	return arrays
+
+
+static func _from_arrays(arrays: Array) -> ArrayMesh:
 	var out: ArrayMesh = ArrayMesh.new()
 	out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	return out

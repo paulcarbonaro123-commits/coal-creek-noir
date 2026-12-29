@@ -42,7 +42,7 @@ func _ready() -> void:
 		batch.bar(Vector3(0, 0, 0.1), Vector3(0, height + 0.5, 0.1), 0.055, pipe)
 		var y: float = 0.5
 		while y < height + 0.4:
-			batch.add(MeshKit.lathe(PackedVector2Array([Vector2(0.055, -0.05), Vector2(0.075, -0.05), Vector2(0.075, 0.05), Vector2(0.055, 0.05)]), 18), pipe, Transform3D(Basis.IDENTITY, Vector3(0, y, 0.1)))
+			batch.add_arrays(MeshKit.lathe_arrays(PackedVector2Array([Vector2(0.055, -0.05), Vector2(0.075, -0.05), Vector2(0.075, 0.05), Vector2(0.055, 0.05)]), 18), pipe, Transform3D(Basis.IDENTITY, Vector3(0, y, 0.1)))
 			batch.box(Vector3(-0.1, y - 0.02, 0.0), Vector3(0.1, y + 0.02, 0.07), pipe)
 			y += 1.35
 	batch.commit("climb")

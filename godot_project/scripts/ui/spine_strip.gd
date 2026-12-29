@@ -55,11 +55,6 @@ func _draw_rule() -> void:
 	var font: Font = _rule.get_theme_default_font()
 	var title: String = str(step["title"]).to_upper()
 	var words: String = step["step"]
-	# A breath of dark behind it, so it reads over a lit window as well.
-	var wide: float = maxf(font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x, 180.0) + 70.0
-	for i: int in 6:
-		var part: float = wide * (1.0 - i * 0.09)
-		_rule.draw_rect(Rect2(middle - part * 0.5, 12, part, 42), Color(0.01, 0.01, 0.014, 0.075 * _shown))
 	_rule.draw_string_outline(font, Vector2(middle - 400, 28), title, HORIZONTAL_ALIGNMENT_CENTER, 800, 12, 4, Color(0, 0, 0, 0.6 * _shown))
 	_rule.draw_string(font, Vector2(middle - 400, 28), title, HORIZONTAL_ALIGNMENT_CENTER, 800, 12, Color(AMBER, _shown))
 	_rule.draw_string_outline(font, Vector2(middle - 400, 47), words, HORIZONTAL_ALIGNMENT_CENTER, 800, 17, 5, Color(0, 0, 0, 0.6 * _shown))

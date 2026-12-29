@@ -149,8 +149,8 @@ func step(delta: float) -> bool:
 
 
 ## Two hands round something hot.
-func warm_up() -> void:
-	warm = WARM_FOR
+func warm_up(seconds: float = WARM_FOR) -> void:
+	warm = maxf(warm, seconds)
 	stamina = 1.0
 
 

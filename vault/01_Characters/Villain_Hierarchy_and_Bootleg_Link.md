@@ -61,7 +61,7 @@ He used to be given a dozen names in the first minute. Now it's one.
 | The station | One name (Tunn), one street, one hour | That there's a ladder at all |
 | Coal Street, act 1 | The people who live there, as he meets them | Who owns the lockup |
 | The snug, act 2 | That the local has been watching the wiring | Why |
-| The computer lab | A last message, a van, and a time | Whose van |
+| [[Town_Life|The computer lab]] | A last message, a van, and a time | Whose van |
 | The ledger, act 4 | Seven places. Two nights a week marked *out on hire* | By whom |
 | Later worlds | One rung each | The top, until the top |
 

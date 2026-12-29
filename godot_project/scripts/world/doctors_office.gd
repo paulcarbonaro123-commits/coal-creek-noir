@@ -60,7 +60,7 @@ func _waiting_room() -> void:
 	# A runner, worn down the middle by people who were early.
 	_batch.box(Vector3(west + 1.5, floor_y, -10.9), Vector3(west + 2.9, floor_y + 0.008, -8.3), PBRMaterialLibrary.worn(Color("43241f"), 0.95, 0.0, 0.25), 0.0)
 	_lamp(Vector3((west + east) * 0.5, 2.6, -9.5), Color("ffcf94"), 1.0, 5.0)
-	_batch.add(MeshKit.lathe(PackedVector2Array([Vector2(0.16, 0), Vector2(0.19, 0.05), Vector2(0.13, 0.12), Vector2(0.03, 0.15), Vector2(0.03, 0.35), Vector2(0, 0.35)]), 22), PBRMaterialLibrary.glow(Color("e8c690"), 0.8), Transform3D(Basis.IDENTITY, Vector3((west + east) * 0.5, 2.72, -9.5)))
+	_batch.add_arrays(MeshKit.lathe_arrays(PackedVector2Array([Vector2(0.16, 0), Vector2(0.19, 0.05), Vector2(0.13, 0.12), Vector2(0.03, 0.15), Vector2(0.03, 0.35), Vector2(0, 0.35)]), 22), PBRMaterialLibrary.glow(Color("e8c690"), 0.8), Transform3D(Basis.IDENTITY, Vector3((west + east) * 0.5, 2.72, -9.5)))
 
 
 func _surgery() -> void:
@@ -81,12 +81,12 @@ func _surgery() -> void:
 	var foot: Vector3 = Vector3(west + 1.35, floor_y, -14.05)
 	var elbow: Vector3 = foot + Vector3(0.0, 1.95, 0.0)
 	var head: Vector3 = Vector3(west + 0.78, floor_y + 1.92, -13.35)
-	_batch.add(MeshKit.lathe(PackedVector2Array([Vector2(0, 0), Vector2(0.21, 0), Vector2(0.21, 0.025), Vector2(0.03, 0.06), Vector2(0, 0.06)]), 24), steel, Transform3D(Basis.IDENTITY, foot))
+	_batch.add_arrays(MeshKit.lathe_arrays(PackedVector2Array([Vector2(0, 0), Vector2(0.21, 0), Vector2(0.21, 0.025), Vector2(0.03, 0.06), Vector2(0, 0.06)]), 24), steel, Transform3D(Basis.IDENTITY, foot))
 	_batch.bar(foot, elbow, 0.014, steel)
 	_batch.bar(elbow, head + Vector3.UP * 0.1, 0.012, steel)
 	_batch.solid(foot + Vector3(-0.06, 0, -0.06), foot + Vector3(0.06, 1.9, 0.06), "metal")
-	_batch.add(MeshKit.lathe(PackedVector2Array([Vector2(0.17, 0), Vector2(0.175, 0.012), Vector2(0.15, 0.07), Vector2(0.06, 0.12), Vector2(0, 0.12)]), 28), steel, Transform3D(Basis.IDENTITY, head))
-	_batch.add(MeshKit.lathe(PackedVector2Array([Vector2(0, 0.012), Vector2(0.155, 0.018), Vector2(0.155, 0.02), Vector2(0, 0.02)]), 24), PBRMaterialLibrary.glow(Color("fff0d4"), 4.0), Transform3D(Basis.IDENTITY, head))
+	_batch.add_arrays(MeshKit.lathe_arrays(PackedVector2Array([Vector2(0.17, 0), Vector2(0.175, 0.012), Vector2(0.15, 0.07), Vector2(0.06, 0.12), Vector2(0, 0.12)]), 28), steel, Transform3D(Basis.IDENTITY, head))
+	_batch.add_arrays(MeshKit.lathe_arrays(PackedVector2Array([Vector2(0, 0.012), Vector2(0.155, 0.018), Vector2(0.155, 0.02), Vector2(0, 0.02)]), 24), PBRMaterialLibrary.glow(Color("fff0d4"), 4.0), Transform3D(Basis.IDENTITY, head))
 	var light: SpotLight3D = SpotLight3D.new()
 	light.name = "ExamLamp"
 	light.position = head
@@ -134,7 +134,7 @@ func _chair(at: Vector3, turned: float, leather: Material) -> void:
 	var turn: Basis = Basis(Vector3.UP, turned * -PI * 0.5 + (1.0 - turned) * 0.35)
 	var wood: Material = _wood(Color("6a4a34"))
 	var put: Callable = func(low: Vector3, high: Vector3, look: Material, bevel: float) -> void:
-		_batch.add(MeshKit.box((high - low).abs(), bevel), look, Transform3D(turn, at + turn * ((low + high) * 0.5)))
+		_batch.add_arrays(MeshKit.box_arrays((high - low).abs(), bevel), look, Transform3D(turn, at + turn * ((low + high) * 0.5)))
 	# It faces its own -Z.
 	put.call(Vector3(-0.23, 0.4, -0.22), Vector3(0.23, 0.47, 0.22), leather, 0.03)
 	put.call(Vector3(-0.22, 0.56, 0.19), Vector3(0.22, 0.9, 0.24), leather, 0.025)

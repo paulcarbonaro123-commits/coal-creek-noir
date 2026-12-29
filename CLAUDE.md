@@ -130,7 +130,7 @@ Godot 4.8, Forward+, Direct3D 12, Jolt. The target is a 4 GB RTX 3050 laptop at 
 - **Every cost has a preset:** `scripts/autoload/graphics_settings.gd`, Low, Medium and High. A shadow-casting lamp joins one of its two groups.
 - Texture streaming only applies to the *Streamed Texture* importer. The `streamed_textures` addon moves everything in `assets/textures/` onto it. Keep it enabled.
 - Things that do something are nodes in `scenes/marrow_creek_hub.tscn` and `scenes/new_marrow_creek.tscn`, to be moved by hand in the editor. The ground and buildings are numbers, in `street_layout.gd` and `camp_layout.gd`.
-- On-screen exceptions, on top of the four in section 2: the story line, the health bars and enemy bars, the stamina ring, Gus's face, the Foreman's line, the safe dial, the mirror lock, the territory card, the bars on an evolution card (this version's one exception to "no stats"), the wager cards at the shell game and the dice, the machinist's bench (`WorkbenchPanel`), the folding map on `M`, and the matchbook
+- On-screen exceptions, on top of the four in section 2: the story line, the health bars and enemy bars, the stamina ring, Gus's face, the Foreman's line, the safe dial, the mirror lock, the territory card, the bars on an evolution card (this version's one exception to "no stats"), Sal's pizza ticket, the wager cards at the shell game and the dice, the machinist's bench (`WorkbenchPanel`), the folding map on `M`, and the matchbook
   in the corner while the payphone rings (`[H]`).
 - **What can be climbed has chalk and moonlight on it**, and nothing floats, glitters or blinks. `ClimbSheen` goes on pipes, ladders, poles, perches and wires, and shows within about 12 m or along
   his line of sight. Keep it faint. This is the desktop version's one exception to "no glows on usable props".
@@ -165,6 +165,10 @@ Godot 4.8, Forward+, Direct3D 12, Jolt. The target is a 4 GB RTX 3050 laptop at 
 - **Health is three bars** (`CaseState.BAR` each, `HealthBars` on the hud), and never a number. The vest is a fourth, `CaseState.armor`, and it goes first, except for falls. Everything that hurts goes through `Howard.hurt()`.
   He gets back the rest of the bar he's in by himself. Whole ones come from the pipe (`P`, not while hunted) or a field kit (`B`, any time). A roof costs two bars: `Howard.falling_costs()`. The insoles make that nothing.
 - **A man in a fight has a bar over his hat** (`EnemyBar`). Nobody else ever has anything over his head. Tunn uses the hud's own line.
+- **Shops** are a `room` on a building in `TownLayout` or `StreetLayout` (walls: `StreetBuilder._hollow`), furniture in `ShopFittings`, and a `ShopRoom` node that only draws it when he's near. Words on walls are in `TownSigns`.
+  Each shop has a `StoreRadio` with a tune nobody else has. **The library has none**, ever: a clock, a page, and the weather (`LibraryHush`).
+- **Children and teenagers** (`KidPack`) are never near a grunt, never hurt, and never threatened. A loud shot sends them indoors, and Howard's gun goes back in his coat within 18 m of any who can see him. Keep it that way.
+- **Small shapes stay off the graphics card.** `StaticBatch` takes mesh arrays (`MeshKit.box_arrays`, `lathe_arrays`): on Direct3D every separate mesh costs 64 KB a buffer. Never cache an `ArrayMesh` in a static.
 - **Three tools** open the town: `prybar`, `bolt_cutters`, `bypass_pick` in `CaseState.gear`. Anything that needs one has a `ToolLock` on it, and says what's wrong in a `needs_<tool>` line. Nothing on the main line may need one.
 - **Stamina** is in `HighMoves`. Every wire and pipe has to be possible on a full one, except the iced wire, which is a coffee puzzle. `godot.test.js` works that out from `StreetLayout`.
 - **The case** is `CaseSpine`: steps in the vault note `World_1_The_Bottle`, done by `CaseState.mark(id)`. A new step needs a row there, something that marks it, and a place in `CaseSpine.where()`.

@@ -105,6 +105,8 @@ func pay(bet: int, result: BrassDiceLogic.Result, line: String) -> void:
 	if back > 0:
 		CaseState.win(back, bet)
 		SoundBank.play_at("coin", global_position + Vector3.UP * TOP, 0.0)
+	else:
+		CaseState.lose(bet)
 	CaseState.say("dice_tie_paid" if result == BrassDiceLogic.Result.TIE and knows else line)
 	card_changed.emit("PAID: %d" % back if back > 0 else "GONE", PackedStringArray())
 

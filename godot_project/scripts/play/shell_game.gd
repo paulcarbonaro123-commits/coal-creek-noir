@@ -173,6 +173,8 @@ func pick(cup: int) -> void:
 	if won > 0:
 		CaseState.win(won, stake)
 		SoundBank.play_at("coin", global_position + Vector3.UP * TOP, 0.0)
+	else:
+		CaseState.lose(stake)
 	card_changed.emit("PAID: %d" % won if won > 0 else "GONE", PackedStringArray())
 	CaseState.say("hustler_win" if won > 0 else "hustler_lose")
 	await _lift(cup, 1.3)

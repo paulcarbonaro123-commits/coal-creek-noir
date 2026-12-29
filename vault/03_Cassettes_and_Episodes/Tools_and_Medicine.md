@@ -57,7 +57,7 @@ The machinist makes all three. Two of them can also be had for a favor.
 | --- | --- | --- |
 | Tempered Prybar | Boarded doors, crate lids, storm grates | The night clerk at the Keystone |
 | Insulated Bolt Cutters | Chains, fence gates, padlocks | - |
-| Rotary Bypass Pick | Deadbolts, without a sound | The librarian |
+| Rotary Bypass Pick | Deadbolts, without a sound | [[Town_Life|Miss Ansel, at the library]] |
 
 ## What Howard says
 

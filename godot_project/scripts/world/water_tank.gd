@@ -25,9 +25,9 @@ func _ready() -> void:
 			batch.bar(foot + Vector3(side * lift[2], lift[0], lift[2]), foot + Vector3(side * lift[3], lift[1], -lift[3]), 0.022, iron)
 	batch.block(Vector3(foot.x - HALF, deck - 0.12, foot.z - HALF), Vector3(foot.x + HALF, deck, foot.z + HALF), wood, "wood", 0.01)
 	var tank: Vector3 = Vector3(foot.x + 0.55, deck, foot.z + 0.45)
-	batch.add(MeshKit.lathe(PackedVector2Array([Vector2(0, 0), Vector2(0.98, 0), Vector2(0.92, 2.3), Vector2(1.05, 2.32), Vector2(0, 3.15)]), 26), wood, Transform3D(Basis.IDENTITY, tank))
+	batch.add_arrays(MeshKit.lathe_arrays(PackedVector2Array([Vector2(0, 0), Vector2(0.98, 0), Vector2(0.92, 2.3), Vector2(1.05, 2.32), Vector2(0, 3.15)]), 26), wood, Transform3D(Basis.IDENTITY, tank))
 	for y: float in [0.3, 1.1, 1.95]:
-		batch.add(MeshKit.lathe(PackedVector2Array([Vector2(0.985 - y * 0.026, -0.03), Vector2(1.0 - y * 0.026, 0), Vector2(0.985 - y * 0.026, 0.03)]), 26), iron, Transform3D(Basis.IDENTITY, tank + Vector3.UP * y))
+		batch.add_arrays(MeshKit.lathe_arrays(PackedVector2Array([Vector2(0.985 - y * 0.026, -0.03), Vector2(1.0 - y * 0.026, 0), Vector2(0.985 - y * 0.026, 0.03)]), 26), iron, Transform3D(Basis.IDENTITY, tank + Vector3.UP * y))
 	var drum: CylinderShape3D = CylinderShape3D.new()
 	drum.radius = 0.96
 	drum.height = 2.4

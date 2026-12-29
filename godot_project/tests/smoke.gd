@@ -1,9 +1,9 @@
 extends Node
 ## Plays the hub with real input and real physics, headless. Each part starts from a fresh scene and needs none of the others, so they can run side by side:
 ## godot --headless --fixed-fps 60 --path godot_project res://tests/smoke.tscn -- movement
-## Parts: movement, climbing, wires, tapes, kick, gate, clutter, goon, chase, gunfire, voices, precinct_and_heat, health_and_tools, clinic, locals, hints, arm, save, detective_kit, weather, table, dice, bench, favors, menus, art, spine_and_gus, stamina_and_physics, tiers_and_ledgers, bar_and_locks, and out at the creek: travel, camp_walk, camp_tapes, camp_favors, camp_crew, camp_bench, poker. No name runs them all.
+## Parts: movement, climbing, wires, tapes, kick, gate, clutter, goon, chase, gunfire, voices, precinct_and_heat, health_and_tools, town_life, clinic, locals, hints, arm, save, detective_kit, weather, table, dice, bench, favors, menus, art, spine_and_gus, stamina_and_physics, tiers_and_ledgers, bar_and_locks, and out at the creek: travel, camp_walk, camp_tapes, camp_favors, camp_crew, camp_bench, poker. No name runs them all.
 
-const PARTS: Array[String] = ["movement", "climbing", "wires", "tapes", "kick", "gate", "clutter", "goon", "chase", "gunfire", "voices", "precinct_and_heat", "health_and_tools", "clinic", "locals", "hints", "arm", "save", "detective_kit", "weather", "table", "dice", "bench", "favors", "menus", "art", "spine_and_gus", "stamina_and_physics", "tiers_and_ledgers", "bar_and_locks", "travel", "camp_walk", "camp_tapes", "camp_favors", "camp_crew", "camp_bench", "poker"]
+const PARTS: Array[String] = ["movement", "climbing", "wires", "tapes", "kick", "gate", "clutter", "goon", "chase", "gunfire", "voices", "precinct_and_heat", "health_and_tools", "town_life", "clinic", "locals", "hints", "arm", "save", "detective_kit", "weather", "table", "dice", "bench", "favors", "menus", "art", "spine_and_gus", "stamina_and_physics", "tiers_and_ledgers", "bar_and_locks", "travel", "camp_walk", "camp_tapes", "camp_favors", "camp_crew", "camp_bench", "poker"]
 
 ## Coal Street, or the camp: whichever is up. `place` is always one of them.
 var hub: MarrowCreekHub
@@ -774,7 +774,7 @@ func _part_voices() -> void:
 
 	# The set in Gable's.
 	var radio: StoreRadio = hub.get_node("Radios/RexallRadio") as StoreRadio
-	check(hub.get_node("Radios").get_child_count() == 4, "four radios left on")
+	check(hub.get_node("Radios").get_child_count() >= 9, "nine radios left on")
 	for node: Node in hub.get_node("Radios").get_children():
 		var tune: AudioStreamWAV = SoundBank.stream((node as StoreRadio).tune) as AudioStreamWAV
 		check(tune.get_length() > 10.0 and tune.loop_mode == AudioStreamWAV.LOOP_FORWARD and (node as StoreRadio)._player.playing, "%s is playing, round and round (%.0f s)" % [node.name, tune.get_length()])
@@ -1075,6 +1075,220 @@ func _part_health_and_tools() -> void:
 	CaseState.line_spoken.disconnect(note)
 
 
+## Breaker Street: who's on it, what's in the shops, what each one plays, and that no child is ever anywhere near a gun.
+func _part_town_life() -> void:
+	var said: Array[String] = []
+	var note: Callable = func(_who: String, text: String) -> void: said.append(text)
+	CaseState.line_spoken.connect(note)
+	# It's all one street, on foot, from the other one.
+	await _walk(Vector3(23.2, 0.05, 34.5), Vector3(0, 0, 1), 420)
+	check(howard.global_position.z > 50.0 and absf(howard.global_position.y) < 0.2, "the side road goes on down to Breaker Street (%s)" % howard.global_position)
+	for spot: Array in [[Vector3(23, 0.1, 41), "dirt"], [Vector3(5, 0.1, 53), "asphalt"], [Vector3(41, 0.3, 48.4), "concrete"], [Vector3(4, 0.3, 43.2), "tile"], [Vector3(36.6, 0.3, 42), "wood"]]:
+		await _stand(spot[0])
+		check(howard.surface_below() == spot[1], "%s sounds like %s (%s)" % [spot[0], spot[1], howard.surface_below()])
+
+	# Every shop: he can walk in off the street, it's roofed, and it's only drawn when he's near.
+	var rooms: Dictionary[String, ShopRoom] = {}
+	for node: Node in hub.get_node("Shops").get_children():
+		rooms[(node as ShopRoom).shop] = node as ShopRoom
+	check(rooms.size() == 7 and TownLayout.SHOPS.all(func(s: String) -> bool: return rooms.has(s)), "seven rooms behind seven fronts")
+	for shop: String in TownLayout.SHOPS:
+		var r: Dictionary = TownLayout.room(shop)
+		var space: AABB = TownLayout.space(shop)
+		var middle: float = (float(r["door0"]) + float(r["door1"])) * 0.5
+		var south: bool = shop in ["diner", "byte"]
+		var face: float = space.position.z - 0.1 if south else space.end.z
+		var inward: float = 1.0 if south else -1.0
+		if shop == "diner":
+			(hub.get_node("DinerBoards") as PriedDoor).lock.give()
+			await _frames(200)
+		await _walk(Vector3(middle, 0.2, face - inward * 1.3), Vector3(0, 0, inward), 75)
+		check(space.grow(0.05).has_point(howard.global_position + Vector3.UP * 0.5), "he walks into the %s (%s)" % [shop, howard.global_position])
+		await _frames(16)
+		check(rooms[shop].open and hub.indoors().any(func(room: AABB) -> bool: return room.has_point(howard.eye_position())), "and it's lit, with a roof on")
+		check(rooms.values().all(func(s: ShopRoom) -> bool: return s.open == (s.distance_from(howard.eye_position()) < ShopRoom.OPENS)) and rooms.values().filter(func(s: ShopRoom) -> bool: return s.open).size() <= 4, "and the ones he can't see into aren't drawn")
+
+	# Nobody plays what the shop next door plays, and the library plays nothing.
+	var tunes: Array[String] = []
+	var book_room: AABB = TownLayout.space("library")
+	for node: Node in hub.get_node("Radios").get_children():
+		var set_on: StoreRadio = node as StoreRadio
+		tunes.append(set_on.tune)
+		check(not book_room.has_point(set_on.global_position) and not set_on.room.intersects(book_room), "%s isn't in the library" % node.name)
+		check(set_on._player.playing and (SoundBank.stream(set_on.tune) as AudioStreamWAV).loop_mode == AudioStreamWAV.LOOP_FORWARD, "%s is on" % node.name)
+	var each: Dictionary = {}
+	for tune: String in tunes:
+		each[tune] = true
+	check(each.size() == tunes.size(), "every set in town has its own tune (%d)" % tunes.size())
+	var hush: LibraryHush = hub.get_node("Hush") as LibraryHush
+	await _stand(Vector3(37, 0.2, 43))
+	await _frames(200)
+	check(hush.is_heard(), "in there it's a clock and the weather")
+	check(hub.get_node("Radios").get_children().all(func(n: Node) -> bool: return (n as StoreRadio).openness < 0.05), "and every radio in town is somebody else's wall")
+
+	# Volume Two.
+	var ansel: StreetNPC = hub.get_node("People/Ansel") as StreetNPC
+	await _bother(ansel)
+	check(CaseState.favor("book") == CaseState.Favor.ASKED and _was_said(said, ["favor_book_ask"]), "Miss Ansel has a volume missing")
+	var book: Node3D = hub.get_node("Favors/CountyHistory") as Node3D
+	await _reach_for(book.global_position + Vector3.UP * 0.05, Vector3(15.9, 0.2, 44.3))
+	await _tap("interact")
+	check(CaseState.favor("book") == CaseState.Favor.READY and _was_said(said, ["found_book"]), "it was holding up a crystal ball")
+	var purse: int = CaseState.scrip
+	await _bother(ansel)
+	check(CaseState.favor("book") == CaseState.Favor.DONE and CaseState.scrip == purse + 14 and CaseState.has_mod("bypass_pick"), "and she's grateful, in brass and in burglary")
+	var archive: PickedDoor = hub.get_node("ArchiveDoor") as PickedDoor
+	await _reach_for(archive.global_position + Vector3(0.86, 1.1, 0.08), archive.global_position + Vector3(0.7, 0.05, 1.2))
+	await _tap("interact")
+	await _frames(150)
+	check(archive.lock.is_open, "which opens the door behind her")
+	await _walk(archive.global_position + Vector3(0.5, 0.05, 1.0), Vector3(0, 0, -1), 60)
+	check(howard.global_position.z < 40.4, "and he can go in (%s)" % howard.global_position)
+
+	# The boy at the back.
+	CaseState.talks.erase("gamer")
+	var boy: StreetNPC = hub.get_node("People/Gamer") as StreetNPC
+	await _stand(boy.global_position + Vector3(0.9, 0.05, -1.0))
+	howard.look_at_point(boy.global_position + Vector3.UP * 1.35)
+	await _frames(3)
+	await _tap("interact")
+	check(hub.director.is_talking() and hub.director.talking_to == "gamer", "there's a boy who'd rather be asked")
+	for question: int in 2:
+		await _until(func() -> bool: return hub.director._talk == null or hub.director._talk.phase == Conversation.Phase.ASKING, 2400)
+		var at: int = 0
+		var words: Array = hub.director._talk.options().map(func(o: Dictionary) -> String: return str(o["to"]))
+		at = words.find("friend" if question == 0 else "chat")
+		await _tap("choice_%d" % (at + 1))
+	await _until(func() -> bool: return hub.director._talk == null or hub.director._talk.phase == Conversation.Phase.ASKING, 3600)
+	await _tap("walk_away")
+	await _frames(6)
+	check(CaseState.clues.has("gamer_chat") and CaseState.marks.has("chat"), "8:41, a van, and it never clinks")
+
+	# Sal's.
+	var logic: PizzaLogic = PizzaLogic.new(7)
+	for i: int in PizzaLogic.TOSSES:
+		logic.swing = 0.5
+		logic.toss()
+	logic.sauce = 0.75
+	logic.done_pouring()
+	for topping: int in logic.ticket:
+		logic.top_with(topping)
+	logic.baked = 6.0
+	logic.take_out()
+	check(logic.step == PizzaLogic.Step.DONE and logic.pay() == PizzaLogic.MOST and logic.verdict() == "pizza_good", "a perfect one pays twelve")
+	logic.baked = 9.9
+	check(logic.verdict() == "pizza_burnt" and logic.pay() < 9, "a roof pays less")
+	var counter: PizzaCounter = hub.get_node("Counters/PizzaCounter") as PizzaCounter
+	await _reach_for(counter.global_position, Vector3(5.0, 0.2, 42.6))
+	await _tap("interact")
+	check(counter.logic != null and howard.is_busy(), "Sal lets him behind the counter")
+	purse = CaseState.scrip
+	for i: int in PizzaLogic.TOSSES:
+		await _until(func() -> bool: return absf(counter.logic.swing - 0.5) < 0.06, 200)
+		await _tap("interact")
+	check(counter.logic.step == PizzaLogic.Step.SAUCE, "three good throws")
+	Input.action_press("interact")
+	await _until(func() -> bool: return counter.logic.sauce > 0.7, 300)
+	Input.action_release("interact")
+	var up: InputEventAction = InputEventAction.new()
+	up.action = "interact"
+	up.pressed = false
+	Input.parse_input_event(up)
+	await _frames(3)
+	check(counter.logic.step == PizzaLogic.Step.TOPPINGS, "a ladle, and stop")
+	for topping: int in counter.logic.ticket.duplicate():
+		await _tap("choice_%d" % (topping + 1))
+	await _until(func() -> bool: return counter.logic.baked > 5.8, 600)
+	await _tap("interact")
+	await _frames(4)
+	var paid: int = CaseState.scrip - purse
+	check(paid >= 9 and CaseState.pizzas == 1, "gold, and it's honest money (%d)" % paid)
+	await _until(func() -> bool: return counter.logic == null, 240)
+	check(not howard.is_busy() and howard.high.warm > 60.0, "and there's a slice in it, and he could climb something (%.0f s)" % howard.high.warm)
+
+	# Zora.
+	CaseState.scrip = 30
+	var table: FortuneTable = hub.get_node("Counters/FortuneTable") as FortuneTable
+	check(FortuneTable.ready_again(), "the cards are fresh")
+	await _reach_for(table.global_position, Vector3(14.6, 0.2, 44.5))
+	await _tap("interact")
+	check(CaseState.scrip == 25 and CaseState.luck in FortuneTable.CARDS and not FortuneTable.ready_again(), "five scrip, and a card (%s)" % CaseState.luck)
+	await _tap("interact")
+	check(CaseState.scrip == 25 and _was_said(said, ["zora_again"]), "and only the one")
+	CaseState.luck = "wheel"
+	CaseState.lose(6)
+	CaseState.lose(6)
+	check(CaseState.scrip == 31 and CaseState.luck.is_empty(), "the Wheel gives one back, once")
+	CaseState.luck = "moon"
+	CaseState.win(10, 5)
+	CaseState.win(10, 5)
+	check(CaseState.scrip == 31 + 13 + 10, "the Moon pays over, once")
+	CaseState.luck = "tower"
+	CaseState.win(5, 5)
+	CaseState.win(10, 5)
+	check(CaseState.scrip == 54 + 5 + 7 and CaseState.luck.is_empty(), "the Tower pays under, and getting a stake back doesn't use it up (%d)" % CaseState.scrip)
+
+	# The rest of it.
+	CaseState.scrip = 20
+	howard.high.warm = 0.0
+	var marrow: Node3D = hub.get_node("Counters/Marrow") as Node3D
+	await _reach_for(marrow.global_position, Vector3(22.4, 0.2, 62.5))
+	await _tap("interact")
+	check(CaseState.scrip == 17 and howard.high.warm > 40.0, "it's coffee, for a dollar more")
+	for look: String in ["Checkout", "Tunnels", "Shelves", "Screen", "Oven", "Flavors", "Pulp1", "Pulp2", "Pulp3", "Palm", "Jukebox", "Pie"]:
+		check(LoreDB.has_loop((hub.get_node("Look" + look) as CloseLook).line), "he has something to say about the %s" % look.to_lower())
+	check(get_tree().get_nodes_in_group(&"upstairs").size() >= 14, "somebody's home upstairs (%d windows)" % get_tree().get_nodes_in_group(&"upstairs").size())
+	check(hub.find_children("*", "StoreFlag", true, false).size() >= 5 and get_tree().get_nodes_in_group(&"occluders").size() >= 20, "flags, and walls that hide what's behind them")
+
+	# Pigeons.
+	var coop: PigeonCoop = hub.get_node("PigeonCoop") as PigeonCoop
+	await _stand(coop.global_position + Vector3(-0.6, 0.05, 2.4))
+	var nods: Array[float] = []
+	for i: int in 60:
+		await _frames(1)
+		nods.append((coop.birds[0].get_node("Head") as Node3D).position.z)
+	check(coop.birds.size() == PigeonCoop.BIRDS and nods.max() - nods.min() > 0.01, "eleven of them, nodding")
+	howard.look_at_point(coop.global_position + Vector3(-0.6, 1.1, 0.7))
+	await _frames(3)
+	await _tap("interact")
+	await _frames(150)
+	check(coop.eating > 0.0 and coop.birds.filter(func(b: Node3D) -> bool: return b.position.z > 0.9).size() >= 6, "a crust, and most of them come down for it")
+	coop.startle()
+	await _frames(90)
+	check(coop.birds.all(func(b: Node3D) -> bool: return b.position.y > 1.6), "and all of them go up")
+	await _frames(360)
+	check(coop.birds.all(func(b: Node3D) -> bool: return b.position.y < 1.5), "and come back")
+
+	# Children, and what isn't allowed near them.
+	var packs: Array[Node] = get_tree().get_nodes_in_group(&"children")
+	check(packs.size() == 3 and packs.all(func(p: Node) -> bool: return (p as KidPack).kids.size() in [2, 3]), "three lots of kids")
+	for node: Node in packs:
+		var pack: KidPack = node as KidPack
+		check(get_tree().get_nodes_in_group(&"lookouts").all(func(g: Node) -> bool: return (g as Node3D).global_position.distance_to(pack.global_position) > 10.0), "%s aren't near anybody in a maroon jacket" % pack.name)
+	var cone: KidPack = hub.get_node("Children/KidsCone") as KidPack
+	var turned: float = cone.kids[0]._visual.global_rotation.y
+	await _stand(cone.global_position + Vector3(0.4, 0.05, 2.4))
+	await _frames(60)
+	check(absf(angle_difference(turned, cone.kids[0]._visual.global_rotation.y)) < 0.01, "they've got their own business")
+	howard._drawn = true
+	await _frames(3)
+	check(not howard._drawn and not howard.fire(), "the gun goes back in the coat")
+	howard.draw_revolver()
+	check(not howard._drawn, "and stays there")
+	await _stand(Vector3(-6.0, 0.05, 53.0))
+	howard.draw_revolver()
+	howard.rounds = 6
+	howard._fire_wait = 0.0
+	check(not howard.children_about() and howard.fire(), "down the road he could")
+	await _until(func() -> bool: return cone.hiding, 30)
+	await _frames(200)
+	check([cone, hub.get_node("Children/KidsLab")].all(func(p: Node) -> bool: return (p as KidPack).hiding and (p as KidPack).kids.all(func(k: StreetNPC) -> bool: return not k.visible)) and _was_said(said, ["kids_run"]), "and at the sound of it everybody on the street under twenty is indoors")
+	cone._quiet = 0.05
+	await _frames(8)
+	check(not cone.hiding and cone.kids.all(func(k: StreetNPC) -> bool: return k.visible), "till it's been quiet a good while")
+	CaseState.line_spoken.disconnect(note)
+
+
 ## The doctor's shelves and the painted walls. Everything is found by eye, from standing height, with E.
 func _part_clinic() -> void:
 	var looked: Array[String] = []
@@ -1255,7 +1469,7 @@ func _part_hints() -> void:
 		all.append(entry["id"])
 	for id: String in all:
 		var spot: Vector3 = guide.where(id)
-		check(LoreDB.has_loop("hint_" + id) and spot != Vector3.INF and Rect2(Vector2.ZERO, RegionMap.Sheet.CHECK).has_point(RegionMap.Sheet.on_check(spot)), "%s has a hint and a place" % id)
+		check(LoreDB.has_loop("hint_" + id) and spot != Vector3.INF and Rect2(Vector2.ZERO, RegionMap.Sheet.CHECK).has_point(RegionMap.Sheet.on_check(spot, RegionMap.Sheet.middle_for(spot))), "%s has a hint and a place" % id)
 	CaseState.favors.clear()
 	for entry: Dictionary in LoreDB.level_tapes("street"):
 		CaseState.tapes.append(entry["id"])
@@ -1950,7 +2164,7 @@ func _part_bench() -> void:
 
 ## Everybody asks, waits, gets what they asked for, and pays, once.
 func _part_favors() -> void:
-	check(LoreDB.favors.size() == 8 and FavorBook.PAY.size() == 8, "eight favors in the vault, and eight prices")
+	check(LoreDB.favors.size() == FavorBook.PAY.size() and LoreDB.favors.size() >= 9, "nine favors in the vault or more, and a price for each")
 	for id: String in FavorBook.PAY:
 		check(LoreDB.favors.has(id), "%s has its words" % id)
 	# Stan and Denny, in the order anybody would do it. Denny can be the one who takes it.
@@ -2615,7 +2829,7 @@ func _part_spine_and_gus() -> void:
 
 	# The lockup, with nobody in it: that's another part.
 	CaseState.mark("foreman")
-	for step: String in ["password", "record", "safe"]:
+	for step: String in ["chat", "password", "record", "safe"]:
 		CaseState.mark(step)
 	await _frames(30)
 	check(hub.spine.step["id"] == "gus_pocket", "next, he's wanted (%s)" % hub.spine.step["id"])

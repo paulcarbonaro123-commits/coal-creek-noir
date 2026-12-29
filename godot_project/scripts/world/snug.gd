@@ -101,19 +101,19 @@ func _tables() -> void:
 	var wood: Material = PBRMaterialLibrary.material("wood", Color("8a6444"))
 	var iron: Material = PBRMaterialLibrary.material("metal", Color("4a4a4c"))
 	for at: Vector3 in [Vector3(30.1, 0.15, 17.6), Vector3(29.3, 0.15, 14.6)]:
-		_batch.add(MeshKit.lathe(PackedVector2Array([Vector2(0, 0), Vector2(0.25, 0), Vector2(0.25, 0.02), Vector2(0.035, 0.05), Vector2(0.035, 0.7), Vector2(0.4, 0.71), Vector2(0.4, 0.745), Vector2(0, 0.75)]), 26), wood, Transform3D(Basis.IDENTITY, at))
+		_batch.add_arrays(MeshKit.lathe_arrays(PackedVector2Array([Vector2(0, 0), Vector2(0.25, 0), Vector2(0.25, 0.02), Vector2(0.035, 0.05), Vector2(0.035, 0.7), Vector2(0.4, 0.71), Vector2(0.4, 0.745), Vector2(0, 0.75)]), 26), wood, Transform3D(Basis.IDENTITY, at))
 		var round_it: CylinderShape3D = CylinderShape3D.new()
 		round_it.radius = 0.38
 		round_it.height = 0.75
 		_batch.solid_shape(round_it, Transform3D(Basis.IDENTITY, at + Vector3.UP * 0.375), "wood")
-		_batch.add(MeshKit.lathe(PackedVector2Array([Vector2(0, 0), Vector2(0.03, 0), Vector2(0.034, 0.1), Vector2(0.031, 0.1), Vector2(0.027, 0.01), Vector2(0, 0.01)]), 14), PBRMaterialLibrary.plain(Color("5a3a1c"), 0.1), Transform3D(Basis.IDENTITY, at + Vector3(0.14, 0.75, 0.1)))
-		_batch.add(MeshKit.lathe(PackedVector2Array([Vector2(0, 0), Vector2(0.05, 0), Vector2(0.055, 0.02), Vector2(0.045, 0.02), Vector2(0, 0.008)]), 16), iron, Transform3D(Basis.IDENTITY, at + Vector3(-0.16, 0.75, -0.08)))
+		_batch.add_arrays(MeshKit.lathe_arrays(PackedVector2Array([Vector2(0, 0), Vector2(0.03, 0), Vector2(0.034, 0.1), Vector2(0.031, 0.1), Vector2(0.027, 0.01), Vector2(0, 0.01)]), 14), PBRMaterialLibrary.plain(Color("5a3a1c"), 0.1), Transform3D(Basis.IDENTITY, at + Vector3(0.14, 0.75, 0.1)))
+		_batch.add_arrays(MeshKit.lathe_arrays(PackedVector2Array([Vector2(0, 0), Vector2(0.05, 0), Vector2(0.055, 0.02), Vector2(0.045, 0.02), Vector2(0, 0.008)]), 16), iron, Transform3D(Basis.IDENTITY, at + Vector3(-0.16, 0.75, -0.08)))
 		_stool(at + Vector3(0.72, 0, 0.2), 0.46)
 		_stool(at + Vector3(-0.5, 0, -0.55), 0.46)
 
 
 func _stool(at: Vector3, tall: float) -> void:
-	_batch.add(MeshKit.lathe(PackedVector2Array([Vector2(0, tall - 0.06), Vector2(0.17, tall - 0.055), Vector2(0.18, tall - 0.02), Vector2(0.16, tall), Vector2(0, tall)]), 20), PBRMaterialLibrary.worn(Color("5a1f22"), 0.5), Transform3D(Basis.IDENTITY, at))
+	_batch.add_arrays(MeshKit.lathe_arrays(PackedVector2Array([Vector2(0, tall - 0.06), Vector2(0.17, tall - 0.055), Vector2(0.18, tall - 0.02), Vector2(0.16, tall), Vector2(0, tall)]), 20), PBRMaterialLibrary.worn(Color("5a1f22"), 0.5), Transform3D(Basis.IDENTITY, at))
 	for i: int in 4:
 		var turn: float = TAU * i / 4.0 + 0.4
 		_batch.bar(at + Vector3(cos(turn) * 0.17, 0, sin(turn) * 0.17), at + Vector3(cos(turn) * 0.1, tall - 0.05, sin(turn) * 0.1), 0.012, PBRMaterialLibrary.material("metal"))

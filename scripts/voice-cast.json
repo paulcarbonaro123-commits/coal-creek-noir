@@ -41,7 +41,7 @@
   "HAM": {"voice": "bm_george", "speed": 0.98, "pitch": 0.9, "gravel": 0.1, "piper": 320},
   "DEALER": {"voice": "af_alloy", "speed": 1.0, "pitch": 0.92, "gravel": 0.1, "piper": 330},
   "SQUIP": {"voice": "bm_fable:0.6+am_santa:0.4", "speed": 1.08, "pitch": 1.0, "gravel": 0.05, "piper": 340},
-  "LIBRARIAN": {"voice": "bf_lily", "speed": 0.88, "pitch": 0.94, "gravel": 0, "piper": 350},
+  "ANSEL": {"voice": "bf_lily", "speed": 0.88, "pitch": 0.94, "gravel": 0, "piper": 350},
   "BARISTA": {"voice": "af_jessica", "speed": 1.04, "pitch": 0.94, "gravel": 0, "piper": 360},
   "GAMER": {"voice": "am_puck:0.5+am_liam:0.5", "speed": 1.22, "pitch": 1.16, "gravel": 0, "piper": 370},
   "TEEN": {"voice": "af_aoede", "speed": 1.16, "pitch": 1.08, "gravel": 0, "piper": 380},

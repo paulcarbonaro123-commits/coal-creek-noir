@@ -87,10 +87,10 @@ func objective() -> String:
 ## Where that is, from the thing itself, so moving it in the editor moves the mark.
 func where(id: String) -> Vector3:
 	var hub: Node = get_parent()
-	const PEOPLE: Dictionary[String, String] = {"snowblower": "Stan", "manifest": "Luther", "drop": "Devin", "live": "Wes", "riddles": "Watcher", "lantern": "Nana", "hatchet": "Sawyer", "tube": "Ham"}
+	const PEOPLE: Dictionary[String, String] = {"snowblower": "Stan", "manifest": "Luther", "drop": "Devin", "live": "Wes", "riddles": "Watcher", "lantern": "Nana", "hatchet": "Sawyer", "tube": "Ham", "book": "Ansel"}
 	const THINGS: Dictionary[String, String] = {"snowblower_asked": "Favors/Carburetor", "manifest_asked": "Favors/Clipboard", "drop_asked": "Favors/GreaseTrap", "live_asked": "People/Lookout",
 		"riddle_1": "Favors/StashUnderpass", "riddle_2": "Favors/StashBank", "riddle_3": "Favors/StashHopper", "trunk": "TrunkLockbox",
-		"lantern_asked": "Favors/Lantern", "hatchet_asked": "Favors/Hatchet", "tube_asked": "Favors/Toolbox"}
+		"lantern_asked": "Favors/Lantern", "hatchet_asked": "Favors/Hatchet", "tube_asked": "Favors/Toolbox", "book_asked": "Favors/CountyHistory"}
 	var path: String = THINGS.get(id, "")
 	if id.ends_with("_ready"):
 		path = "People/" + PEOPLE[id.trim_suffix("_ready")]

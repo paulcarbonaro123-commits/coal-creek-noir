@@ -258,7 +258,11 @@ class Sheet:
 		draw_rect(Rect2(Vector2.ZERO, CHECK), Color("e4dcc0"))
 		var pencil: Color = Color(0.13, 0.13, 0.16, 0.75)
 		var words: String = "Coal Street"
-		if zone != null and not zone.sketch().is_empty():
+		var mid: Vector3 = middle_for(CaseState.circled)
+		if mid != Vector3.ZERO:
+			words = "Breaker Street"
+			_breaker(pencil, mid)
+		elif zone != null and not zone.sketch().is_empty():
 			words = "The creek"
 			for line: PackedVector3Array in zone.sketch():
 				var ink: PackedVector2Array = PackedVector2Array()
@@ -267,9 +271,9 @@ class Sheet:
 				draw_polyline(ink, pencil, 1.3, true)
 		else:
 			_street(pencil)
-		draw_string(font, on_check(Vector3(-39, 0, 1.2)), words, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, pencil)
+		draw_string(font, on_check(Vector3(-39, 0, 1.2) + mid, mid), words, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, pencil)
 		# Twice round, not quite on the same line.
-		var at: Vector2 = on_check(CaseState.circled)
+		var at: Vector2 = on_check(CaseState.circled, mid)
 		for go: int in 2:
 			draw_arc(at + Vector2(go * 1.4, go * -1.0), 11.0 + go * 1.6, 0.4 + go, 0.4 + go + TAU * 0.96, 30, Color(0.86, 0.55, 0.14, 0.8), 2.2, true)
 		draw_set_transform(Vector2.ZERO)
@@ -284,8 +288,23 @@ class Sheet:
 				[Vector3(-17, 0, -20), Vector3(-17, 0, -36)], [Vector3(-17, 0, -36), Vector3(14, 0, -36)], [Vector3(14, 0, -36), Vector3(14, 0, -20)]]:
 			draw_line(on_check(line[0]), on_check(line[1]), Color(pencil, 0.55), 1.2, true)
 
-	static func on_check(at: Vector3) -> Vector2:
-		return CHECK * 0.5 + Vector2(at.x, at.z) * PER_METER
+	## The other street, as much of it as fits round where she said to look.
+	func _breaker(pencil: Color, mid: Vector3) -> void:
+		var paper: Rect2 = Rect2(Vector2.ZERO, CHECK).grow(-3.0)
+		for building: Dictionary in TownLayout.BUILDINGS:
+			var face: float = building["face"]
+			var z: float = face if building.get("south", false) else face - float(building["deep"])
+			var box: Rect2 = Rect2(on_check(Vector3(building["x0"], 0, z), mid), Vector2((float(building["x1"]) - float(building["x0"])) * PER_METER, float(building["deep"]) * PER_METER)).intersection(paper)
+			if box.has_area():
+				draw_rect(box, Color(pencil, 0.1))
+				draw_rect(box, pencil, false, 1.2, true)
+
+	## What the sketch is a sketch of: the middle of Coal Street, or of wherever else in town that is.
+	static func middle_for(at: Vector3) -> Vector3:
+		return Vector3.ZERO if at.z < 36.0 else Vector3(at.x, 0.0, TownLayout.MIDDLE)
+
+	static func on_check(at: Vector3, mid: Vector3 = Vector3.ZERO) -> Vector2:
+		return CHECK * 0.5 + Vector2(at.x - mid.x, at.z - mid.z) * PER_METER
 
 	func _compass(at: Vector2, font: Font) -> void:
 		draw_line(at + Vector2(0, 26), at + Vector2(0, -24), INK, 2.0, true)

@@ -27,6 +27,16 @@ Rigged, facing +Z (the glTF default), feet at the origin. Any size: each one is 
 - [ ] `foreman.glb` : Ambrose Tunn, sixties, 6'1". Good maroon tuxedo, fedora, waxed mustache, favors his right leg. Talk clip, and the grunts'
 - [ ] `vera.glb` : 54. Green velvet dress, cardigan, reading glasses on a chain. Sits at a bar
 - [ ] `dr_squip.glb` : Dr. Lionel Squip, 61, small and tidy. White coat, bow tie, very good shoes
+- [ ] `miss_ansel.glb` : Miss Ansel, fifties, the librarian. Gray cardigan, reading glasses on a cord, pencil in her hair
+- [ ] `barista.glb` : Twenties. Apron over a band shirt, tired
+- [ ] `gamer.glb` : Theo, 16. Big hooded sweatshirt, headphones round his neck. Sits at a computer
+- [ ] `teen.glb` : Sixteen or so. Winter coat, scarf, school bag
+- [ ] `skater.glb` : Fourteen or so. Knit hat, puffer jacket, board under one arm
+- [ ] `kid.glb` : Eleven or so. Coat a size too big, mittens on strings, an ice cream
+- [ ] `pizza_sal.glb` : Sal Pugliese, sixties. White apron, rolled sleeves, flour to the elbow. Not Big Sal Vance
+- [ ] `scooper.glb` : Twenties. Pink striped apron over a parka
+- [ ] `foyer_usher.glb` : Fifties. Maroon-free usher's jacket in navy and gold, pillbox hat
+- [ ] `madame_zora.glb` : Sixties. Shawl, rings, a cold
 - [ ] `diner_regular.glb` : No age on record. Canvas work coat, wool cap. Sits or stands at a curb
 - [ ] `union_smoker.glb` : No age on record. Donkey jacket, one hand up with a cigarette
 - [ ] `bus_commuter.glb` : No age on record. Long parka, bag over a shoulder. Looks up the street
@@ -153,6 +163,7 @@ Origin on the ground, in the middle, unless it says otherwise. Collision stays a
 - [ ] `bat.glb` : Wooden bat, 0.8 m. Hangs down from the grip
 - [ ] `wrench.glb` : Pipe wrench, 0.9 m. Hangs down from the grip
 - [ ] `bottle_green.glb` : Full green bottle, 0.31 m, held by the neck
+- [ ] `county_history.glb` : Thick green cloth-bound book, 0.24 m, lying flat, spine toward -X
 - [ ] `medkit.glb` : Olive canvas first-aid pouch with a red cross, 0.2 m
 - [ ] `insoles.glb` : A pair of gel insoles, blue, 0.29 m, side by side
 - [ ] `vest.glb` : Padded canvas vest on a hanger, 0.5 m
@@ -197,4 +208,4 @@ One folder a slot, 1K. Inside, any names that contain `Color` (or `albedo`, `dif
 
 Each has a synthesized stand-in. `.ogg` or `.wav`, mono, by these names:
 
-`step_asphalt`, `step_concrete`, `step_dirt`, `step_snow`, `step_tile`, `step_metal`, `step_wood`, `fire`, `neon`, `hiss`, `wind`, `tape_hum`, `drip`, `knock`, `coin`, `cup`, `cassette`, `learn`, `kick`, `splinter`, `land`, `shot`, `dry_fire`, `lock_break`, `clang`, `lathe`, `paper`, `wire_creak`, `wood_clatter`, `glass_clink`, `tin`, `dice_shake`, `dice_wood`, `shot_silenced`, `phone_ring`, `phone_buzz`, `sleet`, `creek`, `weld`, `raven`, `door_rattle`, `door_clunk`, `crunch`, `squeak`, `chew`, `steam_puff`, `pour`, `grip`, `pant`, `bone_thud`, `sinking`, `heartbeat`, `match`, `stone_crack`, `stone_fall`, `glass_break`, `whistle`, `punch`, `evolve_jingle`, `laser_sweep`, `dial_tick`, `tumbler`, `cutlery`, `slit`, `needle`, `record_cellar`, `record_tram`, `record_snow`, `record_stools`, `jingle_wmcp`, `jingle_savings`, `jingle_weather`, `muzak_rexall`, `muzak_liquor`, `muzak_hall`, `muzak_doctor`, `groan_hurt_1`, `groan_hurt_2`, `groan_hurt_3`, `groan_hurt_4`, `groan_hurt_5`, `groan_hurt_6`, `groan_down_1`, `groan_down_2`, `groan_down_3`, `groan_sigh_1`, `groan_sigh_2`, `groan_sigh_3`
+`step_asphalt`, `step_concrete`, `step_dirt`, `step_snow`, `step_tile`, `step_metal`, `step_wood`, `fire`, `neon`, `hiss`, `wind`, `tape_hum`, `drip`, `knock`, `coin`, `cup`, `cassette`, `learn`, `kick`, `splinter`, `land`, `shot`, `dry_fire`, `lock_break`, `clang`, `lathe`, `paper`, `wire_creak`, `wood_clatter`, `glass_clink`, `tin`, `dice_shake`, `dice_wood`, `shot_silenced`, `phone_ring`, `phone_buzz`, `sleet`, `creek`, `weld`, `raven`, `door_rattle`, `door_clunk`, `crunch`, `squeak`, `chew`, `steam_puff`, `pour`, `grip`, `pant`, `bone_thud`, `sinking`, `heartbeat`, `match`, `stone_crack`, `stone_fall`, `glass_break`, `whistle`, `punch`, `evolve_jingle`, `laser_sweep`, `coo`, `flutter`, `page`, `muzak_diner`, `muzak_pizza`, `muzak_cone`, `muzak_byte`, `muzak_zora`, `muzak_gas`, `dial_tick`, `tumbler`, `cutlery`, `slit`, `needle`, `record_cellar`, `record_tram`, `record_snow`, `record_stools`, `jingle_wmcp`, `jingle_savings`, `jingle_weather`, `muzak_rexall`, `muzak_liquor`, `muzak_hall`, `muzak_doctor`, `groan_hurt_1`, `groan_hurt_2`, `groan_hurt_3`, `groan_hurt_4`, `groan_hurt_5`, `groan_hurt_6`, `groan_down_1`, `groan_down_2`, `groan_down_3`, `groan_sigh_1`, `groan_sigh_2`, `groan_sigh_3`

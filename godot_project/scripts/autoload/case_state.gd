@@ -54,6 +54,9 @@ const COLD: float = 45.0
 const WARM: float = 75.0
 ## One bar of health, or of vest. There are three, and then there's the vest.
 const BAR: float = 100.0 / 3.0
+## Between one card and the next, and what the Moon adds.
+const LUCK_EVERY: float = 900.0
+const MOON_PAYS: int = 3
 const GUS_EMPTIES: float = 900.0
 const GUS_HUNGRY: float = 0.7
 const GUS_AT_FIRST: float = 0.55
@@ -115,6 +118,13 @@ var health: float = 100.0
 var armor: float = 0.0
 ## Field kits in his pocket, three at most.
 var medkits: int = 0
+## Zora's card: "wheel", "moon", "tower", or "" when it's been used up. See draw_card().
+var luck: String = ""
+## Seconds he has been out here, and when he last had a reading, on the same clock.
+var played: float = 0.0
+var read_at: float = -LUCK_EVERY
+## Tickets done at Sal's.
+var pizzas: int = 0
 ## Three ledgers. He never sees them. What comes of them, he does.
 ## What he has taken off the tables, and what he has been paid or found.
 var gambling_scrip_earned: int = 0
@@ -179,6 +189,10 @@ func reset() -> void:
 	composure = 100.0
 	armor = 0.0
 	medkits = 0
+	luck = ""
+	played = 0.0
+	read_at = -LUCK_EVERY
+	pizzas = 0
 	precinct_heat = 0
 	fined = 0
 	level_1_bumpers = true
@@ -196,7 +210,7 @@ func to_save() -> Dictionary:
 		"marks": marks.duplicate(), "gus_hunger": gus_hunger, "gus_fed_count": gus_fed_count, "gus_food": gus_food.duplicate(), "gus_in_pocket": gus_in_pocket,
 		"gambling_scrip_earned": gambling_scrip_earned, "honest_scrip_earned": honest_scrip_earned, "shot_first_ledger": shot_first_ledger,
 		"family_loyalty": family_loyalty, "lust_boss_advantage": lust_boss_advantage,
-		"precinct_heat": precinct_heat, "fined": fined, "armor": snappedf(armor, 0.1), "medkits": medkits,
+		"precinct_heat": precinct_heat, "fined": fined, "armor": snappedf(armor, 0.1), "medkits": medkits, "luck": luck, "played": snappedf(played, 1.0), "read_at": snappedf(read_at, 1.0), "pizzas": pizzas,
 		"health": snappedf(health, 0.1), "composure": snappedf(composure, 0.1), "seen_intro": seen_intro, "level_1_bumpers": level_1_bumpers, "later_bumpers": later_bumpers,
 	}
 
@@ -221,6 +235,10 @@ func from_save(from: Dictionary) -> void:
 	composure = float(from.get("composure", composure))
 	armor = float(from.get("armor", armor))
 	medkits = int(from.get("medkits", medkits))
+	luck = str(from.get("luck", luck))
+	played = float(from.get("played", played))
+	read_at = float(from.get("read_at", read_at))
+	pizzas = int(from.get("pizzas", pizzas))
 	precinct_heat = int(from.get("precinct_heat", precinct_heat))
 	fined = int(from.get("fined", fined))
 	gus_fed_count = int(from.get("gus_fed_count", gus_fed_count))
@@ -397,10 +415,25 @@ func earn(amount: int) -> void:
 ## Off a table. Only what he comes away with over his stake is counted as winning.
 func win(paid: int, stake: int) -> void:
 	var was: bool = feeds_gluttony()
+	if paid > stake and luck in ["moon", "tower"]:
+		paid = paid + MOON_PAYS if luck == "moon" else maxi(stake + 1, paid - ceili((paid - stake) * 0.5))
+		luck = ""
 	gambling_scrip_earned += maxi(0, paid - stake)
 	add_scrip(paid)
 	if feeds_gluttony() and not was:
 		ledger_moved.emit("gluttony")
+
+
+## The table has had it. The Wheel gives it straight back, once.
+func lose(stake: int) -> void:
+	if luck == "wheel":
+		luck = ""
+		add_scrip(stake)
+
+
+func draw_card(card: String) -> void:
+	luck = card
+	read_at = played
 
 
 ## Whether the bottle has been living off him.

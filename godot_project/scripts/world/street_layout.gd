@@ -27,13 +27,15 @@ const GROUND: Array[Array] = [
 const BUILDINGS: Array[Dictionary] = [
 	{"id": "shoes", "x0": -40.0, "x1": -28.0, "h": 7.5, "wall": "brick_red", "sign": "HOLLIS SHOES", "paint": "e6d9b8", "front": "boarded", "shop_to": -34.7, "clinic": true},
 	{"id": "hardware", "x0": -28.0, "x1": -17.0, "h": 6.5, "gable": 2.8, "ridge_x": false, "wall": "clapboard", "sign": "KESSLER HARDWARE", "paint": "a9c7a4", "front": "soaped"},
-	{"id": "majestic", "x0": -17.0, "x1": -5.0, "h": 10.0, "wall": "brick_dark", "sign": "MAJESTIC", "paint": "c96a55", "front": "boarded", "marquee": "THANK YOU\nGOODNIGHT"},
+	{"id": "majestic", "x0": -17.0, "x1": -5.0, "h": 10.0, "wall": "brick_dark", "sign": "MAJESTIC", "paint": "c96a55", "front": "room", "marquee": "THANK YOU\nGOODNIGHT",
+		"room": {"x0": -15.2, "x1": -7.2, "deep": 6.6, "h": 3.55, "door0": -11.8, "door1": -10.4, "floor": "wood", "tint": "7a4a44", "trim": "7a2a26", "lit": "ffb070"}},
 	{"id": "savings", "x0": 0.0, "x1": 14.0, "h": 8.5, "wall": "stucco", "sign": "FIRST ANTHRACITE SAVINGS & TRUST", "paint": "a7b9d0", "front": "boarded"},
 	{"id": "fiveten", "x0": 14.0, "x1": 27.0, "h": 6.5, "wall": "brick_red", "sign": "MILLERS 5 AND 10", "paint": "d08a72", "front": "soaped"},
 	{"id": "bakery", "x0": 27.0, "x1": 40.0, "h": 7.2, "gable": 2.4, "ridge_x": true, "wall": "brick_dark", "sign": "COAL ST BAKERY", "paint": "e6d9b8", "front": "boarded"},
 	{"id": "skate", "x0": -40.0, "x1": -26.0, "h": 6.2, "south": true, "wall": "brick_dark", "sign": "SKATELAND", "paint": "9fb6cf", "front": "boarded"},
-	{"id": "diner", "x0": -26.0, "x1": -12.0, "h": 6.8, "gable": 2.6, "ridge_x": true, "south": true, "wall": "stucco", "sign": "DOTTIES DINER", "paint": "d0826c", "front": "soaped"},
-	{"id": "liquor", "x0": -12.0, "x1": 2.0, "h": 6.0, "south": true, "wall": "brick_red", "front": "open", "lit": "ffb060"},
+	{"id": "diner", "x0": -26.0, "x1": -12.0, "h": 6.8, "gable": 2.6, "ridge_x": true, "south": true, "wall": "stucco", "sign": "DOTTIES DINER", "paint": "d0826c", "front": "room", "flag": -25.2,
+		"room": {"x0": -24.4, "x1": -14.2, "deep": 7.4, "h": 3.1, "door0": -20.2, "door1": -19.0, "floor": "tile", "tint": "c8b8a8", "trim": "6d8a84", "lit": "ff8a5c", "boarded": true}},
+	{"id": "liquor", "x0": -12.0, "x1": 2.0, "h": 6.0, "south": true, "wall": "brick_red", "front": "open", "lit": "ffb060", "flag": 1.2},
 	{"id": "drug", "x0": 2.0, "x1": 19.5, "h": 7.8, "gable": 2.8, "ridge_x": true, "south": true, "wall": "clapboard", "sign": "GABLE'S REXALL", "paint": "a9c7a4", "front": "shop"},
 	{"id": "union", "x0": 27.0, "x1": 40.0, "h": 8.2, "south": true, "wall": "brick_red", "sign": "UNION HALL  LOCAL 214", "paint": "e6d9b8", "front": "open", "lit": "ff9a3c", "curtains": true, "snug": true},
 ]

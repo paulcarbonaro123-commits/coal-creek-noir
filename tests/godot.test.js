@@ -54,7 +54,7 @@ test('the missing are never cast, scripted or modeled', () => {
 test('every favor has its words, its price and somebody to ask it', () => {
   const book = text('scripts/play/favor_book.gd');
   const places = { marrow_creek: text('scenes/marrow_creek_hub.tscn'), new_marrow_creek: text('scenes/new_marrow_creek.tscn') };
-  assert.equal(lore.favors.length, 8);
+  assert.ok(lore.favors.length >= 9);
   for (const { id, title, who, zone, asked, ready } of lore.favors) {
     for (const words of [title, who, asked, ready]) assert.ok(words, id);
     assert.ok(asked.length <= 125 && ready.length <= 125, id);
@@ -97,7 +97,7 @@ test('everything painted, shelved or left playing has its words and its file', (
   assert.deepEqual(books, ['book_milton', 'book_dante', 'book_atlas', 'book_ledger']);
   for (const b of books) assert.ok(lore.lines[b].every((l) => l.who === 'HOWARD'), b);
   const tunes = [...hub.matchAll(/^tune = "(\w+)"/gm)].map(([, t]) => t);
-  assert.equal(new Set(tunes).size, 4);
+  assert.ok(new Set(tunes).size === tunes.length && tunes.length >= 9);
   for (const t of tunes) assert.ok(existsSync(join(project, `assets/audio/${t}.wav`)), t);
 });
 
@@ -385,6 +385,27 @@ test('three bars, a doctor, and three tools: priced, spoken for and nowhere poin
   assert.ok(!/where\(\)/.test(text('scripts/ui/spine_strip.gd')), 'and neither does the line along the top');
   const [, plain3] = text('scripts/world/street_goon.gd').match(/"hp": 10\.0[^}]*"plain": ([\d.]+)/);
   assert.ok(Number(plain3) <= 0.35, 'a plain round only chips the big one');
+});
+
+test('Breaker Street: shops with their own tunes, a quiet library, and kids nowhere near trouble', () => {
+  assert.match(readFileSync(fileURLToPath(new URL('../vault/03_Cassettes_and_Episodes/Town_Life.md', import.meta.url)), 'utf8'), /^status: review$/m);
+  const hub = text('scenes/marrow_creek_hub.tscn');
+  const tunes = [...hub.matchAll(/^tune = "(\w+)"/gm)].map(([, t]) => t);
+  for (const shop of ['rexall', 'doctor', 'diner', 'pizza', 'cone', 'byte', 'zora']) assert.equal(tunes.filter((t) => t === `muzak_${shop}`).length, 1, shop);
+  assert.ok(!tunes.some((t) => t.includes('library')));
+  const layout = text('scripts/world/town_layout.gd');
+  const shops = [...layout.match(/const SHOPS[^=]*= \[([^\]]+)\]/)[1].matchAll(/"(\w+)"/g)].map(([, s]) => s);
+  for (const shop of shops) {
+    assert.ok(hub.includes(`shop = "${shop}"`), shop);
+    assert.ok(text('scripts/world/shop_fittings.gd').includes(`"${shop}": _${shop}()`), shop);
+  }
+  const titles = [...text('scripts/world/town_signs.gd').match(/const TITLES[\s\S]*?\n\]/)[0].matchAll(/"([^"]+)"/g)].map(([, t]) => t);
+  assert.ok(titles.length >= 60 && titles.length <= 72 && new Set(titles).size === titles.length, `${titles.length} titles, all different, on one sheet`);
+  assert.ok(text('scripts/world/town_dressing.gd').includes('PEELED EEL'));
+  for (const loop of ['kids_run', 'kids_gun', 'gamer', 'ansel', 'sal', 'scooper', 'usher', 'zora', 'card_wheel', 'card_moon', 'card_tower', 'read_nothing', 'look_eel', 'pigeons_fed']) assert.ok(lore.lines[loop], loop);
+  assert.match(text('scripts/player/howard.gd'), /if children_about\(\) or/);
+  assert.ok(lore.leads.gamer_chat.includes('8:41'));
+  assert.ok(!/static var \w+: Dictionary\[[^\]]*ArrayMesh\]/.test(text('scripts/world/mesh_kit.gd') + text('scripts/world/room_kit.gd') + text('scripts/world/spine_atlas.gd')), 'no small meshes kept on the card');
 });
 
 test('the snug: one password, one right record, and a safe that opens to what Vera says', () => {

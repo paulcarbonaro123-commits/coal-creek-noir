@@ -34,6 +34,8 @@ const SHANK_SHOVE: float = 12.0
 const HOOK_REACH: float = 1.7
 const HOOK_COOLDOWN: float = 1.3
 const HOOK_SITS: float = 9.0
+## No gun in his hand this close to somebody's children.
+const CHILDREN_NEAR: float = 18.0
 const RELOAD: float = 1.8
 const QUICK_RELOAD: float = 0.75
 const TOSS: float = 9.5
@@ -291,6 +293,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		collar_hook()
 	elif event.is_action_pressed("draw_revolver") and not keeps_it_holstered.is_empty():
 		CaseState.say_if_quiet(keeps_it_holstered)
+	elif event.is_action_pressed("draw_revolver") and not _drawn and children_about():
+		CaseState.say_if_quiet("kids_gun")
 	elif event.is_action_pressed("draw_revolver"):
 		_drawn = not _drawn
 		SoundBank.play_at("step_dirt", eye_position(), -24.0, 1.5)
@@ -425,9 +429,9 @@ func wake_at(at: Vector3, toward: Vector3) -> void:
 
 
 ## Both hands round a paper cup for a second.
-func drink_coffee() -> void:
+func drink_coffee(seconds: float = HighMoves.WARM_FOR) -> void:
 	_dip_speed -= 0.25
-	high.warm_up()
+	high.warm_up(seconds)
 
 
 ## Knees. Called when he comes down on something narrow.
@@ -464,6 +468,9 @@ func surface_below() -> String:
 # ---------------------------------------------------------------- every frame
 func _process(delta: float) -> void:
 	_kick_wait = maxf(0.0, _kick_wait - delta)
+	if _drawn and children_about():
+		_drawn = false
+		CaseState.say_if_quiet("kids_gun")
 	_hook_wait = maxf(0.0, _hook_wait - delta)
 	_mend(delta)
 	_fire_wait = maxf(0.0, _fire_wait - delta)
@@ -926,7 +933,7 @@ func _reach_out() -> void:
 
 
 func fire() -> bool:
-	if _patching > 0.0 or not _drawn or not keeps_it_holstered.is_empty() or _fire_wait > 0.0 or _reloading or high.hands_full() or is_busy():
+	if children_about() or _patching > 0.0 or not _drawn or not keeps_it_holstered.is_empty() or _fire_wait > 0.0 or _reloading or high.hands_full() or is_busy():
 		return false
 	_fire_wait = FIRE_DELAY
 	if rounds <= 0:
@@ -995,8 +1002,20 @@ func toss_decoy() -> bool:
 	return true
 
 
+## Kids near enough to see what's in his hand, with no wall in the way. It stays in the coat, and goes back in it if it's out.
+func children_about() -> bool:
+	for node: Node in get_tree().get_nodes_in_group(&"children"):
+		var pack: KidPack = node as KidPack
+		if not pack.are_out() or pack.global_position.distance_to(global_position) > CHILDREN_NEAR:
+			continue
+		var query: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(eye_position(), pack.global_position + Vector3.UP * 1.2, StaticBatch.WORLD_LAYER)
+		if get_world_3d().direct_space_state.intersect_ray(query).is_empty():
+			return true
+	return false
+
+
 func draw_revolver() -> void:
-	_drawn = keeps_it_holstered.is_empty()
+	_drawn = keeps_it_holstered.is_empty() and not children_about()
 
 
 func _hold_revolver() -> void:

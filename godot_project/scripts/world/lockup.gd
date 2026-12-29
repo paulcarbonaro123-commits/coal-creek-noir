@@ -69,7 +69,7 @@ func _shell() -> void:
 		x += 3.6
 	for lamp: Vector3 in [Vector3(15.6, 3.5, 25.4), Vector3(11.0, 3.5, 30.4), Vector3(6.6, 3.5, 25.0)]:
 		_batch.bar(lamp, Vector3(lamp.x, h, lamp.z), 0.012, PBRMaterialLibrary.plain(Color("0c0d0f"), 0.7))
-		_batch.add(MeshKit.lathe(PackedVector2Array([Vector2(0.24, 0), Vector2(0.2, 0.05), Vector2(0.06, 0.16), Vector2(0, 0.17)]), 22), PBRMaterialLibrary.worn(Color("26352f"), 0.45, 0.3), Transform3D(Basis.IDENTITY, lamp))
+		_batch.add_arrays(MeshKit.lathe_arrays(PackedVector2Array([Vector2(0.24, 0), Vector2(0.2, 0.05), Vector2(0.06, 0.16), Vector2(0, 0.17)]), 22), PBRMaterialLibrary.worn(Color("26352f"), 0.45, 0.3), Transform3D(Basis.IDENTITY, lamp))
 		add_child(MeshKit.instance(MeshKit.lathe(PackedVector2Array([Vector2(0, -0.03), Vector2(0.05, 0.0), Vector2(0.045, 0.05), Vector2(0, 0.06)]), 14), PBRMaterialLibrary.glow(Color("ffc27a"), 4.0), lamp))
 		var light: SpotLight3D = SpotLight3D.new()
 		light.position = lamp + Vector3.DOWN * 0.02

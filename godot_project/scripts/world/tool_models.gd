@@ -83,3 +83,11 @@ static func bypass_pick(into: Node3D) -> void:
 	_bar(into, Vector3(0, 0.028, -0.06), Vector3(0, 0.028, -0.17), 0.0018, steel)
 	_bar(into, Vector3(0, 0.014, -0.06), Vector3(0, 0.014, -0.15), 0.0018, steel)
 	_box(into, Vector3(0.006, 0.03, 0.012), Vector3(0, -0.012, -0.02), steel, Vector3(0.3, 0, 0), 0.002)
+
+
+## Volume Two. Green cloth, gilt on the spine, and a ring on the cover from something round and heavy.
+static func county_history(into: Node3D) -> void:
+	_box(into, Vector3(0.17, 0.045, 0.24), Vector3(0, 0.0225, 0), PBRMaterialLibrary.worn(Color("2f5a3c"), 0.8, 0.0, 0.2), Vector3.ZERO, 0.004)
+	_box(into, Vector3(0.155, 0.036, 0.23), Vector3(0.008, 0.0225, 0), PBRMaterialLibrary.plain(Color("d2c8aa"), 0.95), Vector3.ZERO, 0.001)
+	var spine: Label3D = RoomKit.words(into, "MARROW CREEK  II", Vector3(-0.0862, 0.0225, 0), -PI * 0.5, 0.02, Color("d9b565"))
+	spine.pixel_size = 0.0003

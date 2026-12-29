@@ -10,6 +10,7 @@ const BESIDE_CAR: Vector3 = Vector3(-31.4, 0.05, 1.9)
 @onready var lockup: Lockup = $Lockup
 
 var spine: CaseSpine
+var _indoors: Array[AABB] = []
 var strip: SpineStrip
 var broll: IntroBroll
 var card: TerritoryCard
@@ -24,7 +25,7 @@ func from_car_he_sees() -> Vector3:
 
 
 func indoors() -> Array[AABB]:
-	return StreetLayout.INDOORS
+	return _indoors
 
 
 ## Not in the lockup, and not under the ground.
@@ -34,6 +35,12 @@ func is_public(at: Vector3) -> bool:
 
 
 func _set_the_table() -> void:
+	_indoors = StreetLayout.INDOORS.duplicate()
+	for shop: String in TownLayout.SHOPS:
+		_indoors.append(TownLayout.space(shop))
+	director.finished.connect(func(person: String, _walked: bool) -> void:
+		if person == "gamer" and CaseState.clues.has("gamer_chat"):
+			CaseState.mark("chat"))
 	shell_game.card_changed.connect(hud.show_card)
 	dice.card_changed.connect(hud.show_card)
 	spine = CaseSpine.new()

@@ -5,7 +5,7 @@ extends Node
 
 const RATE: int = 22050
 const FOLDER: String = "res://assets/audio/"
-const LOOPS: Array[String] = ["fire", "neon", "hiss", "wind", "sleet", "creek", "tape_hum", "muzak_rexall", "muzak_liquor", "muzak_hall", "muzak_doctor"]
+const LOOPS: Array[String] = ["fire", "neon", "hiss", "wind", "sleet", "creek", "tape_hum", "muzak_rexall", "muzak_liquor", "muzak_hall", "muzak_doctor", "muzak_diner", "muzak_pizza", "muzak_cone", "muzak_byte", "muzak_zora", "muzak_gas"]
 ## Real ones, out of real people: see assets/CREDITS_OTHERS.md. A short one for a blow, a long one for the last, and what's left in him when he's pushed.
 const GROANS: Dictionary[String, Array] = {
 	"hurt": ["groan_hurt_1", "groan_hurt_2", "groan_hurt_3", "groan_hurt_4", "groan_hurt_5", "groan_hurt_6"],
@@ -20,6 +20,8 @@ const NAMES: Array[String] = [
 	"raven", "door_rattle", "door_clunk", "crunch", "squeak", "chew", "steam_puff", "pour",
 	"grip", "pant", "bone_thud", "sinking", "heartbeat", "match", "stone_crack", "stone_fall", "glass_break",
 	"whistle", "punch", "evolve_jingle", "laser_sweep",
+	"coo", "flutter", "page",
+	"muzak_diner", "muzak_pizza", "muzak_cone", "muzak_byte", "muzak_zora", "muzak_gas",
 	"dial_tick", "tumbler", "cutlery", "slit", "needle",
 	"record_cellar", "record_tram", "record_snow", "record_stools", "jingle_wmcp", "jingle_savings", "jingle_weather",
 	"muzak_rexall", "muzak_liquor", "muzak_hall", "muzak_doctor",
@@ -182,10 +184,13 @@ func _make(sound: String) -> AudioStreamWAV:
 		"dial_tick": return _ring([1850.0, 3300.0], 0.035, 120.0, 0.4, 0.8)
 		"tumbler": return _ring([410.0, 1240.0, 2300.0], 0.13, 42.0, 0.75, 0.7)
 		"cutlery": return _twice(_ring([3150.0, 4720.0, 6900.0], 0.14, 26.0, 0.32, 0.4), 0.11)
+		"coo": return _coo()
+		"flutter": return _flutter()
+		"page": return _burst(0.32, 0.7, 5.0, 24.0, 0.28)
 		"slit": return _burst(0.16, 0.6, 7.0, 90.0, 0.7)
 		"needle": return _burst(0.9, 0.7, 1.8, 34.0, 0.35)
 		# The real ones are files, from `npm run godot:muzak`. Without them the set is on and nothing's playing.
-		"muzak_rexall", "muzak_liquor", "muzak_hall", "muzak_doctor", "record_cellar", "record_tram", "record_snow", "record_stools", "jingle_wmcp", "jingle_savings", "jingle_weather": return _hum([110.0, 165.0], 0.03, 0.03)
+		"muzak_rexall", "muzak_liquor", "muzak_hall", "muzak_doctor", "muzak_diner", "muzak_pizza", "muzak_cone", "muzak_byte", "muzak_zora", "muzak_gas", "record_cellar", "record_tram", "record_snow", "record_stools", "jingle_wmcp", "jingle_savings", "jingle_weather": return _hum([110.0, 165.0], 0.03, 0.03)
 		# Files as well. Without them, somebody only loses his breath.
 		"groan_hurt_1", "groan_hurt_2", "groan_hurt_3", "groan_hurt_4", "groan_hurt_5", "groan_hurt_6", "groan_down_1", "groan_down_2", "groan_down_3", "groan_sigh_1", "groan_sigh_2", "groan_sigh_3": return _breath()
 		"fire": return _fire()
@@ -343,6 +348,36 @@ func _squeak() -> AudioStreamWAV:
 		var t: float = float(i) / RATE
 		phase += (3100.0 + 900.0 * sin(t * 60.0) - 2200.0 * t) / RATE
 		out[i] = (sin(TAU * phase) + 0.3 * sin(TAU * phase * 2.0)) * 0.3 * sin(clampf(t / 0.2, 0.0, 1.0) * PI) * (0.4 if t > 0.09 and t < 0.12 else 1.0)
+	return _pack(out, false)
+
+
+## A pigeon, thinking: three soft notes from the back of the throat.
+func _coo() -> AudioStreamWAV:
+	var out: PackedFloat32Array = _silence(1.15)
+	var phase: float = 0.0
+	for i: int in out.size():
+		var t: float = float(i) / RATE
+		var loud: float = 0.0
+		var f: float = 300.0
+		for note: Array in [[0.0, 0.22, 290.0], [0.27, 0.42, 335.0], [0.74, 0.36, 285.0]]:
+			var u: float = (t - float(note[0])) / float(note[1])
+			if u > 0.0 and u < 1.0:
+				loud = pow(sin(u * PI), 0.8)
+				f = float(note[2]) * (1.0 + 0.09 * sin(u * PI))
+		phase += f / RATE
+		out[i] = (sin(TAU * phase) + 0.18 * sin(TAU * phase * 2.0)) * loud * (0.8 + 0.2 * sin(TAU * 24.0 * t)) * 0.42
+	return _pack(out, false)
+
+
+## A dozen pairs of wings deciding at once.
+func _flutter() -> AudioStreamWAV:
+	var out: PackedFloat32Array = _silence(1.9)
+	var low: float = 0.0
+	for i: int in out.size():
+		var t: float = float(i) / RATE
+		low = lerpf(low, _rng.randf_range(-1.0, 1.0), 0.22)
+		var beats: float = pow(absf(sin(PI * 12.5 * t * (1.0 - t * 0.12))), 5.0) + 0.6 * pow(absf(sin(PI * 10.7 * t + 0.8)), 6.0) + 0.4 * pow(absf(sin(PI * 14.1 * t + 1.9)), 6.0)
+		out[i] = low * beats * minf(1.0, t * 30.0) * exp(-t * 1.5) * 1.1
 	return _pack(out, false)
 
 

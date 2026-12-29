@@ -22,7 +22,7 @@ func _ready() -> void:
 	batch.bar(Vector3(-length * 0.5, 1.9, 0.14), Vector3(length * 0.5, 1.9, 0.14), 0.06, copper)
 	batch.bar(Vector3(length * 0.5, 1.9, 0.14), Vector3(length * 0.5, 0.0, 0.14), 0.06, copper)
 	for x: float in [-length * 0.5 + 0.3, 0.0, length * 0.5 - 0.3]:
-		batch.add(MeshKit.lathe(PackedVector2Array([Vector2(0.06, -0.05), Vector2(0.1, -0.05), Vector2(0.1, 0.05), Vector2(0.06, 0.05)]), 8), copper, Transform3D(Basis(Vector3.BACK, PI * 0.5), Vector3(x, 1.9, 0.14)))
+		batch.add_arrays(MeshKit.lathe_arrays(PackedVector2Array([Vector2(0.06, -0.05), Vector2(0.1, -0.05), Vector2(0.1, 0.05), Vector2(0.06, 0.05)]), 8), copper, Transform3D(Basis(Vector3.BACK, PI * 0.5), Vector3(x, 1.9, 0.14)))
 	batch.commit("pipe")
 
 	_fog = FogMaterial.new()

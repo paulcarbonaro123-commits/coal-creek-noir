@@ -83,9 +83,10 @@ func _building(b: Dictionary) -> void:
 	var x0: float = b["x0"]
 	var x1: float = b["x1"]
 	var h: float = b["h"]
-	var face: float = SOUTH_FACE if south else NORTH_FACE
 	var out: float = -1.0 if south else 1.0
-	var back: float = face - out * DEPTH
+	var face: float = b.get("face", SOUTH_FACE if south else NORTH_FACE)
+	var deep: float = b.get("deep", DEPTH)
+	var back: float = face - out * deep
 	var wall: StandardMaterial3D = _mat(b["wall"])
 	var trim: StandardMaterial3D = _mat("concrete", Color("a8a297"))
 	var wood: StandardMaterial3D = _mat("painted")
@@ -97,6 +98,8 @@ func _building(b: Dictionary) -> void:
 		_batch.block(Vector3(r["x1"], 0, face), Vector3(x1, h, back), wall)
 		_batch.block(Vector3(r["x0"], 0, r["z1"]), Vector3(r["x1"], h, back), wall)
 		_batch.block(Vector3(r["x0"], r["h"], face), Vector3(r["x1"], h, r["z1"]), wall)
+	elif b.has("room"):
+		_hollow(b, face, out, back, wall)
 	elif b.has("clinic"):
 		var c: Dictionary = StreetLayout.CLINIC
 		_batch.block(Vector3(x0, -0.25, back), Vector3(c["x0"], h, face), wall, "concrete", 0.04)
@@ -118,7 +121,11 @@ func _building(b: Dictionary) -> void:
 		_batch.block(Vector3(x0, -0.25, minf(face, back)), Vector3(x1, h, maxf(face, back)), wall, "concrete", 0.04)
 
 	# Plinth, corner piers, cornice with its row of blocks.
-	if front != "shop":
+	if front == "room":
+		var r: Dictionary = b["room"]
+		for span: Vector2 in [Vector2(x0, r["x0"]), Vector2(r["x1"], x1)]:
+			_face_box(span.x, span.y, 0.0, 0.55, face, out, 0.09, trim)
+	elif front != "shop":
 		_face_box(x0, float(b.get("shop_to", x1)) + (0.4 if b.has("shop_to") else 0.0), 0.0, 0.55, face, out, 0.09, trim)
 	for x: float in [x0, x1 - 0.5]:
 		_face_box(x, x + 0.5, 0.0, h, face, out, 0.13, wall)
@@ -132,10 +139,12 @@ func _building(b: Dictionary) -> void:
 	_storefront(b, face, out, trim, wood)
 	_upper_windows(b, face, out, trim)
 
+	if b.has("flag"):
+		StoreFlag.hang(self, Vector3(float(b["flag"]), 3.05, face + out * 0.1), 0.0 if out > 0.0 else PI, Color(b.get("paint", "b03a2e")), hash(b["id"]) % 3)
 	if b.has("gable"):
 		var rise: float = b["gable"]
 		var ridge_x: bool = b["ridge_x"]
-		var roof: ArrayMesh = MeshKit.gable(x1 - x0 + (0.0 if ridge_x else 0.5), DEPTH + (0.9 if ridge_x else 0.0), rise, ridge_x)
+		var roof: ArrayMesh = MeshKit.gable(x1 - x0 + (0.0 if ridge_x else 0.5), deep + (0.9 if ridge_x else 0.0), rise, ridge_x)
 		var on_top: Transform3D = Transform3D(Basis.IDENTITY, Vector3((x0 + x1) * 0.5, h + 0.06, (face + back) * 0.5))
 		_batch.add(roof, _mat("shingle"), on_top)
 		# People go up there now.
@@ -144,8 +153,8 @@ func _building(b: Dictionary) -> void:
 		# Tar and gravel, a hatch, and two vents nobody has looked at since the furnace went.
 		var tar: Material = _mat("asphalt", Color("8d9092"))
 		_batch.block(Vector3(x0 + 0.02, h - 0.02, minf(face - out * 0.3, back)), Vector3(x1 - 0.02, h + 0.012, maxf(face - out * 0.3, back)), tar, "asphalt", 0.0)
-		for vent: Vector2 in [Vector2(x0 + 2.2, face - out * 7.5), Vector2(x1 - 2.4, face - out * 9.4)]:
-			_batch.add(MeshKit.lathe(PackedVector2Array([Vector2(0.13, 0), Vector2(0.13, 0.5), Vector2(0.24, 0.52), Vector2(0.24, 0.6), Vector2(0, 0.74)]), 16), _mat("rust"), Transform3D(Basis.IDENTITY, Vector3(vent.x, h, vent.y)))
+		for vent: Vector2 in [Vector2(x0 + 2.2, face - out * deep * 0.62), Vector2(x1 - 2.4, face - out * deep * 0.78)]:
+			_batch.add_arrays(MeshKit.lathe_arrays(PackedVector2Array([Vector2(0.13, 0), Vector2(0.13, 0.5), Vector2(0.24, 0.52), Vector2(0.24, 0.6), Vector2(0, 0.74)]), 16), _mat("rust"), Transform3D(Basis.IDENTITY, Vector3(vent.x, h, vent.y)))
 			_batch.solid(Vector3(vent.x - 0.16, h, vent.y - 0.16), Vector3(vent.x + 0.16, h + 0.7, vent.y + 0.16), "metal")
 		_batch.block(Vector3(x0, h, face - out * 0.3), Vector3(x1, h + 0.55, face), wall)
 		_batch.box(Vector3(x0 - 0.04, h + 0.55, face - out * 0.38), Vector3(x1 + 0.04, h + 0.66, face + out * 0.08), trim)
@@ -156,6 +165,69 @@ func _building(b: Dictionary) -> void:
 	for y: float in [0.9, 2.8, 4.7]:
 		_batch.box(Vector3(px - 0.08, y, pz - 0.07), Vector3(px + 0.08, y + 0.06, pz + 0.07), _mat("rust"))
 	_batch.commit(b["id"])
+
+
+## A room behind the front, with a floor in it: { x0, x1, deep, h, door0, door1, floor, trim, boarded }. The walls are what's left of the building. What's in the room is a ShopRoom.
+func _hollow(b: Dictionary, face: float, out: float, back: float, wall: Material) -> void:
+	var r: Dictionary = b["room"]
+	var x0: float = b["x0"]
+	var x1: float = b["x1"]
+	var h: float = b["h"]
+	var end: float = face - out * float(r["deep"])
+	_batch.block(Vector3(x0, -0.25, face), Vector3(r["x0"], h, back), wall, "concrete", 0.04)
+	_batch.block(Vector3(r["x1"], -0.25, face), Vector3(x1, h, back), wall, "concrete", 0.04)
+	_batch.block(Vector3(r["x0"], -0.25, end), Vector3(r["x1"], h, back), wall)
+	_batch.block(Vector3(r["x0"], r["h"], face), Vector3(r["x1"], h, end), wall)
+	_batch.block(Vector3(r["x0"], -0.25, face), Vector3(r["x1"], StreetLayout.CURB, end), _mat(r["floor"], Color(r.get("tint", "ffffff"))), r["floor"], 0.0)
+	# The front: a sill, a lintel, posts, and a door that somebody has propped open. From across the street the glass is only lit.
+	var trim: Material = _mat("painted", Color(r["trim"]))
+	var near: float = face - out * 0.1
+	for bay: Vector2 in [Vector2(r["x0"], r["door0"]), Vector2(r["door1"], r["x1"])]:
+		_batch.block(Vector3(bay.x, 0.1, near), Vector3(bay.y, 0.8, face), trim, "wood")
+		_batch.solid(Vector3(bay.x, 0.8, near), Vector3(bay.y, 2.5, near + out * 0.05))
+		var posts: int = maxi(1, roundi((bay.y - bay.x) / 1.9))
+		for i: int in posts + 1:
+			var x: float = lerpf(bay.x + 0.04, bay.y - 0.04, float(i) / posts)
+			_batch.box(Vector3(x - 0.04, 0.8, near), Vector3(x + 0.04, 2.5, face), trim, 0.008)
+		if r.get("boarded", false):
+			_batch.box(Vector3(bay.x, 0.8, near + out * 0.02), Vector3(bay.y, 2.5, near + out * 0.05), PBRMaterialLibrary.worn(Color("5b6064"), 0.3), 0.0)
+			continue
+		var wide: Vector3 = Vector3(bay.y - bay.x, 1.7, 0.012)
+		var middle: Vector3 = Vector3((bay.x + bay.y) * 0.5, 1.65, near + out * 0.03)
+		var clear: MeshInstance3D = MeshKit.instance(MeshKit.box(wide, 0.0), _shop_glass(Color(r["lit"])), middle)
+		clear.visibility_range_end = ShopRoom.OPENS
+		var lit: MeshInstance3D = MeshKit.instance(MeshKit.box(wide, 0.0), PBRMaterialLibrary.window(Color(r["lit"]), 1.0, false), middle)
+		lit.visibility_range_begin = ShopRoom.OPENS
+		for pane: MeshInstance3D in [clear, lit]:
+			pane.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			_batch.add_child(pane)
+	_batch.block(Vector3(r["x0"], 2.5, near), Vector3(r["x1"], r["h"], face), trim, "wood")
+	if not r.get("boarded", false):
+		var ajar: Transform3D = Transform3D(Basis(Vector3.UP, 1.25 * out), Vector3(float(r["door0"]) + 0.03, 0.16, face + out * 0.02))
+		var leaf: float = float(r["door1"]) - float(r["door0"]) - 0.06
+		for part: Array in [[Vector3(leaf, 0.75, 0.045), 0.375], [Vector3(leaf, 0.12, 0.045), 2.22]]:
+			_batch.add_arrays(MeshKit.box_arrays(part[0], 0.01), trim, ajar * Transform3D(Basis.IDENTITY, Vector3(leaf * 0.5, part[1], 0)))
+		for x: float in [0.05, leaf - 0.05]:
+			_batch.add_arrays(MeshKit.box_arrays(Vector3(0.1, 1.5, 0.045), 0.01), trim, ajar * Transform3D(Basis.IDENTITY, Vector3(x, 1.45, 0)))
+	# Until somebody's near enough to look in, there's a room's worth of dark in the doorway.
+	var dark: MeshInstance3D = MeshKit.instance(MeshKit.box(Vector3(float(r["door1"]) - float(r["door0"]), 2.35, 0.02), 0.0), PBRMaterialLibrary.plain(Color(r["lit"]).darkened(0.82), 1.0), Vector3((float(r["door0"]) + float(r["door1"])) * 0.5, 1.32, near - out * 0.1))
+	dark.visibility_range_begin = ShopRoom.OPENS
+	_batch.add_child(dark)
+
+
+static var _clear_glass: Dictionary[Color, StandardMaterial3D] = {}
+
+
+## `warm` is what's on inside: a little of it is always in the glass.
+static func _shop_glass(warm: Color = Color.BLACK) -> StandardMaterial3D:
+	if not _clear_glass.has(warm):
+		var glass: StandardMaterial3D = PBRMaterialLibrary.plain(Color(0.4, 0.42, 0.42, 0.14), 0.05).duplicate() as StandardMaterial3D
+		glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		glass.emission_enabled = warm != Color.BLACK
+		glass.emission = warm
+		glass.emission_energy_multiplier = 0.55
+		_clear_glass[warm] = glass
+	return _clear_glass[warm]
 
 
 ## A slab standing `proud` meters off a facade.
@@ -184,8 +256,9 @@ func _storefront(b: Dictionary, face: float, out: float, trim: Material, wood: M
 		_batch.box(Vector3(middle - 3.0, 4.05, face + out * 2.19), Vector3(middle + 3.0, 4.95, face + out * 2.24), _mat("plaster", Color("c9c0a8")))
 		var letters: Label3D = _lettering(b["marquee"], Color("1b1a19"), 0.0045)
 		letters.position = Vector3(middle, 4.5, face + out * 2.255)
+		letters.rotation.y = 0.0 if out > 0.0 else PI
 		add_child(letters)
-	if front == "shop":
+	if front in ["shop", "room"]:
 		return
 
 	var door0: float = middle - 0.55
@@ -227,7 +300,7 @@ func _storefront(b: Dictionary, face: float, out: float, trim: Material, wood: M
 	for panel: float in [0.35, 1.3]:
 		_face_box(door0 + 0.16, door1 - 0.16, panel, panel + 0.8, face, out, 0.075, wood)
 	_face_box(door0, door1, 2.36, 2.8, face, out, 0.03, PBRMaterialLibrary.worn(Color("22272b"), 0.12), 0.0)
-	_batch.add(MeshKit.lathe(PackedVector2Array([Vector2(0, -0.035), Vector2(0.03, -0.02), Vector2(0.03, 0.02), Vector2(0, 0.035)]), 12), PBRMaterialLibrary.worn(Color("a07c3c"), 0.3, 0.9, 0.1), Transform3D(Basis.IDENTITY, Vector3(door1 - 0.1, 1.15, face + out * 0.1)))
+	_batch.add_arrays(MeshKit.lathe_arrays(PackedVector2Array([Vector2(0, -0.035), Vector2(0.03, -0.02), Vector2(0.03, 0.02), Vector2(0, 0.035)]), 12), PBRMaterialLibrary.worn(Color("a07c3c"), 0.3, 0.9, 0.1), Transform3D(Basis.IDENTITY, Vector3(door1 - 0.1, 1.15, face + out * 0.1)))
 
 
 ## Something to see against a lit window.
@@ -257,8 +330,10 @@ func _upper_windows(b: Dictionary, face: float, out: float, trim: Material) -> v
 			var x: float = x0 + (i + 0.5) * step
 			var roll: int = hash(str(b["id"]) + str(i) + str(y)) % 10
 			var pane: Material = PBRMaterialLibrary.worn(Color("171b20"), 0.1)
-			if roll == 0:
-				pane = PBRMaterialLibrary.glow(Color("d98f3e"), 0.3)
+			# Somebody lives up there: a lamp, a curtain, and whoever it is, going to and fro behind it.
+			if roll in [0, 5] or (b.get("lived_in", false) and roll in [1, 2, 6]):
+				UpstairsWindow.put(_batch, Vector3(x, y + 0.7, face + out * 0.022), 0.0 if out > 0.0 else PI, hash(str(b["id"]) + str(x) + str(y)))
+				roll = 9
 			_face_box(x - 0.5, x + 0.5, y, y + 1.4, face, out, 0.02, pane, 0.0)
 			_face_box(x - 0.6, x - 0.48, y, y + 1.4, face, out, 0.1, trim)
 			_face_box(x + 0.48, x + 0.6, y, y + 1.4, face, out, 0.1, trim)
@@ -362,8 +437,8 @@ func _clinic() -> void:
 	for part: Array in [[Vector3(0, 0, -0.02), Vector3(1.0, 0.85, 0.02)], [Vector3(0, 0.85, -0.02), Vector3(0.12, 2.2, 0.02)], [Vector3(0.88, 0.85, -0.02), Vector3(1.0, 2.2, 0.02)], [Vector3(0, 2.08, -0.02), Vector3(1.0, 2.24, 0.02)]]:
 		var low: Vector3 = part[0]
 		var high: Vector3 = part[1]
-		_batch.add(MeshKit.box(high - low, 0.012), trim, swung * Transform3D(Basis.IDENTITY, (low + high) * 0.5))
-	_batch.add(MeshKit.box(Vector3(0.78, 1.25, 0.008), 0.0), _frosted(), swung * Transform3D(Basis.IDENTITY, Vector3(0.5, 1.46, 0)))
+		_batch.add_arrays(MeshKit.box_arrays(high - low, 0.012), trim, swung * Transform3D(Basis.IDENTITY, (low + high) * 0.5))
+	_batch.add_arrays(MeshKit.box_arrays(Vector3(0.78, 1.25, 0.008), 0.0), _frosted(), swung * Transform3D(Basis.IDENTITY, Vector3(0.5, 1.46, 0)))
 	var leaf: BoxShape3D = BoxShape3D.new()
 	leaf.size = Vector3(1.0, 2.24, 0.05)
 	_batch.solid_shape(leaf, swung * Transform3D(Basis.IDENTITY, Vector3(0.5, 1.12, 0)), "wood")
@@ -615,7 +690,6 @@ func _edges() -> void:
 	_fence(Vector3(19.5, 0, 20), Vector3(19.5, 0, 21), 2.4)
 	_fence(Vector3(19.5, 0, 35), Vector3(19.5, 0, 36), 2.4)
 	_fence(Vector3(27, 0, 20), Vector3(27, 0, 36), 2.4)
-	_fence(Vector3(19.5, 0, 36), Vector3(27, 0, 36), 2.4)
 	_batch.box(Vector3(-60, -0.4, 20), Vector3(3.0, -0.02, 70), _mat("dirt"), 0.0)
 	_batch.box(Vector3(3.0, -0.4, 20), Vector3(19.4, -0.02, 21), _mat("dirt"), 0.0)
 	_batch.box(Vector3(3.0, -0.4, 35), Vector3(19.4, -0.02, 70), _mat("dirt"), 0.0)
@@ -624,7 +698,7 @@ func _edges() -> void:
 	_batch.commit("edges")
 	for i: int in 26:
 		var x: float = 6.0 + (hash(i * 7) % 340) / 10.0
-		var z: float = 38.5 + (hash(i * 13) % 160) / 10.0
+		var z: float = 76.5 + (hash(i * 13) % 160) / 10.0
 		var size: float = 0.8 + (hash(i * 29) % 60) / 100.0
 		PropLoader.spawn("pine", _batch, StandIns.pine, Transform3D(Basis(Vector3.UP, i * 1.7).scaled(Vector3.ONE * size), Vector3(x, -0.1, z)))
 
@@ -635,7 +709,7 @@ func _street_furniture() -> void:
 	var metal: Material = _mat("metal")
 	for i: int in StreetLayout.POLES.size():
 		var x: float = StreetLayout.POLES[i]
-		_batch.add(MeshKit.lathe(PackedVector2Array([Vector2(0.15, 0), Vector2(0.11, 8.4), Vector2(0, 8.4)]), 12), _mat("painted"), Transform3D(Basis.IDENTITY, Vector3(x, 0, 5.7)))
+		_batch.add_arrays(MeshKit.lathe_arrays(PackedVector2Array([Vector2(0.15, 0), Vector2(0.11, 8.4), Vector2(0, 8.4)]), 12), _mat("painted"), Transform3D(Basis.IDENTITY, Vector3(x, 0, 5.7)))
 		_batch.solid(Vector3(x - 0.13, 0, 5.57), Vector3(x + 0.13, 8.3, 5.83), "wood")
 		_batch.box(Vector3(x - 0.06, 8.3, 4.7), Vector3(x + 0.06, 8.45, 6.7), _mat("painted"))
 		if i > 0:

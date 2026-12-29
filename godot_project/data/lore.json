@@ -3680,6 +3680,460 @@
     "text": "Not a thing. I owe that ridiculous man a letter."
    }
   ],
+  "kids_cone": [
+   {
+    "who": "KID",
+    "text": "It's two scoops for a dollar if you eat it outside. She says it's advertising."
+   },
+   {
+    "who": "SKATER",
+    "text": "I can't feel my face."
+   },
+   {
+    "who": "KID",
+    "text": "That's how you know it's working."
+   },
+   {
+    "who": "SKATER",
+    "text": "Bet you can't say 'rink' ten times."
+   },
+   {
+    "who": "KID",
+    "text": "There isn't a rink. That's why it's hard."
+   }
+  ],
+  "kids_lab": [
+   {
+    "who": "TEEN",
+    "text": "My history teacher says to find a second source. So I asked my other history teacher."
+   },
+   {
+    "who": "SKATER",
+    "text": "One bar. If I stand on the bench I get two."
+   },
+   {
+    "who": "TEEN",
+    "text": "Then you'd be on the bench."
+   },
+   {
+    "who": "SKATER",
+    "text": "It's a small price."
+   }
+  ],
+  "kids_foyer": [
+   {
+    "who": "TEEN",
+    "text": "It's five dollars to stand in the lobby, and it's worth it. It's warm, and there's a chair."
+   },
+   {
+    "who": "SKATER",
+    "text": "What's playing?"
+   },
+   {
+    "who": "TEEN",
+    "text": "Nothing. It got good reviews, though."
+   }
+  ],
+  "kids_run": [
+   {
+    "who": "TEEN",
+    "text": "Inside! Everybody, come on, inside!"
+   }
+  ],
+  "kids_gun": [
+   {
+    "who": "HOWARD",
+    "text": "Not with kids on the sidewalk. Not ever."
+   }
+  ],
+  "ansel": [
+   {
+    "who": "ANSEL",
+    "text": "We close at nine. I've never been strict about which nine."
+   },
+   {
+    "who": "ANSEL",
+    "text": "You may whisper. I'll know if you don't."
+   },
+   {
+    "who": "ANSEL",
+    "text": "Somebody has to be here with the lights on. It might as well be me."
+   }
+  ],
+  "favor_book_ask": [
+   {
+    "who": "ANSEL",
+    "text": "Volume Two of the county history has been overdue since 2019. The card's on my desk, if you can read a hand like that."
+   },
+   {
+    "who": "ANSEL",
+    "text": "It's the volume with the mine maps in it. I'd very much like to know who needed those."
+   }
+  ],
+  "favor_book_wait": [
+   {
+    "who": "ANSEL",
+    "text": "Green cloth, gilt on the spine, about so thick. I'm told that it's holding something up."
+   }
+  ],
+  "favor_book_done": [
+   {
+    "who": "ANSEL",
+    "text": "Six years, at a nickel a day. I'll waive it, since you've dusted it."
+   },
+   {
+    "who": "ANSEL",
+    "text": "Take this. A locksmith left it in Volume One, and never came back for either."
+   }
+  ],
+  "found_book": [
+   {
+    "who": "HOWARD",
+    "text": "Volume Two, holding up the short leg of the future. She'll want to know."
+   }
+  ],
+  "look_checkout": [
+   {
+    "who": "HOWARD",
+    "text": "Checked out in October 2019, signed with a Z and a small drawing of a hand."
+   }
+  ],
+  "look_tunnels": [
+   {
+    "who": "HOWARD",
+    "text": "A book on tunnels, returned last October. It's never been checked in, because then somebody could take it out."
+   }
+  ],
+  "look_archive": [
+   {
+    "who": "HOWARD",
+    "text": "Lantern slides, plat maps, a century of who owned what. The last drawer's been emptied with a good deal of care."
+   }
+  ],
+  "look_shelves": [
+   {
+    "who": "HOWARD",
+    "text": "Every spine's been straightened. That's not tidiness, that's a watch."
+   }
+  ],
+  "barista": [
+   {
+    "who": "BARISTA",
+    "text": "It's called a Marrow. It's coffee, but I charge a dollar more and look sorry."
+   },
+   {
+    "who": "BARISTA",
+    "text": "Internet's four dollars an hour. It's the same internet, it's only slower."
+   },
+   {
+    "who": "BARISTA",
+    "text": "He's been on that machine since four. I keep putting muffins near him, like a deer."
+   }
+  ],
+  "marrow": [
+   {
+    "who": "HOWARD",
+    "text": "Hot, and it tastes of the pot. I'll take it."
+   }
+  ],
+  "gamer": [
+   {
+    "who": "GAMER",
+    "text": "Hang on, hang on, hang on. Okay, dead, hi."
+   },
+   {
+    "who": "GAMER",
+    "text": "It's a sixteen-year-old game on a twenty-year-old computer. We've got one troll, and he's lonely."
+   }
+  ],
+  "look_screen": [
+   {
+    "who": "HOWARD",
+    "text": "A castle, in about nine colors. There's a name in the party list with a gray dot next to it, and nobody's removed it."
+   }
+  ],
+  "sal": [
+   {
+    "who": "SAL",
+    "text": "Wrong Sal. Everybody looks at me like I'm about to hit them, and I'm only holding a spoon."
+   },
+   {
+    "who": "SAL",
+    "text": "You want to make one? Wash your hands, I'll tell you when you're wrong."
+   },
+   {
+    "who": "SAL",
+    "text": "The oven's from 1922. It's outlived two mines and my father."
+   }
+  ],
+  "pizza_ticket": [
+   {
+    "who": "SAL",
+    "text": "Ticket's up. Throw it like you mean it, and catch it like you're sorry."
+   }
+  ],
+  "pizza_good": [
+   {
+    "who": "SAL",
+    "text": "Look at that. I'd put my name on it, and my name's on the window."
+   }
+  ],
+  "pizza_fair": [
+   {
+    "who": "SAL",
+    "text": "It's round, mostly. People have been fed worse by people who loved them."
+   }
+  ],
+  "pizza_burnt": [
+   {
+    "who": "SAL",
+    "text": "That's not a crust, that's a roof. Somebody'll eat it, it's Tuesday."
+   }
+  ],
+  "pizza_raw": [
+   {
+    "who": "SAL",
+    "text": "It's still thinking about it. Two more minutes, next time."
+   }
+  ],
+  "pizza_wrong": [
+   {
+    "who": "SAL",
+    "text": "She asked for peppers. That's a mushroom, detective."
+   }
+  ],
+  "pizza_enough": [
+   {
+    "who": "SAL",
+    "text": "That's all the tickets. Sit down, eat, you've earned it twice."
+   }
+  ],
+  "slice": [
+   {
+    "who": "HOWARD",
+    "text": "Folded, over a paper plate, standing up. I could climb something."
+   }
+  ],
+  "look_oven": [
+   {
+    "who": "HOWARD",
+    "text": "A hundred and four years of the same fire. There isn't a marriage in town that can say it."
+   }
+  ],
+  "scooper": [
+   {
+    "who": "SCOOPER",
+    "text": "We've got vanilla, and we've got vanilla that fell. The second one's cheaper."
+   },
+   {
+    "who": "SCOOPER",
+    "text": "It's warmer in the freezer than it is out there. I've checked, it's how I take my breaks."
+   },
+   {
+    "who": "SCOOPER",
+    "text": "That jingle's been going since 2009. I don't hear it any more, I only dream it."
+   }
+  ],
+  "look_flavors": [
+   {
+    "who": "HOWARD",
+    "text": "Thirty-one flavors on the board, and thirty crossed out. The one left is 'Other.'"
+   }
+  ],
+  "usher": [
+   {
+    "who": "USHER",
+    "text": "One for the eight o'clock? There's no eight o'clock, but I can do you a very good seat."
+   },
+   {
+    "who": "USHER",
+    "text": "No refunds. In twenty years nobody's ever asked for one, because there's nothing to be let down by."
+   },
+   {
+    "who": "USHER",
+    "text": "There's a man on the roof who used to do my job. We don't discuss it."
+   }
+  ],
+  "look_pulp_1": [
+   {
+    "who": "HOWARD",
+    "text": "'The Widow Wore a Wire.' She did, too, it was two hours of humming."
+   }
+  ],
+  "look_pulp_2": [
+   {
+    "who": "HOWARD",
+    "text": "'Mud on the Mayor.' It closed after one night, and so did the director."
+   }
+  ],
+  "look_pulp_3": [
+   {
+    "who": "HOWARD",
+    "text": "'A Slab for Mr. Friday.' I've had that week."
+   }
+  ],
+  "zora": [
+   {
+    "who": "ZORA",
+    "text": "Sit, sit. The spirits are on a break, so you'll get me."
+   },
+   {
+    "who": "ZORA",
+    "text": "You've got a long lifeline. It's been folded, but it's long."
+   }
+  ],
+  "zora_poor": [
+   {
+    "who": "ZORA",
+    "text": "I saw that you'd be short. It's five scrip to see anything else."
+   }
+  ],
+  "zora_again": [
+   {
+    "who": "ZORA",
+    "text": "The cards are tired, and so are you. Come back when something's happened."
+   }
+  ],
+  "card_wheel": [
+   {
+    "who": "ZORA",
+    "text": "The Wheel. The next thing you lose at a table comes straight back, and don't ask me how."
+   }
+  ],
+  "card_moon": [
+   {
+    "who": "ZORA",
+    "text": "The Moon, right way up. Your next win tonight pays a little more than it should."
+   }
+  ],
+  "card_tower": [
+   {
+    "who": "ZORA",
+    "text": "The Tower. Your next win tonight will be a thin one, and that's what you get for asking."
+   }
+  ],
+  "read_tapes": [
+   {
+    "who": "ZORA",
+    "text": "I see a voice in a small box. He's still talking, and there's one you haven't heard."
+   }
+  ],
+  "read_tank": [
+   {
+    "who": "ZORA",
+    "text": "I see water, high up, and no water in it. Drink something hot before you go to look."
+   }
+  ],
+  "read_deposit": [
+   {
+    "who": "ZORA",
+    "text": "I see a bank that's shut and a mouth that isn't. There's light in it, and it bends."
+   }
+  ],
+  "read_grate": [
+   {
+    "who": "ZORA",
+    "text": "There's a road under the road. It starts where the boy burns his barrel."
+   }
+  ],
+  "read_archive": [
+   {
+    "who": "ZORA",
+    "text": "I see a quiet woman, and a door behind her that she looks at when she thinks you aren't."
+   }
+  ],
+  "read_riddles": [
+   {
+    "who": "ZORA",
+    "text": "There's a man above the pictures with three questions. He's cold, and he'd like the company."
+   }
+  ],
+  "read_nothing": [
+   {
+    "who": "ZORA",
+    "text": "I see nothing you've missed. That's five scrip's worth of good news, take it."
+   }
+  ],
+  "look_palm": [
+   {
+    "who": "HOWARD",
+    "text": "She's holding the ball steady with a library book. The future's got a short leg."
+   }
+  ],
+  "dottie_in": [
+   {
+    "who": "HOWARD",
+    "text": "Chairs up, pie case lit, and somebody's still paying for the music."
+   }
+  ],
+  "look_eel": [
+   {
+    "who": "HOWARD",
+    "text": "'Now serving, peeled eel.' It'd be worse if they'd been serving it the other way."
+   }
+  ],
+  "look_jukebox": [
+   {
+    "who": "HOWARD",
+    "text": "B-7, over and over. Whoever put that quarter in had something on their mind."
+   }
+  ],
+  "look_pie": [
+   {
+    "who": "HOWARD",
+    "text": "One slice, under glass. It's got a reserved sign on it."
+   }
+  ],
+  "look_bulletin": [
+   {
+    "who": "HOWARD",
+    "text": "'Lost, one goose, answers to nothing. If found, he's fine, leave him.'"
+   },
+   {
+    "who": "HOWARD",
+    "text": "'Accordion lessons, accordion for sale.' There's a story in the order of those."
+   },
+   {
+    "who": "HOWARD",
+    "text": "'To whoever took the bench: it's still our bench.'"
+   }
+  ],
+  "look_flags": [
+   {
+    "who": "HOWARD",
+    "text": "Somebody irons that flag. There's no wind most nights, and it's ironed."
+   }
+  ],
+  "look_graffiti": [
+   {
+    "who": "HOWARD",
+    "text": "'Gerald was here.' Under it, in better handwriting, 'and we were glad.'"
+   }
+  ],
+  "pigeons": [
+   {
+    "who": "HOWARD",
+    "text": "Eleven pigeons and a waiting list. It's the only full building on the street."
+   }
+  ],
+  "pigeons_fed": [
+   {
+    "who": "HOWARD",
+    "text": "Half a crust of Sal's. They've got opinions about the sauce."
+   }
+  ],
+  "hint_book_asked": [
+   {
+    "who": "OPERATOR",
+    "text": "A Z, and a drawing of a hand? There's a neon one on Breaker Street, so look low down."
+   }
+  ],
+  "hint_book_ready": [
+   {
+    "who": "OPERATOR",
+    "text": "You're holding a library book. She's still up, and she'd like it back."
+   }
+  ],
   "call_ledger": [
    {
     "who": "MILES",
@@ -4542,6 +4996,69 @@
      ]
     }
    }
+  },
+  "gamer": {
+   "who": "gamer",
+   "back": "Okay, I paused it. You can't actually pause it, I just died.",
+   "left": "Cool. Cool, cool, cool.",
+   "start": "hello",
+   "beats": {
+    "hello": {
+     "say": [
+      "If you're from the school, I'm sick. If you're not from the school, I'm still kind of sick."
+     ],
+     "next": "ask"
+    },
+    "ask": {
+     "replies": [
+      {
+       "text": "Does anybody know you're out this late?",
+       "to": "late"
+      },
+      {
+       "text": "Who's the gray dot?",
+       "to": "friend"
+      },
+      {
+       "text": "What was the last thing she typed?",
+       "to": "chat"
+      },
+      {
+       "text": "You did right, writing it down. Go and sit where your mother can see you.",
+       "to": "bye",
+       "again": true
+      }
+     ],
+     "next": "bye"
+    },
+    "late": {
+     "say": [
+      "My mom's on nights at the laundry, across the way. She can see this chair from the dryers."
+     ],
+     "next": "ask"
+    },
+    "friend": {
+     "say": [
+      "A girl from school. She healed, she was really good, and everybody else always wants to be the knight.",
+      "They found her phone, so they stopped looking at what she typed. She never typed on her phone, she typed here."
+     ],
+     "next": "ask"
+    },
+    "chat": {
+     "say": [
+      "8:41. 'Back in a bit, the beer van's by the school again. It never clinks.'",
+      "I said 'lol' and I went to get a snack. That's what I said.",
+      "I wrote it down, with the time. Nobody ever asked me for it till you."
+     ],
+     "lead": "gamer_chat",
+     "next": "ask"
+    },
+    "bye": {
+     "say": [
+      "She can. Hey, mister, you want the login? I kept her character alive."
+     ]
+    }
+   }
   }
  },
  "evidence": {
@@ -4622,7 +5139,8 @@
    }
   ],
   "vera": [],
-  "captain": []
+  "captain": [],
+  "gamer": []
  },
  "leads": {
   "wes_street": "Trimble films Coal Street at two in the morning. He doesn't know what he's got.",
@@ -4631,7 +5149,8 @@
   "luther_sum": "The Mayor knew about the four miles the same week. Gaines hadn't told anybody but the ledger.",
   "luther_mitten": "Two gray mittens. Gaines has one and I have the other, and neither of us said whose.",
   "maeve_building": "The Mayor has tried to buy the Damp Lamp twice, since the pipe under it started tapping.",
-  "captain_file": "Tunn's vans go out at two. Three statements have the hour, and none has a plate."
+  "captain_file": "Tunn's vans go out at two. Three statements have the hour, and none has a plate.",
+  "gamer_chat": "Her last message, at 8:41 PM: the beer van's by the school, and it never clinks. Tunn's clink, and they go out at two."
  },
  "board": {
   "suspects": {
@@ -4943,6 +5462,12 @@
    "step": "There's somebody in the car who hasn't eaten."
   },
   {
+   "id": "chat",
+   "act": 1,
+   "title": "Canvas and Coffee",
+   "step": "There's a computer lab on Breaker Street, past the lockup. A boy there knew one of them."
+  },
+  {
    "id": "password",
    "act": 2,
    "title": "The Right Record",
@@ -5146,6 +5671,14 @@
    "zone": "new_marrow_creek",
    "asked": "Green toolbox, under the footbridge.",
    "ready": "Got it. Back to the radio."
+  },
+  {
+   "id": "book",
+   "title": "Volume Two",
+   "who": "Miss Ansel",
+   "zone": "marrow_creek",
+   "asked": "County history, green cloth. Somebody signed for it with a Z and a hand.",
+   "ready": "Got it. Back to the library, quietly."
   }
  ]
 }
