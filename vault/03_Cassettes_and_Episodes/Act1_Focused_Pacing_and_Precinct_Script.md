@@ -47,7 +47,7 @@ Six shots of the town, wet, with nobody in it. Howard doesn't hope for much. He'
 
 | Key | Words |
 | --- | --- |
-| job | Shake down the night run on Coal Street |
+| job | Pull over the night run on Coal Street, and look in the back |
 | who | Ambrose Tunn |
 | where | Coal Street, and the side road behind it |
 | when | Tuesdays, at two |

@@ -142,6 +142,7 @@ Every line spoken in [[Act1_Focused_Pacing_and_Precinct_Script]], against this p
 | Howard | "What's the job, Captain?" | "You've got the good folder out, Captain. Who's it for?" | Anybody could have said it. He looks at the object first |
 | Howard | "Anything I should know about the street?" | "What don't I do down there?" | Shorter, and he already knows himself. Her answer is now one word, and then the bill |
 | Captain | "...shake his night run until something falls out of it." | "One man. Pull his night run over, look in the back, and bring it to me in writing." | Television. She came up through traffic |
+| The job, in the notepad | "Shake down the night run on Coal Street" | "Pull over the night run on Coal Street, and look in the back" | It's her order, so it's in her words |
 | Captain | "Three people have rung in..." and "I'll ring to tell you so" | *Called in*, and *I'll call to say so* | She's from Pennsylvania |
 | Captain | "The form for the other thing is nine pages." | The same | It's the best thing she says |
 | Gamer | "My mom's on nights at the laundry, across the way." | "My mom works nights at the laundry across the street." | He's sixteen, and he isn't in an English novel |
