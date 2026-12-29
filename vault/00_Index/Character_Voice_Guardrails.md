@@ -51,8 +51,8 @@ One row for each speaker. It's a shortcut and not a substitute: **the dossier wi
 | HALE | [[Victor Hale]] | For it to have been in the contract | A kind voice reading a clause. Everything counted twice | Thumb to the glycerin tin before a lie | Gloating. Anger. Letting you see the last page |
 | PIKE | [[Harmon Pike]] | To be the one who offers | Loud and short. Asks what you'd like done about it. Laughs before the joke | Buys a round and remembers who drank it | Subtlety. Patience. Being the officer who runs the station. That's Stokes |
 | CRANE | [[Judith Crane]] | For it to sound like education | A lovely voice, and a syllabus. Puts the hard thing at the end | One old exercise book, marked kindly | Raising her voice. Saying it plainly. Writing anything down herself |
-| STAN | [[Stan and Denny\|Stan Wojcik]] | His snowblower, or an admission | Grievance, on a loop, for thirty-five years. Dates and part numbers | Points | Changing the subject. Meaning it |
-| DENNY | [[Stan and Denny\|Denny Rourke]] | Another thirty-five years of this | Two or three words. He agrees with something you didn't say | Shrugs | Explaining. Giving it back |
+| STAN | [[Stan and Denny\|Stan Wojcik]] | His snowblower, or an admission. Howard will do as a witness | Short, flat grievance, on a loop since '91. Dates, garages, parts. He doesn't know that he's funny | Keeps things for a long time, and expects other people to | Changing the subject. Saying what it's really about. Insulting his wife, who got a job in Scranton |
+| DENNY | [[Stan and Denny\|Denny Rourke]] | Another thirty-five years of this. Has told Howard how he spells it, four times | The comeback, dry and quick. Funny, and knows it. Agrees with something Stan didn't say | Drove a beer truck. Pays people back where they can't see it | Admitting it outright. Explaining the joke. Mentioning his brother, or the porch |
 | LOOKOUT | [[The Twelve-Dollar Lookout\|Kyle Bannister]] | A job he's good at. Howard's just *coat* | Young, cold, complaining to himself. Raccoons | His grandmother's afghan, when nobody's looking | Real menace. Knowing what's in the van. Being stupid |
 
 ## Canon, and silent so far
@@ -61,7 +61,7 @@ They've got no tag on the desktop yet. These are here so that the first line any
 
 | Tag | Who | Wants, and what they make of Howard | Rhythm and words | Habit and object | Never |
 | --- | --- | --- | --- | --- | --- |
-| BIGSAL | [[Big Sal Vance Wiki\|Big Sal Vance]] | To be left alone with the machine. Misses him, and says so | Old-friend warm, one sentence at a time, tired. Quieter as it gets worse | Weight on the good knee before he lies. Two shells, always two | Shouting. Bragging. Being the Bottle Foreman. Calling himself a bad man |
+| BIGSAL | [[Big Sal Vance Wiki\|Big Sal Vance]] | To be left alone with the machine. Misses him, and says so | Old-friend warm, one sentence at a time, tired. Goes quiet instead of loud | Rubs a rabbit's foot, and gets his weight on the good knee, before he lies. Two shells, always two | Raising his voice before the lights go out. Being the Bottle Foreman. Calling himself a bad man |
 | WALT | [[Walt Kowalczyk Wiki\|Walt Kowalczyk]] | For somebody to answer the pipe properly | The boiler's *she*. Few words, and a tilt of the head | A brass wrench that he only taps with | *Facilities.* Mystical talk. Being creepy on purpose |
 | EVELYN | [[Evelyn Douglas Wiki\|Evelyn Douglas]] | Company | A kind teacher, marking. Answers slightly before you've asked | Smooths a cloth that's already smooth | Spookiness. An explanation. *Leftovers* |
 | JULIAN | [[Julian Mercer Wiki\|Julian Mercer]] | A second source | Teaches by asking, and waits a long time for it | Red pencil. A film can | *Going forward.* Certainty. Shortening the roll |
