@@ -185,6 +185,50 @@ static func road_dirt() -> ShaderMaterial:
 	return _materials["road_dirt"] as ShaderMaterial
 
 
+## A four-pointed glint, for the muzzle.
+static func glint() -> StandardMaterial3D:
+	if not _materials.has("glint"):
+		var image: Image = Image.create(64, 64, true, Image.FORMAT_RGBA8)
+		for y: int in 64:
+			for x: int in 64:
+				var p: Vector2 = Vector2(absf(x - 31.5), absf(y - 31.5)) / 32.0
+				var arms: float = maxf(0.0, 1.0 - p.x) * exp(-p.y * 26.0) + maxf(0.0, 1.0 - p.y) * exp(-p.x * 26.0)
+				var heart: float = exp(-p.length_squared() * 60.0)
+				image.set_pixel(x, y, Color(1, 1, 1, clampf(arms * 0.7 * (1.0 - p.length()) + heart, 0.0, 1.0)))
+		image.generate_mipmaps()
+		var out: StandardMaterial3D = StandardMaterial3D.new()
+		out.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		out.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		out.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+		out.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+		out.albedo_texture = ImageTexture.create_from_image(image)
+		_materials["glint"] = out
+	return _materials["glint"] as StandardMaterial3D
+
+
+## Chalk and moonlight on something that can be climbed. See ClimbSheen.
+static func climb_sheen() -> ShaderMaterial:
+	if not _materials.has("climb_sheen"):
+		var out: ShaderMaterial = ShaderMaterial.new()
+		out.shader = load("res://shaders/climb_sheen.gdshader")
+		out.set_shader_parameter("grime", maps_for("grime")["albedo"])
+		_materials["climb_sheen"] = out
+	return _materials["climb_sheen"] as ShaderMaterial
+
+
+## `art` painted on a wall of `slot`, with `peel` of it gone (0 to 1). It takes the wall's own bumps, and comes off along the wall's own seams.
+static func paint_on(slot: String, art: Texture2D, peel: float) -> ShaderMaterial:
+	var out: ShaderMaterial = ShaderMaterial.new()
+	out.shader = load("res://shaders/painted_wall.gdshader")
+	out.set_shader_parameter("art", art)
+	out.set_shader_parameter("wall", maps_for(slot)["albedo"])
+	out.set_shader_parameter("bumps", maps_for(slot).get("normal"))
+	out.set_shader_parameter("grime", maps_for("concrete")["albedo"])
+	out.set_shader_parameter("repeat_size", float(SLOTS[slot]["size"]))
+	out.set_shader_parameter("peel", peel)
+	return out
+
+
 static func has_textures(slot: String) -> bool:
 	return _found(slot).has("albedo")
 

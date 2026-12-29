@@ -18,6 +18,7 @@ Rigged, facing +Z (the glTF default), feet at the origin. Any size: each one is 
 - [ ] `stan_wojcik.glb` : 71. Work coat, flat cap. Points when he talks
 - [ ] `denny_rourke.glb` : 68. Beer distributor's jacket. Shrugs
 - [ ] `lookout.glb` : 23. Hooded coat, cold hands. Idle, walk, stagger and down clips
+- [ ] `enforcer.glb` : No age on record, fifties. Heavy car coat, watch cap, one stiff knee. Idle, walk, run, tense, stagger and down clips
 - [ ] `hustler.glb` : No age on record. Long coat, quick hands. Seated or standing at a table
 - [ ] `machinist.glb` : No age on record. Leather apron, rolled sleeves
 - [ ] `rooftop_watcher.glb` : No age on record. Long usher's coat, scarf, gloves. Sits or stands by a brazier
@@ -30,6 +31,9 @@ Clips inside a character file are used first, matched by these words anywhere in
 - [x] `Idle.fbx` : Standing, breathing. Looped
 - [ ] `talk.glb` : Small hand gestures. Looped
 - [ ] `walk.glb` : In place, no root motion. Looped
+- [ ] `run.glb` : In place, no root motion. Looped
+- [ ] `tense.glb` : Weight forward, one hand inside the coat. Looped
+- [ ] `flinch.glb` : Ducks and stays down, about 1 s
 - [ ] `stagger.glb` : Thrown back a step, about 1.5 s
 - [ ] `down.glb` : Falls and stays down
 
@@ -48,6 +52,7 @@ Origin on the ground, in the middle, unless it says otherwise. Collision stays a
 - [ ] `sedan_howard.glb` : Howard's dark 2009 sedan, along X, trunk toward -X
 - [ ] `payphone.glb` : 1.5 m pedestal or wall phone. Front along +Z
 - [x] `bench.gltf` : 2.1 m bus stop bench along X, 0.45 m seat
+- [ ] `radio.glb` : Tabletop radio, 0.3 m wide, face along +Z
 - [x] `tire.gltf` : 0.62 m tire lying flat
 - [x] `crate.gltf` : Long wooden crate, 0.5 m tall, about 0.6 x 1.25 m. They get stacked in twos
 - [x] `covered_car.gltf` : A car under a tarp, 4.4 m along X
@@ -60,7 +65,7 @@ Origin on the ground, in the middle, unless it says otherwise. Collision stays a
 - [ ] `brass_scrip.glb` : Brass coin with a center hole, 3 cm
 - [x] `revolver_v1.glb` : Service .357, short barrel. Barrel along -Z, origin at the grip
 - [ ] `revolver_v2.glb` : Coal-Town .357 Custom, long ribbed barrel, taped grip
-- [ ] `revolver_v3.glb` : Ported Subsonic .357, the same gun with a fat ported shroud
+- [ ] `revolver_v3.glb` : The V2 with a matte black suppressor screwed onto the muzzle, 17 cm long
 - [x] `lamp_v1.gltf` : Pocket flashlight along -Z
 - [ ] `lamp_v2.glb` : Same lamp, wide violet lens and an exposed ballast
 - [ ] `howard_boot.glb` : Right black oxford and trouser cuff, toe along -Z
@@ -115,4 +120,4 @@ One folder a slot, 1K. Inside, any names that contain `Color` (or `albedo`, `dif
 
 Each has a synthesized stand-in. `.ogg` or `.wav`, mono, by these names:
 
-`step_asphalt`, `step_concrete`, `step_dirt`, `step_snow`, `step_tile`, `step_metal`, `step_wood`, `fire`, `neon`, `hiss`, `wind`, `tape_hum`, `drip`, `knock`, `coin`, `cup`, `cassette`, `learn`, `kick`, `splinter`, `land`, `shot`, `dry_fire`, `lock_break`, `clang`, `lathe`, `paper`, `wire_creak`, `wood_clatter`, `glass_clink`, `tin`, `dice_shake`, `dice_wood`
+`step_asphalt`, `step_concrete`, `step_dirt`, `step_snow`, `step_tile`, `step_metal`, `step_wood`, `fire`, `neon`, `hiss`, `wind`, `tape_hum`, `drip`, `knock`, `coin`, `cup`, `cassette`, `learn`, `kick`, `splinter`, `land`, `shot`, `dry_fire`, `lock_break`, `clang`, `lathe`, `paper`, `wire_creak`, `wood_clatter`, `glass_clink`, `tin`, `dice_shake`, `dice_wood`, `shot_silenced`, `muzak_rexall`, `muzak_liquor`, `muzak_hall`, `muzak_doctor`, `murmur_ah`, `murmur_eh`, `murmur_oh`, `murmur_oo`, `murmur_uh`

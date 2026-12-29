@@ -34,6 +34,12 @@
 [ext_resource type="Script" path="res://scripts/world/climbable.gd" id="m15_9"]
 [ext_resource type="Script" path="res://scripts/world/pickups.gd" id="m15_10"]
 [ext_resource type="Script" path="res://scripts/world/street_streamer.gd" id="m15_11"]
+[ext_resource type="Script" path="res://scripts/world/street_goon.gd" id="m16_1"]
+[ext_resource type="Script" path="res://scripts/world/store_radio.gd" id="m16_2"]
+[ext_resource type="Script" path="res://scripts/world/wall_art.gd" id="m16_3"]
+[ext_resource type="Script" path="res://scripts/world/doctors_bookshelf.gd" id="m16_4"]
+[ext_resource type="Script" path="res://scripts/world/thought_spot.gd" id="m16_5"]
+[ext_resource type="Script" path="res://scripts/world/wall_light.gd" id="m16_6"]
 
 [node name="MarrowCreekHub" type="Node3D" unique_id=1187696515]
 script = ExtResource("1_f1g5b")
@@ -673,3 +679,135 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.6, -0.75, -27.4)
 light_color = Color(1, 0.7019608, 0.41568628, 1)
 light_energy = 1.6
 omni_range = 6.0
+
+[node name="Enforcer" type="RigidBody3D" parent="People"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.6, 0.05, 11.5)
+script = ExtResource("m16_1")
+character_id = "enforcer"
+territory = AABB(19.5, -1, 5, 7.5, 4, 31)
+watch_direction = Vector3(0, 0, -1)
+patrol = PackedVector3Array(23.6, 0, 11.5, 23.2, 0, 21)
+
+[node name="Radios" type="Node3D" parent="."]
+
+[node name="RexallRadio" type="Node3D" parent="Radios"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.05, 1.1, 10.75)
+script = ExtResource("m16_2")
+tune = "muzak_rexall"
+room = AABB(7.6, 0, 8.05, 6.8, 3.3, 6.75)
+mouth = Vector3(11, 1.6, 7.6)
+leak = 0.5
+
+[node name="LiquorRadio" type="Node3D" parent="Radios"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.6, 1.7, 8.7)
+script = ExtResource("m16_2")
+tune = "muzak_liquor"
+mouth = Vector3(-7.6, 1.7, 7.7)
+leak = 0.24
+volume_db = -10.0
+reach = 18.0
+in_sight = false
+
+[node name="UnionRadio" type="Node3D" parent="Radios"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30.2, 1.7, 8.7)
+script = ExtResource("m16_2")
+tune = "muzak_hall"
+mouth = Vector3(30.2, 1.7, 7.5)
+leak = 0.24
+volume_db = -10.0
+reach = 18.0
+in_sight = false
+
+[node name="DoctorRadio" type="Node3D" parent="Radios"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -29.55, 0.69, -10.35)
+script = ExtResource("m16_2")
+tune = "muzak_doctor"
+room = AABB(-34.2, 0, -15.6, 5, 3.2, 7.55)
+mouth = Vector3(-31.75, 1.6, -7.6)
+leak = 0.42
+volume_db = -13.0
+reach = 18.0
+
+[node name="Walls" type="Node3D" parent="."]
+
+[node name="GhostSign" type="Node3D" parent="Walls"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -0.024, 4.55, -11.3)
+script = ExtResource("m16_3")
+art = "ghost_sign"
+size = Vector2(6.0, 4.4)
+peel = 0.5
+line = "look_ghost_sign"
+look_at_spot = Vector3(-2.5, -2.35, 0.05)
+look_radius = 0.45
+
+[node name="Stencil" type="Node3D" parent="Walls"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -0.034, 1.7, -9.75)
+script = ExtResource("m16_3")
+art = "stencil"
+size = Vector2(2.3, 2.9)
+peel = 0.3
+line = "look_stencil"
+look_at_spot = Vector3(0, -0.1, 0.05)
+look_radius = 0.6
+
+[node name="Tallies" type="Node3D" parent="Walls"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -4.985, 1.35, -16.9)
+script = ExtResource("m16_3")
+art = "tallies"
+size = Vector2(1.7, 1.9)
+wall = "brick_dark"
+peel = 0.2
+line = "look_tallies"
+look_radius = 0.7
+
+[node name="MuralCrown" type="Node3D" parent="Walls"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -16.985, 1.62, -28.3)
+script = ExtResource("m16_3")
+art = "crown"
+size = Vector2(2.8, 2.9)
+wall = "brick_dark"
+peel = 0.27
+line = "look_crown"
+look_radius = 0.8
+
+[node name="MuralShaft" type="Node3D" parent="Walls"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -16.985, 1.62, -31.2)
+script = ExtResource("m16_3")
+art = "shaft"
+size = Vector2(2.8, 2.9)
+wall = "brick_dark"
+peel = 0.27
+line = "look_shaft"
+look_radius = 0.8
+
+[node name="MuralThaw" type="Node3D" parent="Walls"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -16.985, 1.62, -34.1)
+script = ExtResource("m16_3")
+art = "thaw"
+size = Vector2(2.8, 2.9)
+wall = "brick_dark"
+peel = 0.27
+line = "look_thaw"
+look_radius = 0.8
+
+[node name="MuralLight1" type="Node3D" parent="Walls"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -17, 3.28, -29.75)
+script = ExtResource("m16_6")
+energy = 3.0
+reach = 7.5
+
+[node name="MuralLight2" type="Node3D" parent="Walls"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -17, 3.28, -32.65)
+script = ExtResource("m16_6")
+energy = 3.0
+reach = 7.5
+
+[node name="DoctorsBookshelf" type="Node3D" parent="."]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -29.24, 0.15, -13.6)
+script = ExtResource("m16_4")
+
+[node name="ThoughtClinic" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31.7, 1, -9.6)
+script = ExtResource("m16_5")
+thought = "look_clinic"
+radius = 1.0

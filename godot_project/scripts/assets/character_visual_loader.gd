@@ -12,9 +12,14 @@ const CLIP_WORDS: Dictionary[String, Array] = {
 	"idle": ["idle", "breath", "stand", "mixamo_com", "mixamo.com", "take"],
 	"talk": ["talk", "gesture", "speak", "argu"],
 	"walk": ["walk"],
+	"run": ["run", "jog", "walk"],
+	"tense": ["tense", "ready", "guard", "aim"],
+	"flinch": ["flinch", "duck", "cower", "crouch"],
 	"stagger": ["stagger", "hit", "react", "stumble"],
 	"down": ["down", "fall", "death", "knock"],
 }
+
+const LOOPED: Array[String] = ["idle", "talk", "walk", "run", "tense"]
 
 @export var character_id: String = ""
 ## Used when the vault has no height for them.
@@ -59,7 +64,7 @@ func set_pose(wanted: String) -> void:
 		var clip: String = _clip_for(wanted)
 		if not clip.is_empty():
 			# Clips come out of a .glb set to play once. Standing, talking and walking don't stop.
-			if wanted in ["idle", "talk", "walk"]:
+			if wanted in LOOPED:
 				_player.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
 			_player.play(clip, BLEND)
 
@@ -115,7 +120,7 @@ func _borrow_clips(model: Node3D) -> void:
 				var library: AnimationLibrary = AnimationLibrary.new()
 				var clip: Animation = from.get_animation(best).duplicate() as Animation
 				_drop_strange_bones(clip, model)
-				clip.loop_mode = Animation.LOOP_LINEAR if slot in ["idle", "talk", "walk"] else Animation.LOOP_NONE
+				clip.loop_mode = Animation.LOOP_LINEAR if slot in LOOPED else Animation.LOOP_NONE
 				library.add_animation(slot, clip)
 				_player.add_animation_library("shared_" + slot, library)
 		source.free()
@@ -213,6 +218,14 @@ func _move_marker() -> void:
 			squash = 0.5
 		"walk":
 			lean = 0.05
+		"run":
+			lean = 0.14
+		"tense":
+			lean = 0.08
+			squash = 0.97
+		"flinch":
+			lean = -0.14
+			squash = 0.74
 	var tween: Tween = create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	var look: ShaderMaterial = _marker.material_override as ShaderMaterial
 	tween.tween_method(func(v: float) -> void: look.set_shader_parameter("lean", v), _lean, lean, 0.18)

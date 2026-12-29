@@ -77,6 +77,9 @@ func _ready() -> void:
 func sit(howard: Howard) -> void:
 	if phase != Phase.AWAY:
 		return
+	if is_shut():
+		CaseState.say("heat_hustler")
+		return
 	phase = Phase.WAGER
 	if CaseState.scrip <= 0:
 		# Nobody is stuck at nothing.

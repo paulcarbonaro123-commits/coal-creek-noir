@@ -1,9 +1,9 @@
 extends Node
 ## Plays the hub with real input and real physics, headless. Each part starts from a fresh scene and needs none of the others, so they can run side by side:
 ## godot --headless --fixed-fps 60 --path godot_project res://tests/smoke.tscn -- movement
-## Parts: movement, climbing, wires, tapes, kick, gate, clutter, goon, table, dice, bench, favors, menus, art. No name runs them all.
+## Parts: movement, climbing, wires, tapes, kick, gate, clutter, goon, chase, gunfire, voices, clinic, table, dice, bench, favors, menus, art. No name runs them all.
 
-const PARTS: Array[String] = ["movement", "climbing", "wires", "tapes", "kick", "gate", "clutter", "goon", "table", "dice", "bench", "favors", "menus", "art"]
+const PARTS: Array[String] = ["movement", "climbing", "wires", "tapes", "kick", "gate", "clutter", "goon", "chase", "gunfire", "voices", "clinic", "table", "dice", "bench", "favors", "menus", "art"]
 
 var hub: MarrowCreekHub
 var howard: Howard
@@ -24,6 +24,9 @@ func _ready() -> void:
 		_let_go_of_everything()
 		hub.queue_free()
 		await _frames(3)
+	# The sound card lets go of what was playing in its own time, and not in frames.
+	OS.delay_msec(250)
+	await _frames(3)
 	print("smoke [%s]: %d checks, %d failed" % [", ".join(PackedStringArray(wanted)), _checks, _fails])
 	get_tree().quit(1 if _fails > 0 else 0)
 
@@ -407,32 +410,55 @@ func _part_kick() -> void:
 	check(gate.open, "the V2 opens the gate")
 
 
+## Personal space: two warnings, then patience runs out. Then what a flash, a boot and a decoy do to him.
 func _part_goon() -> void:
 	var goon: StreetGoon = hub.get_node("People/Lookout") as StreetGoon
 	await _frames(30)
 	check(goon.state == StreetGoon.State.IDLE and absf(goon.global_position.y) < 0.1, "he stands by his barrel")
-	await _stand(Vector3(-3.0, 0.05, -15.5))
+	await _stand(Vector3(-3.0, 0.05, -15.8))
 	howard.look_at_point(goon.global_position)
 	await _frames(20)
 	check(goon.state == StreetGoon.State.IDLE, "and doesn't see what is behind him")
 	CaseState.make_noise(howard.global_position, 12.0)
 	check(goon.state == StreetGoon.State.SUSPICIOUS, "but he hears it")
-	await _until(func() -> bool: return goon.state == StreetGoon.State.ALERT, 240)
-	check(goon.state == StreetGoon.State.ALERT, "turns round, and there's Howard")
+	await _until(func() -> bool: return goon.can_see(howard), 240)
+	check(goon.can_see(howard) and goon.strikes == 0, "and looks, and being looked at isn't trespassing")
+
+	var said: Array[String] = []
+	CaseState.line_spoken.connect(func(_who: String, text: String) -> void: said.append(text))
+	await _until(func() -> bool: return goon.state == StreetGoon.State.IDLE, 500)
+	await _crowd(goon)
+	check(goon.strikes == 1 and goon.state == StreetGoon.State.WARNING, "one step into his space is one warning (%d)" % goon.strikes)
+	check(_was_said(said, ["lookout_sight", "grunt_lookout_warn1"]), "said out loud")
+	await _back_off(goon)
+	await _frames(40)
+	check(goon.strikes == 1, "stepping out again costs nothing")
+	await _crowd(goon)
+	check(goon.strikes == 2 and goon.state == StreetGoon.State.WARNING, "coming straight back is two")
+	await _frames(4)
+	check(goon._visual.pose == "tense" and _was_said(said, ["grunt_lookout_warn2"]), "and he's got a hand in his coat (%s)" % goon._visual.pose)
+	await _frames(int(StreetGoon.LINGER * 60.0) - 60)
+	check(goon.state == StreetGoon.State.WARNING, "he gives it a moment")
+	await _until(func() -> bool: return goon.state == StreetGoon.State.AGGRO, 120)
+	check(goon.state == StreetGoon.State.AGGRO and _was_said(said, ["grunt_lookout_aggro"]), "standing there is the third")
+	var was: Vector3 = howard.global_position
+	await _until(func() -> bool: return howard.global_position.distance_to(was) > 0.6, 200)
+	check(howard.global_position.distance_to(was) > 0.6, "and he puts his hands on him")
+
 	check(not howard.arc_flash(), "no flash without the ballast")
 	CaseState.gear["lamp"] = 2
 	CaseState.gear["arc_flash"] = 1
 	howard.look_at_point(goon.global_position + Vector3.UP * 1.5)
 	await _tap("arc_flash")
 	check(goon.state == StreetGoon.State.DAZZLED, "the flash blinds him")
+	await _frames(20)
 	var stuck: Vector3 = goon.global_position
 	await _frames(200)
 	check(goon.global_position.distance_to(stuck) < 0.4, "and he stays where he is")
-	await _until(func() -> bool: return goon.state == StreetGoon.State.ALERT, 500)
-	var was: Vector3 = howard.global_position
-	await _until(func() -> bool: return howard.global_position.distance_to(was) > 0.5, 400)
-	check(howard.global_position.distance_to(was) > 0.5, "and gets shoved")
+	await _until(func() -> bool: return goon.is_angry(), 500)
+	check(goon.is_angry(), "and he hasn't forgotten")
 	CaseState.moves.append("kick")
+	goon._shove_wait = 3.0
 	await _stand(goon.global_position + Vector3(0, 0.05, -1.3))
 	howard.look_at_point(goon.global_position + Vector3.UP)
 	var stood: Vector3 = goon.global_position
@@ -441,9 +467,18 @@ func _part_goon() -> void:
 	check(goon.state == StreetGoon.State.STAGGERED and goon.linear_velocity.length() > 2.0, "a boot sends him back (%.1f m/s)" % goon.linear_velocity.length())
 	await _frames(50)
 	check(goon.global_position.distance_to(stood) > 0.8, "%.1f m of him" % goon.global_position.distance_to(stood))
-	await _until(func() -> bool: return goon.state != StreetGoon.State.STAGGERED, 500)
-	check(goon.state != StreetGoon.State.STAGGERED, "and he gets up")
+	await _until(func() -> bool: return goon.state == StreetGoon.State.AGGRO, 500)
+	check(goon.state == StreetGoon.State.AGGRO, "and he gets up angry")
 
+	# Left alone long enough, he counts from one again.
+	hub.queue_free()
+	await _frames(3)
+	await _fresh()
+	goon = hub.get_node("People/Lookout") as StreetGoon
+	await _crowd(goon)
+	await _stand(Vector3(14, 0.1, 1.0))
+	await _frames(int(StreetGoon.FORGIVES * 60.0) + 60)
+	check(goon.strikes == 0 and goon.state == StreetGoon.State.IDLE, "patience comes back")
 
 	# A decoy, from the street. He goes to it and not to Howard.
 	hub.queue_free()
@@ -472,6 +507,292 @@ func _part_goon() -> void:
 	await _frames(3)
 	await _tap("interact")
 	check(CaseState.decoys == 3, "and it can be picked up again")
+
+
+## Somewhere right in front of him, looking at him.
+func _crowd(goon: StreetGoon) -> void:
+	var front: Vector3 = Vector3(goon._facing.x, 0, goon._facing.z).normalized()
+	await _stand(goon.global_position + front * 1.9 + Vector3.UP * 0.05)
+	howard.look_at_point(goon.global_position + Vector3.UP * 1.5)
+
+
+func _back_off(goon: StreetGoon) -> void:
+	var front: Vector3 = Vector3(goon._facing.x, 0, goon._facing.z).normalized()
+	await _stand(goon.global_position + front * 4.2 + Vector3.UP * 0.05)
+
+
+func _was_said(said: Array[String], loops: Array[String]) -> bool:
+	return loops.any(func(loop: String) -> bool: return LoreDB.all_lines(loop).any(func(line: Dictionary) -> bool: return said.has(line["text"])))
+
+
+## The third strike, on foot. Out of the side road, round the corner of Gable's, and home again once Howard is gone.
+func _part_chase() -> void:
+	await _until(hub.nav.is_ready, 6000)
+	check(hub.nav.is_ready(), "the street has been measured for walking")
+	await _frames(5)
+	var goon: StreetGoon = hub.get_node("People/Enforcer") as StreetGoon
+	var way: PackedVector3Array = StreetNav.way(goon, Vector3(11.0, 0.2, 9.5))
+	check(way.size() > 3 and way[-1].distance_to(Vector3(11.0, 0.2, 9.5)) < 0.7, "there is a way from the side road into Gable's (%d corners)" % way.size())
+	var from: Vector3 = goon.global_position
+	await _frames(500)
+	check(goon.state == StreetGoon.State.IDLE and goon.global_position.distance_to(from) > 3.0, "the second man walks his road (%.1f m)" % goon.global_position.distance_to(from))
+
+	# A gun held on him is worth all three.
+	await _stand(goon.global_position + goon._facing * 6.0 + Vector3.UP * 0.05)
+	howard.look_at_point(goon.global_position + Vector3.UP * 1.25)
+	await _frames(60)
+	check(goon.state == StreetGoon.State.IDLE and goon.strikes == 0, "six meters off is nobody's business")
+	howard.draw_revolver()
+	for i: int in 60:
+		howard.look_at_point(goon.global_position + Vector3.UP * 1.25)
+		await _frames(1)
+		if goon.state == StreetGoon.State.AGGRO:
+			break
+	check(goon.state == StreetGoon.State.AGGRO, "pointing a .357 at him is")
+
+	# He runs. So does Howard: across the street, and in behind the bus.
+	goon.global_position = Vector3(23.4, 0.05, 14.0)
+	await _stand(Vector3(23.0, 0.1, 7.0))
+	await _frames(20)
+	var post: Vector3 = Vector3(23.4, 0, 14.0)
+	await _until(func() -> bool: return goon.global_position.distance_to(post) > 4.0, 200)
+	check(goon.global_position.distance_to(post) > 4.0, "he comes off his post (%.1f m)" % goon.global_position.distance_to(post))
+	await _until(func() -> bool: return goon.linear_velocity.length() > Howard.WALK, 60)
+	check(goon.linear_velocity.length() > Howard.WALK and StreetGoon.CHASE < Howard.RUN, "faster than a walk, and slower than a run (%.1f)" % goon.linear_velocity.length())
+	goon.global_position = Vector3(23.0, 0.05, 8.6)
+	await _stand(Vector3(17.6, 0.2, 6.6))
+	await _until(func() -> bool: return goon.can_see(howard), 200)
+	check(goon.state == StreetGoon.State.AGGRO, "he sees him go west along the walk")
+	# Into Gable's: a corner, and a doorway.
+	await _stand(Vector3(8.4, 0.2, 9.4))
+	howard._set_crouch(true)
+	await _until(func() -> bool: return goon.state == StreetGoon.State.HUNTING, 240)
+	check(goon.state == StreetGoon.State.HUNTING, "out of sight, he hunts (%s)" % StreetGoon.State.keys()[goon.state])
+	check(goon.last_seen.distance_to(howard.global_position) < 4.0, "toward the last place he saw him")
+	await _until(func() -> bool: return goon.global_position.x < 13.5, 600)
+	check(goon.global_position.x < 13.5, "round the corner and up a curb (%s)" % goon.global_position)
+	await _frames(300)
+	check(goon.is_angry(), "hiding isn't the same as leaving")
+	howard._set_crouch(false)
+	# Put at the other end of town, he hasn't been followed there.
+	await _stand(Vector3(-32.0, 0.2, -13.0))
+	await _frames(60)
+	goon._send_hunting(goon.global_position)
+	await _until(func() -> bool: return goon.state == StreetGoon.State.COOLDOWN, 1500)
+	check(goon.state == StreetGoon.State.COOLDOWN, "out of sight and a long way off is (%s)" % StreetGoon.State.keys()[goon.state])
+	await _until(func() -> bool: return goon.state == StreetGoon.State.IDLE, 2400)
+	check(goon.state == StreetGoon.State.IDLE and goon.global_position.z > 9.0, "and he walks home (%s)" % goon.global_position)
+
+	# Cornered, he can still get out.
+	hub.queue_free()
+	await _frames(3)
+	await _fresh()
+	goon = hub.get_node("People/Enforcer") as StreetGoon
+	await _stand(Vector3(26.6, 0.05, 35.4))
+	goon.global_position = Vector3(25.8, 0.05, 34.4)
+	goon._lose_patience()
+	await _frames(30)
+	howard.look_at_point(howard.eye_position() + Vector3(-0.8, 0, -1.0))
+	Input.action_press("move_forward")
+	Input.action_press("run")
+	await _until(func() -> bool: return howard.global_position.z < 31.0, 500)
+	_let_go_of_everything()
+	check(howard.global_position.z < 31.0, "nobody is held in a corner (%s)" % howard.global_position)
+
+
+## A loud gun and a quiet one.
+func _part_gunfire() -> void:
+	for version: int in [1, 2, 3]:
+		CaseState.gear["revolver"] = version
+		howard._hold_revolver()
+		var parts: Array[Node] = howard._held.find_children("*", "GeometryInstance3D", true, false)
+		check(parts.size() > 0 and parts.all(func(part: Node) -> bool: return (part as GeometryInstance3D).cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF), "V%d throws no shadow (%d parts)" % [version, parts.size()])
+	var long: float = PropLoader.bounds_of(howard._held).size.z
+	CaseState.gear["revolver"] = 2
+	howard._hold_revolver()
+	check(long > PropLoader.bounds_of(howard._held).size.z + 0.12, "the suppressor is on the end of it (%.2f m)" % long)
+
+	var said: Array[String] = []
+	CaseState.line_spoken.connect(func(who: String, _text: String) -> void: said.append(who))
+	var sounds: Array[String] = []
+	var ear: Callable = func(sound: String, _at: Vector3) -> void: sounds.append(sound)
+	SoundBank.played.connect(ear)
+	var stan: StreetNPC = hub.get_node("People/Stan") as StreetNPC
+	var goon: StreetGoon = hub.get_node("People/Lookout") as StreetGoon
+	var here: Vector3 = Vector3(-14.0, 0.2, 6.6)
+
+	# Quiet first.
+	CaseState.gear["revolver"] = 3
+	howard._hold_revolver()
+	await _stand(here)
+	howard.look_at_point(howard.eye_position() + Vector3(-1, 0.6, 0))
+	howard.draw_revolver()
+	await _frames(200)
+	said.clear()
+	sounds.clear()
+	check(howard.fire(), "a shot through the suppressor")
+	await _frames(2)
+	check(howard._muzzle.light_energy < 0.1 and not howard._flare.visible, "with no flash to speak of")
+	check(sounds.has("shot_silenced") and not sounds.has("shot"), "and no bang")
+	await _frames(40)
+	check(not stan.is_rattled() and not hub.shell_game.is_shut() and goon.state == StreetGoon.State.IDLE, "nobody on the street turns round")
+	check(float(Howard.SHOTS[3][0]) <= 3.5, "past three and a half meters it isn't there")
+
+	# Then not.
+	CaseState.gear["revolver"] = 1
+	howard._hold_revolver()
+	said.clear()
+	check(howard.fire(), "and one without")
+	await _frames(3)
+	check(stan.is_rattled() and hub.shell_game.is_shut() and hub.dice.is_shut(), "everybody hears that")
+	check(stan._visual.pose == "flinch" and stan._visual.position.length() > 0.05, "Stan ducks away from it (%s)" % stan._visual.position)
+	check(not (hub.get_node("People/Machinist") as StreetNPC).is_rattled(), "it doesn't reach the cellar")
+	await _frames(60)
+	check(said.any(func(who: String) -> bool: return who in ["STAN", "DENNY", "HUSTLER", "LOOKOUT"]), "and somebody has a word to say (%s)" % str(said))
+	check(goon.state == StreetGoon.State.SUSPICIOUS, "the lookout would like it to be a truck")
+	await _stand(hub.shell_game.global_position + Vector3(0, 0.05, -1.05))
+	howard.look_at_point(hub.shell_game.global_position + Vector3.UP * 0.95)
+	await _frames(3)
+	said.clear()
+	await _tap("interact")
+	check(hub.shell_game.phase == ShellGame.Phase.AWAY and said.has("HUSTLER"), "the drum is closed")
+	await _speak("Stan")
+	check(CaseState.favor("snowblower") == CaseState.Favor.NONE and said.has("STAN"), "and so is Stan")
+	await _frames(int(StreetHeat.COOLS * 60.0))
+	check(not stan.is_rattled() and stan._visual.position.length() < 0.01, "it passes")
+	await _speak("Stan")
+	check(CaseState.favor("snowblower") == CaseState.Favor.ASKED, "and business is business")
+
+	# Close to somebody who is paid to mind, it's a declaration.
+	await _stand(Vector3(-2.6, 0.1, -5.0))
+	howard.look_at_point(howard.eye_position() + Vector3(1, 0.5, 1))
+	await _until(func() -> bool: return goon.state == StreetGoon.State.IDLE, 600)
+	howard.fire()
+	check(goon.state == StreetGoon.State.AGGRO, "fired under the lookout's nose, it's war (%s)" % StreetGoon.State.keys()[goon.state])
+
+	# Climbing makes no sound.
+	hub.queue_free()
+	await _frames(3)
+	await _fresh()
+	CaseState.gloves = true
+	var pipe: Climbable = hub.get_node("UnionHallStandpipe") as Climbable
+	await _stand(pipe.foot() + Vector3.UP * 0.05)
+	await _frames(20)
+	sounds.clear()
+	var noise: Array[Vector3] = []
+	CaseState.noise_made.connect(func(at: Vector3, _radius: float) -> void: noise.append(at))
+	await _tap("interact")
+	Input.action_press("move_forward")
+	await _until(func() -> bool: return howard.global_position.y > 7.0, 500)
+	check(howard.high.mode == HighMoves.Mode.PIPE and not sounds.has("step_metal") and not sounds.has("land") and noise.is_empty(), "seven meters of pipe, and not a sound (%s)" % str(sounds))
+	await _until(func() -> bool: return howard.high.mode == HighMoves.Mode.NONE, 300)
+	Input.action_release("move_forward")
+	check(sounds.count("land") == 1, "then his boots settle, once")
+	check(hub.find_children("Sparkle*", "GPUParticles3D", true, false).is_empty(), "and nothing glitters")
+	var plain: Array[Node] = pipe.find_children("*", "MeshInstance3D", true, false)
+	check(plain.size() > 0 and plain.all(func(part: Node) -> bool: return (part as MeshInstance3D).material_overlay == PBRMaterialLibrary.climb_sheen()), "there is only the chalk")
+	SoundBank.played.disconnect(ear)
+
+
+## Voices and radios: how much is left of them, and from where.
+func _part_voices() -> void:
+	check(is_equal_approx(VoiceBox.carries(3.0), 1.0) and is_zero_approx(VoiceBox.carries(24.0)), "all of it close by, none of it at twenty-four meters")
+	var last: float = 1.0
+	var falls: bool = true
+	for meters: int in range(6, 25):
+		falls = falls and VoiceBox.carries(meters) < last
+		last = VoiceBox.carries(meters)
+	check(falls, "and less with every step between")
+	var stan: Node3D = hub.get_node("People/Stan") as Node3D
+	var voice: VoiceBox = VoiceBox.of(get_tree(), "STAN")
+	check(voice != null and voice.get_parent() == stan and voice.max_distance == 24.0 and voice.attenuation_model == AudioStreamPlayer3D.ATTENUATION_LOGARITHMIC, "Stan's voice is where Stan is")
+	check(voice.attenuation_filter_cutoff_hz < 5000.0 and voice.attenuation_filter_db < -20.0, "and loses its top as it goes")
+	CaseState.think_once("start")
+	await _until(func() -> bool: return hub.hud._speech_left <= 0.0, 600)
+	await _stand(stan.global_position + Vector3(-1.5, 0.05, 0.75))
+	CaseState.say("favor_snowblower_wait")
+	await _frames(4)
+	var near: float = hub.hud._speech.modulate.a
+	var type: int = hub.hud._speech.get_theme_font_size("normal_font_size")
+	check(near > 0.95 and voice.is_talking(), "beside him, every word (%.2f)" % near)
+	howard.look_at_point(howard.eye_position() + Vector3(-1, 0, 0))
+	Input.action_press("move_forward")
+	Input.action_press("run")
+	var before: float = near
+	var smooth: bool = true
+	for i: int in 170:
+		await _frames(1)
+		var now: float = hub.hud._speech.modulate.a
+		smooth = smooth and now <= before + 0.001 and before - now < 0.05
+		before = now
+	_let_go_of_everything()
+	check(before < 0.6 and before > 0.02, "running off in the middle of it, it thins (%.2f at %.1f m)" % [before, howard.global_position.distance_to(stan.global_position)])
+	check(smooth, "without ever jumping")
+	check(hub.hud._speech.get_theme_font_size("normal_font_size") < type, "and gets smaller")
+	CaseState.say("scrip_first")
+	await _frames(3)
+	check(hub.hud._speech.modulate.a > 0.95, "what he says to himself comes with him")
+
+	# The set in Gable's.
+	var radio: StoreRadio = hub.get_node("Radios/RexallRadio") as StoreRadio
+	check(hub.get_node("Radios").get_child_count() == 4, "four radios left on")
+	for node: Node in hub.get_node("Radios").get_children():
+		var tune: AudioStreamWAV = SoundBank.stream((node as StoreRadio).tune) as AudioStreamWAV
+		check(tune.get_length() > 10.0 and tune.loop_mode == AudioStreamWAV.LOOP_FORWARD and (node as StoreRadio)._player.playing, "%s is playing, round and round (%.0f s)" % [node.name, tune.get_length()])
+	await _stand(Vector3(21.0, 0.1, 13.0))
+	await _frames(200)
+	var wall: float = radio.cutoff()
+	var wind: float = hub.wind.volume_db
+	await _stand(Vector3(11.0, 0.2, 6.6))
+	await _frames(200)
+	var door: float = radio.cutoff()
+	await _stand(Vector3(11.0, 0.3, 9.2))
+	await _frames(1)
+	check(radio.cutoff() < 5000.0, "it doesn't snap")
+	await _frames(200)
+	var room: float = radio.cutoff()
+	check(wall < 700.0 and door > wall * 2.0 and room > door * 2.0 and room > 6000.0, "a murmur through the wall, a tune at the door, and warm inside (%d, %d, %d Hz)" % [wall, door, room])
+	check(hub.wind.volume_db < wind - 8.0, "and the wind drops (%.0f to %.0f dB)" % [wind, hub.wind.volume_db])
+	await _stand(Vector3(21.0, 0.1, 13.0))
+	await _frames(260)
+	check(radio.cutoff() < 700.0 and hub.wind.volume_db > -18.5, "and it closes behind him")
+
+
+## The doctor's shelves and the painted walls. Everything is found by eye, from standing height, with E.
+func _part_clinic() -> void:
+	var looked: Array[String] = []
+	var shelf: DoctorsBookshelf = hub.get_node("DoctorsBookshelf") as DoctorsBookshelf
+	check(shelf.books.size() == 4, "four books that somebody reads")
+	await _walk(Vector3(-31.75, 0.2, -6.4), Vector3(0, 0, -1), 170)
+	check(howard.global_position.z < -9.0, "the door is on the latch (%s)" % howard.global_position)
+	await _walk(Vector3(-31.1, 0.2, -10.0), Vector3(0, 0, -1), 100)
+	check(howard.global_position.z < -12.0, "and the surgery is through the back (%s)" % howard.global_position)
+	check(howard.surface_below() == "tile", "on tile")
+	var things: Dictionary[String, CloseLook] = {}
+	for line: String in shelf.books:
+		things[line] = shelf.books[line]
+	for node: Node in hub.get_node("Walls").get_children():
+		if node is WallArt:
+			things[(node as WallArt).line] = (node as WallArt).look
+	things["look_plates"] = hub.find_children("LookPlates", "Area3D", true, false)[0] as CloseLook
+	check(things.size() == 11, "eleven things worth a second look (%d)" % things.size())
+	var said: Array[String] = []
+	CaseState.line_spoken.connect(func(who: String, text: String) -> void:
+		if who == "HOWARD":
+			said.append(text))
+	for line: String in things:
+		var thing: CloseLook = things[line]
+		thing.looked_at.connect(func(what: String) -> void: looked.append(what))
+		var out: Vector3 = (thing.get_parent() as Node3D).global_basis.z if line != "look_plates" else Vector3.RIGHT
+		var feet: Vector3 = thing.global_position + out * (1.35 if line != "look_plates" else 1.6)
+		feet.y = 0.2 if line.begins_with("book") or line == "look_plates" else 0.05
+		await _stand(feet)
+		howard.look_at_point(thing.global_position)
+		await _frames(3)
+		check(howard.in_reach() == thing, "%s is under the dot from %s (%s)" % [line, howard.global_position, howard.in_reach()])
+		said.clear()
+		await _tap("interact")
+		check(looked.has(line) and _was_said(said, [line]), "and Howard has something to say about it")
 
 
 func _part_table() -> void:
@@ -659,7 +980,7 @@ func _part_bench() -> void:
 	loud.clear()
 	howard.fire()
 	CaseState.noise_made.disconnect(ear)
-	check(loud.size() == 1 and loud[0] < 15.0, "and nobody across the street hears it")
+	check(loud.size() == 1 and loud[0] <= 3.5, "and nobody across the street hears it")
 
 	await _at_the_bench()
 	await _tap("interact")

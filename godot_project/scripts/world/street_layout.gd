@@ -20,11 +20,12 @@ const GROUND: Array[Array] = [
 	[-14.8, 14.0, -26.5, -21.0, 0.0, "dirt", 0.4],
 	[-17.0, 14.0, -36.0, -26.5, 0.0, "dirt", 0.4],
 	[7.6, 14.4, 8.0, 14.8, CURB, "tile", -1.0],
+	[-34.2, -29.2, -15.6, -8.0, CURB, "tile", -1.0],
 ]
 
 ## `south` buildings are on the south side and look north.
 const BUILDINGS: Array[Dictionary] = [
-	{"id": "shoes", "x0": -40.0, "x1": -28.0, "h": 7.5, "wall": "brick_red", "sign": "HOLLIS SHOES", "paint": "e6d9b8", "front": "boarded"},
+	{"id": "shoes", "x0": -40.0, "x1": -28.0, "h": 7.5, "wall": "brick_red", "sign": "HOLLIS SHOES", "paint": "e6d9b8", "front": "boarded", "shop_to": -34.7, "clinic": true},
 	{"id": "hardware", "x0": -28.0, "x1": -17.0, "h": 6.5, "gable": 2.8, "ridge_x": false, "wall": "clapboard", "sign": "KESSLER HARDWARE", "paint": "a9c7a4", "front": "soaped"},
 	{"id": "majestic", "x0": -17.0, "x1": -5.0, "h": 10.0, "wall": "brick_dark", "sign": "MAJESTIC", "paint": "c96a55", "front": "boarded", "marquee": "THANK YOU\nGOODNIGHT"},
 	{"id": "savings", "x0": 0.0, "x1": 14.0, "h": 8.5, "wall": "stucco", "sign": "FIRST ANTHRACITE SAVINGS & TRUST", "paint": "a7b9d0", "front": "boarded"},
@@ -39,6 +40,12 @@ const BUILDINGS: Array[Dictionary] = [
 
 ## The one shop with a floor, and a stockroom somebody shut in a hurry.
 const REXALL: Dictionary = {"x0": 7.6, "x1": 14.4, "z1": 14.8, "h": 3.2, "door0": 10.4, "door1": 11.6, "wall": 12.0, "stock0": 12.5, "stock1": 13.7}
+
+## The other half of the shoe store: a waiting room, and a surgery behind it. `wall` is the partition, and `gap0` to `gap1` the way through it.
+const CLINIC: Dictionary = {"x0": -34.2, "x1": -29.2, "z1": -15.6, "h": 3.1, "door0": -32.3, "door1": -31.2, "wall": -11.0, "gap0": -31.7, "gap1": -30.5}
+
+## Places with a ceiling, where the wind drops.
+const INDOORS: Array[AABB] = [AABB(Vector3(7.6, 0, 8.05), Vector3(6.8, 3.3, 6.75)), AABB(Vector3(-34.2, 0, -15.6), Vector3(5.0, 3.2, 7.55)), AABB(Vector3(-16.6, -3.2, -35.6), Vector3(8.6, 2.9, 9.1))]
 
 const LAMPS: Array[Vector3] = [Vector3(-31, 0, -5.35), Vector3(-13.5, 0, -5.35), Vector3(8.5, 0, -5.35), Vector3(31, 0, -5.35), Vector3(-21, 0, 5.35), Vector3(18.6, 0, 5.35)]
 const POLES: Array[float] = [-36.0, -16.5, 10.6, 32.0]

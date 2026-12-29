@@ -15,6 +15,7 @@
     "lore:godot": "node scripts/godot-lore.mjs",
     "godot:check": "node scripts/godot-check.mjs",
     "godot:assets": "node scripts/fetch-cc0.mjs",
+    "godot:muzak": "node scripts/godot-muzak.mjs",
     "test": "node --test \"tests/*.test.js\""
   },
   "dependencies": {

@@ -9,6 +9,8 @@ const SWOOP: float = 1.1
 const TABLE_FOV: float = 46.0
 
 var _howard: Howard
+## Nobody deals while a man is waving a loud gun about.
+var _heat: StreetHeat
 var _camera: Camera3D
 ## Goes up whenever Howard sits or leaves, so anything still in flight knows to stop.
 var _sitting: int = 0
@@ -21,6 +23,11 @@ func _build_camera() -> void:
 	_camera.far = 160.0
 	add_child(_camera)
 	set_process_unhandled_input(false)
+	_heat = StreetHeat.watch(self)
+
+
+func is_shut() -> bool:
+	return _heat.is_hot()
 
 
 ## Where the camera ends up: over Howard's side, looking down at the table.

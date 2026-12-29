@@ -31,10 +31,10 @@ test('every hub line is one or two sentences, and short', () => {
   }
 });
 
-test('people the vault already knows only say what they already say, outside of the favors under review', () => {
+test('people the vault already knows only say what they already say, outside of what is under review', () => {
   assert.match(readFileSync(fileURLToPath(new URL('../vault/03_Cassettes_and_Episodes/Hub_Street_Lines.md', import.meta.url)), 'utf8'), /^status: review$/m);
   const known = new Set([...LUTHER_ASIDES, ...DEVIN_ASIDES, ...ARGUMENT.map((l) => l.text), ...Object.values(BARKS.lookout).flat(), ...lore.characters.flatMap((c) => c.sayings)]);
-  for (const { who, text: said } of Object.entries(lore.lines).filter(([loop]) => !loop.startsWith('favor_')).flatMap(([, lines]) => lines)) {
+  for (const { who, text: said } of Object.entries(lore.lines).filter(([loop]) => !/^(favor|grunt|shot|heat)_/.test(loop)).flatMap(([, lines]) => lines)) {
     if (['LUTHER', 'DEVIN', 'WES', 'STAN', 'DENNY', 'LOOKOUT'].includes(who)) assert.ok([...known].some((k) => k.includes(said)) || lore.characters.some((c) => readVault(c.name).includes(said)), `${who}: ${said}`);
   }
 });
@@ -67,6 +67,42 @@ test('the bench has its four trays, and a line for everything it says', () => {
   for (const tab of ['SIDEARM', 'OPTICS', 'FIELD RIG', 'POCKET']) assert.ok(bench.includes(`"${tab}"`), tab);
   assert.ok([...bench.matchAll(/"tab": \d/g)].length >= 8);
   for (const [, loop] of bench.matchAll(/"says": "(\w+)"/g)) assert.ok(lore.lines[loop], loop);
+});
+
+test('both grunts have words for every mood, and everybody on the street has some about guns', () => {
+  const goon = text('scripts/world/street_goon.gd');
+  const settled = goon.match(/"lookout": \{([\s\S]*?)\}\}/)[1];
+  const moods = new Set([...goon.matchAll(/_(?:say|mutter)\("(\w+)"/g)].map(([, m]) => m).filter((m) => m !== 'warn').concat('warn1', 'warn2', 'hush', 'shot'));
+  for (const mood of ['mutter', 'warn1', 'warn2', 'aggro', 'hunt', 'shot', 'hush', 'lost']) assert.ok(moods.has(mood), mood);
+  for (const mood of moods) {
+    assert.ok(lore.lines[`grunt_lookout_${mood}`] || settled.includes(`"${mood}":`), `lookout ${mood}`);
+    assert.ok(lore.lines[`grunt_enforcer_${mood}`], `enforcer ${mood}`);
+  }
+  for (const [, loop] of settled.matchAll(/: "(\w+)"/g)) assert.ok(lore.lines[loop], loop);
+  for (const who of ['lookout', 'enforcer']) assert.ok(Object.entries(lore.lines).filter(([k]) => k.startsWith(`grunt_${who}_`)).flatMap(([, l]) => l).length >= 8, who);
+  for (const who of ['luther', 'devin', 'wes', 'stan', 'denny', 'hustler', 'shooter', 'watcher']) for (const kind of ['shot', 'heat']) assert.ok(lore.lines[`${kind}_${who}`], `${kind}_${who}`);
+});
+
+test('everything painted, shelved or left playing has its words and its file', () => {
+  const hub = text('scenes/marrow_creek_hub.tscn');
+  const painter = text('scripts/world/wall_painter.gd');
+  const arts = [...hub.matchAll(/^art = "(\w+)"/gm)].map(([, a]) => a);
+  assert.deepEqual(arts, ['ghost_sign', 'stencil', 'tallies', 'crown', 'shaft', 'thaw']);
+  for (const a of arts) assert.ok(painter.includes(`"${a}": _`), a);
+  for (const [, line] of hub.matchAll(/^line = "(\w+)"/gm)) assert.ok(lore.lines[line], line);
+  const books = [...text('scripts/world/doctors_bookshelf.gd').matchAll(/\["(book_\w+)"/g)].map(([, b]) => b);
+  assert.deepEqual(books, ['book_milton', 'book_dante', 'book_atlas', 'book_ledger']);
+  for (const b of books) assert.ok(lore.lines[b].every((l) => l.who === 'HOWARD'), b);
+  const tunes = [...hub.matchAll(/^tune = "(\w+)"/gm)].map(([, t]) => t);
+  assert.equal(new Set(tunes).size, 4);
+  for (const t of tunes) assert.ok(existsSync(join(project, `assets/audio/${t}.wav`)), t);
+});
+
+test('climbing is quiet and nothing glitters', () => {
+  assert.ok(!existsSync(join(project, 'scripts/world/climb_sparkle.gd')));
+  assert.ok(existsSync(join(project, 'shaders/climb_sheen.gdshader')));
+  assert.ok(!text('scripts/player/high_moves.gd').includes('step_metal'));
+  assert.match(text('scripts/player/howard.gd'), /cast_shadow = GeometryInstance3D\.SHADOW_CASTING_SETTING_OFF/);
 });
 
 test('git holds no model we may not pass on, and credits the ones we may', () => {

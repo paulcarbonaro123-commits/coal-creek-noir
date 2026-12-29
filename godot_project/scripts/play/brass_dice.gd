@@ -83,6 +83,9 @@ func table_view() -> Transform3D:
 func sit(howard: Howard) -> void:
 	if phase != Phase.AWAY:
 		return
+	if is_shut():
+		CaseState.say("heat_shooter")
+		return
 	if CaseState.scrip < BrassDiceLogic.STAKES[0]:
 		CaseState.say("dice_broke")
 		return

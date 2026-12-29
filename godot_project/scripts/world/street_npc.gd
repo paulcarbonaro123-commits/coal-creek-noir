@@ -1,6 +1,10 @@
 class_name StreetNPC
 extends Node3D
 ## Somebody on the street. They run their loop while Howard is near. If he speaks to them they ask a favor, once, then wait for it, then pay for it.
+## A loud gun stops all of that: they duck, somebody says what they think of it, and nobody does business until they have calmed down.
+
+const DUCKS: float = 2.6
+const FLINCH: float = 0.35
 
 @export var character_id: String = ""
 ## A set of lines in LoreDB. Whoever starts the loop carries it: the other half of an argument leaves this empty.
@@ -14,12 +18,25 @@ extends Node3D
 var _visual: CharacterVisualLoader
 var _wait: float = 1.5
 var _talking: float = 0.0
+var _voice: VoiceBox
+var _heat: StreetHeat
+## The end of their lines about gunfire: shot_luther, heat_luther. "" for somebody who has none.
+var _nerves: String = ""
+var _ducking: float = 0.0
 
 
 func _ready() -> void:
 	_visual = CharacterVisualLoader.new()
 	_visual.character_id = character_id
 	add_child(_visual)
+	_voice = VoiceBox.give(self, character_id)
+	for word: String in character_id.split("_"):
+		if LoreDB.has_loop("shot_" + word):
+			_nerves = word
+	_heat = StreetHeat.watch(self)
+	_heat.startled.connect(_on_startled)
+	if not _nerves.is_empty():
+		add_to_group(&"bystanders")
 	var body: StaticBody3D = StaticBody3D.new()
 	body.collision_layer = 4
 	var shape: CylinderShape3D = CylinderShape3D.new()
@@ -43,7 +60,10 @@ func _process(delta: float) -> void:
 	if turns_to_look and howard.global_position.distance_to(global_position) < 3.5:
 		_visual.face(howard.global_position, delta)
 	_talking = maxf(0.0, _talking - delta)
-	_visual.set_pose("talk" if _talking > 0.0 else "idle")
+	_ducking = maxf(0.0, _ducking - delta)
+	_visual.set_pose("flinch" if _ducking > 0.0 else ("talk" if _talking > 0.0 else "idle"))
+	if _heat.is_hot():
+		return
 	if loop.is_empty() or not near or howard.is_busy():
 		return
 	_wait -= delta
@@ -52,6 +72,8 @@ func _process(delta: float) -> void:
 
 
 func _spoken_to(_by: Howard) -> void:
+	if refuses():
+		return
 	_wait = gap
 	match CaseState.favor(favor) if not favor.is_empty() else CaseState.Favor.DONE:
 		CaseState.Favor.NONE: FavorBook.ask(favor, "favor_%s_ask" % favor)
@@ -63,5 +85,48 @@ func _spoken_to(_by: Howard) -> void:
 
 
 func _on_line(who: String, _text: String) -> void:
-	if not who.is_empty() and character_id.contains(who.to_lower()):
+	if not CaseState.on_tape and not who.is_empty() and character_id.contains(who.to_lower()):
 		_talking = 3.0
+
+
+func is_rattled() -> bool:
+	return _heat.is_hot()
+
+
+## Says so, if they are in no mood.
+func refuses() -> bool:
+	if not _heat.is_hot() or _nerves.is_empty():
+		return false
+	CaseState.say("heat_" + _nerves)
+	return true
+
+
+## Down and away from it. Whoever is nearest speaks for the street.
+func _on_startled(at: Vector3, fresh: bool) -> void:
+	_ducking = DUCKS
+	_talking = 0.0
+	_voice.hush()
+	_wait = StreetHeat.COOLS * 0.5
+	var away: Vector3 = global_position - at
+	away.y = 0.0
+	var tween: Tween = create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	tween.tween_property(_visual, "position", global_basis.inverse() * away.normalized() * FLINCH, 0.16)
+	tween.tween_interval(DUCKS)
+	tween.tween_property(_visual, "position", Vector3.ZERO, 0.7)
+	if not fresh or not _is_nearest(at):
+		return
+	var heard_at: float = CaseState.now()
+	await get_tree().create_timer(0.45, false).timeout
+	# If a grunt has something to say about it, he goes first.
+	if CaseState.last_line_at() < heard_at:
+		CaseState.say("shot_" + _nerves)
+
+
+func _is_nearest(at: Vector3) -> bool:
+	var mine: float = global_position.distance_to(at)
+	if _nerves.is_empty() or mine > VoiceBox.REACH:
+		return false
+	for node: Node in get_tree().get_nodes_in_group(&"bystanders"):
+		if node != self and (node as Node3D).global_position.distance_to(at) < mine:
+			return false
+	return true

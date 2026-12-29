@@ -3,7 +3,6 @@ extends Node3D
 ## A heavy cable from one high place to another, slack in the middle. Howard can walk it. An end is a perch, or an anchor with a roof behind it to step down on.
 
 const CATCH: float = 0.75
-const SPARK_EVERY: float = 4.5
 
 var from: Vector3
 var to: Vector3
@@ -29,13 +28,7 @@ func _ready() -> void:
 			var foot: Vector3 = end[0]
 			batch.bar(foot + Vector3.DOWN * 0.1, foot + Vector3.UP * 0.16, 0.035, PBRMaterialLibrary.material("rust"))
 	batch.commit("wire")
-	var glint: float = SPARK_EVERY * 0.5
-	while glint < length:
-		ClimbSparkle.ring(self, at(glint) - Vector3.UP * 0.2, 0.16).amount = 7
-		glint += SPARK_EVERY
-	for end: Array in [[from, from_perch], [to, to_perch]]:
-		if end[1] == null:
-			ClimbSparkle.ring(self, end[0], 0.4)
+	ClimbSheen.on(batch)
 	add_to_group(&"wires")
 
 

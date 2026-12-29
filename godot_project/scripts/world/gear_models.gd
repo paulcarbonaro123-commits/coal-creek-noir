@@ -19,6 +19,22 @@ static func _brass() -> Material:
 	return PBRMaterialLibrary.material("gunsteel", Color("e0a94e"))
 
 
+# ------------------------------------------------------------------- the shops
+## A bakelite set with a cloth front and a lit dial.
+static func radio(into: Node3D) -> void:
+	var shell: Material = PBRMaterialLibrary.worn(Color("3a2114"), 0.28, 0.0, 0.2)
+	_box(into, Vector3(-0.15, 0.008, -0.08), Vector3(0.15, 0.2, 0.07), shell, 0.028)
+	_box(into, Vector3(-0.13, 0.03, 0.066), Vector3(0.03, 0.178, 0.074), PBRMaterialLibrary.worn(Color("8a7650"), 0.95, 0.0, 0.06), 0.003)
+	for i: int in 6:
+		_box(into, Vector3(-0.125 + i * 0.027, 0.034, 0.073), Vector3(-0.119 + i * 0.027, 0.174, 0.078), shell, 0.002)
+	_box(into, Vector3(0.045, 0.115, 0.066), Vector3(0.132, 0.17, 0.0735), PBRMaterialLibrary.glow(Color("ffb860"), 1.1), 0.002)
+	_box(into, Vector3(0.078, 0.118, 0.073), Vector3(0.08, 0.167, 0.0745), PBRMaterialLibrary.plain(Color("6a1a12"), 0.5), 0.0)
+	for x: float in [0.063, 0.113]:
+		_put(into, MeshKit.bar(Vector3(x, 0.065, 0.066), Vector3(x, 0.065, 0.088), 0.016, 20), _brass())
+	for x: float in [-0.12, 0.12]:
+		_box(into, Vector3(x - 0.015, 0, -0.06), Vector3(x + 0.015, 0.012, 0.05), PBRMaterialLibrary.plain(Color("0c0c0c"), 0.9))
+
+
 # ------------------------------------------------------------------- the alley
 static func bottle(into: Node3D) -> void:
 	_put(into, MeshKit.lathe(PackedVector2Array([Vector2(0, 0), Vector2(0.034, 0), Vector2(0.036, 0.006), Vector2(0.036, 0.135), Vector2(0.03, 0.16), Vector2(0.013, 0.185), Vector2(0.012, 0.225), Vector2(0.0145, 0.227), Vector2(0.0145, 0.24), Vector2(0, 0.24)]), 20), PBRMaterialLibrary.worn(Color("33200f"), 0.1, 0.0, 0.2))

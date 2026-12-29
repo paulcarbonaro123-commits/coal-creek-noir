@@ -10,7 +10,7 @@ const FLASH: float = 4.4
 const DONE: float = 9.0
 const CARDS: Dictionary[String, Array] = {
 	"revolver_v2": ["EVOLVED: Coal-Town .357 Custom (V2)", "Shatters Heavy Padlocks", "revolver_v1", "revolver_v2"],
-	"revolver_v3": ["EVOLVED: Ported Subsonic .357 (V3)", "Says It Quietly", "revolver_v2", "revolver_v3"],
+	"revolver_v3": ["EVOLVED: Threaded Suppressor (V3)", "Says It Quietly", "revolver_v2", "revolver_v3"],
 	"arc_lamp": ["FOUND: Overclocked Arc-Lamp", "Reads Hidden Ink (F)", "lamp_v1", "lamp_v2"],
 	"arc_flash": ["FITTED: Arc-Flash Capacitor", "Blows Out Lights, and Blinds Whoever Is Looking (Right Mouse)", "lamp_v2", "lamp_v2"],
 	"loupe": ["FOUND: Usher's Loupe", "The Flash, and the Ink, Reach Further", "loupe", "loupe"],

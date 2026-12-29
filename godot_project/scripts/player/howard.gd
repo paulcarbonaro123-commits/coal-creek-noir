@@ -34,8 +34,9 @@ const TOSS: float = 9.5
 const FIRE_DELAY: float = 0.5
 const ROUNDS: int = 6
 ## The revolver by version: how far a shot carries, how loud and how high it sounds, how hard it kicks, and how bright it is.
-## V3 is the one nobody across the street looks up for.
-const SHOTS: Dictionary[int, Array] = {1: [50.0, 6.0, 1.0, 1.0, 7.0], 2: [60.0, 6.0, 0.85, 1.3, 9.0], 3: [13.0, -10.0, 1.35, 0.75, 1.2]}
+## V3 has the suppressor on it: next to no flash, and nobody further off than a card table hears it.
+const SHOTS: Dictionary[int, Array] = {1: [50.0, 6.0, 1.0, 1.0, 7.0], 2: [60.0, 6.0, 0.85, 1.3, 9.0], 3: [3.5, -5.0, 1.0, 0.75, 0.05]}
+const SUPPRESSED: int = 3
 const FLASH_REACH: float = 15.0
 const FLASH_COOLDOWN: float = 2.6
 const QUICK_FLASH: float = 1.1
@@ -156,9 +157,7 @@ func _ready() -> void:
 	_hand.add_child(_muzzle)
 	var card: QuadMesh = QuadMesh.new()
 	card.size = Vector2(0.26, 0.26)
-	_flare_look = ClimbSparkle.glint().duplicate() as StandardMaterial3D
-	_flare_look.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
-	_flare_look.vertex_color_use_as_albedo = false
+	_flare_look = PBRMaterialLibrary.glint().duplicate() as StandardMaterial3D
 	_flare = MeshKit.instance(card, _flare_look)
 	_flare.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_flare.visible = false
@@ -232,6 +231,21 @@ func eye_position() -> Vector3:
 
 func look_direction() -> Vector3:
 	return -_camera.global_basis.z
+
+
+## Drawn, and pointed at that spot: near enough that whoever is standing there would take it personally.
+func is_aiming_at(spot: Vector3, reach: float) -> bool:
+	if not _drawn or high.hands_full() or is_busy():
+		return false
+	var to: Vector3 = spot - eye_position()
+	return to.length() < reach and look_direction().angle_to(to) < maxf(0.07, atan2(0.35, to.length()))
+
+
+## Somebody's two hands in the chest.
+func take_shove(push: Vector3) -> void:
+	velocity += push
+	_dip_speed -= 1.1
+	_view_kick += 0.05
 
 
 ## Knees. Called when he comes down on something narrow.
@@ -499,8 +513,9 @@ func fire() -> bool:
 	_flare.rotation.z = randf() * TAU
 	_flare.scale = Vector3.ONE * randf_range(0.8, 1.2)
 	_flare_peak = shot[4]
-	SoundBank.play_at("shot", eye_position() + look_direction() * 0.4, shot[1], shot[2])
-	CaseState.make_noise(global_position, shot[0])
+	var quiet: bool = version >= SUPPRESSED
+	SoundBank.play_at("shot_silenced" if quiet else "shot", eye_position() + look_direction() * 0.4, shot[1], shot[2])
+	CaseState.make_gunfire(global_position, shot[0], quiet)
 	var from: Vector3 = eye_position()
 	var query: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(from, from + look_direction() * 60.0, 1 | 4 | 8 | StreetClutter.HEAVY, [get_rid()])
 	var hit: Dictionary = get_world_3d().direct_space_state.intersect_ray(query)
@@ -529,7 +544,7 @@ func _fade_flare(delta: float) -> void:
 	_flare_left = maxf(0.0, _flare_left - delta)
 	var t: float = _flare_left / 0.075
 	_muzzle.light_energy = _flare_peak * (t * t if t > 0.55 else 0.35 * sin(t / 0.55 * PI)) if _flare_left > 0.0 else 0.0
-	_flare.visible = t > 0.45
+	_flare.visible = t > 0.45 and _flare_peak > 0.5
 	_flare_look.albedo_color = Color(3.2, 2.1, 1.0) * (_flare_peak / 7.0)
 
 
@@ -557,6 +572,9 @@ func _hold_revolver() -> void:
 		_held.queue_free()
 	var version: int = CaseState.gear["revolver"]
 	_held = PropLoader.spawn("revolver_v%d" % version, _hand, [StandIns.revolver_v1, StandIns.revolver_v2, StandIns.revolver_v3][version - 1], Transform3D(Basis(Vector3.UP, 0.04), Vector3.ZERO))
+	# It's inches from his eyes and nowhere near the street. A lamp would throw it across the road like a crane.
+	for node: Node in _held.find_children("*", "GeometryInstance3D", true, false):
+		(node as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_hand.visible = _drawn and not is_busy()
 	var box: AABB = PropLoader.bounds_of(_held)
 	_muzzle.position = Vector3(0, 0.062, box.position.z - 0.06)

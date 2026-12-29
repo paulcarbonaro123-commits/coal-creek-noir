@@ -2,6 +2,7 @@ class_name HighMoves
 extends Node
 ## Everything Howard does off the ground: pipes and ladders, wires, perches, and getting over things chest-high. While `mode` isn't NONE it moves the body and Howard's
 ## own walking waits. One tap of E takes hold. After that W and S climb, letting go of them holds still, and the mouse is always free.
+## Pipes and ladders make no sound at all, to him or to anybody listening.
 
 enum Mode { NONE, PIPE, VAULT, WIRE, PERCH }
 
@@ -105,7 +106,6 @@ func take_pipe(on: Climbable, up: float) -> void:
 	mode = Mode.PIPE
 	pipe = on
 	_climbed = up
-	SoundBank.play_at("step_metal", _howard.global_position + Vector3.UP * 1.5, -10.0, 0.8)
 
 
 ## Runs before his own walking. True means the body has been dealt with.
@@ -140,8 +140,6 @@ func _on_pipe(delta: float) -> void:
 	_climbed += _speed * delta
 	if int(floorf(_climbed / RUNG)) != before:
 		_hand = -_hand
-		SoundBank.play_at("step_metal", _howard.global_position + Vector3.UP * 1.6, -15.0, randf_range(0.82, 0.92) + _hand * 0.05)
-		CaseState.make_noise(_howard.global_position, 2.0 if CaseState.has_mod("grip_liners") else 4.0)
 	var effort: float = absf(_speed) / CLIMB_SPEED
 	roll = lerpf(roll, _hand * 0.022 * effort, 1.0 - exp(-10.0 * delta))
 	lean = lerpf(lean, _hand * 0.035 * effort, 1.0 - exp(-10.0 * delta))
@@ -165,7 +163,6 @@ func _leap(out: Vector3) -> void:
 	var flat: Vector3 = Vector3(look.x, 0.0, look.z).normalized()
 	if not out.is_zero_approx() and flat.dot(out) < 0.25:
 		flat = (flat - out * flat.dot(out) + out * 0.9).normalized()
-	SoundBank.play_at("land", _howard.global_position, -14.0, 1.2)
 	let_go(flat * LEAP_OUT + Vector3.UP * (LEAP_UP + clampf(look.y, 0.0, 1.0)))
 
 
@@ -202,9 +199,11 @@ func _in_the_air(delta: float) -> void:
 	mode = Mode.NONE
 	_howard.velocity = Vector3.ZERO
 	_howard.cushion(1.2)
-	SoundBank.play_at("land", spot, -12.0)
 	if then.is_valid():
 		then.call()
+	# Going up is quiet. The one thing to hear is his boots settling, once, on something flat.
+	if mode != Mode.PIPE:
+		SoundBank.play_at("land", spot, -21.0, 0.9)
 
 
 ## Space, moving into something between his knees and his chest: over it, or up onto it.

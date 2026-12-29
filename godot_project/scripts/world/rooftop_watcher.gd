@@ -4,6 +4,8 @@ extends StreetNPC
 
 
 func _spoken_to(_by: Howard) -> void:
+	if refuses():
+		return
 	_wait = gap
 	match CaseState.favor(favor):
 		CaseState.Favor.NONE:

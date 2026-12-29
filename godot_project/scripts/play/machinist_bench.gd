@@ -9,7 +9,7 @@ const OFFERS: Array[Dictionary] = [
 	{"tab": 0, "gear": "revolver", "to": 2, "price": 30, "needs": ["revolver", 1], "card": "revolver_v2", "says": "machinist_revolver", "model": "revolver_v2",
 		"name": "V2 Heavy Lockbreaker Barrel", "does": "Breaks hardened padlocks.", "wants": ""},
 	{"tab": 0, "gear": "revolver", "to": 3, "price": 45, "needs": ["revolver", 2], "card": "revolver_v3", "says": "machinist_revolver", "model": "revolver_v3",
-		"name": "V3 Ported Subsonic Shroud", "does": "Fires without the next street hearing it.", "wants": "Goes over the V2 barrel"},
+		"name": "V3 Threaded Suppressor", "does": "Screws onto the muzzle. A shot nobody on the street looks up for.", "wants": "Threads onto the V2 barrel"},
 	{"tab": 0, "gear": "speedloader", "to": 1, "price": 15, "needs": ["revolver", 1], "says": "machinist_fit", "model": "speedloader",
 		"name": "Chamfered Speedloader", "does": "Six at once. Reloads in under a second.", "wants": ""},
 	{"tab": 1, "gear": "uv_ballast", "to": 1, "price": 20, "needs": ["lamp", 2], "says": "machinist_lamp", "model": "uv_ballast",

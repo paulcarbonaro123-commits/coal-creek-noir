@@ -1,8 +1,8 @@
 # Handoff
 
-## Desktop version: Godot 4.8 milestone 1.5. The Coal Street hub, with rooftops, favors and dice
+## Desktop version: Godot 4.8 milestone 1.6. The Coal Street hub, and it notices him now
 
-**Status:** `npm run godot:check` passes. Nobody has played 1.5 by hand yet.
+**Status:** `npm run godot:check` passes. Nobody has played 1.6 by hand yet.
 
 The game is moving to Godot 4.8, in `godot_project/`. The browser version below still works and is still what gets published. The rules are in `CLAUDE.md` section 5.
 
@@ -10,15 +10,29 @@ The game is moving to Godot 4.8, in `godot_project/`. The browser version below 
 # open godot_project/project.godot in Godot 4.8, press F5
 npm run lore:godot     # after editing the vault: rewrites godot_project/data/lore.json
 npm run godot:assets   # fetches the starter CC0 art. Keeps what is already there. --force to fetch it all again
+npm run godot:muzak    # only after changing a tune in scripts/godot-muzak.mjs: rewrites the four radio loops
 npm run godot:check    # headless gate, about 30 seconds. Set GODOT to Godot_v4.8-stable_win64_console.exe first
 ```
 
 **From milestone 1:** the block with its back lot, Gable's shop, the union hall roof and a cellar. Tapes 01 to 06, the gloves at three, the Boot-Kick at six. The shell game, the folding
 map, the pause menu.
 
-**New in 1.5**
+**New in 1.6**
 
-- **Climbing.** What can be climbed glitters. One tap of `E` takes hold, `W` and `S` climb, letting go holds still, `Space` leaps, `E` lets go. `Space` into anything knee to chest high gets over it.
+- **Grunts with patience.** Stand in the lookout's space (2.6 m) and he warns once. Stay 3.5 s, or come back within 18 s, and he warns again with a hand in his coat. The third time, or a gun held on him, or a loud
+  shot near him, and he chases: faster than a walk, slower than a run, round corners, to wherever he last saw Howard. He gives up once Howard is out of sight and 13 m off, walks home, and remembers for a while.
+  A second man, the enforcer, walks the side road. All he can do is shove: **the desktop version has no health yet**, so nobody can be beaten.
+- **Gunfire matters.** A loud .357 makes everybody in earshot duck, and somebody complains. Favors, the drum and the dice are shut for 14 s.
+- **V3 is a threaded suppressor** now: 3.5 m of noise, no flash, no panic. It still breaks padlocks. The browser version keeps its ported cylinder.
+- **Voices** come from where people stand, as a murmur in the rhythm of the line, and fade out by 24 m. The subtitle fades and shrinks with them.
+- **Radios** in Gable's and the doctor's, and behind the liquor store and union hall windows. Muffled through walls, clear in the room, and the wind drops indoors. The tunes are original, made by `scripts/godot-muzak.mjs`.
+- **Painted walls.** The bank's old sign with a stencil over it (alley mouth), flood tallies (down the alley), and three murals on the back lot's west wall. `E`, close up.
+- **The doctor's office,** next to Hollis Shoes. A waiting room, a surgery, and a bookshelf with four books to look at.
+- **Quieter to look at and listen to.** Climbable things have faint chalk and moonlight on them and no sparks, climbing makes no sound, and the gun in his hand casts no shadow.
+
+**From 1.5**
+
+- **Climbing.** One tap of `E` takes hold, `W` and `S` climb, letting go holds still, `Space` leaps, `E` lets go. `Space` into anything knee to chest high gets over it.
 - **The high road.** Every utility pole has a perch, and heavy cables join the union hall, the bank and the picture house. Both catch him if he comes down near them. All of it needs the gloves.
 - **Favors.** `E` asks, waits and pays: Stan and Denny (15 scrip, and 5 off everything at the bench), Luther (12, and a count of loose scrip on the map), Devin (12, and the dice
   pay on ties), Wes (15, and a spare battery: the lamp holds two flashes). The watcher on the picture house roof has three riddles (8 at each place, 20 at the end, and the Usher's Loupe). Open ones are in the margin of the map, `M`.
@@ -29,7 +43,9 @@ map, the pause menu.
 
 **Keys that differ from the browser:** `M` map, `1` draw the revolver, right mouse Arc-Flash, `G` decoy, `E` climb (tap). In the pause menu, *Playtest* hands over scrip, gloves and the kick.
 
-**Measured** on the RTX 3050 laptop at 1920x1080, High: 8 to 10 ms a frame, 1.2 GB of video memory, with the GPU cool. Milestone 1 took about twice as long once the laptop was hot, so expect the same here.
+**Measured in 1.6** at 1920x1080, High, GPU at about 60 C: 8 to 10 ms of GPU time a frame, 1.24 GB of video memory. Whole frames were 9 to 14 ms, with a build and the tests running at the same time.
+
+**Measured in 1.5** on the RTX 3050 laptop at 1920x1080, High: 8 to 10 ms a frame, 1.2 GB of video memory, with the GPU cool. Milestone 1 took about twice as long once the laptop was hot, so expect the same here.
 
 **The user's models.** `revolver_v1.glb` is in Howard's hand, and V2 and V3 are built onto it. `transit_bus.glb` is Bus 17 (the slot used to be called `bus`). `Idle.fbx` moves Luther. `AssetManifest.FITS` places them.
 
@@ -37,10 +53,10 @@ map, the pause menu.
 - **On this computer only:** the bus (CC-BY-NC, so **it can't be in a game that is sold**), Luther and every Mixamo file. A fresh clone shows stand-ins for them. `luther_gaines.fbx` was taken out of this branch's
   history too, so commit ids from `758b879` on have changed. Local copies are backed up in `C:\Projects\coal-street-local-backup`.
 
-**People still missing a model:** `devin_morales`, `wes_trimble`, `stan_wojcik`, `denny_rourke`, `lookout`, `hustler`, `machinist`, `rooftop_watcher`, `dice_shooter`. They are flat markers until then. Luther's model is a young man in sunglasses,
+**People still missing a model:** `devin_morales`, `wes_trimble`, `stan_wojcik`, `denny_rourke`, `lookout`, `enforcer`, `hustler`, `machinist`, `rooftop_watcher`, `dice_shooter`. They are flat markers until then. Luther's model is a young man in sunglasses,
 and the dossier says 62 and white-haired. What each slot wants is in `godot_project/ASSETS_NEEDED.md`.
 
-**Still `review`, until it has been playtested:** everything in `Hub_Street_Lines`: the three new places, brass scrip, the hustler, the machinist, the watcher, the shooter, and the new favor lines for people who are otherwise canon. No dossier was changed.
+**Still `review`, until it has been playtested:** everything in `Hub_Street_Lines`: the three new places, brass scrip, the hustler, the machinist, the watcher, the shooter, the enforcer, everything either grunt says, the gunfire lines, the painted walls, the doctor's office, and the new favor lines for people who are otherwise canon. No dossier was changed.
 
 **Worth knowing**
 - The bus is a city bus, and the vault calls Bus 17 a school bus. A board with the route on it covers the old destination sign. The small Japanese lettering is still on the sides.
@@ -50,7 +66,7 @@ and the dossier says 62 and white-haired. What each slot wants is in `godot_proj
 
 **Not in it yet:** conversations with choices, the phone, the notepad, seasons, Levels 1 to 3 as missions, saving, any recorded voice. The other three places on the map can't be visited.
 
-**Not checked by a person:** how the climbing and the wires feel, how it sounds (every sound is synthesized), and whether the prices are right.
+**Not checked by a person:** how the climbing, the wires and being chased feel, how anything sounds (the radio tunes and the murmured voices have only been checked by numbers), and whether the prices are right.
 
 ---
 

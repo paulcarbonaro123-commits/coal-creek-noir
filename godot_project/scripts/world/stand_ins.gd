@@ -336,16 +336,29 @@ static func _built_on_his(into: Node3D, version: int) -> bool:
 		_box(into, Vector3(-0.0135, bore + 0.002, muzzle + 0.008 + i * 0.011), Vector3(0.0135, bore + 0.007, muzzle + 0.013 + i * 0.011), hole, 0.0005)
 	_put(into, MeshKit.cutout(PackedVector2Array([Vector2(muzzle + 0.004, bore + 0.018), Vector2(muzzle + 0.01, bore + 0.031), Vector2(muzzle + 0.026, bore + 0.018)]), 0.003), PBRMaterialLibrary.worn(Color("a33a24"), 0.5, 0.0, 0.05))
 	if version == 3:
-		# V3: a fat drilled shroud over all of it, and a sealed ring at the cylinder.
-		var shroud: Material = PBRMaterialLibrary.material("gunsteel", Color("5d625d"))
-		_put(into, MeshKit.bar(Vector3(0, bore, front + 0.066), Vector3(0, bore, muzzle - 0.035), 0.0225, 28), shroud)
-		_put(into, MeshKit.bar(Vector3(0, bore, muzzle - 0.0352), Vector3(0, bore, muzzle - 0.0356), 0.0075, 14), hole)
-		for i: int in 6:
-			var z: float = muzzle - 0.022 + i * 0.022
-			_put(into, MeshKit.bar(Vector3(-0.0228, bore + 0.003, z), Vector3(0.0228, bore + 0.003, z), 0.0052, 12), hole)
-			_put(into, MeshKit.bar(Vector3(0, bore, z + 0.011), Vector3(0, bore + 0.0228, z + 0.011), 0.0045, 12), hole)
-		_put(into, MeshKit.bar(Vector3(0, bore, front + 0.07), Vector3(0, bore, front + 0.076), 0.0245, 28), bright)
+		_suppressor(into, Vector3(0, bore, muzzle))
 	return true
+
+
+## V3: a bright thread at the muzzle, a knurled collar, and a matte black can screwed on in front of it. `muzzle` is the end of the barrel under it.
+static func _suppressor(into: Node3D, muzzle: Vector3) -> void:
+	var black: Material = PBRMaterialLibrary.worn(Color("101112"), 0.62, 0.25, 0.09)
+	var steel: Material = PBRMaterialLibrary.material("gunsteel", Color("4a525c"))
+	var along: Callable = func(z: float) -> Vector3: return muzzle + Vector3(0, 0, z)
+	_put(into, MeshKit.bar(along.call(0.002), along.call(-0.009), 0.0098, 24), PBRMaterialLibrary.material("gunsteel"))
+	for i: int in 3:
+		_put(into, MeshKit.bar(along.call(-0.0012 - i * 0.0026), along.call(-0.0024 - i * 0.0026), 0.0106, 24), steel)
+	# The collar, cut so that cold fingers can turn it.
+	_put(into, MeshKit.bar(along.call(-0.008), along.call(-0.024), 0.0172, 32), black)
+	for i: int in 20:
+		var turn: float = TAU * i / 20.0
+		var rim: Vector3 = Vector3(cos(turn), sin(turn), 0.0) * 0.0172
+		_put(into, MeshKit.bar(along.call(-0.01) + rim, along.call(-0.022) + rim, 0.0009, 6), black)
+	# The can, with its shoulders eased, and a face with one hole in it.
+	_put(into, MeshKit.lathe(PackedVector2Array([
+		Vector2(0, 0), Vector2(0.0175, 0), Vector2(0.0192, 0.002), Vector2(0.0192, 0.138), Vector2(0.0192, 0.138), Vector2(0.0186, 0.139), Vector2(0.0186, 0.141), Vector2(0.0192, 0.142),
+		Vector2(0.0192, 0.15), Vector2(0.0174, 0.153), Vector2(0.0085, 0.153), Vector2(0.0066, 0.15)]), 36), black, along.call(-0.024), Vector3(-PI * 0.5, 0, 0))
+	_put(into, MeshKit.bar(along.call(-0.1735), along.call(-0.1745), 0.0068, 18), PBRMaterialLibrary.plain(Color("020202"), 1.0))
 
 
 static func _revolver(into: Node3D, version: int) -> void:
@@ -378,13 +391,7 @@ static func _revolver(into: Node3D, version: int) -> void:
 		_box(into, Vector3(-0.0015, 0.086, -0.158), Vector3(0.0015, 0.097, -0.146), blued, 0.0005)
 		return
 	if version == 3:
-		# V3: a fat shroud over the barrel, drilled through, and a sealed face on the cylinder.
-		var parkerized: Material = PBRMaterialLibrary.material("gunsteel", Color("5a5f5a"))
-		_put(into, MeshKit.bar(Vector3(0, 0.074, -0.075), Vector3(0, 0.074, -0.27), 0.0205, 24), parkerized)
-		_put(into, MeshKit.bar(Vector3(0, 0.074, -0.2702), Vector3(0, 0.074, -0.2706), 0.0075, 12), PBRMaterialLibrary.plain(Color.BLACK, 1.0))
-		for i: int in 6:
-			_put(into, MeshKit.bar(Vector3(-0.0212, 0.078, -0.105 - i * 0.026), Vector3(0.0212, 0.078, -0.105 - i * 0.026), 0.0055, 10), PBRMaterialLibrary.plain(Color("070707"), 1.0))
-		_put(into, MeshKit.bar(Vector3(0, 0.066, -0.066), Vector3(0, 0.066, -0.056), 0.0235, 24), bright)
+		_suppressor(into, Vector3(0, 0.078, -0.062 - barrel))
 	# V2: a ventilated rib, a tall front sight, and his mother's tape still on the grip.
 	_box(into, Vector3(-0.005, 0.094, -0.228), Vector3(0.005, 0.099, -0.05), blued, 0.001)
 	for i: int in 5:

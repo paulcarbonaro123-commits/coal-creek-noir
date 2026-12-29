@@ -11,6 +11,8 @@ signal cutscene_wanted(card: String)
 signal line_spoken(who: String, text: String)
 ## Everything loud goes through here, so the street hears what the player hears.
 signal noise_made(at: Vector3, radius: float)
+## Howard's gun, wherever it goes off. `radius` is how far it carries. `quiet` is a shot through the suppressor: nobody on the street minds one of those.
+signal gunfire(at: Vector3, radius: float, quiet: bool)
 ## Something worth filming: a lamp blown out, or a lookout off his mark. `what` is "lamp" or "lookout".
 signal spectacle(at: Vector3, what: String)
 signal favor_changed(id: String)
@@ -42,6 +44,8 @@ var favors: Dictionary[String, int] = {}
 var found: Array[String] = []
 ## Which of the watcher's riddles he is on: 1 to 3, and 0 before the first.
 var riddle: int = 0
+## True while a line is coming off a cassette, so nobody on the street moves his lips to it.
+var on_tape: bool = false
 
 var _thoughts_had: Array[String] = []
 var _last_line_at: float = -10.0
@@ -152,6 +156,25 @@ func think_once(loop: String) -> void:
 		return
 	_thoughts_had.append(loop)
 	say(loop)
+
+
+## When somebody last spoke, on the same clock as `now()`.
+func last_line_at() -> float:
+	return _last_line_at
+
+
+func now() -> float:
+	return _now()
+
+
+func make_gunfire(at: Vector3, radius: float, quiet: bool) -> void:
+	gunfire.emit(at, radius, quiet)
+	make_noise(at, radius)
+
+
+## Sound doesn't get from the cellar to the street, or back.
+static func carries(from: Vector3, to: Vector3, radius: float) -> bool:
+	return (from.y < -1.2) == (to.y < -1.2) and from.distance_to(to) <= radius
 
 
 func make_noise(at: Vector3, radius: float) -> void:

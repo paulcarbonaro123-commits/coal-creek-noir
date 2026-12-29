@@ -131,9 +131,16 @@ Godot 4.8, Forward+, Direct3D 12, Jolt. The target is a 4 GB RTX 3050 laptop at 
 - Texture streaming only applies to the *Streamed Texture* importer. The `streamed_textures` addon moves everything in `assets/textures/` onto it. Keep it enabled.
 - Things that do something are nodes in `scenes/marrow_creek_hub.tscn`, to be moved by hand in the editor. The block itself is numbers in `street_layout.gd`.
 - On-screen exceptions, on top of the four in section 2: the wager cards at the shell game and the dice, the machinist's bench (`WorkbenchPanel`), and the folding map on `M`.
-- **What can be climbed glitters**, and nothing else does. `ClimbSparkle` goes on pipes, ladders, poles, perches and wires. This is the desktop version's one exception to "no glows on usable props".
+- **What can be climbed has chalk and moonlight on it**, and nothing floats, glitters or blinks. `ClimbSheen` goes on pipes, ladders, poles, perches and wires, and shows within about 12 m or along
+  his line of sight. Keep it faint. This is the desktop version's one exception to "no glows on usable props".
+- **Climbing is silent.** No sound for each pull, and nothing for a grunt to hear. One soft settle of the boots at the top.
 - **Climbing is one tap of `E`**, with no hold and no ring. `W` and `S` climb, `Space` leaps, `E` lets go. It all lives in `scripts/player/high_moves.gd`, and Howard's own walking waits while it runs.
 - **Nothing may pin him.** Anything that swings, falls or rolls opens away from him, or is on a layer he can push through. Small clutter never blocks. `smoke.gd` part `gate` is the example.
+- **Grunts** are `StreetGoon`: two warnings for standing in his space, then he runs. Every grunt can be outrun, lost and ducked past. His lines are `grunt_<id>_<mood>` in `Hub_Street_Lines.md`.
+- **Gunfire** goes through `CaseState.make_gunfire()`. A loud shot rattles everybody in earshot (`StreetHeat`): they duck, and favors and tables shut for a while. The suppressed one never does.
+- **Anybody who talks has a `VoiceBox`.** The subtitle fades with the distance to it. Howard's thoughts and tapes don't fade.
+- **Things to look at** are a `CloseLook` with a set of lines. Howard says what he sees, never what to do about it.
+- **Nothing held in his hands casts a shadow.**
 - **Side characters' favors** are ids in `FavorBook`, with their words in `Hub_Street_Lines.md`. Optional, always, and each pays once.
 - **A model that doesn't fit its slot** gets a line in `AssetManifest.FITS`. The file itself is never edited.
 - **Licenses:** only CC0 and CC-BY models go in git, and a CC-BY one is credited in `assets/CREDITS_OTHERS.md`. Mixamo and non-commercial files stay local (`.gitignore`).

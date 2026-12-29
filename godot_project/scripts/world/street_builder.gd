@@ -15,6 +15,7 @@ func _ready() -> void:
 	for building: Dictionary in StreetLayout.BUILDINGS:
 		_building(building)
 	_shop()
+	_clinic()
 	_back_lot()
 	_cellar()
 	_edges()
@@ -93,12 +94,18 @@ func _building(b: Dictionary) -> void:
 		_batch.block(Vector3(r["x1"], 0, face), Vector3(x1, h, back), wall)
 		_batch.block(Vector3(r["x0"], 0, r["z1"]), Vector3(r["x1"], h, back), wall)
 		_batch.block(Vector3(r["x0"], r["h"], face), Vector3(r["x1"], h, r["z1"]), wall)
+	elif b.has("clinic"):
+		var c: Dictionary = StreetLayout.CLINIC
+		_batch.block(Vector3(x0, -0.25, back), Vector3(c["x0"], h, face), wall, "concrete", 0.04)
+		_batch.block(Vector3(c["x1"], -0.25, back), Vector3(x1, h, face), wall, "concrete", 0.04)
+		_batch.block(Vector3(c["x0"], -0.25, back), Vector3(c["x1"], h, c["z1"]), wall)
+		_batch.block(Vector3(c["x0"], c["h"], c["z1"]), Vector3(c["x1"], h, face), wall)
 	else:
 		_batch.block(Vector3(x0, -0.25, minf(face, back)), Vector3(x1, h, maxf(face, back)), wall, "concrete", 0.04)
 
 	# Plinth, corner piers, cornice with its row of blocks.
 	if front != "shop":
-		_face_box(x0, x1, 0.0, 0.55, face, out, 0.09, trim)
+		_face_box(x0, float(b.get("shop_to", x1)) + (0.4 if b.has("shop_to") else 0.0), 0.0, 0.55, face, out, 0.09, trim)
 	for x: float in [x0, x1 - 0.5]:
 		_face_box(x, x + 0.5, 0.0, h, face, out, 0.13, wall)
 	for layer: int in 3:
@@ -146,7 +153,7 @@ func _face_box(x0: float, x1: float, y0: float, y1: float, face: float, out: flo
 
 func _storefront(b: Dictionary, face: float, out: float, trim: Material, wood: Material) -> void:
 	var x0: float = float(b["x0"]) + 0.8
-	var x1: float = float(b["x1"]) - 1.1
+	var x1: float = b.get("shop_to", float(b["x1"]) - 1.1)
 	var front: String = b["front"]
 	var middle: float = (x0 + x1) * 0.5
 	var painted: Material = _mat("painted", Color(b.get("paint", "8a6a50")).darkened(0.25))
@@ -305,6 +312,79 @@ func _shop() -> void:
 	_batch.add_child(MeshKit.instance(MeshKit.bar(Vector3.ZERO, Vector3(0, 0.33, 0), 0.015), PBRMaterialLibrary.worn(Color("a07c3c"), 0.3, 0.9, 0.1), Vector3(8.4, 1.1, 10.8)))
 
 
+# --------------------------------------------------------- the doctor's office
+## The shell of it. What is in it is DoctorsOffice.
+func _clinic() -> void:
+	_begin("Clinic")
+	var c: Dictionary = StreetLayout.CLINIC
+	var x0: float = c["x0"]
+	var x1: float = c["x1"]
+	var z1: float = c["z1"]
+	var h: float = c["h"]
+	var door0: float = c["door0"]
+	var door1: float = c["door1"]
+	# The green every surgery was painted, once, and a wall that has been looked after.
+	var paint: Material = PBRMaterialLibrary.worn(Color("6f7a66"), 0.62, 0.0, 1.3)
+	var trim: Material = _mat("wood", Color("7d8f86"))
+	var stone: Material = _mat("concrete", Color("a8a297"))
+	# The front: a dado, frosted glass either side, and a door that somebody has left on the latch.
+	for bay: Vector2 in [Vector2(x0, door0), Vector2(door1, x1)]:
+		_batch.block(Vector3(bay.x, 0.15, -8.14), Vector3(bay.y, 0.95, -8.0), trim, "wood")
+		_batch.solid(Vector3(bay.x, 0.95, -8.1), Vector3(bay.y, 2.45, -8.04))
+		for x: float in [bay.x + 0.05, bay.y - 0.05]:
+			_batch.box(Vector3(x - 0.05, 0.9, -8.14), Vector3(x + 0.05, 2.5, -7.98), trim)
+		_batch.box(Vector3(bay.x, 0.95, -8.08), Vector3(bay.y, 2.45, -8.06), _frosted(), 0.0)
+	_batch.block(Vector3(x0, 2.45, -8.14), Vector3(x1, h, -8.0), trim, "wood")
+	_face_box(x0 - 0.1, x1 + 0.1, 2.98, 3.12, NORTH_FACE, 1.0, 0.2, stone)
+	_face_box(x0 - 0.12, x0, 0.15, 3.0, NORTH_FACE, 1.0, 0.12, stone)
+	_face_box(x1, x1 + 0.12, 0.15, 3.0, NORTH_FACE, 1.0, 0.12, stone)
+	var swung: Transform3D = Transform3D(Basis(Vector3.UP, 1.32), Vector3(door0 + 0.06, 0.17, -8.12))
+	for part: Array in [[Vector3(0, 0, -0.02), Vector3(1.0, 0.85, 0.02)], [Vector3(0, 0.85, -0.02), Vector3(0.12, 2.2, 0.02)], [Vector3(0.88, 0.85, -0.02), Vector3(1.0, 2.2, 0.02)], [Vector3(0, 2.08, -0.02), Vector3(1.0, 2.24, 0.02)]]:
+		var low: Vector3 = part[0]
+		var high: Vector3 = part[1]
+		_batch.add(MeshKit.box(high - low, 0.012), trim, swung * Transform3D(Basis.IDENTITY, (low + high) * 0.5))
+	_batch.add(MeshKit.box(Vector3(0.78, 1.25, 0.008), 0.0), _frosted(), swung * Transform3D(Basis.IDENTITY, Vector3(0.5, 1.46, 0)))
+	var leaf: BoxShape3D = BoxShape3D.new()
+	leaf.size = Vector3(1.0, 2.24, 0.05)
+	_batch.solid_shape(leaf, swung * Transform3D(Basis.IDENTITY, Vector3(0.5, 1.12, 0)), "wood")
+	var left: float = (x0 + door0) * 0.5
+	var right: float = (door1 + x1) * 0.5
+	for words: Array in [["PHYSICIAN", left, 1.98, 0.0023], ["& SURGEON", left, 1.66, 0.0023], ["RING, THEN WAIT", left, 1.18, 0.0009], ["COUGHS", right, 2.05, 0.0015], ["NERVES", right, 1.8, 0.0015], ["SLEEP", right, 1.55, 0.0015], ["NO APPOINTMENT", right, 1.18, 0.0009]]:
+		var painted: Label3D = _lettering(words[0], Color("1c150e"), words[3])
+		painted.position = Vector3(words[1], words[2], -8.052)
+		_batch.add_child(painted)
+	# Inside. Papered walls, a ceiling, and a partition with a doorway in it.
+	_batch.box(Vector3(x0, 0.15, z1), Vector3(x0 + 0.03, h, -8.14), paint, 0.0)
+	_batch.box(Vector3(x1 - 0.03, 0.15, z1), Vector3(x1, h, -8.14), paint, 0.0)
+	_batch.box(Vector3(x0, 0.15, z1), Vector3(x1, h, z1 + 0.03), paint, 0.0)
+	_batch.box(Vector3(x0, h - 0.04, z1), Vector3(x1, h, -8.0), _mat("stucco", Color("b4ae9e")), 0.0)
+	var wall: float = c["wall"]
+	_batch.block(Vector3(x0, 0.15, wall - 0.12), Vector3(c["gap0"], h, wall), paint)
+	_batch.block(Vector3(c["gap1"], 0.15, wall - 0.12), Vector3(x1, h, wall), paint)
+	_batch.block(Vector3(c["gap0"], 2.35, wall - 0.12), Vector3(c["gap1"], h, wall), paint)
+	for x: float in [float(c["gap0"]) - 0.05, float(c["gap1"]) - 0.03]:
+		_batch.box(Vector3(x, 0.15, wall - 0.15), Vector3(x + 0.08, 2.4, wall + 0.03), trim)
+	for side: Vector2 in [Vector2(x0 + 0.03, x0 + 0.05), Vector2(x1 - 0.05, x1 - 0.03)]:
+		_batch.box(Vector3(side.x, 0.15, z1), Vector3(side.y, 0.3, -8.14), trim, 0.004)
+		_batch.box(Vector3(side.x, 1.05, z1), Vector3(side.y, 1.11, -8.14), trim, 0.004)
+	_batch.commit("clinic_shell")
+	add_child(DoctorsOffice.new())
+
+
+static var _frost: StandardMaterial3D
+
+
+## Glass you can tell somebody's lamp through, and nothing else.
+static func _frosted() -> StandardMaterial3D:
+	if _frost == null:
+		_frost = PBRMaterialLibrary.plain(Color(0.3, 0.31, 0.27, 0.84), 0.6).duplicate() as StandardMaterial3D
+		_frost.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		_frost.emission_enabled = true
+		_frost.emission = Color("d9a865")
+		_frost.emission_energy_multiplier = 0.17
+	return _frost
+
+
 func _shelf(low: Vector3, high: Vector3, along_x: bool) -> void:
 	_batch.solid(low, high, "wood")
 	var wood: Material = _mat("wood")
@@ -334,6 +414,8 @@ func _back_lot() -> void:
 	for wall: Array in [[-17.3, -36.3, 14.3, -36.0], [-17.3, -36.0, -17.0, -20.0], [14.0, -36.0, 14.3, -20.0]]:
 		_batch.block(Vector3(wall[0], -0.25, wall[1]), Vector3(wall[2], 3.4, wall[3]), brick)
 		_batch.box(Vector3(float(wall[0]) - 0.08, 3.4, float(wall[1]) - 0.08), Vector3(float(wall[2]) + 0.08, 3.5, float(wall[3]) + 0.08), cap)
+	# The bank's alley side was never rendered. It's the brick that the sign is painted on.
+	_batch.box(Vector3(-0.012, 0.0, -19.96), Vector3(0.0, 8.0, -8.04), _mat("brick_red", Color("b7a79c")), 0.0)
 	# Backs of the buildings, so the alley has something to look at.
 	for x: float in [2.0, 5.5, 9.0]:
 		_batch.box(Vector3(x, 1.6, -20.12), Vector3(x + 1.1, 3.1, -20.0), cap)

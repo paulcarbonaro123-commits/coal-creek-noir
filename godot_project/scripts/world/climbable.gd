@@ -46,7 +46,7 @@ func _ready() -> void:
 			batch.box(Vector3(-0.1, y - 0.02, 0.0), Vector3(0.1, y + 0.02, 0.07), pipe)
 			y += 1.35
 	batch.commit("climb")
-	ClimbSparkle.up(self, height, Vector3(0, 0, 0.1))
+	ClimbSheen.on(batch)
 	add_to_group(&"climbable")
 
 
