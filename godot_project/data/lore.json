@@ -2031,7 +2031,992 @@
     "who": "HOWARD",
     "text": "Ink that waits for the right light. It wasn't left for me."
    }
+  ],
+  "call_ledger": [
+   {
+    "who": "MILES",
+    "text": "It's Miles Novak, sir, from the annex. It's nothing bad."
+   },
+   {
+    "who": "HOWARD",
+    "text": "Start with the not bad, Novak."
+   },
+   {
+    "who": "MILES",
+    "text": "Your tapes have ledger numbers, and the numbers go to thirty-one. That's not a coincidence, sir, that's a filing system."
+   },
+   {
+    "who": "HOWARD",
+    "text": "So he's lost one a day for a month."
+   },
+   {
+    "who": "MILES",
+    "text": "Or somebody's putting them where you'd look. I'd like it noted that I don't love that."
+   }
+  ],
+  "call_gloves": [
+   {
+    "who": "JESS",
+    "text": "Roarke. My guy says there's a burgundy coupe on your street, and you haven't got one."
+   },
+   {
+    "who": "HOWARD",
+    "text": "Cream gloves, cloves, and a business card. He's ahead of me by a cigarette."
+   },
+   {
+    "who": "JESS",
+    "text": "Harlan Cross charges by the hour, so somebody's paying for the cigarette. I'll give you odds it isn't one client."
+   },
+   {
+    "who": "HOWARD",
+    "text": "What odds?"
+   },
+   {
+    "who": "JESS",
+    "text": "Two to one. Mind the ice, since you won't say it to yourself."
+   }
+  ],
+  "call_noise": [
+   {
+    "who": "ALEXANDRA",
+    "text": "What was that noise?"
+   },
+   {
+    "who": "HOWARD",
+    "text": "I sat down."
+   },
+   {
+    "who": "ALEXANDRA",
+    "text": "From what height? Walk me through it, and skip the part where it's fine."
+   },
+   {
+    "who": "HOWARD",
+    "text": "Man asked me to leave an alley. I'm by the car, I've got my hat, and I never wear the hat."
+   },
+   {
+    "who": "ALEXANDRA",
+    "text": "I'm not worried, Howard. I'm early."
+   }
+  ],
+  "call_drawer": [
+   {
+    "who": "MILES",
+    "text": "Sir, I read the lockbox warranty. The second drawer opens at nine tapes, and I may have built it that way."
+   },
+   {
+    "who": "HOWARD",
+    "text": "What's in it?"
+   },
+   {
+    "who": "MILES",
+    "text": "Detective O'Connell asked me not to say. She said it only cheats for people it likes."
+   }
+  ],
+  "dial_alexandra": [
+   {
+    "who": "HOWARD",
+    "text": "It's me. Nothing's wrong."
+   },
+   {
+    "who": "ALEXANDRA",
+    "text": "Then you're outdoors, and it's windy. She's asleep, or she's pretending very well."
+   },
+   {
+    "who": "HOWARD",
+    "text": "Which one has the light on?"
+   },
+   {
+    "who": "ALEXANDRA",
+    "text": "The one who says it's for the cat. Friday at six, Howard."
+   }
+  ],
+  "dial_miles_favor": [
+   {
+    "who": "MILES",
+    "text": "People are asking you for things, sir? I'd write it on the map, I'd forget otherwise."
+   },
+   {
+    "who": "HOWARD",
+    "text": "You've never forgotten anything, Novak."
+   },
+   {
+    "who": "MILES",
+    "text": "No, sir. It's mostly why I don't sleep."
+   }
+  ],
+  "dial_miles_tape": [
+   {
+    "who": "MILES",
+    "text": "There's still a gap in the ledger numbers, sir. Six to a neighborhood, if he's tidy."
+   },
+   {
+    "who": "HOWARD",
+    "text": "He sounds tidy."
+   },
+   {
+    "who": "MILES",
+    "text": "Then it's where a patient man would look twice, and I'm sorry, but that's you."
+   }
+  ],
+  "dial_miles_idle": [
+   {
+    "who": "MILES",
+    "text": "I'm fine, how are you? I alphabetized the deeds, it helps with the shaking."
+   },
+   {
+    "who": "HOWARD",
+    "text": "Go home, Novak. Eat something."
+   },
+   {
+    "who": "MILES",
+    "text": "She's already rung to say it's getting cold, sir. The kasha, not the weather."
+   }
+  ],
+  "dial_jess_favor": [
+   {
+    "who": "JESS",
+    "text": "You're doing favors? In this town that's a currency."
+   },
+   {
+    "who": "HOWARD",
+    "text": "What's the exchange rate?"
+   },
+   {
+    "who": "JESS",
+    "text": "Better than mine. Finish it, Roarke, people remember a man who comes back."
+   }
+  ],
+  "dial_jess_tape": [
+   {
+    "who": "JESS",
+    "text": "My bookie says the Mayor buys tapes by the dozen. Who does he think he's talking to?"
+   },
+   {
+    "who": "HOWARD",
+    "text": "Me, lately."
+   },
+   {
+    "who": "JESS",
+    "text": "Then keep listening. He's lying when he gets friendly."
+   }
+  ],
+  "dial_jess_idle": [
+   {
+    "who": "JESS",
+    "text": "I'm in a warm car with a cold sandwich. Tell me something that pays."
+   },
+   {
+    "who": "HOWARD",
+    "text": "Mind the ice."
+   },
+   {
+    "who": "JESS",
+    "text": "That's what I like about you. No upside."
+   }
+  ],
+  "phone_nobody": [
+   {
+    "who": "HOWARD",
+    "text": "One bar, and it's thinking about it."
+   }
+  ],
+  "pub_door": [
+   {
+    "who": "MAEVE",
+    "text": "Kitchen's closed, love. Come at seven, and I'll do you eggs."
+   },
+   {
+    "who": "MAEVE",
+    "text": "I heard nothing tonight, and I'll tell you what it was."
+   },
+   {
+    "who": "MAEVE",
+    "text": "Go on and find them, Roarke. The soup will keep."
+   }
+  ],
+  "die": [
+   {
+    "who": "HOWARD",
+    "text": "O'Connell's brass die, shaved. She says it only cheats for people it likes."
+   }
+  ],
+  "call_canberra": [
+   {
+    "who": "HOWARD",
+    "text": "Roarke. If this is about the electric bill, I'm dead."
+   },
+   {
+    "who": "ALEXANDRA",
+    "text": "Then you're looking well, Howard. Tell me you're not outside in that coat."
+   },
+   {
+    "who": "HOWARD",
+    "text": "You picked this coat."
+   },
+   {
+    "who": "ALEXANDRA",
+    "text": "I picked it for a restaurant. What was that noise?"
+   },
+   {
+    "who": "HOWARD",
+    "text": "Ambience. How's Morristown?"
+   },
+   {
+    "who": "ALEXANDRA",
+    "text": "I dismantled a cannery today. You'd have liked it, nobody cried but the lawyers."
+   },
+   {
+    "who": "HOWARD",
+    "text": "Say 'hostile takeover' again, slowly."
+   },
+   {
+    "who": "ALEXANDRA",
+    "text": "Behave. You're on speaker, and there's a person here with a globe."
+   },
+   {
+    "who": "MAYA",
+    "text": "Capital of Australia. No help from Mom."
+   },
+   {
+    "who": "HOWARD",
+    "text": "Sydney. Final answer, and I've been there."
+   },
+   {
+    "who": "MAYA",
+    "text": "Wrong. It's Canberra, and you have not."
+   },
+   {
+    "who": "HOWARD",
+    "text": "Robbed again. Same time tomorrow, sweetheart?"
+   },
+   {
+    "who": "MAYA",
+    "text": "You owe me a real one. Is it windy there?"
+   },
+   {
+    "who": "HOWARD",
+    "text": "Not a breath, kid. Go to bed."
+   },
+   {
+    "who": "ALEXANDRA",
+    "text": "Friday at six, Howard. Wear the good tie, and bring all of yourself."
+   }
   ]
+ },
+ "talks": {
+  "luther": {
+   "who": "luther",
+   "hail": "You're the detective. You've got the coat, and the look of a man who missed a bus.",
+   "back": "Still here, Detective. So is the arithmetic.",
+   "left": "Bench is for passengers.",
+   "start": "hello",
+   "beats": {
+    "hello": {
+     "say": [
+      "Luther Gaines, Route 17. Thirty-one years, and I write down every mile in golf pencil, because ink freezes.",
+      "One Tuesday in October, Seventeen read twenty-two miles at midnight and twenty-six at dawn. I was in bed, and her engine was warm."
+     ],
+     "keep": "luther_miles",
+     "next": "ask"
+    },
+    "ask": {
+     "replies": [
+      {
+       "text": "Four miles is two out and two back. What's two miles from here?",
+       "to": "depot"
+      },
+      {
+       "text": "You drove the Kowalski girl.",
+       "to": "hannah"
+      },
+      {
+       "text": "What have you seen on this street tonight?",
+       "to": "street"
+      },
+      {
+       "text": "That's what I needed, Mr. Gaines.",
+       "to": "hook",
+       "again": true
+      }
+     ],
+     "next": "hook"
+    },
+    "depot": {
+     "say": [
+      "The bus depot, by the old coal tunnel. I told the company, and the company took my bus.",
+      "This one's a spare with my number painted on. I'm polite to her, but she knows."
+     ],
+     "next": "ask"
+    },
+    "hannah": {
+     "say": [
+      "Nine years of mornings. She kept time on the seat back with two fingers, and she was never once late.",
+      "The timetable gives a driver two minutes. That night I gave her six, and I've done the sum every way there is. It comes out at seven.",
+      "You got children, Detective?"
+     ],
+     "replies": [
+      {
+       "text": "One. She's eleven, and she marks me in pen.",
+       "to": "father",
+       "keep": "luther_daughter"
+      },
+      {
+       "text": "That's not a question I answer on a street.",
+       "to": "guarded"
+      }
+     ]
+    },
+    "father": {
+     "say": [
+      "Then you know what six minutes is.",
+      "Take this, it's coffee and it's hot. I don't need help staying awake."
+     ],
+     "gives": "thermos",
+     "next": "ask"
+    },
+    "guarded": {
+     "say": [
+      "No. I don't suppose it is."
+     ],
+     "next": "ask"
+    },
+    "street": {
+     "say": [
+      "A man in cream gloves went by. Tipped his hat like he was charging me for it.",
+      "And the young fella they pay to stand behind the bank. He walks up the alley to his barrel to get warm, regular as a stop.",
+      "Kessler's salt is still by his door, across the way. Otto never did charge for it."
+     ],
+     "next": "ask"
+    },
+    "hook": {
+     "say": [
+      "One thing, and then I'll let you work. My Seventeen had a brass hook by the door, for whoever forgot a coat.",
+      "I put it there myself."
+     ],
+     "replies": [
+      {
+       "text": "If I find her, I'll bring it back.",
+       "to": "promised",
+       "keep": "luther_hook"
+      },
+      {
+       "text": "I'm looking for girls, Mr. Gaines. Not hooks.",
+       "to": "refused"
+      }
+     ]
+    },
+    "promised": {
+     "say": [
+      "I'll hold you to that. I hold everybody to it, that's the job."
+     ]
+    },
+    "refused": {
+     "say": [
+      "So am I, Detective. I just know which bus they were on."
+     ]
+    }
+   }
+  },
+  "devin": {
+   "who": "devin",
+   "hail": "Well, look at you.",
+   "back": "There he is. I was telling the sign about you.",
+   "left": "I'm not nosy, I'm outdoors. Come back when you want to know something.",
+   "start": "hello",
+   "beats": {
+    "hello": {
+     "say": [
+      "Well, look at you. You're awful cute for a man dressed like last call."
+     ],
+     "replies": [
+      {
+       "text": "The coat does most of it. Thank you, that's the nicest thing I've heard since Sunday.",
+       "to": "offer",
+       "keep": "devin_kind"
+      },
+      {
+       "text": "I'm working. Have you seen a burgundy coupe?",
+       "to": "brisk"
+      }
+     ]
+    },
+    "offer": {
+     "say": [
+      "I'm Devin. I'm off at ten, I know where there's pie, and my heater works.",
+      {
+       "who": "howard",
+       "text": "That's a good offer, Devin, and you made it well. My heart's got a forwarding address in New Jersey."
+      },
+      "Lucky New Jersey. Most men around here check over their shoulder before they say no.",
+      {
+       "who": "howard",
+       "text": "Nothing back there I'm worried about. I'm looking for a burgundy coupe."
+      }
+     ],
+     "next": "tips"
+    },
+    "tips": {
+     "say": [
+      "By the Rexall, lights off, twenty minutes. Cream gloves, and he never once looked cold.",
+      "And Hutch Hutchins, the linebacker, at the bus stop. He was stuffing something yellow in the trash drum."
+     ],
+     "clues": [
+      "harlan_devin",
+      "hutch_devin"
+     ],
+     "replies": [
+      {
+       "text": "You've got good eyes. Get yourself inside where it's warm.",
+       "to": "warm"
+      },
+      {
+       "text": "You've got good eyes. Would you keep them on that bus stop for me?",
+       "to": "count",
+       "keep": "devin_watching"
+      }
+     ]
+    },
+    "warm": {
+     "say": [
+      "Nice to me twice in one night. Careful, Detective, I'll tell people."
+     ]
+    },
+    "count": {
+     "say": [
+      "I already do. I count the girls onto the late bus, every night since October.",
+      "The number's in the flour bin. So far it only goes the one way."
+     ]
+    },
+    "brisk": {
+     "say": [
+      "Straight to it. Okay.",
+      "By the Rexall, lights off, twenty minutes. Cream gloves, and he never once looked cold.",
+      "That's the one you asked about."
+     ],
+     "clues": [
+      "harlan_devin"
+     ],
+     "then": "again"
+    },
+    "again": {
+     "say": [
+      "You came back. Try it with a hello this time."
+     ],
+     "replies": [
+      {
+       "text": "Hello, Devin. I had that coming.",
+       "to": "hello_again",
+       "keep": "devin_kind"
+      },
+      {
+       "text": "Was there anybody else on the street?",
+       "to": "still_brisk",
+       "again": true
+      }
+     ]
+    },
+    "hello_again": {
+     "say": [
+      "You did. I'm Devin, I run the kitchen, and that's all the grudge I've got in me.",
+      "Hutch Hutchins, the linebacker, at the bus stop. He was stuffing something yellow in the trash drum."
+     ],
+     "clues": [
+      "hutch_devin"
+     ]
+    },
+    "still_brisk": {
+     "say": [
+      "Plenty. I only tell the polite ones."
+     ],
+     "then": "again"
+    }
+   }
+  },
+  "maeve": {
+   "who": "maeve",
+   "back": "Still on my step. You'll have the hinges talking.",
+   "left": "Mind yourself, Roarke.",
+   "start": "hello",
+   "beats": {
+    "hello": {
+     "say": [
+      "That's Roarke. I know the knock, it apologizes.",
+      "Whistle's gone, love, and the door's shut till it stops meaning anything. Have you eaten?"
+     ],
+     "replies": [
+      {
+       "text": "Not since New Jersey.",
+       "to": "soup"
+      },
+      {
+       "text": "I've eaten, Mrs. Callahan.",
+       "to": "liar"
+      }
+     ]
+    },
+    "soup": {
+     "say": [
+      "Then stand where you are. It's called Tuesday, and it's coming through the letter slot in a jar.",
+      "Don't thank me. It's rude, and it's free."
+     ],
+     "gives": "soup",
+     "keep": "maeve_fed",
+     "next": "ask"
+    },
+    "liar": {
+     "say": [
+      "You have not. I've watched you forget a cup of coffee until it had a skin on it."
+     ],
+     "next": "ask"
+    },
+    "ask": {
+     "replies": [
+      {
+       "text": "Who's been past your window tonight?",
+       "to": "seen"
+      },
+      {
+       "text": "What does O'Connell owe you?",
+       "to": "tab"
+      },
+      {
+       "text": "That pipe in your wall. Does it always knock?",
+       "to": "pipe"
+      },
+      {
+       "text": "Good night, Mrs. Callahan.",
+       "to": "night",
+       "again": true
+      }
+     ],
+     "next": "night"
+    },
+    "seen": {
+     "say": [
+      "A man in cream gloves, who tips like he's apologizing for something.",
+      "And the lad they pay to stand behind the bank. He comes up the alley to that barrel to thaw, regular as a kettle.",
+      "Twelve dollars an hour doesn't buy a coat. I'd not be hard on him."
+     ],
+     "next": "ask"
+    },
+    "tab": {
+     "say": [
+      "A sandwich, tonight. Nine years of them before it, and the pair of us call it a tab."
+     ],
+     "replies": [
+      {
+       "text": "Put tonight's on mine.",
+       "to": "paid",
+       "keep": "maeve_tab"
+      },
+      {
+       "text": "Then she's in good hands.",
+       "to": "hands"
+      }
+     ]
+    },
+    "paid": {
+     "say": [
+      "On a policeman's tab. That's the first thing anybody's paid for in here since October."
+     ],
+     "next": "ask"
+    },
+    "hands": {
+     "say": [
+      "She's in debt, love. They're the same hands."
+     ],
+     "next": "ask"
+    },
+    "pipe": {
+     "say": [
+      "Don't tap on that pipe. It has manners, and I don't like it.",
+      "I tapped it once with a spoon, to be funny. After a moment it tapped back three."
+     ],
+     "next": "ask"
+    },
+    "night": {
+     "say": [
+      "Go on, then. And eat the bread as well, it isn't a garnish."
+     ]
+    }
+   }
+  },
+  "wes": {
+   "who": "wes",
+   "back": "Still not live. I just like holding it.",
+   "left": "No comment is still content, sir.",
+   "start": "hello",
+   "beats": {
+    "hello": {
+     "say": [
+      "Okay, we're live. No, wait, you've got that face, we're not live."
+     ],
+     "next": "ask"
+    },
+    "ask": {
+     "replies": [
+      {
+       "text": "What are you filming at two in the morning?",
+       "to": "street"
+      },
+      {
+       "text": "The doorbell cameras go dark at two. Does yours?",
+       "to": "drive"
+      },
+      {
+       "text": "Where are you sleeping, son?",
+       "to": "car"
+      },
+      {
+       "text": "Get something hot in you, Mr. Trimble.",
+       "to": "bye",
+       "again": true
+      }
+     ],
+     "next": "bye"
+    },
+    "street": {
+     "say": [
+      "An empty street. It does numbers, and I couldn't tell you why it scares me."
+     ],
+     "lead": "wes_street",
+     "next": "ask"
+    },
+    "drive": {
+     "say": [
+      "No, sir. I've got eleven weeks of it on a drive, and I haven't watched most of it."
+     ],
+     "lead": "wes_drive",
+     "next": "ask"
+    },
+    "car": {
+     "say": [
+      "The hatchback. It's got a mattress topper, so it's basically a studio."
+     ],
+     "next": "ask"
+    },
+    "bye": {
+     "say": [
+      "That's the nicest thing anybody's said to me off camera."
+     ]
+    }
+   }
+  }
+ },
+ "evidence": {
+  "wes": [
+   {
+    "id": "mitten",
+    "needs": [
+     "tape:tape_bus"
+    ],
+    "ask": "You were out by the bus barn that fall. Find anything?",
+    "say": [
+     "A mitten, gray, in the ditch. I turned the camera off first, and nobody ever believes that.",
+     "You carry it, sir. All I know how to do is hold things up."
+    ],
+    "lead": "One gray mitten, from the ditch by the bus barn. Trimble turned the camera off before he picked it up."
+   }
+  ],
+  "luther": [
+   {
+    "id": "sum",
+    "needs": [
+     "tape:tape_bus"
+    ],
+    "ask": "The Mayor has your four miles on tape. Your pencil, too.",
+    "say": [
+     "Then it's written down twice. That's the first time anybody ever checked my sum."
+    ],
+    "lead": "The Mayor knew about the four miles the same week. Gaines hadn't told anybody but the ledger."
+   },
+   {
+    "id": "mitten",
+    "needs": [
+     "item:mitten"
+    ],
+    "ask": "Somebody gave me this. It came out of a ditch by the bus barn.",
+    "say": [
+     "That's the left. I've had the right one in my pocket since September.",
+     "You hold yours, and I'll hold mine. Somebody ought to be able to ask for both."
+    ],
+    "lead": "Two gray mittens. Gaines has one and I have the other, and neither of us said whose."
+   }
+  ],
+  "devin": [
+   {
+    "id": "card",
+    "needs": [
+     "clue:harlan_card"
+    ],
+    "ask": "The man in the cream gloves left me his card.",
+    "say": [
+     "Of course he did. A man like that signs the napkin."
+    ],
+    "lead": ""
+   },
+   {
+    "id": "pipe",
+    "needs": [
+     "tape:tape_lamp"
+    ],
+    "ask": "Does that pipe under the bar ever answer back?",
+    "say": [
+     "Maeve says so. Me, I turn the radio up, I'm usually holding a knife."
+    ],
+    "lead": ""
+   }
+  ],
+  "maeve": [
+   {
+    "id": "building",
+    "needs": [
+     "tape:tape_lamp"
+    ],
+    "ask": "The Mayor wants to buy your building, Mrs. Callahan.",
+    "say": [
+     "He's asked twice, with flowers. I put them in a bucket, and the bucket out the back."
+    ],
+    "lead": "The Mayor has tried to buy the Damp Lamp twice, since the pipe under it started tapping."
+   }
+  ]
+ },
+ "leads": {
+  "wes_street": "Trimble films Coal Street at two in the morning. He doesn't know what he's got.",
+  "wes_drive": "Eleven weeks of the street at two, on a drive under his seat. The doorbells were all down for updates.",
+  "wes_mitten": "One gray mitten, from the ditch by the bus barn. Trimble turned the camera off before he picked it up.",
+  "luther_sum": "The Mayor knew about the four miles the same week. Gaines hadn't told anybody but the ledger.",
+  "luther_mitten": "Two gray mittens. Gaines has one and I have the other, and neither of us said whose.",
+  "maeve_building": "The Mayor has tried to buy the Damp Lamp twice, since the pipe under it started tapping."
+ },
+ "board": {
+  "suspects": {
+   "hutch": {
+    "name": "Travis \"Hutch\" Hutchins",
+    "who": "Senior, linebacker, Blackridge High"
+   },
+   "mercer": {
+    "name": "Julian Mercer",
+    "who": "Teaches history. Runs the Film Club"
+   },
+   "walt": {
+    "name": "\"Boiler\" Walt Kowalczyk",
+    "who": "Janitor, forty years"
+   },
+   "harlan": {
+    "name": "Harlan Cross",
+    "who": "Cross & Associates"
+   }
+  },
+  "clues": {
+   "harlan_devin": {
+    "suspect": "harlan",
+    "to": "active",
+    "text": "Burgundy coupe by the Rexall, lights off, twenty minutes. Cream gloves. Devin has good eyes."
+   },
+   "harlan_card": {
+    "suspect": "harlan",
+    "to": "active",
+    "text": "His card in the lock at Gable's. He picks it, then he signs it."
+   },
+   "harlan_school": {
+    "suspect": "harlan",
+    "to": "cleared",
+    "text": "First through the school, and took nothing. He opens doors. He isn't the one closing them."
+   },
+   "harlan_coupe": {
+    "suspect": "harlan",
+    "to": "lead",
+    "text": "His tires at the tow-yard gate, older than the snow. Somebody else is paying him, and they knew first."
+   },
+   "hutch_devin": {
+    "suspect": "hutch",
+    "to": "active",
+    "text": "Stuffing something yellow in the drum by the bus stop. Linebacker, in a hurry."
+   },
+   "hutch_drum": {
+    "suspect": "hutch",
+    "to": "active",
+    "text": "Feathers in the drum. Dyed yellow, off a costume. The school has a canary."
+   },
+   "hutch_locker": {
+    "suspect": "hutch",
+    "to": "active",
+    "text": "More of Cinder's feathers, and notes: PAY FRIDAY. I KNOW WHERE YOUR BUS STOPS."
+   },
+   "hutch_talk": {
+    "suspect": "hutch",
+    "to": "cleared",
+    "text": "The threats are pill money. The feathers are a joke he can't take back. Seventeen, and scared."
+   },
+   "hutch_slip": {
+    "suspect": "hutch",
+    "to": "lead",
+    "text": "County General, 6:10 to 9:40. The van left at 6:52. The pill bottle is Gable's, with a seat number for a name."
+   },
+   "mercer_hutch": {
+    "suspect": "mercer",
+    "to": "active",
+    "text": "Hutch says he is down in that tunnel every night with a camera."
+   },
+   "mercer_photos": {
+    "suspect": "mercer",
+    "to": "active",
+    "text": "Locked darkroom. Three missing girls' school pictures on a wire, dates in red pencil."
+   },
+   "mercer_tunnel": {
+    "suspect": "mercer",
+    "to": "active",
+    "text": "Eleven nights of prints of the steam tunnel, one in the morning. Same nights ringed on a calendar."
+   },
+   "mercer_talk": {
+    "suspect": "mercer",
+    "to": "cleared",
+    "text": "It's roll call. He has been building a case with a long lens and nobody to give it to."
+   },
+   "mercer_print": {
+    "suspect": "mercer",
+    "to": "lead",
+    "text": "Pendelton, a pencil, three perfect scores marked down to average. Envelope to the Renewal Charter."
+   },
+   "walt_cot": {
+    "suspect": "walt",
+    "to": "active",
+    "text": "Says nobody sleeps down here. Made bed, reading lamp, second pair of boots."
+   },
+   "walt_jars": {
+    "suspect": "walt",
+    "to": "active",
+    "text": "Mason jars of kids' things, a year on every lid. Three are new."
+   },
+   "walt_still": {
+    "suspect": "walt",
+    "to": "active",
+    "text": "Copper coil on the steam line, under a sheet. He would rather I looked at anything else."
+   },
+   "walt_talk": {
+    "suspect": "walt",
+    "to": "cleared",
+    "text": "Lost property, a still, and nowhere else to sleep. That is the whole crime."
+   },
+   "walt_log": {
+    "suspect": "walt",
+    "to": "lead",
+    "text": "9:00 PM, every night: 60 lb to 41, eleven minutes. His steam is warming engines at the Mayor's tow-yard."
+   }
+  }
+ },
+ "calls": [
+  {
+   "id": "canberra",
+   "from": "Alexandra Suarez",
+   "when": "start"
+  },
+  {
+   "id": "ledger",
+   "from": "Miles Novak",
+   "when": "tapes:2"
+  },
+  {
+   "id": "gloves",
+   "from": "Jess O'Connell",
+   "when": "clues:1"
+  },
+  {
+   "id": "noise",
+   "from": "Alexandra Suarez",
+   "when": "knockouts:1"
+  },
+  {
+   "id": "drawer",
+   "from": "Miles Novak",
+   "when": "tapes:5"
+  }
+ ],
+ "pockets": [
+  {
+   "id": "token",
+   "name": "Maya's Turnpike Token",
+   "when": "always",
+   "line": "Good for one toll on a road that quit taking them. She said it was for the way back."
+  },
+  {
+   "id": "medal",
+   "name": "Chipped St. Christopher",
+   "when": "always",
+   "line": "He's down to about half a saint. So am I."
+  },
+  {
+   "id": "lighter",
+   "name": "A lighter with no fluid in it",
+   "when": "always",
+   "line": "Quit the day she was born. I still like the noise."
+  },
+  {
+   "id": "mitten",
+   "name": "A gray child's mitten",
+   "when": "item:mitten",
+   "line": "Gray wool, left hand. It isn't mine to put down."
+  },
+  {
+   "id": "thermos",
+   "name": "Luther's thermos",
+   "when": "item:thermos",
+   "line": "Luther's coffee. It's better than mine, and so is he."
+  },
+  {
+   "id": "soup",
+   "name": "A jar of Tuesday soup",
+   "when": "item:soup",
+   "line": "Barley, onion, and something she won't name. Still warm."
+  },
+  {
+   "id": "die",
+   "name": "Jess's Shaved Brass Die",
+   "when": "item:die",
+   "line": "One face shaved by a hair. She says it isn't magic, it's just rude."
+  },
+  {
+   "id": "gloves",
+   "name": "Lineman's Pipe-Grip Gloves",
+   "when": "gloves",
+   "line": "WALT, in the cuff. Somebody else's hands have already done the hard part."
+  },
+  {
+   "id": "arc_lamp",
+   "name": "Overclocked Arc-Lamp",
+   "when": "gear:lamp:2",
+   "line": "Violet glass. It shows you what people wrote when they thought nobody would."
+  },
+  {
+   "id": "loupe",
+   "name": "Usher's Loupe",
+   "when": "gear:loupe:1",
+   "line": "An usher's glass, for reading tickets in the dark. I've been to worse shows."
+  },
+  {
+   "id": "battery",
+   "name": "A spare battery",
+   "when": "gear:battery:1",
+   "line": "It fits the lamp. He asked me not to ask."
+  },
+  {
+   "id": "decoys",
+   "name": "Weighted brass tokens",
+   "when": "decoys",
+   "line": "A slug with good manners. It goes where I'm not."
+  }
+ ],
+ "field_notes": {
+  "howard_roarke": "On loan, six weeks. That was September.",
+  "alexandra_suarez": "Half past eight. She can hear what I'm standing in.",
+  "maya_roarke": "Sixty-one percent on capitals. She thinks I'm trying.",
+  "jess_oconnell": "Best detective in any room she's in. Owes most rooms money.",
+  "miles_novak": "Reads paper the way I read people. Apologizes to both.",
+  "luther_gaines": "Thirty-one years, golf pencil, four miles he never drove. I believe the pencil.",
+  "devin_morales": "Counts the late bus every night, and jokes till it matters. Watch where he looks.",
+  "maeve_callahan": "Hasn't opened the door. Has fed me through it.",
+  "wes_trimble": "Films everything, watches none of it. He isn't a joke, and he knows people think so."
  },
  "regions": [
   {

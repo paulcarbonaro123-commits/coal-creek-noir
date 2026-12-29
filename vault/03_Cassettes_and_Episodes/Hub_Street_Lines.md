@@ -446,4 +446,4 @@ Only the first one can be walked. The other three are drawn on the map and nothi
 
 ## See also
 
-[[The Pit Charter and Brass Check-Tags]], for the brass. [[Coal Creek Company]], for the store that issued the scrip. [[Kessler Hardware]], for the other lathe.
+[[Desktop_Case_Kit]], for the notepad, the phone and the longer conversations. [[The Pit Charter and Brass Check-Tags]], for the brass. [[Coal Creek Company]], for the store that issued the scrip. [[Kessler Hardware]], for the other lathe.
