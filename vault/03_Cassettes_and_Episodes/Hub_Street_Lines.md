@@ -1,6 +1,6 @@
 ---
 type: script
-role: "What people say on Coal Street in the desktop version, and the four places on Howard's folding map"
+role: "What people say on Coal Street in the desktop version, what is painted on it, and the four places on Howard's folding map"
 status: review
 aliases:
   - Hub Street Lines
@@ -36,7 +36,11 @@ Nothing here is canon until it has been playtested and locked. No dossier is to 
 | The favors, and every new line in them for Stan, Denny, Luther, Devin and Wes | review |
 | The watcher on the picture house roof, and the three riddles | review |
 | The dice shooter by the side road fence, and four-five-six | review |
-| Walking the cables, and the glitter on things that can be climbed | review |
+| Walking the cables, and the chalk and moonlight on things that can be climbed | review |
+| The man on the side road, and everything either grunt says in [[#The grunts]] | review |
+| What people say when a gun goes off, in [[#When the gun goes off]] | review |
+| The painted walls: the bank's old sign, the stencil, the tallies and the three acts | review |
+| The doctor's office next to Hollis Shoes, and the four books in it | review |
 
 ## What he carries, and where it comes from
 
@@ -47,7 +51,7 @@ Decided for the desktop version. The browser version still does it the old way, 
 | Service .357, and a pocket lamp | On him from the start |
 | Overclocked Arc-Lamp | Found, in the lot behind the bank. Reads hidden ink |
 | Coal-Town .357 Custom (V2) | The machinist. Shatters heavy padlocks |
-| Ported Subsonic .357 (V3) | The machinist, after V2. Fires without the next street hearing it |
+| Threaded Suppressor (V3) | The machinist, after V2. Screws onto the .357. Fires without the street hearing it. The browser version has a ported cylinder instead |
 | Arc-Flash Capacitor | The machinist, once he has the arc lamp. Blows out lights, and blinds whoever is looking |
 | Chamfered Speedloader | The machinist. Six at once |
 | Wide-Beam UV Ballast | The machinist, once he has the arc lamp. Ink shows from the corner of the light |
@@ -216,6 +220,101 @@ Four-five-six, on a chalked crate by the side road fence. Three brass dice, and 
 | dice_lose | SHOOTER | "That's the night air. It gets into the brass." |
 | dice_tie | SHOOTER | "Same as mine. Take yours back." |
 | dice_tie_paid | SHOOTER | "Same as mine, and somebody's told you I pay those." |
+
+## The grunts
+
+Two men paid to stand still. [[The Twelve-Dollar Lookout]] has the alley. The other one has the side road and a bad knee, and no name on purpose. Each of them gives
+two warnings, and then he runs.
+
+| Loop | Who | Line |
+| --- | --- | --- |
+| grunt_lookout_mutter | LOOKOUT | "Warm barrel, cold back. That's the whole benefits package." |
+| grunt_lookout_mutter | LOOKOUT | "I had a heater in the van. I had a van." |
+| grunt_lookout_warn1 | LOOKOUT | "That's close enough, coat." |
+| grunt_lookout_warn1 | LOOKOUT | "You lost, or just tall?" |
+| grunt_lookout_warn2 | LOOKOUT | "That's twice. I only know how to count to three." |
+| grunt_lookout_warn2 | LOOKOUT | "See the hand in the pocket? It isn't cold." |
+| grunt_lookout_aggro | LOOKOUT | "Okay. Now I'm earning the twelve!" |
+| grunt_lookout_aggro | LOOKOUT | "That's three, coat! Start running!" |
+| grunt_lookout_hunt | LOOKOUT | "I can hear expensive shoes." |
+| grunt_lookout_hunt | LOOKOUT | "Come on out. I've got till six and nowhere nice to be." |
+| grunt_lookout_shot | LOOKOUT | "That was a gun. That was a gun, and I'm in a hoodie." |
+| grunt_lookout_shot | LOOKOUT | "Please be a truck. Please be a sad old truck." |
+| grunt_lookout_hush | LOOKOUT | "Did somebody just staple something?" |
+| grunt_lookout_lost | LOOKOUT | "Runs pretty good, for a guy dressed for a funeral." |
+| grunt_lookout_lost | LOOKOUT | "Fine. Keep the street, it's terrible." |
+| grunt_enforcer_mutter | ENFORCER | "They gave the kid the barrel. I got the view." |
+| grunt_enforcer_mutter | ENFORCER | "One road, one fence, one knee that works." |
+| grunt_enforcer_mutter | ENFORCER | "Nobody walks down here by accident. Twice, anyway." |
+| grunt_enforcer_warn1 | ENFORCER | "Walk wide. I don't move for coats." |
+| grunt_enforcer_warn1 | ENFORCER | "You're in my light. There's only the one." |
+| grunt_enforcer_warn2 | ENFORCER | "That was the polite one. I only brought the one." |
+| grunt_enforcer_warn2 | ENFORCER | "I've got a free hand and a short night. Your move." |
+| grunt_enforcer_aggro | ENFORCER | "Now you've made me run. I hate running!" |
+| grunt_enforcer_aggro | ENFORCER | "That's it. Hold still and it's quicker!" |
+| grunt_enforcer_hunt | ENFORCER | "It's one street. I can check one street." |
+| grunt_enforcer_hunt | ENFORCER | "You breathe like a man with stairs in his past." |
+| grunt_enforcer_shot | ENFORCER | "That's a .357. Somebody brought their own weather." |
+| grunt_enforcer_shot | ENFORCER | "Who's shooting? Nobody told me there was shooting." |
+| grunt_enforcer_hush | ENFORCER | "That was a very small bang. I don't like small bangs." |
+| grunt_enforcer_lost | ENFORCER | "Go on, then. This road always comes back round to me." |
+| grunt_enforcer_lost | ENFORCER | "Too old to chase, too big to hurry. Good night, coat." |
+| grunt_enforcer_suspicious | ENFORCER | "Somebody's shoes just made a mistake." |
+| grunt_enforcer_suspicious | ENFORCER | "If that's the kid again, go back to your barrel." |
+| grunt_enforcer_dark | ENFORCER | "My eyes! That's cheating, that's what that is." |
+| grunt_enforcer_hit | ENFORCER | "Not the knee!" |
+| grunt_enforcer_down | ENFORCER | "I'm down. I'm down, and I'm billing somebody for this." |
+
+## When the gun goes off
+
+What the street says to a .357 with nothing on the end of it. The first is what they say when it goes off. The second is what they say if he comes over before they've calmed down.
+
+| Loop | Who | Line |
+| --- | --- | --- |
+| shot_luther | LUTHER | "Not at my stop, sir. Put that away." |
+| heat_luther | LUTHER | "I'll talk when my ears come back. They run late." |
+| shot_devin | DEVIN | "Honey! I just got the gravel out of these knees." |
+| heat_devin | DEVIN | "You're very loud for a quiet man. Give me a minute." |
+| shot_wes | WES | "Okay, that one's getting taken down." |
+| heat_wes | WES | "That shake isn't a filter. One minute, please." |
+| shot_stan | STAN | "What are you shooting at? There's nothing left!" |
+| heat_stan | STAN | "Put the cannon away. Then we'll talk about carburetors." |
+| shot_denny | DENNY | "That's one way to clear a sidewalk." |
+| heat_denny | DENNY | "Ask me when I've finished ducking." |
+| shot_hustler | HUSTLER | "Hey! You'll frighten the money." |
+| heat_hustler | HUSTLER | "Not while you're airing out that cannon. Drum's closed till my hands stop." |
+| shot_shooter | SHOOTER | "Easy! Only the dice get to bang out here." |
+| heat_shooter | SHOOTER | "Crate's closed. Nobody rolls straight with their ears ringing." |
+| shot_watcher | WATCHER | "I heard that from up here. So did everybody else." |
+| heat_watcher | WATCHER | "Riddles want quiet. You've just spent it." |
+
+## The painted walls
+
+On the alley side of the bank, down the alley, and along the wall behind the picture house. Nobody signed any of it.
+
+| Loop | Who | Line |
+| --- | --- | --- |
+| look_ghost_sign | HOWARD | "Prosperity, built on the seam. The paint outlasted the prosperity." |
+| look_ghost_sign | HOWARD | "Two coats of white lead, by hand. Somebody meant it." |
+| look_stencil | HOWARD | "A crown, upside down, and something with wings following it into the shaft." |
+| look_stencil | HOWARD | "Behind the smoke, the courthouse is doing fine." |
+| look_tallies | HOWARD | "High water, in chalk, one line for every bad thaw. The newest one has no year, just a question mark." |
+| look_crown | HOWARD | "Act one. Everybody's looking up at the crown, and nobody's looking at the hole." |
+| look_shaft | HOWARD | "Act two, in real coal dust. The lamps get smaller all the way down." |
+| look_thaw | HOWARD | "Act three. The ice lets go, and what climbs out has fresh paint and the same face." |
+
+## The doctor's office
+
+A door next to Hollis Shoes, with a lamp on behind the frosted glass. Whose office it is, nobody has decided. It isn't [[Dr Emmett Gable|Gable]]'s.
+
+| Loop | Who | Line |
+| --- | --- | --- |
+| look_clinic | HOWARD | "Physician and surgeon. The waiting room's still at it." |
+| look_plates | HOWARD | "A rib cage, to scale. Somebody's penciled in a seam number." |
+| book_milton | HOWARD | "Milton, dog-eared at Mammon. He has the fallen tear ore out of the earth's ribs, and build a capital with it." |
+| book_dante | HOWARD | "Dante, marked near the bottom, with the traitors. It isn't fire down there, it's a frozen lake waiting on a thaw." |
+| book_atlas | HOWARD | "Subsidence atlas, 1974. Hollow under Coal Street, hollow under the ridge estates, and only one of them was told." |
+| book_ledger | HOWARD | "Something for the cough, something for the nerves, something to sleep. By February it's all one line." |
 
 ## What Howard thinks
 

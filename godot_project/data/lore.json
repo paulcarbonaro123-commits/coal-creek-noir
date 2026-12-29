@@ -1296,6 +1296,366 @@
     "text": "Same as mine, and somebody's told you I pay those."
    }
   ],
+  "grunt_lookout_mutter": [
+   {
+    "who": "LOOKOUT",
+    "text": "Warm barrel, cold back. That's the whole benefits package."
+   },
+   {
+    "who": "LOOKOUT",
+    "text": "I had a heater in the van. I had a van."
+   }
+  ],
+  "grunt_lookout_warn1": [
+   {
+    "who": "LOOKOUT",
+    "text": "That's close enough, coat."
+   },
+   {
+    "who": "LOOKOUT",
+    "text": "You lost, or just tall?"
+   }
+  ],
+  "grunt_lookout_warn2": [
+   {
+    "who": "LOOKOUT",
+    "text": "That's twice. I only know how to count to three."
+   },
+   {
+    "who": "LOOKOUT",
+    "text": "See the hand in the pocket? It isn't cold."
+   }
+  ],
+  "grunt_lookout_aggro": [
+   {
+    "who": "LOOKOUT",
+    "text": "Okay. Now I'm earning the twelve!"
+   },
+   {
+    "who": "LOOKOUT",
+    "text": "That's three, coat! Start running!"
+   }
+  ],
+  "grunt_lookout_hunt": [
+   {
+    "who": "LOOKOUT",
+    "text": "I can hear expensive shoes."
+   },
+   {
+    "who": "LOOKOUT",
+    "text": "Come on out. I've got till six and nowhere nice to be."
+   }
+  ],
+  "grunt_lookout_shot": [
+   {
+    "who": "LOOKOUT",
+    "text": "That was a gun. That was a gun, and I'm in a hoodie."
+   },
+   {
+    "who": "LOOKOUT",
+    "text": "Please be a truck. Please be a sad old truck."
+   }
+  ],
+  "grunt_lookout_hush": [
+   {
+    "who": "LOOKOUT",
+    "text": "Did somebody just staple something?"
+   }
+  ],
+  "grunt_lookout_lost": [
+   {
+    "who": "LOOKOUT",
+    "text": "Runs pretty good, for a guy dressed for a funeral."
+   },
+   {
+    "who": "LOOKOUT",
+    "text": "Fine. Keep the street, it's terrible."
+   }
+  ],
+  "grunt_enforcer_mutter": [
+   {
+    "who": "ENFORCER",
+    "text": "They gave the kid the barrel. I got the view."
+   },
+   {
+    "who": "ENFORCER",
+    "text": "One road, one fence, one knee that works."
+   },
+   {
+    "who": "ENFORCER",
+    "text": "Nobody walks down here by accident. Twice, anyway."
+   }
+  ],
+  "grunt_enforcer_warn1": [
+   {
+    "who": "ENFORCER",
+    "text": "Walk wide. I don't move for coats."
+   },
+   {
+    "who": "ENFORCER",
+    "text": "You're in my light. There's only the one."
+   }
+  ],
+  "grunt_enforcer_warn2": [
+   {
+    "who": "ENFORCER",
+    "text": "That was the polite one. I only brought the one."
+   },
+   {
+    "who": "ENFORCER",
+    "text": "I've got a free hand and a short night. Your move."
+   }
+  ],
+  "grunt_enforcer_aggro": [
+   {
+    "who": "ENFORCER",
+    "text": "Now you've made me run. I hate running!"
+   },
+   {
+    "who": "ENFORCER",
+    "text": "That's it. Hold still and it's quicker!"
+   }
+  ],
+  "grunt_enforcer_hunt": [
+   {
+    "who": "ENFORCER",
+    "text": "It's one street. I can check one street."
+   },
+   {
+    "who": "ENFORCER",
+    "text": "You breathe like a man with stairs in his past."
+   }
+  ],
+  "grunt_enforcer_shot": [
+   {
+    "who": "ENFORCER",
+    "text": "That's a .357. Somebody brought their own weather."
+   },
+   {
+    "who": "ENFORCER",
+    "text": "Who's shooting? Nobody told me there was shooting."
+   }
+  ],
+  "grunt_enforcer_hush": [
+   {
+    "who": "ENFORCER",
+    "text": "That was a very small bang. I don't like small bangs."
+   }
+  ],
+  "grunt_enforcer_lost": [
+   {
+    "who": "ENFORCER",
+    "text": "Go on, then. This road always comes back round to me."
+   },
+   {
+    "who": "ENFORCER",
+    "text": "Too old to chase, too big to hurry. Good night, coat."
+   }
+  ],
+  "grunt_enforcer_suspicious": [
+   {
+    "who": "ENFORCER",
+    "text": "Somebody's shoes just made a mistake."
+   },
+   {
+    "who": "ENFORCER",
+    "text": "If that's the kid again, go back to your barrel."
+   }
+  ],
+  "grunt_enforcer_dark": [
+   {
+    "who": "ENFORCER",
+    "text": "My eyes! That's cheating, that's what that is."
+   }
+  ],
+  "grunt_enforcer_hit": [
+   {
+    "who": "ENFORCER",
+    "text": "Not the knee!"
+   }
+  ],
+  "grunt_enforcer_down": [
+   {
+    "who": "ENFORCER",
+    "text": "I'm down. I'm down, and I'm billing somebody for this."
+   }
+  ],
+  "shot_luther": [
+   {
+    "who": "LUTHER",
+    "text": "Not at my stop, sir. Put that away."
+   }
+  ],
+  "heat_luther": [
+   {
+    "who": "LUTHER",
+    "text": "I'll talk when my ears come back. They run late."
+   }
+  ],
+  "shot_devin": [
+   {
+    "who": "DEVIN",
+    "text": "Honey! I just got the gravel out of these knees."
+   }
+  ],
+  "heat_devin": [
+   {
+    "who": "DEVIN",
+    "text": "You're very loud for a quiet man. Give me a minute."
+   }
+  ],
+  "shot_wes": [
+   {
+    "who": "WES",
+    "text": "Okay, that one's getting taken down."
+   }
+  ],
+  "heat_wes": [
+   {
+    "who": "WES",
+    "text": "That shake isn't a filter. One minute, please."
+   }
+  ],
+  "shot_stan": [
+   {
+    "who": "STAN",
+    "text": "What are you shooting at? There's nothing left!"
+   }
+  ],
+  "heat_stan": [
+   {
+    "who": "STAN",
+    "text": "Put the cannon away. Then we'll talk about carburetors."
+   }
+  ],
+  "shot_denny": [
+   {
+    "who": "DENNY",
+    "text": "That's one way to clear a sidewalk."
+   }
+  ],
+  "heat_denny": [
+   {
+    "who": "DENNY",
+    "text": "Ask me when I've finished ducking."
+   }
+  ],
+  "shot_hustler": [
+   {
+    "who": "HUSTLER",
+    "text": "Hey! You'll frighten the money."
+   }
+  ],
+  "heat_hustler": [
+   {
+    "who": "HUSTLER",
+    "text": "Not while you're airing out that cannon. Drum's closed till my hands stop."
+   }
+  ],
+  "shot_shooter": [
+   {
+    "who": "SHOOTER",
+    "text": "Easy! Only the dice get to bang out here."
+   }
+  ],
+  "heat_shooter": [
+   {
+    "who": "SHOOTER",
+    "text": "Crate's closed. Nobody rolls straight with their ears ringing."
+   }
+  ],
+  "shot_watcher": [
+   {
+    "who": "WATCHER",
+    "text": "I heard that from up here. So did everybody else."
+   }
+  ],
+  "heat_watcher": [
+   {
+    "who": "WATCHER",
+    "text": "Riddles want quiet. You've just spent it."
+   }
+  ],
+  "look_ghost_sign": [
+   {
+    "who": "HOWARD",
+    "text": "Prosperity, built on the seam. The paint outlasted the prosperity."
+   },
+   {
+    "who": "HOWARD",
+    "text": "Two coats of white lead, by hand. Somebody meant it."
+   }
+  ],
+  "look_stencil": [
+   {
+    "who": "HOWARD",
+    "text": "A crown, upside down, and something with wings following it into the shaft."
+   },
+   {
+    "who": "HOWARD",
+    "text": "Behind the smoke, the courthouse is doing fine."
+   }
+  ],
+  "look_tallies": [
+   {
+    "who": "HOWARD",
+    "text": "High water, in chalk, one line for every bad thaw. The newest one has no year, just a question mark."
+   }
+  ],
+  "look_crown": [
+   {
+    "who": "HOWARD",
+    "text": "Act one. Everybody's looking up at the crown, and nobody's looking at the hole."
+   }
+  ],
+  "look_shaft": [
+   {
+    "who": "HOWARD",
+    "text": "Act two, in real coal dust. The lamps get smaller all the way down."
+   }
+  ],
+  "look_thaw": [
+   {
+    "who": "HOWARD",
+    "text": "Act three. The ice lets go, and what climbs out has fresh paint and the same face."
+   }
+  ],
+  "look_clinic": [
+   {
+    "who": "HOWARD",
+    "text": "Physician and surgeon. The waiting room's still at it."
+   }
+  ],
+  "look_plates": [
+   {
+    "who": "HOWARD",
+    "text": "A rib cage, to scale. Somebody's penciled in a seam number."
+   }
+  ],
+  "book_milton": [
+   {
+    "who": "HOWARD",
+    "text": "Milton, dog-eared at Mammon. He has the fallen tear ore out of the earth's ribs, and build a capital with it."
+   }
+  ],
+  "book_dante": [
+   {
+    "who": "HOWARD",
+    "text": "Dante, marked near the bottom, with the traitors. It isn't fire down there, it's a frozen lake waiting on a thaw."
+   }
+  ],
+  "book_atlas": [
+   {
+    "who": "HOWARD",
+    "text": "Subsidence atlas, 1974. Hollow under Coal Street, hollow under the ridge estates, and only one of them was told."
+   }
+  ],
+  "book_ledger": [
+   {
+    "who": "HOWARD",
+    "text": "Something for the cough, something for the nerves, something to sleep. By February it's all one line."
+   }
+  ],
   "start": [
    {
     "who": "HOWARD",
