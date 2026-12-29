@@ -1,5 +1,26 @@
 # Handoff
 
+## Prompt 01: the syndicate on paper, and Act 1 one name at a time
+
+Story structure, and the small amount of code that reads it. No new keys, places or model slots, so `ASSETS_NEEDED.md` hasn't changed.
+
+- **`Villain_Hierarchy_and_Syndicate_Spine`** (review): the ladder, seven vices with a boss each, how Tunn's van ended up on the wrong corner, and who is behind the door by the hardware store. It replaces the shorter page from 3.0. **It has the ending in it.** That part
+  isn't copied into the game, and a test checks.
+- **`Act1_Focused_Pacing_and_Precinct_Script`** (review): the source for the opening, the Captain's briefing and the boy at the lab. Those lines were moved there from three other notes, so each is written once.
+- **In `lore.json` now:** `villains`, `territories`, `briefing` and `ledgers`, all read by `LoreDB`. Changing 60 in the note's ledger table changes when Tunn has been living off Howard. `CaseState` and `PublicPeace` have no numbers of their own for that any more.
+- **On screen:** the job is at the top of *Leads* in the notepad (`N`) until World 1 is closed, and the territory card has a line along the bottom and a stamp from the vault.
+- **The clue changed:** the van was at the corner of Breaker Street and the side road at 8:41 PM, with two men in maroon, on a night that wasn't a Tuesday. Tunn only runs Tuesdays, at two.
+- **Checks:** smoke part `syndicate`, and two tests in `godot.test.js`.
+
+**Where the request and the vault disagreed.** The vault won, and the user can overrule it:
+
+- The World 1 boss was asked for as *Big Sal / the Bottle Foreman*. Big Sal Vance is canon, runs the tow-yard, and is the Chapter 1 boss. The Foreman is still Ambrose Tunn.
+- The commanding officer was asked for as *Capt. Pike*. Harmon Pike is a donor on the canon tapes. She's still Captain Stokes.
+
+**For the user to decide:** the five questions at the end of the syndicate note. The first is whether it's Stokes behind the door.
+
+---
+
 ## Desktop version: Godot 4.8 milestone 3.0. Recorded voices, a station to start from, three bars of health, and a town past the end of the side road
 
 **Status:** `npm test` and `npm run godot:check` pass. Nobody has played 1.7, 2.0, 2.5 or 3.0 by hand yet. A new case has been run by script from the first screen through the opening and the station to Coal Street.
@@ -47,7 +68,7 @@ Without the recordings the game is the same with subtitles. Nothing beeps in the
 **For the user to decide**
 
 - **Captain Lorraine Stokes** is new. The wiki says that nobody is in charge of the task force. Somebody has now filled in the form.
-- **How the bootlegger ties in** is in `Villain_Hierarchy_and_Bootleg_Link`: Tunn's vans make a white van at two in the morning look ordinary, and he doesn't know it. It ends with three questions.
+- **How the bootlegger ties in** is in `Villain_Hierarchy_and_Syndicate_Spine`: Tunn's vans make a white van at two in the morning look ordinary, and he doesn't know it. It ends with three questions.
 - **Whose last message it was** isn't said. It's one of the three, and the game never names her.
 - **The doctor** has a name now, Lionel Squip. The vault had left that open.
 - **Miss Ansel** is canon, and has lines for the first time.

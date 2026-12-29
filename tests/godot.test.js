@@ -360,7 +360,7 @@ test('voices: everybody who speaks has been cast, both sides name a recording th
 
 test('the station: one name in the first ten minutes, a villain page under review, and a bill for the glass', () => {
   const note = (path) => readFileSync(fileURLToPath(new URL(`../vault/${path}`, import.meta.url)), 'utf8');
-  for (const path of ['01_Characters/Villain_Hierarchy_and_Bootleg_Link.md', '03_Cassettes_and_Episodes/Precinct_and_Heat.md']) assert.match(note(path), /^status: review$/m, path);
+  for (const path of ['01_Characters/Villain_Hierarchy_and_Syndicate_Spine.md', '03_Cassettes_and_Episodes/Act1_Focused_Pacing_and_Precinct_Script.md', '03_Cassettes_and_Episodes/Precinct_and_Heat.md']) assert.match(note(path), /^status: review$/m, path);
   const first = JSON.stringify([lore.talks.captain, ...['captain', 'precinct_start', 'precinct_miles', 'precinct_jess', 'dossier', 'look_board', 'look_statements'].map((l) => lore.lines[l])]);
   for (const name of ['Vance', 'Pike', 'Lackawan', 'Collector', 'Cross', 'Crane', 'Gable', 'Luther', 'Vera']) assert.ok(!first.includes(name), `${name} can wait`);
   assert.ok(first.includes('Tunn'));
@@ -442,6 +442,58 @@ test('past the ends of the street: what shuts each way, what opens it, and nothi
   assert.ok(text('project.godot').includes('occlusion_culling/use_occlusion_culling=true'));
   for (const house of ['house_1', 'house_2', 'house_3', 'house_414', 'house_5', 'house_6', 'house_7']) assert.ok(lore.lines[house].every((l) => l.who === 'HOWARD') && hub.includes(`line = "${house}"`), house);
   assert.ok(lore.favors.length >= 10);
+});
+
+const spineNote = () => readFileSync(fileURLToPath(new URL('../vault/01_Characters/Villain_Hierarchy_and_Syndicate_Spine.md', import.meta.url)), 'utf8').replace(/\r\n/g, '\n');
+
+test('the syndicate: a ladder, seven cards and the ledgers go to the game, and the ending stays in the vault', () => {
+  const fields = { villains: ['id', 'rung', 'tier', 'name', 'world', 'wants', 'weak', 'knows'], territories: ['world', 'vice', 'place', 'boss', 'alias', 'trade', 'habit', 'blurb', 'built'] };
+  for (const [list, keys] of Object.entries(fields)) for (const one of lore[list]) for (const key of keys) assert.ok(one[key] !== undefined && one[key] !== '' && !Number.isNaN(one[key]), `${list} ${one.id ?? one.world}: ${key}`);
+  assert.equal(new Set(lore.villains.map((v) => v.id)).size, lore.villains.length);
+  assert.deepEqual(['lookout', 'spotter', 'enforcer', 'bruiser', 'foreman'].map((id) => lore.villains.find((v) => v.id === id).tier), [1, 1, 2, 3, 4]);
+  assert.deepEqual(lore.territories.map((t) => t.world), [1, 2, 3, 4, 5, 6, 7]);
+  assert.deepEqual(lore.territories.map((t) => t.vice).sort(), ['Envy', 'Gluttony', 'Greed', 'Lust', 'Pride', 'Sloth', 'Wrath']);
+  assert.deepEqual(lore.territories.filter((t) => t.built).map((t) => t.world), [1]);
+  for (const { world, blurb } of lore.territories) assert.ok(blurb.length <= 80 && sentences(blurb) <= 2, `card ${world}`);
+  for (const key of ['boss', 'alias', 'trade', 'habit']) assert.equal(lore.territories[0][key], lore.territory[key], key);
+  // The road map and the spine name the same vice for the same world.
+  const roadmap = readFileSync(fileURLToPath(new URL('../vault/03_Cassettes_and_Episodes/Campaign_Vice_Roadmap.md', import.meta.url)), 'utf8');
+  for (const { world, vice } of lore.territories) assert.ok(roadmap.includes(`| ${world} | ${vice} |`), `${world} ${vice}`);
+  // Every mark is a number the code asks for by name, and every one it asks for is there.
+  const code = readdirSync(join(project, 'scripts'), { recursive: true }).filter((f) => f.endsWith('.gd')).map((f) => text(join('scripts', f))).join('\n');
+  const asked = new Set([...code.matchAll(/LoreDB\.ledger\("(\w+)"\)/g)].map(([, id]) => id));
+  assert.deepEqual([...asked].sort(), Object.keys(lore.ledgers).sort());
+  assert.ok(lore.ledgers.family_cold < lore.ledgers.family_start && lore.ledgers.family_start < lore.ledgers.family_warm);
+  // Who is behind the door is in the note, and nowhere a player could find it.
+  const ending = spineNote().split('## The door by the hardware store')[1].split('\n## ')[0];
+  assert.match(ending, /Captain Lorraine Stokes/);
+  const shipped = readFileSync(MIRROR, 'utf8');
+  for (const line of ending.split('\n').filter((l) => l.length > 60 && !l.startsWith('|'))) assert.ok(!shipped.includes(line.slice(0, 50)), line.slice(0, 50));
+  assert.ok(!/Stokes/.test(JSON.stringify([lore.villains, lore.territories, lore.briefing])));
+});
+
+test('Act 1 hands him one name at a time, and the van is on the wrong corner on the wrong night', () => {
+  const told = (value) => JSON.stringify(value);
+  const known = lore.characters.flatMap((c) => c.name.split(' ')).filter((n) => !['The', 'Big', 'Dr', 'Mayor'].includes(n)).concat('Tunn', 'Lackawan', 'Collector', 'syndicate', 'Noon');
+  const saysAny = (value) => [...new Set(known.filter((n) => new RegExp(`\\b${n}\\b`).test(told(value))))];
+  assert.deepEqual(saysAny(lore.lines.intro), [], 'nobody is named in the opening');
+  const spoken = (talk) => Object.values(talk.beats).flatMap((b) => [...(b.say ?? []), ...(b.replies ?? []).map((r) => r.text)]);
+  assert.deepEqual(saysAny(spoken(lore.talks.captain).filter((l) => !l.startsWith('Roarke.'))), ['Tunn']);
+  assert.deepEqual(saysAny(spoken(lore.talks.gamer)), []);
+  assert.ok(lore.briefing.lines.length === 3 && lore.briefing.who === 'Ambrose Tunn');
+  for (const key of ['job', 'where', 'when']) assert.ok(lore.briefing[key], key);
+  const chat = lore.talks.gamer.beats.chat.say.join(' ');
+  for (const word of ['8:41', 'corner', 'maroon', 'Tuesdays']) assert.ok(chat.includes(word), word);
+  assert.ok(lore.leads.gamer_chat.includes('8:41') && lore.leads.gamer_chat.includes("Tunn's van"));
+  // It can't have been a Tuesday: none of the three dates is.
+  const calendar = readFileSync(fileURLToPath(new URL('../vault/00_Index/Marrow Creek 2026.md', import.meta.url)), 'utf8');
+  const nights = [...calendar.matchAll(/^\| ((?:September|October|November) \d+, 2025) \| \[\[(?:Hannah|Nora|Tessa)/gm)].map(([, d]) => new Date(`${d} 12:00 UTC`).getUTCDay());
+  assert.equal(nights.length, 3);
+  assert.ok(nights.every((d) => d !== 2));
+  // Each of those scenes is written down in one place only.
+  for (const loop of ['intro']) assert.equal(lore.lines[loop].length, 6);
+  const bible = readFileSync(fileURLToPath(new URL('../vault/00_Index/Coal_Creek_Master_Bible.md', import.meta.url)), 'utf8');
+  for (const name of ['Villain_Hierarchy_and_Syndicate_Spine', 'Act1_Focused_Pacing_and_Precinct_Script']) assert.match(bible, new RegExp(`\\[\\[${name}[^\\n]*\\(review`), name);
 });
 
 test('the snug: one password, one right record, and a safe that opens to what Vera says', () => {

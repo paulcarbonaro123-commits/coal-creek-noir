@@ -35,6 +35,15 @@ var spine: Array[Dictionary] = []
 var password: Array[Dictionary] = []
 var records: Array[Dictionary] = []
 
+## Everybody on the other side, from the street up: { id, rung, tier, name, world, wants, weak, knows }. A tier of -1 is somebody who doesn't fight.
+var villains: Array[Dictionary] = []
+## One to a world, in order: { world, vice, place, boss, alias, trade, habit, blurb, built }.
+var territories: Array[Dictionary] = []
+## Where each ledger turns into something: gluttony_at, family_cold and the rest. The vault has the numbers.
+var ledgers: Dictionary[String, float] = {}
+## What the Captain wants done: { job, who, where, when, lines }.
+var briefing: Dictionary = {}
+
 var _lines: Dictionary[String, Array] = {}
 var _cursor: Dictionary[String, int] = {}
 
@@ -66,6 +75,12 @@ func _ready() -> void:
 	spine.assign(lore["spine"])
 	password.assign(lore["password"])
 	records.assign(lore["records"])
+	villains.assign(lore["villains"])
+	territories.assign(lore["territories"])
+	briefing = lore["briefing"]
+	var marks: Dictionary = lore["ledgers"]
+	for key: String in marks:
+		ledgers[key] = float(marks[key])
 	var lines: Dictionary = lore["lines"]
 	for key: String in lines:
 		_lines[key] = lines[key]
@@ -79,6 +94,28 @@ func character(id: String) -> Dictionary:
 func height_of(id: String, fallback: float = 1.75) -> float:
 	var meters: float = float(character(id).get("height_m", 0.0))
 	return meters if meters > 0.5 else fallback
+
+
+func villain(id: String) -> Dictionary:
+	for one: Dictionary in villains:
+		if one["id"] == id:
+			return one
+	return {}
+
+
+## The card for a world, or {}.
+func territory_of(world: int) -> Dictionary:
+	for one: Dictionary in territories:
+		if int(one["world"]) == world:
+			return one
+	return {}
+
+
+## Where a ledger turns. Asking for one the vault hasn't got is a mistake, and says so.
+func ledger(id: String) -> float:
+	if not ledgers.has(id):
+		push_error("LoreDB: no ledger mark called '%s'" % id)
+	return ledgers.get(id, 0.0)
 
 
 func tape(id: String) -> Dictionary:

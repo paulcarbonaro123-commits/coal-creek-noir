@@ -2622,32 +2622,6 @@
     "text": "Excuse me."
    }
   ],
-  "intro": [
-   {
-    "who": "HOWARD",
-    "text": "They say a town dies all at once. It doesn't, it closes one window at a time and leaves the sign on."
-   },
-   {
-    "who": "HOWARD",
-    "text": "Liquor's the only light still paid for. A man can owe on his house in there, by the glass."
-   },
-   {
-    "who": "HOWARD",
-    "text": "The pipes knock all night. I used to think that they were asking for something."
-   },
-   {
-    "who": "HOWARD",
-    "text": "Nobody's coming to say what it was all for. I stopped waiting on that around forty."
-   },
-   {
-    "who": "HOWARD",
-    "text": "So you pick a thing and you carry it up the hill, and in the morning you go and find it again."
-   },
-   {
-    "who": "HOWARD",
-    "text": "There are families here still setting a place at the table. That's my hill."
-   }
-  ],
   "gus_note": [
    {
     "who": "HOWARD",
@@ -3386,6 +3360,32 @@
    {
     "who": "HOWARD",
     "text": "First Anthracite's night drop, still taking deposits two years after it stopped giving them back."
+   }
+  ],
+  "intro": [
+   {
+    "who": "HOWARD",
+    "text": "They say a town dies all at once. It doesn't, it closes one window at a time and leaves the sign on."
+   },
+   {
+    "who": "HOWARD",
+    "text": "Liquor's the only light still paid for. A man can owe on his house in there, by the glass."
+   },
+   {
+    "who": "HOWARD",
+    "text": "The pipes knock all night. I used to think that they were asking for something."
+   },
+   {
+    "who": "HOWARD",
+    "text": "Nobody's coming to say what it was all for. I stopped waiting on that around forty."
+   },
+   {
+    "who": "HOWARD",
+    "text": "So you pick a thing and you carry it up the hill, and in the morning you go and find it again."
+   },
+   {
+    "who": "HOWARD",
+    "text": "There are families here still setting a place at the table. That's my hill."
    }
   ],
   "captain": [
@@ -5163,7 +5163,7 @@
     "ask": {
      "replies": [
       {
-       "text": "What's in the folder, Captain?",
+       "text": "What's the job, Captain?",
        "to": "file"
       },
       {
@@ -5184,8 +5184,9 @@
     },
     "file": {
      "say": [
+      "One man. Take that file down to Coal Street, and shake his night run until something falls out of it.",
       "Ambrose Tunn. Liquor by the pallet, on credit, and eleven families have signed a house over to him.",
-      "His vans go out at two. Three officers have written down the hour, and not one wrote down a plate."
+      "Tuesdays, at two. Three people have rung in a white van, and nobody's written down a plate."
      ],
      "lead": "captain_file",
      "next": "ask"
@@ -5258,9 +5259,10 @@
     },
     "chat": {
      "say": [
-      "8:41. 'Back in a bit, the beer van's by the school again. It never clinks.'",
+      "8:41. 'Back in a bit, only going to the corner. The beer van's out there again, and it isn't clinking.'",
+      "There were two big guys with it, in maroon tuxedos. I thought it was a wedding.",
       "I said 'lol' and I went to get a snack. That's what I said.",
-      "I wrote it down, with the time. Nobody ever asked me for it till you."
+      "I wrote it down, with the day. That van's only ever here Tuesdays, and it wasn't one."
      ],
      "lead": "gamer_chat",
      "next": "ask"
@@ -5361,8 +5363,8 @@
   "luther_sum": "The Mayor knew about the four miles the same week. Gaines hadn't told anybody but the ledger.",
   "luther_mitten": "Two gray mittens. Gaines has one and I have the other, and neither of us said whose.",
   "maeve_building": "The Mayor has tried to buy the Damp Lamp twice, since the pipe under it started tapping.",
-  "captain_file": "Tunn's vans go out at two. Three statements have the hour, and none has a plate.",
-  "gamer_chat": "Her last message, at 8:41 PM: the beer van's by the school, and it never clinks. Tunn's clink, and they go out at two."
+  "captain_file": "Tunn runs Tuesdays, at two. Three statements have a white van in them, and none has a plate.",
+  "gamer_chat": "8:41 PM, Breaker Street and the side road: Tunn's van and Tunn's jackets, nothing in the back, and it wasn't a Tuesday."
  },
  "board": {
   "suspects": {
@@ -5734,6 +5736,185 @@
    "step": "He kept a book on that desk."
   }
  ],
+ "villains": [
+  {
+   "id": "lookout",
+   "rung": 1,
+   "tier": 1,
+   "name": "The Twelve-Dollar Lookout",
+   "world": 1,
+   "wants": "A job he's good at",
+   "weak": "He's ashamed of it",
+   "knows": "That a van stops, and that he's paid not to see it"
+  },
+  {
+   "id": "spotter",
+   "rung": 1,
+   "tier": 1,
+   "name": "The spotters",
+   "world": 1,
+   "wants": "A jacket",
+   "weak": "Twenty years old",
+   "knows": "That it's liquor"
+  },
+  {
+   "id": "enforcer",
+   "rung": 2,
+   "tier": 2,
+   "name": "The enforcers",
+   "world": 1,
+   "wants": "A quiet shift",
+   "weak": "Knees",
+   "knows": "That some nights a van is handed over at the corner, and they walk home"
+  },
+  {
+   "id": "bruiser",
+   "rung": 3,
+   "tier": 3,
+   "name": "The bruisers",
+   "world": 1,
+   "wants": "To be needed for lifting",
+   "weak": "Plain talk. Nobody has tried it",
+   "knows": "That those vans come back lighter than they went out"
+  },
+  {
+   "id": "foreman",
+   "rung": 4,
+   "tier": 4,
+   "name": "Ambrose Tunn, the Bottle Foreman",
+   "world": 1,
+   "wants": "To retire somewhere with a lemon tree",
+   "weak": "The left knee, and his own handwriting",
+   "knows": "That a voice rents two of his vans by the hour, and returns them clean"
+  },
+  {
+   "id": "noon",
+   "rung": 5,
+   "tier": -1,
+   "name": "Mr. Noon, a voice on a telephone",
+   "world": 1,
+   "wants": "To be asked nothing",
+   "weak": "He's never late, so he can be waited for",
+   "knows": "Which nights, and for whom"
+  },
+  {
+   "id": "signatures",
+   "rung": 6,
+   "tier": -1,
+   "name": "The three signatures on every deed",
+   "world": 7,
+   "wants": "Buildings, for a dollar",
+   "weak": "They're proud of it",
+   "knows": "What the nights are for"
+  },
+  {
+   "id": "architects",
+   "rung": 7,
+   "tier": -1,
+   "name": "Whoever the three sign for",
+   "world": 7,
+   "wants": "To go on being thanked",
+   "weak": "A book that balances can be read",
+   "knows": "All of it"
+  }
+ ],
+ "territories": [
+  {
+   "world": 1,
+   "vice": "Gluttony",
+   "place": "Marrow Creek",
+   "boss": "Ambrose Tunn",
+   "alias": "The Bottle Foreman",
+   "trade": "Liquor by the pallet, on credit, against the deed",
+   "habit": "Never leaves the lockup. Never finishes a glass",
+   "blurb": "A town that couldn't sleep was sold something to help.",
+   "built": true
+  },
+  {
+   "world": 2,
+   "vice": "Sloth",
+   "place": "New Marrow Creek, and the bog",
+   "boss": "Norbert Vail",
+   "alias": "The Deputy for Pending",
+   "trade": "A waiting list, and the ground that everything on it goes into",
+   "habit": "Stamps RECEIVED, and never opens the envelope",
+   "blurb": "Nobody said no. Nobody has ever said anything.",
+   "built": false
+  },
+  {
+   "world": 3,
+   "vice": "Greed",
+   "place": "The night freight",
+   "boss": "Cornelius Rusk",
+   "alias": "The Conductor",
+   "trade": "Other people's debts, bought in the dark and called in by breakfast",
+   "habit": "Punches a ticket for every house",
+   "blurb": "He doesn't want your house. He wants to have it.",
+   "built": false
+  },
+  {
+   "world": 4,
+   "vice": "Wrath",
+   "place": "The ridge road",
+   "boss": "Brock Tansey",
+   "alias": "The Voice of the Ridge",
+   "trade": "Outrage, by the hour, with a sponsor",
+   "habit": "Has never once turned his microphone off",
+   "blurb": "Somebody has to be to blame, and he takes requests.",
+   "built": false
+  },
+  {
+   "world": 5,
+   "vice": "Lust",
+   "place": "The hotel at the county line",
+   "boss": "Odette Sayre",
+   "alias": "The Listener",
+   "trade": "Secrets, on account",
+   "habit": "Remembers everything that's said to her, and who said it first",
+   "blurb": "She never asked anybody for a thing. They only wanted to be heard.",
+   "built": false
+  },
+  {
+   "world": 6,
+   "vice": "Envy",
+   "place": "Sovereign Ridge",
+   "boss": "The Holloways, Grant and Sylvie",
+   "alias": "The Neighbors",
+   "trade": "A list of who has what, passed over a fence",
+   "habit": "Wave to everybody. Write down the car",
+   "blurb": "It was a nice street until they found out about the next one.",
+   "built": false
+  },
+  {
+   "world": 7,
+   "vice": "Pride",
+   "place": "City Hall, the estate, and a door on Coal Street",
+   "boss": "The last name in the ledger",
+   "alias": "The one who knows better",
+   "trade": "Being thanked",
+   "habit": "Always says that it would have been worse without them",
+   "blurb": "Nobody up here has done a thing wrong. Ask them.",
+   "built": false
+  }
+ ],
+ "ledgers": {
+  "gluttony_at": 60,
+  "family_start": 60,
+  "family_cold": 45,
+  "family_warm": 75,
+  "heat_most": 5
+ },
+ "briefing": {
+  "job": "Shake down the night run on Coal Street",
+  "who": "Ambrose Tunn",
+  "where": "Coal Street, and the side road behind it",
+  "when": "Tuesdays, at two",
+  "lines": [
+   "One man. Take that file down to Coal Street, and shake his night run until something falls out of it.",
+   "Ambrose Tunn. Liquor by the pallet, on credit, and eleven families have signed a house over to him.",
+   "Tuesdays, at two. Three people have rung in a white van, and nobody's written down a plate."
+  ]
+ },
  "password": [
   {
    "say": "Maeve sent me.",

@@ -262,6 +262,10 @@ func _people() -> void:
 
 
 func _leads() -> void:
+	# What he was sent out to do, until it's done.
+	if CaseState.marks.has("dossier") and not CaseState.marks.has("world_1"):
+		_add("THE JOB", "", "", FADED)
+		_add("%s." % LoreDB.briefing["job"], "%s. %s. %s." % [LoreDB.briefing["who"], LoreDB.briefing["where"], LoreDB.briefing["when"]], "job")
 	_add("OWED", "", "", FADED)
 	var margin: Array[PackedStringArray] = FavorBook.margin()
 	for note: PackedStringArray in margin:

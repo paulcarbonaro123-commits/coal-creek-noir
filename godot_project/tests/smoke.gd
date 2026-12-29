@@ -1,9 +1,9 @@
 extends Node
 ## Plays the hub with real input and real physics, headless. Each part starts from a fresh scene and needs none of the others, so they can run side by side:
 ## godot --headless --fixed-fps 60 --path godot_project res://tests/smoke.tscn -- movement
-## Parts: movement, climbing, wires, tapes, kick, gate, clutter, goon, chase, gunfire, voices, precinct_and_heat, health_and_tools, town_life, outer_districts, clinic, locals, hints, arm, save, detective_kit, weather, table, dice, bench, favors, menus, art, spine_and_gus, stamina_and_physics, tiers_and_ledgers, bar_and_locks, and out at the creek: travel, camp_walk, camp_tapes, camp_favors, camp_crew, camp_bench, poker. No name runs them all.
+## Parts: movement, climbing, wires, tapes, kick, gate, clutter, goon, chase, gunfire, voices, precinct_and_heat, health_and_tools, town_life, outer_districts, syndicate, clinic, locals, hints, arm, save, detective_kit, weather, table, dice, bench, favors, menus, art, spine_and_gus, stamina_and_physics, tiers_and_ledgers, bar_and_locks, and out at the creek: travel, camp_walk, camp_tapes, camp_favors, camp_crew, camp_bench, poker. No name runs them all.
 
-const PARTS: Array[String] = ["movement", "climbing", "wires", "tapes", "kick", "gate", "clutter", "goon", "chase", "gunfire", "voices", "precinct_and_heat", "health_and_tools", "town_life", "outer_districts", "clinic", "locals", "hints", "arm", "save", "detective_kit", "weather", "table", "dice", "bench", "favors", "menus", "art", "spine_and_gus", "stamina_and_physics", "tiers_and_ledgers", "bar_and_locks", "travel", "camp_walk", "camp_tapes", "camp_favors", "camp_crew", "camp_bench", "poker"]
+const PARTS: Array[String] = ["movement", "climbing", "wires", "tapes", "kick", "gate", "clutter", "goon", "chase", "gunfire", "voices", "precinct_and_heat", "health_and_tools", "town_life", "outer_districts", "syndicate", "clinic", "locals", "hints", "arm", "save", "detective_kit", "weather", "table", "dice", "bench", "favors", "menus", "art", "spine_and_gus", "stamina_and_physics", "tiers_and_ledgers", "bar_and_locks", "travel", "camp_walk", "camp_tapes", "camp_favors", "camp_crew", "camp_bench", "poker"]
 
 ## Coal Street, or the camp: whichever is up. `place` is always one of them.
 var hub: MarrowCreekHub
@@ -1395,6 +1395,63 @@ func _part_outer_districts() -> void:
 	await _frames(20)
 	check((hub.get_node("Gates/MulberryBarrier") as RoadBarrier).open and (hub.get_node("Gates/CrossingArm") as CrossingArm).lock.is_open and (hub.get_node("Gates/BridgeGate") as PadlockedGate).open and (hub.get_node("Gates/YardGate") as PadlockedGate).open, "and it's all open the next night")
 	CaseState.line_spoken.disconnect(note)
+
+
+## The ladder, the cards, the briefing and the numbers the ledgers turn on: that the game has the vault's, and does what they say.
+func _part_syndicate() -> void:
+	# The men on the street are the men in the note.
+	var found: int = 0
+	for node: Node in get_tree().get_nodes_in_group(&"lookouts"):
+		var man: StreetGoon = node as StreetGoon
+		var entry: Dictionary = LoreDB.villain(man.character_id)
+		check(not entry.is_empty() and int(entry["tier"]) == man.tier and int(entry["world"]) == 1, "%s is on the ladder, at tier %d" % [man.name, man.tier])
+		found += 1
+	check(found >= 6, "all of them (%d)" % found)
+	for i: int in LoreDB.villains.size() - 1:
+		check(int(LoreDB.villains[i]["rung"]) <= int(LoreDB.villains[i + 1]["rung"]), "the ladder goes up at %s" % LoreDB.villains[i]["id"])
+	check(LoreDB.villain("nobody").is_empty() and LoreDB.territory_of(8).is_empty(), "and nobody is nobody")
+
+	# Seven cards, one of them built, and it's the one on the wall.
+	check(LoreDB.territories.size() == 7 and LoreDB.territories.filter(func(t: Dictionary) -> bool: return t["built"]).size() == 1, "seven towns, and one to walk about in")
+	var first: Dictionary = LoreDB.territory_of(1)
+	for key: String in ["boss", "alias", "trade", "habit"]:
+		check(first[key] == LoreDB.territory[key], "both notes agree about his %s" % key)
+	var card: TerritoryCard = TerritoryCard.play(hub, howard)
+	await _frames(int(TerritoryCard.TYPES * 60.0) + 10)
+	check(howard.is_busy() and card._sheet.typed >= 1.0, "the card types itself out")
+	await _tap("walk_away")
+	await _frames(4)
+	check(not howard.is_busy(), "and goes away")
+
+	# The job, at the top of the leads.
+	hub.notepad.toggle()
+	hub.notepad.turn_to(CaseNotepad.Page.LEADS)
+	var job: Array[Dictionary] = hub.notepad.rows.filter(func(r: Dictionary) -> bool: return r["id"] == "job")
+	check(job.size() == 1 and str(job[0]["note"]).contains(str(LoreDB.briefing["who"])) and str(job[0]["note"]).contains("Tuesdays"), "one job, one man, one hour, written down")
+	hub.notepad.row = hub.notepad.rows.find(job[0])
+	hub.notepad.pick()
+	check(hub.notepad._note.text == job[0]["note"], "and he can read it back")
+	CaseState.marks.append("world_1")
+	hub.notepad.turn_to(CaseNotepad.Page.LEADS)
+	check(not hub.notepad.rows.any(func(r: Dictionary) -> bool: return r["id"] == "job"), "until it's done")
+	hub.notepad.toggle()
+
+	# Each ledger turns where the vault says, and not a scrip before.
+	var at: int = int(LoreDB.ledger("gluttony_at"))
+	CaseState.honest_scrip_earned = 0
+	CaseState.gambling_scrip_earned = at - 1
+	check(not CaseState.feeds_gluttony(), "%d off the tables is a hobby" % (at - 1))
+	CaseState.gambling_scrip_earned = at
+	check(CaseState.feeds_gluttony(), "%d is a supplier" % at)
+	CaseState.reset()
+	check(CaseState.home_is().is_empty() and is_equal_approx(CaseState.family_loyalty, LoreDB.ledger("family_start")), "home starts in the middle")
+	for step: Array in [[LoreDB.ledger("family_cold") - 0.1, "_cold"], [LoreDB.ledger("family_cold"), ""], [LoreDB.ledger("family_warm") - 0.1, ""], [LoreDB.ledger("family_warm"), "_warm"]]:
+		CaseState.family_loyalty = step[0]
+		check(CaseState.home_is() == step[1], "at %.1f, home is '%s'" % step)
+	CaseState.precinct_heat = int(LoreDB.ledger("heat_most"))
+	hub.peace.shots = 1
+	hub.peace.ring()
+	check(CaseState.precinct_heat == int(LoreDB.ledger("heat_most")), "and the Captain only gets so angry")
 
 
 ## The doctor's shelves and the painted walls. Everything is found by eye, from standing height, with E.
@@ -3337,12 +3394,12 @@ func _part_tiers_and_ledgers() -> void:
 	# Vera.
 	CaseState.talks.erase("vera")
 	await _talk_to_vera(1)
-	check(CaseState.family_loyalty < CaseState.COLD and CaseState.lust_boss_advantage and CaseState.home_is() == "_cold", "flirting with Vera follows him home (%.0f)" % CaseState.family_loyalty)
+	check(CaseState.family_loyalty < LoreDB.ledger("family_cold") and CaseState.lust_boss_advantage and CaseState.home_is() == "_cold", "flirting with Vera follows him home (%.0f)" % CaseState.family_loyalty)
 	var said: Array[String] = []
 	CaseState.line_spoken.connect(func(_who: String, text: String) -> void: said.append(text))
 	await _ring_home()
 	check(_was_said(said, ["dial_alexandra_cold"]), "where it's short")
-	CaseState.family_loyalty = CaseState.FAMILY_AT_FIRST
+	CaseState.family_loyalty = LoreDB.ledger("family_start")
 	CaseState.lust_boss_advantage = false
 	CaseState.talks.erase("vera")
 	await _talk_to_vera(2)

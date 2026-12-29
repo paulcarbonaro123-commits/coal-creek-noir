@@ -9,7 +9,6 @@ const PER_SHOT: int = 2
 ## On top, for each time she has already had to ring.
 const PER_HEAT: int = 3
 const MOST: int = 20
-const HOTTEST: int = 5
 ## One off for this long without a sound.
 const COOLS: float = 240.0
 
@@ -57,7 +56,7 @@ func _process(delta: float) -> void:
 func ring() -> void:
 	var owed: int = mini(CaseState.scrip, bill(shots, CaseState.precinct_heat))
 	shots = 0
-	CaseState.precinct_heat = mini(HOTTEST, CaseState.precinct_heat + 1)
+	CaseState.precinct_heat = mini(int(LoreDB.ledger("heat_most")), CaseState.precinct_heat + 1)
 	zone.phone.ring("reprimand_%d" % clampi(CaseState.precinct_heat, 1, 3))
 	if owed > 0:
 		CaseState.add_scrip(-owed)

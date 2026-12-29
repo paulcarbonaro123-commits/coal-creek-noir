@@ -86,6 +86,7 @@ class Sheet:
 		var font: Font = get_theme_default_font()
 		var o: Vector2 = -PAPER * 0.5
 		var words: Dictionary[String, String] = LoreDB.territory
+		var card: Dictionary = LoreDB.territory_of(1)
 		draw_rect(Rect2(o + Vector2(9, 12), PAPER), Color(0, 0, 0, 0.55))
 		draw_rect(Rect2(o, PAPER), Color("b9a987"))
 		for i: int in 40:
@@ -108,11 +109,12 @@ class Sheet:
 		_type(font, o + Vector2(x, 326), "HOW HE COMES OUT", 13, Color(OXBLOOD, 0.9), 0.55)
 		for i: int in 4:
 			_type(font, o + Vector2(x, 358 + i * 36), "%d.   %s." % [i + 1, words["step%d" % (i + 1)]], 19, INK, 0.6 + i * 0.08)
+		_type(font, o + Vector2(x, PAPER.y - 26), card["blurb"], 15, Color(OXBLOOD, 0.95), 0.84)
 		if typed >= 1.0:
 			# Rubber, pressed on by somebody who enjoyed it.
 			draw_set_transform(o + Vector2(PAPER.x - 210, 214), 0.17, Vector2.ONE)
 			draw_rect(Rect2(-92, -26, 184, 46), Color(OXBLOOD, 0.75), false, 3.0)
-			draw_string(font, Vector2(-92, 8), "CLOSED" if closed else "GLUTTONY", HORIZONTAL_ALIGNMENT_CENTER, 184, 28, Color(OXBLOOD, 0.75))
+			draw_string(font, Vector2(-92, 8), "CLOSED" if closed else str(card["vice"]).to_upper(), HORIZONTAL_ALIGNMENT_CENTER, 184, 28, Color(OXBLOOD, 0.75))
 			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 			draw_string(font, o + Vector2(PAPER.x - 336, PAPER.y - 26), "[SPACE] Six to go" if closed else "[SPACE] Go to work", HORIZONTAL_ALIGNMENT_RIGHT, 300, 15, Color(INK, 0.55 + 0.25 * sin(time * 2.4)))
 

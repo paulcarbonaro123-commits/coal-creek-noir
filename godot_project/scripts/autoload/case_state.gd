@@ -46,12 +46,6 @@ const DECOYS: int = 3
 const GOOD_WORD: int = 5
 const LINE_GAP: float = 3.4
 ## Gus goes from full to hungry in about a quarter of an hour. Past this he says so, with his whole face.
-## Off the tables, past this much, and more than he has earned any other way, and somebody is eating well on it.
-const GLUTTON_AT: int = 60
-## Family starts in the middle. Under COLD the calls are short, and past WARM they aren't.
-const FAMILY_AT_FIRST: float = 60.0
-const COLD: float = 45.0
-const WARM: float = 75.0
 ## One bar of health, or of vest. There are three, and then there's the vest.
 const BAR: float = 100.0 / 3.0
 ## Between one card and the next, and what the Moon adds.
@@ -131,7 +125,8 @@ var gambling_scrip_earned: int = 0
 var honest_scrip_earned: int = 0
 ## Men he shot in the middle of a sentence. Kept for the last ones on the list.
 var shot_first_ledger: int = 0
-var family_loyalty: float = FAMILY_AT_FIRST
+## Starts in the middle. Under `family_cold` in LoreDB.ledgers the calls are short, and from `family_warm` they aren't.
+var family_loyalty: float = 0.0
 ## For the world whose vice is Lust: she'll have heard.
 var lust_boss_advantage: bool = false
 var composure: float = 100.0
@@ -148,6 +143,11 @@ var in_company: bool = false
 
 var _thoughts_had: Array[String] = []
 var _last_line_at: float = -10.0
+
+
+## LoreDB is up by now, and has the number.
+func _ready() -> void:
+	family_loyalty = LoreDB.ledger("family_start")
 
 
 func reset() -> void:
@@ -184,7 +184,7 @@ func reset() -> void:
 	gambling_scrip_earned = 0
 	honest_scrip_earned = 0
 	shot_first_ledger = 0
-	family_loyalty = FAMILY_AT_FIRST
+	family_loyalty = LoreDB.ledger("family_start")
 	lust_boss_advantage = false
 	composure = 100.0
 	armor = 0.0
@@ -436,9 +436,9 @@ func draw_card(card: String) -> void:
 	read_at = played
 
 
-## Whether the bottle has been living off him.
+## Whether the bottle has been living off him: past `gluttony_at` off the tables, and more than he has earned any other way.
 func feeds_gluttony() -> bool:
-	return gambling_scrip_earned >= GLUTTON_AT and gambling_scrip_earned > honest_scrip_earned
+	return gambling_scrip_earned >= int(LoreDB.ledger("gluttony_at")) and gambling_scrip_earned > honest_scrip_earned
 
 
 func shoot_first() -> void:
@@ -461,7 +461,7 @@ func answered(person: String, question: String) -> void:
 
 ## The end of a set of lines from home, for how things stand: "", "_cold" or "_warm".
 func home_is() -> String:
-	return "_cold" if family_loyalty < COLD else ("_warm" if family_loyalty >= WARM else "")
+	return "_cold" if family_loyalty < LoreDB.ledger("family_cold") else ("_warm" if family_loyalty >= LoreDB.ledger("family_warm") else "")
 
 
 func spend_scrip(amount: int) -> bool:
