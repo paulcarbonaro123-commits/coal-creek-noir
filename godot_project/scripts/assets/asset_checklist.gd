@@ -40,6 +40,11 @@ static func text() -> String:
 	out.append("## Sounds: `godot_project/assets/audio/` (optional)\n")
 	out.append("Each has a synthesized stand-in. `.ogg` or `.wav`, mono, by these names:\n")
 	out.append("`%s`\n" % "`, `".join(PackedStringArray(SoundBank.NAMES)))
+	out.append("## Recordings: `godot_project/assets/audio/foley/` and `vo/`\n")
+	out.append("Groans, punches, ravens, songbirds and food are real, CC0 and in git. A name ending in a number is one take of several. `npm run godot:foley` fetches and cuts them again. To swap one for a better take, keep the name.\n")
+	var held: int = SoundBank.recordings().filter(func(sound: String) -> bool: return ResourceLoader.exists(SoundBank.FOLEY + sound + ".ogg")).size()
+	out.append("- [%s] `foley/`: %d of %d there\n" % ["x" if held == SoundBank.recordings().size() else " ", held, SoundBank.recordings().size()])
+	out.append("- `vo/` is every spoken line, made on each computer by `npm run godot:voices` and never in git. A human recording under the same name takes its place.\n")
 	return "\n".join(out)
 
 

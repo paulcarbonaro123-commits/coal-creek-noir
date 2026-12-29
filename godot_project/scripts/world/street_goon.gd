@@ -159,6 +159,7 @@ func _ready() -> void:
 	_visual.character_id = character_id
 	add_child(_visual)
 	_voice = VoiceBox.give(self, character_id)
+	_voice.face = _visual
 	_home = global_position
 	_facing = watch_direction.normalized()
 	hp = most_hp()
@@ -587,18 +588,18 @@ func take_kick(direction: Vector3, shove: float) -> void:
 	if state == State.PARLEY:
 		_cut_off()
 	var harm: float = BRICK if shove <= BRICK_SHOVE else BOOT + (SOLE if CaseState.has_mod("breaching_sole") else 0.0)
+	SoundBank.play_at("thunk" if harm <= BRICK else "punch", global_position + Vector3.UP, 2.0, randf_range(0.94, 1.05))
+	SoundBank.play_at("land", global_position + Vector3.UP, -3.0)
+	HitPuff.at(get_parent(), global_position + Vector3.UP * 1.1, direction, false)
 	# He's six and a half feet of barrels. It takes a good boot.
-	if tier > 0 and _take(harm * (KNEE if CaseState.marks.has("tell_" + character_id) and tier == 4 else 1.0), direction):
+	if tier > 0 and _take(harm * (KNEE if CaseState.marks.has("tell_" + character_id) and tier == 4 else 1.0), direction, "out"):
 		return
 	_become(State.STAGGERED)
 	_timer = STAGGER
 	sleeping = false
 	linear_velocity = Vector3.ZERO
 	apply_central_impulse((direction + Vector3.UP * 0.25) * shove * mass)
-	SoundBank.play_at("punch", global_position + Vector3.UP, 2.0, 0.82)
-	SoundBank.play_at("land", global_position + Vector3.UP, -3.0)
-	HitPuff.at(get_parent(), global_position + Vector3.UP * 1.1, direction, false)
-	_groan("hurt" if harm > BRICK else "sigh")
+	_groan("winded" if harm > BRICK else "sigh")
 	_say("hit")
 	CaseState.spectacle.emit(global_position, "lookout")
 
@@ -660,23 +661,25 @@ func take_shot(version: int, direction: Vector3, where: Vector3 = Vector3.INF) -
 			_say("shot", false)
 
 
-## Some of it out of him. True if that was the last of it.
-func _take(harm: float, direction: Vector3) -> bool:
+## Some of it out of him. True if that was the last of it, and then `last` is which of the GROANS he goes with: "down" for lead, "out" for a boot or a brick.
+func _take(harm: float, direction: Vector3, last: String = "down") -> bool:
 	hp -= harm
 	if hp > 0.0:
 		return false
 	_become(State.DOWN)
 	apply_central_impulse(direction * mass * 1.2)
 	linear_damp = 4.0
-	_groan("down")
+	_groan(last)
 	_say("down")
+	# And then the street gets him.
+	create_tween().tween_callback(func() -> void: SoundBank.play_at("land", global_position + Vector3.UP * 0.2, 0.0, 0.7)).set_delay(0.45)
 	return true
 
 
 ## Out of him before any words are.
 func _groan(kind: String) -> void:
 	_voice.hush()
-	_voice.winded = 0.4 if kind != "down" else 0.9
+	_voice.winded = 0.9 if kind in ["down", "out"] else 0.4
 	_voice.groan((SoundBank.GROANS[kind] as Array).pick_random(), CHEST[tier])
 
 

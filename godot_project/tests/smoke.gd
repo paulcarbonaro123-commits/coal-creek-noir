@@ -1,9 +1,9 @@
 extends Node
 ## Plays the hub with real input and real physics, headless. Each part starts from a fresh scene and needs none of the others, so they can run side by side:
 ## godot --headless --fixed-fps 60 --path godot_project res://tests/smoke.tscn -- movement
-## Parts: movement, climbing, wires, tapes, kick, gate, clutter, goon, chase, gunfire, voices, precinct_and_heat, health_and_tools, town_life, outer_districts, syndicate, clinic, locals, hints, arm, save, detective_kit, weather, table, dice, bench, favors, menus, art, spine_and_gus, stamina_and_physics, tiers_and_ledgers, bar_and_locks, and out at the creek: travel, camp_walk, camp_tapes, camp_favors, camp_crew, camp_bench, poker. No name runs them all.
+## Parts: movement, climbing, wires, tapes, kick, gate, clutter, goon, chase, gunfire, voices, foley, precinct_and_heat, health_and_tools, town_life, outer_districts, syndicate, clinic, locals, hints, arm, save, detective_kit, weather, table, dice, bench, favors, menus, art, spine_and_gus, stamina_and_physics, tiers_and_ledgers, bar_and_locks, and out at the creek: travel, camp_walk, camp_tapes, camp_favors, camp_crew, camp_bench, poker. No name runs them all.
 
-const PARTS: Array[String] = ["movement", "climbing", "wires", "tapes", "kick", "gate", "clutter", "goon", "chase", "gunfire", "voices", "precinct_and_heat", "health_and_tools", "town_life", "outer_districts", "syndicate", "clinic", "locals", "hints", "arm", "save", "detective_kit", "weather", "table", "dice", "bench", "favors", "menus", "art", "spine_and_gus", "stamina_and_physics", "tiers_and_ledgers", "bar_and_locks", "travel", "camp_walk", "camp_tapes", "camp_favors", "camp_crew", "camp_bench", "poker"]
+const PARTS: Array[String] = ["movement", "climbing", "wires", "tapes", "kick", "gate", "clutter", "goon", "chase", "gunfire", "voices", "foley", "precinct_and_heat", "health_and_tools", "town_life", "outer_districts", "syndicate", "clinic", "locals", "hints", "arm", "save", "detective_kit", "weather", "table", "dice", "bench", "favors", "menus", "art", "spine_and_gus", "stamina_and_physics", "tiers_and_ledgers", "bar_and_locks", "travel", "camp_walk", "camp_tapes", "camp_favors", "camp_crew", "camp_bench", "poker"]
 
 ## Coal Street, or the camp: whichever is up. `place` is always one of them.
 var hub: MarrowCreekHub
@@ -32,6 +32,8 @@ func _ready() -> void:
 		await _frames(2)
 		place.queue_free()
 		await _frames(3)
+		# Again, now there's nobody left to start anything: a raven once called in between.
+		_quiet_down()
 	_forget_saves()
 	# The sound card lets go of what was playing in its own time, and not in frames.
 	for i: int in 6:
@@ -795,6 +797,124 @@ func _part_voices() -> void:
 	await _stand(Vector3(21.0, 0.1, 13.0))
 	await _frames(260)
 	check(radio.cutoff() < 700.0 and hub.wind.volume_db > -19.5, "and it closes behind him")
+
+
+## Everything with a throat, a beak, a fist or a mouthful in it, and the silence where the beeps used to be.
+func _part_foley() -> void:
+	for sound: String in SoundBank.recordings():
+		var clip: AudioStream = SoundBank._streams[sound]
+		check(clip is AudioStreamOggVorbis and clip.get_length() > 0.1 and clip.get_length() < 5.0, "%s is a recording (%.2f s)" % [sound, clip.get_length()])
+	var twice: bool = false
+	var before: AudioStream = null
+	for i: int in 40:
+		var take: AudioStream = SoundBank.stream("punch")
+		twice = twice or take == before
+		before = take
+	check(not twice, "no punch sounds like the last one")
+
+	var sounds: Array[String] = []
+	var places: Array[Vector3] = []
+	var ear: Callable = func(sound: String, at: Vector3) -> void:
+		sounds.append(sound)
+		places.append(at)
+	SoundBank.played.connect(ear)
+
+	# A line nobody has recorded.
+	hub.process_mode = Node.PROCESS_MODE_DISABLED
+	VoiceBank.hush()
+	_quiet_down()
+	await _frames(3)
+	sounds.clear()
+	for who: String in ["STAN", "HOWARD", "NOBODY"]:
+		CaseState.line_spoken.emit(who, "This one was never written down.")
+		var talking: int = 0
+		for kind: String in ["AudioStreamPlayer", "AudioStreamPlayer3D"]:
+			for node: Node in get_tree().root.find_children("*", kind, true, false):
+				talking += 1 if bool(node.get(&"playing")) else 0
+		check(talking == 0 and sounds.is_empty() and VoiceBank.is_speaking(), "%s, without a recording: a subtitle, and not a sound" % who)
+	hub.process_mode = Node.PROCESS_MODE_INHERIT
+	VoiceBank.hush()
+
+	# Where a voice comes from.
+	var luther: StreetNPC = hub.get_node("People/Luther") as StreetNPC
+	var mouth: Vector3 = luther._visual.mouth() - luther.global_position
+	check(mouth.y > 1.3 and mouth.y < 1.95, "Luther's is where his head is (%.2f m)" % mouth.y)
+	luther._voice.speak(null, 1.0)
+	check(luther._voice.global_position.distance_to(luther._visual.mouth()) < 0.05, "and that's where he talks from")
+	luther._voice.hush()
+	check(hub.phone._mouths.all(func(box: VoiceBox) -> bool: return is_zero_approx(box.panning_strength) and box.attenuation_model == AudioStreamPlayer3D.ATTENUATION_DISABLED and box.bus == &"Phone"), "the phone is at his ear, whichever way he turns")
+
+	# What a man sounds like, by what he was hit with.
+	var goon: StreetGoon = hub.get_node("People/Lookout") as StreetGoon
+	await _stand(goon.global_position + Vector3(0, 0.05, 2.0))
+	var full: float = goon.hp
+	for blow: Array in [["a boot", "punch", "groan_winded", func() -> void: goon.take_kick(Vector3.FORWARD, Howard.KICK_SHOVE)], ["a brick", "thunk", "groan_sigh", func() -> void: goon.take_brick(Vector3.FORWARD)], ["a round", "", "groan_hurt", func() -> void: goon.take_shot(3, Vector3.FORWARD)]]:
+		goon.hp = 50.0
+		sounds.clear()
+		var puffs: int = _puffs(goon)
+		(blow[3] as Callable).call()
+		check(sounds.any(func(s: String) -> bool: return s.begins_with(blow[2])) and (str(blow[1]).is_empty() or sounds.has(blow[1])) and _puffs(goon) > puffs and goon._visual.pose == "stagger", "%s: %s" % [blow[0], ", ".join(PackedStringArray(sounds))])
+		await _frames(20)
+	goon.hp = 0.1
+	goon.tier = maxi(goon.tier, 1)
+	sounds.clear()
+	var dust: int = _puffs(goon)
+	var standing: float = goon._visual.mouth().y - goon.global_position.y
+	goon.take_kick(Vector3.FORWARD, Howard.KICK_SHOVE)
+	check(goon.state == StreetGoon.State.DOWN and sounds.has("punch") and _puffs(goon) > dust and sounds.any(func(s: String) -> bool: return s.begins_with("groan_out")), "the last one lands like the others, and then it all goes out of him")
+	check(goon._visual.has_model() or goon._visual.mouth().y - goon.global_position.y < standing * 0.5, "what he says after that, he says from the ground")
+	await _frames(45)
+	check(sounds.has("land"), "and the street gets him")
+	goon.hp = full
+
+	# The sky.
+	var far: Array[Node] = hub.find_children("*", "ValleyRavens", true, false)
+	check(far.size() == 1 and AudioServer.get_bus_index(&"Valley") > 0 and AudioServer.get_bus_effect_count(AudioServer.get_bus_index(&"Valley")) == 2, "there's a valley, and it answers")
+	await _stand(Vector3(-20, 0.1, 0))
+	sounds.clear()
+	places.clear()
+	(far[0] as ValleyRavens).call_over(0.4, true)
+	check(sounds.has("raven") and places[sounds.find("raven")].distance_to(howard.global_position) > 30.0, "a raven, a long way off")
+	check(get_tree().current_scene.get_children().any(func(n: Node) -> bool: return n is AudioStreamPlayer3D and (n as AudioStreamPlayer3D).bus == &"Valley"), "with the ridges in it")
+	await _frames(220)
+	check(sounds.count("raven") >= 2, "and another one disagrees")
+	var birds: Array[Node] = get_tree().get_nodes_in_group(&"songbirds")
+	check(birds.size() >= 4, "songbirds, on Mulberry Row and under the ridge")
+	var tree: Songbirds = birds[0] as Songbirds
+	hub.rig.set_weather(EnvironmentRig.Weather.FOG, true)
+	await _frames(5)
+	await _stand(Vector3(tree.global_position.x, 0.3, tree.global_position.z - 9.0))
+	tree.hushed = 0.0
+	tree._wait = 0.0
+	sounds.clear()
+	await _frames(3)
+	check(sounds.has("songbird"), "they sing, under a lamp, at night")
+	CaseState.make_gunfire(tree.global_position + Vector3(5, -4, 0), 50.0, true)
+	check(tree.can_sing(), "a quiet round is nothing to them")
+	CaseState.make_gunfire(tree.global_position + Vector3(5, -4, 0), 50.0, false)
+	check(not tree.can_sing() and tree.hushed > 30.0, "a loud one is")
+	tree.hushed = 0.0
+	hub.rig.set_weather(EnvironmentRig.Weather.SLEET, true)
+	await _frames(5)
+	check(not tree.can_sing(), "and nobody sings in sleet")
+	hub.rig.set_weather(EnvironmentRig.Weather.FOG, true)
+
+	# Supper.
+	sounds.clear()
+	howard.eat(10.0)
+	await _frames(190)
+	check(sounds.count("bite") == 2 and sounds.count("chew") >= 2, "a slice, standing up")
+	howard.drink_coffee(10.0)
+	await _frames(200)
+	check(sounds.count("sip") >= 2, "and a coffee, carefully")
+	SoundBank.played.disconnect(ear)
+
+
+func _puffs(near: Node) -> int:
+	var out: int = 0
+	for node: Node in near.get_parent().get_children():
+		out += 1 if node is HitPuff and not node.is_queued_for_deletion() else 0
+	return out
 
 
 ## The station, from the thought at the door to the car, and then what the Captain has to say about a loud night.
@@ -2989,7 +3109,7 @@ func _part_spine_and_gus() -> void:
 	await _tap("interact")
 	await _frames(60)
 	check(CaseState.gus_fed_count == 1 and CaseState.gus_hunger < 0.5 and is_equal_approx(CaseState.composure_regen(), 1.0), "both cheeks")
-	check(sounds.count("crunch") >= 3, "and you can hear it (%d)" % sounds.count("crunch"))
+	check(sounds.count("nibble") >= 3, "and you can hear it (%d)" % sounds.count("nibble"))
 	check(hub.hud._cheeks.visible, "with his face in the corner")
 
 	# The lockup, with nobody in it: that's another part.
@@ -3563,7 +3683,7 @@ func _part_bar_and_locks() -> void:
 	SoundBank.played.connect(ear)
 	await _stand(Vector3(-19.0, 0.2, 7.0))
 	await _frames(1500)
-	check(sounds.any(func(sound: String) -> bool: return sound in ["cutlery", "cup", "chew"]), "somebody is having supper")
+	check(sounds.any(func(sound: String) -> bool: return sound in ["cutlery", "cup_down", "chew", "sip"]), "somebody is having supper")
 	get_tree().call_group(&"ravens", &"caw")
 	check(sounds.has("raven") and get_tree().get_nodes_in_group(&"ravens").size() >= 4, "and there are ravens")
 	var radio: StoreRadio = hub.get_node("Radios/RexallRadio") as StoreRadio

@@ -31,6 +31,9 @@ const OUTFITS: Dictionary[String, Dictionary] = {
 const COAT_WORDS: Array[String] = ["coat", "jacket", "suit", "blazer", "tux", "top", "torso"]
 const TALL: Dictionary[String, float] = {"spotter": 1.74, "enforcer": 1.88, "bruiser": 2.0, "foreman": 1.86, "vera": 1.66, "captain": 1.68, "dr_squip": 1.64, "miss_ansel": 1.66, "gamer": 1.7, "teen": 1.64, "skater": 1.52, "kid": 1.36, "pizza_sal": 1.72, "madame_zora": 1.6, "scooper": 1.7, "barista": 1.68, "porch_neighbor": 1.58, "yardman": 1.8}
 
+## How much of his height a silhouette's mouth is at, when he isn't standing up straight.
+const STANDS: Dictionary[String, float] = {"stagger": 0.82, "flinch": 0.66, "down": 0.3}
+
 const LOOPED: Array[String] = ["idle", "talk", "walk", "run", "tense"]
 
 @export var character_id: String = ""
@@ -44,6 +47,8 @@ var _haunted: bool = false
 var _player: AnimationPlayer
 var _tree: AnimationTree
 var _marker: MeshInstance3D
+var _skeleton: Skeleton3D
+var _head: int = -1
 var _lean: float = 0.0
 static var _announced: Array[String] = []
 
@@ -62,6 +67,25 @@ func _ready() -> void:
 
 func has_model() -> bool:
 	return _marker == null
+
+
+## Where the words come out, in the world. On a model it's wherever the head has got to. On a silhouette it's as high as he's standing.
+func mouth() -> Vector3:
+	if _skeleton != null:
+		return _skeleton.global_transform * _skeleton.get_bone_global_pose(_head).origin
+	return global_position + Vector3.UP * LoreDB.height_of(character_id, fallback_height) * float(STANDS.get(pose, 0.9))
+
+
+## The bone called the head, and not the one at the top of it.
+func _find_head(model: Node3D) -> void:
+	for node: Node in model.find_children("*", "Skeleton3D", true, false):
+		var bones: Skeleton3D = node as Skeleton3D
+		for i: int in bones.get_bone_count():
+			var called: String = bones.get_bone_name(i).to_lower()
+			if called.ends_with("head"):
+				_skeleton = bones
+				_head = i
+				return
 
 
 func set_pose(wanted: String) -> void:
@@ -114,6 +138,7 @@ func _load_model(path: String) -> bool:
 	if model == null:
 		return false
 	add_child(model)
+	_find_head(model)
 	var players: Array[Node] = model.find_children("*", "AnimationPlayer", true, false)
 	var trees: Array[Node] = model.find_children("*", "AnimationTree", true, false)
 	_player = players[0] as AnimationPlayer if players.size() > 0 else null

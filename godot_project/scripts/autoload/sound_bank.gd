@@ -2,36 +2,47 @@ extends Node
 ## Every sound in the slice. Autoload: SoundBank.
 ##
 ## Drop `res://assets/audio/<name>.ogg` (or .wav) in and it wins. Until then the sound is worked out here, sample by sample.
+## Anything with a throat, a beak, a fist or a mouthful in it is a recording, in FOLEY, and is never worked out: without the file there is nothing at all. Nothing in here makes a
+## noise because somebody spoke.
 
 const RATE: int = 22050
 const FOLDER: String = "res://assets/audio/"
+## Cut by `npm run godot:foley`. CC0, all of it: see assets/CREDITS_OTHERS.md.
+const FOLEY: String = "res://assets/audio/foley/"
 const LOOPS: Array[String] = ["fire", "neon", "hiss", "wind", "sleet", "creek", "tape_hum", "muzak_rexall", "muzak_liquor", "muzak_hall", "muzak_doctor", "muzak_diner", "muzak_pizza", "muzak_cone", "muzak_byte", "muzak_zora", "muzak_gas"]
-## Real ones, out of real people: see assets/CREDITS_OTHERS.md. A short one for a blow, a long one for the last, and what's left in him when he's pushed.
+## Real ones, out of real people. A short one for lead, the wind going out of him for a boot, what's left in him when he's pushed, a long one for the last, and what a man says who has been
+## put down without being shot.
 const GROANS: Dictionary[String, Array] = {
-	"hurt": ["groan_hurt_1", "groan_hurt_2", "groan_hurt_3", "groan_hurt_4", "groan_hurt_5", "groan_hurt_6"],
-	"down": ["groan_down_1", "groan_down_2", "groan_down_3"],
+	"hurt": ["groan_hurt_1", "groan_hurt_2", "groan_hurt_3", "groan_hurt_4", "groan_hurt_5", "groan_hurt_6", "groan_hurt_7", "groan_hurt_8"],
+	"winded": ["groan_winded_1", "groan_winded_2", "groan_winded_3", "groan_winded_4"],
 	"sigh": ["groan_sigh_1", "groan_sigh_2", "groan_sigh_3"],
+	"down": ["groan_down_1", "groan_down_2", "groan_down_3"],
+	"out": ["groan_out_1", "groan_out_2"],
+}
+## One name, several recordings: "punch" is any of punch_1 to punch_5, and never the same one twice running.
+const TAKES: Dictionary[String, int] = {
+	"punch": 5, "thunk": 2, "raven": 4, "songbird": 6, "bite": 3, "chew": 3, "nibble": 4, "sip": 3, "cutlery": 3, "cup_down": 1,
 }
 const NAMES: Array[String] = [
 	"step_asphalt", "step_concrete", "step_dirt", "step_snow", "step_tile", "step_metal", "step_wood",
 	"fire", "neon", "hiss", "wind", "tape_hum", "drip", "knock", "coin", "cup", "cassette", "learn",
 	"kick", "splinter", "land", "shot", "dry_fire", "lock_break", "clang", "lathe", "paper",
 	"wire_creak", "wood_clatter", "glass_clink", "tin", "dice_shake", "dice_wood", "shot_silenced", "phone_ring", "phone_buzz", "sleet", "creek", "weld",
-	"raven", "door_rattle", "door_clunk", "crunch", "squeak", "chew", "steam_puff", "pour",
+	"door_rattle", "door_clunk", "crunch", "squeak", "steam_puff", "pour",
 	"grip", "pant", "bone_thud", "sinking", "heartbeat", "match", "stone_crack", "stone_fall", "glass_break",
-	"whistle", "punch", "evolve_jingle", "laser_sweep",
+	"whistle", "evolve_jingle", "laser_sweep",
 	"coo", "flutter", "page",
 	"muzak_diner", "muzak_pizza", "muzak_cone", "muzak_byte", "muzak_zora", "muzak_gas",
-	"dial_tick", "tumbler", "cutlery", "slit", "needle",
+	"dial_tick", "tumbler", "slit", "needle",
 	"record_cellar", "record_tram", "record_snow", "record_stools", "jingle_wmcp", "jingle_savings", "jingle_weather",
 	"muzak_rexall", "muzak_liquor", "muzak_hall", "muzak_doctor",
-	"groan_hurt_1", "groan_hurt_2", "groan_hurt_3", "groan_hurt_4", "groan_hurt_5", "groan_hurt_6", "groan_down_1", "groan_down_2", "groan_down_3", "groan_sigh_1", "groan_sigh_2", "groan_sigh_3",
 ]
 
 ## Anything heard in the world, by name.
 signal played(sound: String, at: Vector3)
 
 var _streams: Dictionary[String, AudioStream] = {}
+var _last: Dictionary[String, int] = {}
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 
 
@@ -47,11 +58,57 @@ func _ready() -> void:
 	echo.wet = 0.14
 	echo.dry = 1.0
 	AudioServer.add_bus_effect(bus, echo)
+	_make_valley()
 	for sound: String in NAMES:
 		_streams[sound] = _load_or_make(sound)
+	for sound: String in recordings():
+		_streams[sound] = _recorded(sound)
+
+
+## Every file there ought to be in FOLEY.
+static func recordings() -> Array[String]:
+	var out: Array[String] = []
+	for kind: String in GROANS:
+		out.append_array(GROANS[kind])
+	for sound: String in TAKES:
+		for i: int in TAKES[sound]:
+			out.append("%s_%d" % [sound, i + 1])
+	return out
+
+
+## Two ridges with a town between them. Whatever goes out on this one comes back twice, a little later and a good deal duller.
+func _make_valley() -> void:
+	var bus: int = AudioServer.bus_count
+	AudioServer.add_bus(bus)
+	AudioServer.set_bus_name(bus, &"Valley")
+	AudioServer.set_bus_send(bus, &"Master")
+	var ridges: AudioEffectDelay = AudioEffectDelay.new()
+	ridges.dry = 1.0
+	ridges.tap1_active = true
+	ridges.tap1_delay_ms = 390.0
+	ridges.tap1_level_db = -13.0
+	ridges.tap1_pan = 0.5
+	ridges.tap2_active = true
+	ridges.tap2_delay_ms = 860.0
+	ridges.tap2_level_db = -20.0
+	ridges.tap2_pan = -0.6
+	AudioServer.add_bus_effect(bus, ridges)
+	var air: AudioEffectReverb = AudioEffectReverb.new()
+	air.room_size = 0.92
+	air.damping = 0.8
+	air.hipass = 0.2
+	air.wet = 0.24
+	air.dry = 0.9
+	AudioServer.add_bus_effect(bus, air)
 
 
 func stream(sound: String) -> AudioStream:
+	if TAKES.has(sound):
+		var take: int = randi_range(1, TAKES[sound])
+		if take == _last.get(sound, 0):
+			take = take % TAKES[sound] + 1
+		_last[sound] = take
+		sound = "%s_%d" % [sound, take]
 	if not _streams.has(sound):
 		push_warning("SoundBank: nothing called '%s'" % sound)
 	return _streams.get(sound)
@@ -65,6 +122,23 @@ func play_at(sound: String, at: Vector3, volume_db: float = 0.0, pitch: float = 
 	if scene == null:
 		speaker.free()
 		return
+	scene.add_child(speaker)
+	speaker.global_position = at
+	speaker.finished.connect(speaker.queue_free)
+	speaker.play()
+	played.emit(sound, at)
+
+
+## Something with wings, a good way off, and what the ridges make of it.
+func call_out(sound: String, at: Vector3, volume_db: float = 0.0, pitch: float = 1.0) -> void:
+	var scene: Node = get_tree().current_scene
+	if scene == null:
+		return
+	var speaker: AudioStreamPlayer3D = make_speaker(sound, volume_db, 110.0)
+	speaker.unit_size = 9.0
+	speaker.attenuation_filter_cutoff_hz = 3400.0
+	speaker.bus = &"Valley"
+	speaker.pitch_scale = pitch
 	scene.add_child(speaker)
 	speaker.global_position = at
 	speaker.finished.connect(speaker.queue_free)
@@ -107,6 +181,14 @@ func muffled_bus(called: StringName) -> int:
 	AudioServer.set_bus_send(bus, &"Street")
 	AudioServer.add_bus_effect(bus, AudioEffectLowPassFilter.new())
 	return bus
+
+
+func _recorded(sound: String) -> AudioStream:
+	var path: String = FOLEY + sound + ".ogg"
+	if ResourceLoader.exists(path):
+		return load(path)
+	push_warning("SoundBank: %s is missing. Run npm run godot:foley" % path)
+	return _pack(PackedFloat32Array([0.0]), false)
 
 
 func _load_or_make(sound: String) -> AudioStream:
@@ -160,11 +242,9 @@ func _make(sound: String) -> AudioStreamWAV:
 		"sleet": return _needles()
 		"creek": return _creek()
 		"weld": return _weld()
-		"raven": return _caw()
 		"door_rattle": return _twice(_rattled(), 0.27)
 		"door_clunk": return _twice(_ring([92.0, 205.0, 610.0], 0.24, 15.0, 0.8, 0.8), 0.16)
 		"crunch": return _burst(0.09, 0.75, 16.0, 260.0, 0.6)
-		"chew": return _burst(0.16, 0.5, 9.0, 150.0, 0.7)
 		"squeak": return _squeak()
 		"steam_puff": return _puff()
 		"pour": return _pour()
@@ -178,12 +258,10 @@ func _make(sound: String) -> AudioStreamWAV:
 		"stone_fall": return _burst(1.5, 0.12, 2.0, 18.0, 1.6)
 		"glass_break": return _smash()
 		"whistle": return _pea_whistle()
-		"punch": return _punch()
 		"evolve_jingle": return _jingle([392.0, 523.3, 659.3, 1046.5], 0.13, 1.7)
 		"laser_sweep": return _laser()
 		"dial_tick": return _ring([1850.0, 3300.0], 0.035, 120.0, 0.4, 0.8)
 		"tumbler": return _ring([410.0, 1240.0, 2300.0], 0.13, 42.0, 0.75, 0.7)
-		"cutlery": return _twice(_ring([3150.0, 4720.0, 6900.0], 0.14, 26.0, 0.32, 0.4), 0.11)
 		"coo": return _coo()
 		"flutter": return _flutter()
 		"page": return _burst(0.32, 0.7, 5.0, 24.0, 0.28)
@@ -191,8 +269,6 @@ func _make(sound: String) -> AudioStreamWAV:
 		"needle": return _burst(0.9, 0.7, 1.8, 34.0, 0.35)
 		# The real ones are files, from `npm run godot:muzak`. Without them the set is on and nothing's playing.
 		"muzak_rexall", "muzak_liquor", "muzak_hall", "muzak_doctor", "muzak_diner", "muzak_pizza", "muzak_cone", "muzak_byte", "muzak_zora", "muzak_gas", "record_cellar", "record_tram", "record_snow", "record_stools", "jingle_wmcp", "jingle_savings", "jingle_weather": return _hum([110.0, 165.0], 0.03, 0.03)
-		# Files as well. Without them, somebody only loses his breath.
-		"groan_hurt_1", "groan_hurt_2", "groan_hurt_3", "groan_hurt_4", "groan_hurt_5", "groan_hurt_6", "groan_down_1", "groan_down_2", "groan_down_3", "groan_sigh_1", "groan_sigh_2", "groan_sigh_3": return _breath()
 		"fire": return _fire()
 		"neon": return _hum([120.0, 240.0, 360.0, 600.0], 0.1, 0.02)
 		"tape_hum": return _hum([98.0, 196.0], 0.16, 0.01)
@@ -321,23 +397,6 @@ func _rattled() -> AudioStreamWAV:
 			if after > 0.0:
 				v += (sin(TAU * 240.0 * after) * exp(-after * 45.0) * 0.8 + sin(TAU * 1530.0 * after) * exp(-after * 80.0) * 0.4 + _rng.randf_range(-1.0, 1.0) * exp(-after * 190.0) * 0.6) * float(hit[1])
 		out[i] = v * 0.6
-	return _pack(out, false)
-
-
-## Two hard syllables from something that has seen this before.
-func _caw() -> AudioStreamWAV:
-	var out: PackedFloat32Array = _silence(1.05)
-	var phase: float = 0.0
-	var rasp: float = 0.0
-	for i: int in out.size():
-		var t: float = float(i) / RATE
-		var beat: float = t if t < 0.5 else t - 0.52
-		var long: float = 0.34 if t < 0.5 else 0.42
-		var shape: float = pow(sin(clampf(beat / long, 0.0, 1.0) * PI), 0.45)
-		phase += (430.0 - 130.0 * beat / long + sin(t * 180.0) * 34.0) / RATE
-		rasp = lerpf(rasp, _rng.randf_range(-1.0, 1.0), 0.45)
-		var saw: float = fmod(phase, 1.0) * 2.0 - 1.0
-		out[i] = (saw * 0.42 + sin(TAU * phase * 3.0) * 0.22) * (0.62 + rasp * 0.9) * shape
 	return _pack(out, false)
 
 
@@ -474,17 +533,6 @@ func _pea_whistle() -> AudioStreamWAV:
 	return _pack(out, false)
 
 
-## Knuckles, and a coat, and what's under the coat.
-func _punch() -> AudioStreamWAV:
-	var out: PackedFloat32Array = _silence(0.3)
-	var low: float = 0.0
-	for i: int in out.size():
-		var t: float = float(i) / RATE
-		low = lerpf(low, _rng.randf_range(-1.0, 1.0), 0.28)
-		out[i] = low * exp(-t * 42.0) * 1.5 + sin(TAU * 84.0 * t * (1.0 - t)) * exp(-t * 21.0) * 1.1 + _rng.randf_range(-1.0, 1.0) * exp(-t * 260.0) * 0.6
-	return _pack(out, false)
-
-
 ## A few notes going up on a cheap, cheerful synth, and the last one held.
 func _jingle(notes: Array[float], each: float, held: float) -> AudioStreamWAV:
 	var out: PackedFloat32Array = _silence(each * (notes.size() - 1) + held)
@@ -515,9 +563,9 @@ func _laser() -> AudioStreamWAV:
 	return _pack(out, false)
 
 
-## Coffee, from a height, into paper. Then one careful sip.
+## Coffee, from a height, into paper. The sip is Howard's: see Howard.drink_coffee().
 func _pour() -> AudioStreamWAV:
-	var out: PackedFloat32Array = _silence(2.3)
+	var out: PackedFloat32Array = _silence(1.45)
 	var low: float = 0.0
 	var tone: float = 0.0
 	var phase: float = 0.0
@@ -530,8 +578,7 @@ func _pour() -> AudioStreamWAV:
 		phase += (420.0 + 520.0 * t) / RATE
 		var stream_of_it: float = (smoothstep(0.0, 0.1, t) - smoothstep(1.25, 1.4, t))
 		low = lerpf(low, noise, 0.2)
-		var sip: float = sin(clampf((t - 1.75) / 0.4, 0.0, 1.0) * PI)
-		out[i] = (low * 0.5 + sin(TAU * phase) * tone * 0.18) * stream_of_it + noise * sip * 0.12 * (0.6 + 0.4 * sin(t * 260.0))
+		out[i] = (low * 0.5 + sin(TAU * phase) * tone * 0.18) * stream_of_it
 	return _pack(out, false)
 
 

@@ -19,6 +19,9 @@ var loud: bool = false:
 ## Seconds before the next line starts: he has to get his breath back first.
 var winded: float = 0.0
 
+## Whose mouth it is, if he has a head to move about. Without one the voice stays where it was put.
+var face: CharacterVisualLoader = null
+
 var _left: float = 0.0
 var _next: AudioStream = null
 
@@ -64,6 +67,18 @@ func _ready() -> void:
 	add_to_group(&"voices")
 
 
+## Held up to Howard's ear: the same on both sides, whichever way he turns, and as clear as the line is.
+func at_the_ear() -> void:
+	attenuation_model = AudioStreamPlayer3D.ATTENUATION_DISABLED
+	attenuation_filter_db = 0.0
+	panning_strength = 0.0
+
+
+func _to_the_mouth() -> void:
+	if face != null:
+		global_position = face.mouth()
+
+
 func is_talking() -> bool:
 	return _left > 0.0
 
@@ -78,6 +93,7 @@ func hush() -> void:
 ## `said` may be null: then it's only the subtitle, for as long as that takes to read.
 func speak(said: AudioStream, seconds: float) -> void:
 	hush()
+	_to_the_mouth()
 	_left = seconds + winded
 	_next = said
 	if winded <= 0.0:
@@ -86,6 +102,7 @@ func speak(said: AudioStream, seconds: float) -> void:
 
 ## No words in it.
 func groan(sound: String, pitch: float, volume: float = 2.0) -> void:
+	_to_the_mouth()
 	SoundBank.play_at(sound, global_position, volume, pitch * randf_range(0.95, 1.05))
 
 
@@ -98,6 +115,8 @@ func _start() -> void:
 
 func _process(delta: float) -> void:
 	_left = maxf(0.0, _left - delta)
+	if _left > 0.0:
+		_to_the_mouth()
 	if winded > 0.0:
 		winded -= delta
 		if winded <= 0.0:

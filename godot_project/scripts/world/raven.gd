@@ -20,7 +20,7 @@ func _ready() -> void:
 
 
 func caw() -> void:
-	SoundBank.play_at("raven", global_position, 0.0, randf_range(0.86, 1.08))
+	SoundBank.call_out("raven", global_position, -2.0, randf_range(0.97, 1.06))
 
 
 func _process(delta: float) -> void:

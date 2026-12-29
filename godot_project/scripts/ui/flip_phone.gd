@@ -38,6 +38,7 @@ func watch(howard: Howard, hud: Hud, guide: HintGuide) -> void:
 	for id: String in VOICES:
 		var mouth: VoiceBox = VoiceBox.give(howard, id, 1.65)
 		mouth.bus = &"Phone"
+		mouth.at_the_ear()
 		mouth.on = false
 		_mouths.append(mouth)
 

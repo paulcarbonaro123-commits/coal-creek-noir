@@ -41,6 +41,7 @@ func _ready() -> void:
 	_visual.character_id = character_id
 	add_child(_visual)
 	_voice = VoiceBox.give(self, character_id)
+	_voice.face = _visual
 	for word: String in character_id.split("_"):
 		if LoreDB.has_loop("shot_" + word):
 			_nerves = word

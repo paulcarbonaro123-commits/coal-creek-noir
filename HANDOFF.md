@@ -1,10 +1,32 @@
 # Handoff
 
+## Prompt 02: voices, blows and birds
+
+No new keys. Most of the voice work was already in 3.0 (the beeps went then, and Kokoro came in). This is what was added:
+
+```
+npm run godot:voices   # any new or changed line. -- --force --only SPOTTER,FOREMAN does those two again
+npm run godot:foley    # only to change a cut. The 54 recordings are in git, 0.7 MB
+```
+
+- **Recorded, not synthesized:** groans, punches, ravens, songbirds, bites, chewing, sips, forks and cups. All CC0, in `assets/audio/foley/`, credited in `CREDITS_OTHERS.md`. The made-up raven, punch and chewing are gone. A missing file is silence.
+- **What a man does when he's hit:** a boot knocks the wind out of him, a brick is a thunk and a breath, a round is a groan. The last blow has its own. A boot that finished somebody used to land without a thud or any dust. It doesn't now.
+- **Ravens:** a far one every forty seconds or so wherever there's a sky, sometimes answered, with an echo off the ridges. The five that can be walked up to are still there.
+- **Songbirds:** Mulberry Row (two), the pines under the ridge (two), and three at the camp. Faint. They stop for sleet, for running, and for 45 seconds after a loud shot.
+- **Eating:** a slice at Sal's, coffee from the trolley and the urn, supper through the windows, and Gus.
+- **Voices** come from the speaker's head, wherever it's got to, and from the ground if that's where he is. The phone is the same in both ears.
+- **Recast**, because each sounded like somebody else: the hauler, the camp cook, Hale, the checker, Gable and the yard man. The spotters and the Foreman are rougher. A test stops two people from being cast alike.
+- **Checks:** smoke part `foley` (78), and a test in `godot.test.js`.
+- **Not checked by a person:** any of it, by ear. A sound classifier was used to choose the takes. Volumes are a guess. They're the last number in each `play_at` or `call_out`, and `volume_db` on `Songbirds`.
+- **For the user to decide:** the request had a commanding officer with a baritone (`CO` / `PIKE`). Pike has one. The Captain is Stokes, and she's cast as a dry, clipped woman.
+
+---
+
 ## Prompt 01.5: how everybody talks
 
 - **`vault/00_Index/Character_Voice_Guardrails`** (review): a row for every speaker in the game and for the canon people who haven't spoken yet. What they want, how it sounds, what they fidget with, and what they'd never say.
 - **Dossiers** for the Captain (Lorraine Stokes), the Bottle Foreman (Ambrose Tunn) and the boy at the lab (Theo Lindqvist), all `review`.
-- **Ten lines** in Act 1 were rewritten or tightened. The list, with reasons, is at the end of the guardrails.
+- **Nine lines and the job card** in Act 1 were rewritten or tightened. The list, with reasons, is at the end of the guardrails.
 - **New rule** in `CLAUDE.md`: dossier, then row, then dialogue. A test fails if a speaker has no row.
 - **For the user to decide:** Ricky Halvorsen's canon dossier has an unnamed captain who told him that he looked tired. Stokes's dossier says that it was her. The librarian, Sal, Zora, Dale, the yard man and Dr. Squip already speak, and don't have dossiers yet.
 

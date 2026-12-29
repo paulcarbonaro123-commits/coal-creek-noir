@@ -29,7 +29,7 @@ func open_ticket(by: Howard) -> void:
 		return
 	if CaseState.pizzas >= TICKETS:
 		CaseState.say("pizza_enough")
-		by.drink_coffee(SLICE_WARMS)
+		by.eat(SLICE_WARMS)
 		return
 	_howard = by
 	by.hold(true)
@@ -85,7 +85,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			if event.is_action_pressed("choice_%d" % (i + 1)):
 				get_viewport().set_input_as_handled()
 				logic.top_with(i)
-				SoundBank.play_flat("chew", -12.0, 1.2)
+				SoundBank.play_flat("crunch", -14.0, 0.8)
 
 
 func _finish() -> void:
@@ -106,7 +106,7 @@ func _close(paid: bool) -> void:
 	_layer.queue_free()
 	_howard.hold(false)
 	if paid:
-		_howard.drink_coffee(SLICE_WARMS)
+		_howard.eat(SLICE_WARMS)
 		CaseState.think_once("slice")
 		SaveManager.save_soon()
 	closed.emit()

@@ -28,3 +28,5 @@ godot_project/assets/models/props/transit_bus*
 .voices/
 godot_project/assets/audio/vo/*
 !godot_project/assets/audio/vo/.gitkeep
+
+__pycache__/

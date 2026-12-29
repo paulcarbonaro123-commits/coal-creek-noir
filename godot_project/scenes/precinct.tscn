@@ -70,6 +70,6 @@ script = ExtResource("p9")
 [node name="Tone" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.9, 1, 1.7)
 script = ExtResource("p10")
-sounds = Array[String](["drip", "cup", "paper"])
+sounds = Array[String](["drip", "cup_down", "paper", "sip"])
 every = 7.0
 volume_db = -22.0

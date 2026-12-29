@@ -54,13 +54,22 @@ Not in git, because the license doesn't allow it to be passed on freely. Without
 
 ## Sound
 
-The groans are cut and pitched by `scripts/cut-groans.py` from three packs on OpenGameArt, all **CC0**. Nobody has to be credited, and here they are anyway.
+Everything in `assets/audio/foley/` is cut and pitched by `scripts/cut-foley.py` from packs on OpenGameArt, all **CC0**. `npm run godot:foley` fetches them again and checks that they're the same files. Nobody has to be credited, and here they are anyway.
 
-| In `assets/audio/` | From | By |
+| In `assets/audio/foley/` | From | By |
 | --- | --- | --- |
 | `groan_hurt_1`, `_2`, `_3`, `_6` | [Pain sounds](https://opengameart.org/content/pain-sounds-by-emopreben) | EmoPreben (Lasse Bührmann) |
-| `groan_hurt_4`, `_5` | [15 vocal male strain/hurt/pain/jump sounds](https://opengameart.org/content/15-vocal-male-strainhurtpainjump-sounds) | qubodup |
-| `groan_down_*`, `groan_sigh_*` | [grunts of male death and pain](https://opengameart.org/content/grunts-male-death-and-pain) | thebardofblasphemy |
+| `groan_hurt_4`, `_5`, `groan_winded_1`, `_2`, `_3` | [15 vocal male strain/hurt/pain/jump sounds](https://opengameart.org/content/15-vocal-male-strainhurtpainjump-sounds) | qubodup |
+| `groan_hurt_7`, `_8`, `groan_winded_4`, `groan_down_*`, `groan_out_*`, `groan_sigh_*` | [grunts of male death and pain](https://opengameart.org/content/grunts-male-death-and-pain) | thebardofblasphemy |
+| `punch_*`, `thunk_*` | [37 hits/punches](https://opengameart.org/content/37-hitspunches) | qubodup, from the Independent.nu sound bank |
+| `raven_1` | [Crow caw](https://opengameart.org/content/crow-caw) | zeroisnotnull |
+| `raven_2`, `_3`, `_4` | [Crows singing](https://opengameart.org/content/crows-singing) | IgnasD |
+| `songbird_1` to `_5` | [Ambient Bird Sounds](https://opengameart.org/content/ambient-bird-sounds) | isaiah658 |
+| `songbird_6` | [Bird chirping sounds](https://opengameart.org/content/bird-chirping-sounds) | syncopika |
+| `bite_3` | [7 Eating Crunches](https://opengameart.org/content/7-eating-crunches) | StarNinjas, and Tito |
+| `bite_1`, `_2`, `chew_*`, `nibble_*` | [Crunch sounds (cucumber)](https://opengameart.org/content/crunch-sounds-cucumber) | cogitollc |
+| `sip_*` | [Liquid Bottle Drink Set](https://opengameart.org/content/liquid-bottle-drink-set) | qubodup |
+| `cutlery_*`, `cup_down_1` | [cutlery sounds](https://opengameart.org/content/cutlery-sounds) | TinyWorlds |
 
 ## Voices
 

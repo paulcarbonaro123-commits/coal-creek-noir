@@ -2,7 +2,7 @@ class_name RoomTone
 extends Node3D
 ## The small sounds of somebody being somewhere: a fork, a cup, a glass put down. One at a time, never in the same order, and only while Howard is near enough to hear them.
 
-@export var sounds: Array[String] = ["cutlery", "cup", "chew"]
+@export var sounds: Array[String] = ["cutlery", "cup_down", "chew", "sip"]
 @export var every: float = 5.0
 @export var volume_db: float = -16.0
 @export var reach: float = 11.0

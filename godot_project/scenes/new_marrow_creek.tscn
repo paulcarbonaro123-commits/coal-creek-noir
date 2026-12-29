@@ -23,6 +23,7 @@
 [ext_resource type="Script" path="res://scripts/world/thought_spot.gd" id="c21"]
 [ext_resource type="Script" path="res://scripts/world/store_radio.gd" id="c22"]
 [ext_resource type="Script" path="res://scripts/world/bridge_lamp.gd" id="c90"]
+[ext_resource type="Script" path="res://scripts/world/songbirds.gd" id="p02_1"]
 
 [node name="NewMarrowCreek" type="Node3D"]
 script = ExtResource("c1")
@@ -446,3 +447,17 @@ reach = 17.0
 [node name="BridgeLamp" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.001, 0.66, -0.76)
 script = ExtResource("c90")
+
+[node name="Songbirds" type="Node3D" parent="."]
+
+[node name="PineNorth" type="Node3D" parent="Songbirds"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 9, -24)
+script = ExtResource("p02_1")
+
+[node name="PineWest" type="Node3D" parent="Songbirds"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 8, -20)
+script = ExtResource("p02_1")
+
+[node name="PineSouth" type="Node3D" parent="Songbirds"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 8, 22)
+script = ExtResource("p02_1")

@@ -168,7 +168,7 @@ func bite(at: Vector3) -> bool:
 		if is_cut(i) or Vector2(at.x - wire.x, at.z - wire.z).length() > 0.5:
 			continue
 		bites[i] += 1
-		SoundBank.play_at("chew", wire, -2.0, randf_range(0.9, 1.15))
+		SoundBank.play_at("nibble", wire, -2.0, randf_range(0.9, 1.15))
 		if is_cut(i):
 			_snap(i)
 		_tell()

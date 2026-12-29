@@ -2,7 +2,7 @@
 // The first run makes .voices/ (a Python venv and the voice model, about 700 MB) and takes a while. After that only new or changed lines are spoken.
 // The recordings go in godot_project/assets/audio/vo/, which is not in git. Without them the game is the same game with subtitles.
 //   npm run godot:voices                    everything that's missing
-//   npm run godot:voices -- --only CAPTAIN  one person
+//   npm run godot:voices -- --only CAPTAIN  one person, or several: CAPTAIN,STAN
 //   npm run godot:voices -- --force         all of it again, after changing scripts/voice-cast.json
 //   npm run godot:voices -- --engine piper  the fallback, on purpose
 import { createHash } from 'node:crypto';
@@ -40,7 +40,7 @@ export function spokenLines(lore) {
   return out;
 }
 
-function python() {
+export function python() {
   const exe = join(HOME, 'venv', process.platform === 'win32' ? 'Scripts/python.exe' : 'bin/python');
   if (!existsSync(exe)) {
     console.log('Making .voices/venv ...');

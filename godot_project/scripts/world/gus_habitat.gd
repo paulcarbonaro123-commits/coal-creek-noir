@@ -50,7 +50,7 @@ func _process(delta: float) -> void:
 	_nibble -= delta
 	if _eating > 0.0 and _nibble <= 0.0:
 		_nibble = randf_range(0.13, 0.2)
-		SoundBank.play_at("crunch", global_position, -9.0, randf_range(1.2, 1.5))
+		SoundBank.play_at("nibble", global_position, -7.0, randf_range(0.95, 1.2))
 	_nag -= delta
 	if _nag <= 0.0:
 		_nag = 5.0

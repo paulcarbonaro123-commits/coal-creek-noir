@@ -432,6 +432,21 @@ func wake_at(at: Vector3, toward: Vector3) -> void:
 func drink_coffee(seconds: float = HighMoves.WARM_FOR) -> void:
 	_dip_speed -= 0.25
 	high.warm_up(seconds)
+	_mouthfuls("sip", [1.7, 3.1])
+
+
+## Standing up, out of paper.
+func eat(seconds: float) -> void:
+	_dip_speed -= 0.25
+	high.warm_up(seconds)
+	_mouthfuls("bite", [0.25, 1.9])
+	_mouthfuls("chew", [0.95, 2.7])
+
+
+## Quietly. He was brought up over a dry cleaner's.
+func _mouthfuls(sound: String, when: Array[float]) -> void:
+	for wait: float in when:
+		create_tween().tween_callback(func() -> void: SoundBank.play_at(sound, eye_position() + Vector3.DOWN * 0.1, -11.0, randf_range(0.94, 1.05))).set_delay(wait)
 
 
 ## Knees. Called when he comes down on something narrow.

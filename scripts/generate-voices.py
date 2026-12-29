@@ -175,7 +175,7 @@ def main():
     ask.add_argument("--models", required=True)
     ask.add_argument("--out", required=True)
     ask.add_argument("--engine", choices=["auto", "kokoro", "piper"], default="auto")
-    ask.add_argument("--only", help="one speaker's name")
+    ask.add_argument("--only", help="one speaker's name, or several with commas between")
     ask.add_argument("--force", action="store_true")
     ask.add_argument("--jobs", type=int, default=max(1, (os.cpu_count() or 4) // 4))
     args = ask.parse_args()
@@ -186,7 +186,7 @@ def main():
     strangers = sorted({line["who"] for line in lines} - set(cast))
     if strangers:
         sys.exit("Nobody has been cast as %s: add them to scripts/voice-cast.json" % ", ".join(strangers))
-    todo = [line for line in lines if (not args.only or line["who"] == args.only) and (args.force or not os.path.exists(os.path.join(args.out, line["id"] + ".ogg")))]
+    todo = [line for line in lines if (not args.only or line["who"] in args.only.split(",")) and (args.force or not os.path.exists(os.path.join(args.out, line["id"] + ".ogg")))]
     print("%d lines, %d to speak" % (len(lines), len(todo)), flush=True)
     if not todo:
         return

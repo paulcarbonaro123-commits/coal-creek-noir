@@ -10,6 +10,7 @@ import { TALKS } from '../src/data/talks.js';
 import { TAPES } from '../src/data/cassettes.js';
 import { MIRROR, mirrorText, sentences } from '../scripts/godot-lore.mjs';
 import { key, spokenLines } from '../scripts/godot-voices.mjs';
+import { PACKS } from '../scripts/fetch-audio-cc0.mjs';
 import { LICENSES, PICKS, pack, refusal, unzip } from '../scripts/fetch-sketchfab.mjs';
 
 const project = fileURLToPath(new URL('../godot_project', import.meta.url));
@@ -353,9 +354,39 @@ test('voices: everybody who speaks has been cast, both sides name a recording th
   const root = join(project, '..');
   assert.equal(execFileSync('git', ['ls-files', 'godot_project/assets/audio/vo'], { cwd: root, encoding: 'utf8' }).trim(), 'godot_project/assets/audio/vo/.gitkeep', 'the recordings stay on this computer');
   assert.ok(existsSync(join(root, 'scripts/generate-voices.py')));
+  // Nobody is anybody's double.
+  const all = Object.entries(cast).filter(([k]) => k !== '_');
+  for (const [i, [a, x]] of all.entries()) for (const [b, y] of all.slice(i + 1)) assert.ok(x.voice !== y.voice || Math.abs(x.pitch - y.pitch) >= 0.05 || Math.abs(x.gravel - y.gravel) >= 0.2, `${a} and ${b} would sound alike`);
+  for (const who of ['SPOTTER', 'ENFORCER', 'BRUISER', 'FOREMAN']) assert.ok(cast[who].pitch < 0.9 && cast[who].gravel >= 0.3, `${who} is one of Tunn's`);
+});
+
+test('foley: every groan, punch, raven and mouthful is a CC0 recording, small, credited, and cut from a pack with a fingerprint', () => {
+  const bank = text('scripts/autoload/sound_bank.gd');
+  const names = [...bank.match(/const GROANS[\s\S]*?\n\}/)[0].matchAll(/"(groan_\w+)"/g)].map((m) => m[1]);
+  for (const [, name, count] of bank.match(/const TAKES[\s\S]*?\n\}/)[0].matchAll(/"(\w+)": (\d+)/g)) for (let i = 1; i <= Number(count); i += 1) names.push(`${name}_${i}`);
+  const folder = join(project, 'assets/audio/foley');
+  const files = readdirSync(folder).filter((f) => f.endsWith('.ogg')).map((f) => f.slice(0, -4));
+  assert.deepEqual(files.sort(), [...names].sort(), 'what is in the folder is what the game asks for');
+  const cutter = readFileSync(fileURLToPath(new URL('../scripts/cut-foley.py', import.meta.url)), 'utf8');
+  for (const name of names) {
+    assert.ok(cutter.includes(`"${name}": (`), `${name} can be cut again`);
+    assert.ok(statSync(join(folder, `${name}.ogg`)).size < 80_000, `${name} is small`);
+  }
+  // A crow slowed past 0.88 sounds like a person screaming. Not here.
+  for (const file of ['raven', 'valley_ravens']) {
+    const slowest = Number(text(`scripts/world/${file}.gd`).match(/call_out\("raven".*randf_range\(([\d.]+)/)[1]);
+    for (const [, pitch] of cutter.matchAll(/"raven_\d": \(\w+, [\d.]+, [\d.]+, ([\d.]+)/g)) assert.ok(Number(pitch) * slowest >= 0.87, `${file} at ${pitch} x ${slowest}`);
+  }
+  // Nothing alive is worked out sample by sample any more.
+  for (const old of ['_caw', '_punch', 'fmod(phase, 1.0) * 2.0 - 1.0\n\t\tout[i] = (saw * 0.42']) assert.ok(!bank.includes(old), old);
   const credits = text('assets/CREDITS_OTHERS.md');
-  for (const kind of ['groan_hurt_1', 'groan_down_', 'groan_sigh_']) assert.ok(credits.includes(kind), kind);
-  for (const [, name] of text('scripts/autoload/sound_bank.gd').match(/const GROANS[\s\S]*?\n\}/)[0].matchAll(/"(groan_\w+)"/g)) assert.ok(existsSync(join(project, `assets/audio/${name}.ogg`)), name);
+  for (const [name, { page, by, files: parts }] of Object.entries(PACKS)) {
+    assert.ok(credits.includes(`https://opengameart.org/content/${page}`), `${name} is credited`);
+    assert.ok(credits.includes(by.replace(/ \(.*/, '')), by);
+    for (const print of Object.values(parts)) assert.match(print, /^[0-9a-f]{64}$/, name);
+  }
+  assert.equal(JSON.parse(readFileSync(fileURLToPath(new URL('../package.json', import.meta.url)), 'utf8')).scripts['godot:foley'], 'node scripts/fetch-audio-cc0.mjs');
+  for (const scene of ['marrow_creek_hub', 'new_marrow_creek']) assert.ok((text(`scenes/${scene}.tscn`).match(/parent="Songbirds"/g) ?? []).length >= 3, scene);
 });
 
 test('the station: one name in the first ten minutes, a villain page under review, and a bill for the glass', () => {

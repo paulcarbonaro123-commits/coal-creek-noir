@@ -28,6 +28,10 @@ func indoors() -> Array[AABB]:
 	return [PrecinctRoom.ROOM.grow(0.4)]
 
 
+func has_sky() -> bool:
+	return false
+
+
 ## No tapes, and nothing the night desk could help with.
 func level() -> String:
 	return ""

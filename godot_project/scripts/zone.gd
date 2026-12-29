@@ -53,6 +53,16 @@ func indoors() -> Array[AABB]:
 	return []
 
 
+## Whether there's any weather in it, or anything with wings.
+func has_sky() -> bool:
+	return true
+
+
+## Howard, now.
+func is_indoors() -> bool:
+	return _under_roof > 0.5
+
+
 ## Whether a loud shot there is anybody's business. A warehouse and a cellar aren't.
 func is_public(_at: Vector3) -> bool:
 	return true
@@ -132,6 +142,8 @@ func _ready() -> void:
 
 	wind = _bed("wind")
 	needles = _bed("sleet")
+	if has_sky():
+		ValleyRavens.over(self)
 	_put_him_back()
 	_set_the_table()
 
