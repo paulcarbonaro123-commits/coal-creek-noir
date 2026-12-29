@@ -19,6 +19,18 @@ const CLIP_WORDS: Dictionary[String, Array] = {
 	"down": ["down", "fall", "death", "knock"],
 }
 
+## How Tunn dresses people. On a silhouette it's the shader's numbers. On a real model, anything whose material sounds like a coat is dyed.
+const MAROON: Color = Color("6a1822")
+const OUTFITS: Dictionary[String, Dictionary] = {
+	"lookout": {"jacket": 0.75, "build": 1.0},
+	"spotter": {"jacket": 1.0, "build": 1.02, "fedora": 1.0},
+	"enforcer": {"jacket": 1.0, "build": 1.24, "fedora": 1.0, "mustache": 1.0},
+	"bruiser": {"jacket": 1.0, "build": 1.42, "mustache": 1.0},
+	"foreman": {"jacket": 1.0, "build": 1.32, "fedora": 1.0, "mustache": 1.0},
+}
+const COAT_WORDS: Array[String] = ["coat", "jacket", "suit", "blazer", "tux", "top", "torso"]
+const TALL: Dictionary[String, float] = {"spotter": 1.74, "enforcer": 1.88, "bruiser": 2.0, "foreman": 1.86, "vera": 1.66}
+
 const LOOPED: Array[String] = ["idle", "talk", "walk", "run", "tense"]
 
 @export var character_id: String = ""
@@ -37,6 +49,7 @@ static var _announced: Array[String] = []
 
 
 func _ready() -> void:
+	fallback_height = TALL.get(character_id, fallback_height)
 	var path: String = AssetManifest.find_model(AssetManifest.CHARACTERS, character_id)
 	if not path.is_empty() and _load_model(path):
 		set_pose("idle")
@@ -109,7 +122,21 @@ func _load_model(path: String) -> bool:
 		_tree.active = true
 	_borrow_clips(model)
 	_fit_height(model)
+	if OUTFITS.has(character_id):
+		_dye(model)
 	return true
+
+
+func _dye(model: Node3D) -> void:
+	for node: Node in model.find_children("*", "MeshInstance3D", true, false):
+		var part: MeshInstance3D = node as MeshInstance3D
+		for i: int in part.mesh.get_surface_count():
+			var skin: BaseMaterial3D = part.get_active_material(i) as BaseMaterial3D
+			if skin == null or not COAT_WORDS.any(func(word: String) -> bool: return (skin.resource_name + part.name).to_lower().contains(word)):
+				continue
+			var dyed: BaseMaterial3D = skin.duplicate() as BaseMaterial3D
+			dyed.albedo_color = MAROON
+			part.set_surface_override_material(i, dyed)
 
 
 ## Lends the clips in models/animations/ to this skeleton, under the file's own name.
@@ -212,6 +239,9 @@ func _show_marker() -> void:
 	var look: ShaderMaterial = ShaderMaterial.new()
 	look.shader = load("res://shaders/silhouette_marker.gdshader")
 	look.set_shader_parameter("breath_offset", float(hash(character_id) % 100) * 0.1)
+	var outfit: Dictionary = OUTFITS.get(character_id, {})
+	for key: String in outfit:
+		look.set_shader_parameter(key, outfit[key])
 	_marker = MeshInstance3D.new()
 	_marker.name = "SilhouetteMarker"
 	_marker.mesh = card

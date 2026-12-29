@@ -103,6 +103,17 @@ func _building(b: Dictionary) -> void:
 		_batch.block(Vector3(c["x1"], -0.25, back), Vector3(x1, h, face), wall, "concrete", 0.04)
 		_batch.block(Vector3(c["x0"], -0.25, back), Vector3(c["x1"], h, c["z1"]), wall)
 		_batch.block(Vector3(c["x0"], c["h"], c["z1"]), Vector3(c["x1"], h, face), wall)
+	elif b.has("snug"):
+		var s: Dictionary = StreetLayout.SNUG
+		_batch.block(Vector3(x0, s["h"], face), Vector3(x1, h, back), wall)
+		_batch.block(Vector3(x0, -0.25, face), Vector3(x1, s["h"], s["z0"]), wall)
+		_batch.block(Vector3(x0, -0.25, s["z1"]), Vector3(x1, s["h"], back), wall)
+		_batch.block(Vector3(s["x1"], -0.25, s["z0"]), Vector3(x1, s["h"], s["z1"]), wall)
+		_batch.block(Vector3(x0, -0.25, s["z0"]), Vector3(s["x0"], s["h"], s["door0"]), wall)
+		_batch.block(Vector3(x0, -0.25, s["door1"]), Vector3(s["x0"], s["h"], s["z1"]), wall)
+		_batch.block(Vector3(x0, s["door_h"], s["door0"]), Vector3(s["x0"], s["h"], s["door1"]), wall)
+		_batch.block(Vector3(x0, -0.25, s["z0"]), Vector3(s["x1"], 0.15, s["z1"]), _mat("wood", Color("8a7360")), "wood", 0.0)
+		_batch.block(Vector3(x0 - 0.3, -0.1, float(s["door0"]) - 0.1), Vector3(x0, 0.08, float(s["door1"]) + 0.1), trim, "concrete", 0.02)
 	else:
 		_batch.block(Vector3(x0, -0.25, minf(face, back)), Vector3(x1, h, maxf(face, back)), wall, "concrete", 0.04)
 

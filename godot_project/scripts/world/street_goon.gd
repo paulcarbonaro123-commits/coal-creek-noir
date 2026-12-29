@@ -3,8 +3,10 @@ extends RigidBody3D
 ## Somebody paid to stand still. Step into his space and he says so, twice. The third time, or a gun pointed at him, and he comes after Howard: round corners, to
 ## wherever he last saw him, until he has lost sight of him and there is real distance between them. Then he goes home and grumbles.
 ## A real Jolt body: a boot moves him because it is an impulse, and a wall stops him because it is a wall.
+## Tunn's men come in tiers, TIERS below. A spotter's whistle brings every bigger man who can hear it. A man with a `parley` says his piece before anything starts, and it's worth
+## hearing: shoot him in the middle of it and Howard never finds out what's wrong with him.
 
-enum State { IDLE, SUSPICIOUS, WARNING, AGGRO, HUNTING, COOLDOWN, STAGGERED, DAZZLED, SEATED, DOWN }
+enum State { IDLE, SUSPICIOUS, WARNING, AGGRO, HUNTING, COOLDOWN, STAGGERED, DAZZLED, SEATED, DOWN, PARLEY }
 
 const SIGHT: float = 9.0
 const SIGHT_CROUCHED: float = 4.0
@@ -39,8 +41,30 @@ const SAFE: float = 13.0
 const UNSEEN: float = 4.0
 const GIVES_UP: float = 14.0
 
+## By tier: what it takes to put him down, how fast he comes, what a blow costs Howard, how long between them, how much of a plain round and of a V2 gets through, and
+## whether a hook turns him. 0 is hired help from out of town, with no jacket.
+const TIERS: Array[Dictionary] = [
+	{"hp": 1.0, "chase": 4.3, "hurts": 34.0, "every": 1.6, "plain": 1.0, "heavy": 1.0, "hook": true},
+	{"hp": 1.0, "chase": 4.5, "hurts": 34.0, "every": 1.5, "plain": 1.0, "heavy": 1.0, "hook": true},
+	{"hp": 4.0, "chase": 4.6, "hurts": 40.0, "every": 1.6, "plain": 1.0, "heavy": 1.0, "hook": true},
+	{"hp": 9.0, "chase": 3.7, "hurts": 50.0, "every": 1.9, "plain": 0.2, "heavy": 0.85, "hook": false},
+	{"hp": 18.0, "chase": 4.0, "hurts": 38.0, "every": 1.5, "plain": 0.35, "heavy": 0.9, "hook": false},
+]
+## What each barrel is worth before any of that: the .357 as issued, the V2, and the V3.
+const ROUNDS: Dictionary[int, float] = {1: 1.0, 2: 2.5, 3: 2.2}
+const HEAD: float = 2.0
+## A V3 nobody saw coming.
+const WHISPER: float = 3.0
+const DAZED: float = 2.0
+const BOOT: float = 0.8
+const SOLE: float = 1.0
+const BRICK: float = 0.6
+## A bad knee, for anybody who heard him out.
+const KNEE: float = 3.0
+const WHISTLE_CARRIES: float = 26.0
+const WHISTLE_AGAIN: float = 14.0
+const PARLEY_FROM: float = 7.5
 const SHOVE: float = 6.5
-const SHOVE_EVERY: float = 1.6
 const STAGGER: float = 2.6
 ## A brick in the back of the coat is worth about this much of a boot.
 const BRICK_SHOVE: float = 3.4
@@ -62,7 +86,19 @@ const SETTLED: Dictionary[String, Dictionary] = {"lookout": {
 ## Where he walks, there and back, in world space. Empty means he stands at his post.
 @export var patrol: PackedVector3Array = PackedVector3Array()
 
+## 0 to 4: see TIERS.
+@export_range(0, 4) var tier: int = 0
+## What he says before anything starts: a set of lines in LoreDB. "" for a man with nothing to say.
+@export var parley: String = ""
+## What Howard notices about him if he lets him finish: another set. It counts for something.
+@export var tell: String = ""
+## A step of the case (CaseState.marks) that has to be done before he's here, and one that sends him home for good.
+@export var comes_after: String = ""
+@export var gone_after: String = ""
+
 var state: State = State.IDLE
+var hp: float = 1.0
+var here: bool = true
 ## Times Howard has been in his space, so far.
 var strikes: int = 0
 var last_seen: Vector3
@@ -91,6 +127,10 @@ var _path_to: Vector3 = Vector3.INF
 var _repath: float = 0.0
 var _stuck: float = 0.0
 var _turns: Dictionary[String, int] = {}
+var _whistle: float = 0.0
+var _said_his_piece: bool = false
+var _flinch: float = 0.0
+var _weapon: Node3D
 
 
 func _ready() -> void:
@@ -117,10 +157,40 @@ func _ready() -> void:
 	_voice = VoiceBox.give(self, character_id)
 	_home = global_position
 	_facing = watch_direction.normalized()
+	hp = most_hp()
+	_weapon = Node3D.new()
+	_visual.add_child(_weapon)
+	_weapon.position = Vector3(0.3, 0.86, 0.14)
+	if tier > 0:
+		PropLoader.spawn(["", "blackjack", "bat", "wrench", "bottle_green"][tier], _weapon, [Callable(), GearModels.blackjack, GearModels.bat, GearModels.wrench, GearModels.bottle_green][tier])
+	if not comes_after.is_empty() or not gone_after.is_empty():
+		CaseState.marked.connect(func(_id: String) -> void: _turn_up())
+		_turn_up()
 	add_to_group(&"flashable")
 	add_to_group(&"lookouts")
 	CaseState.noise_made.connect(_on_noise)
 	CaseState.gunfire.connect(_on_gunfire)
+
+
+## Only here while the case says so. Until then there's nobody to see, hear or walk into.
+func _turn_up() -> void:
+	here = (comes_after.is_empty() or CaseState.marks.has(comes_after)) and (gone_after.is_empty() or not CaseState.marks.has(gone_after) or state == State.DOWN)
+	visible = here
+	freeze = not here
+	collision_layer = 4 if here else 0
+	set_physics_process(here)
+
+
+func most_hp() -> float:
+	return float(TIERS[tier]["hp"])
+
+
+func _chases_at() -> float:
+	return float(TIERS[tier]["chase"])
+
+
+func _hits_every() -> float:
+	return float(TIERS[tier]["every"])
 
 
 func is_angry() -> bool:
@@ -132,6 +202,8 @@ func _physics_process(delta: float) -> void:
 	_timer = maxf(0.0, _timer - delta)
 	_hush = maxf(0.0, _hush - delta)
 	_repath -= delta
+	_whistle = maxf(0.0, _whistle - delta)
+	_flinch = maxf(0.0, _flinch - delta)
 	var howard: Howard = _howard()
 	if howard == null:
 		return
@@ -161,6 +233,9 @@ func _physics_process(delta: float) -> void:
 			if _timer <= 0.0:
 				_lose_patience()
 			return
+		State.PARLEY:
+			_on_parley(howard, delta)
+			return
 		State.IDLE: _on_post(delta)
 		State.SUSPICIOUS: _on_suspicion(delta)
 		State.WARNING: _on_warning(howard, delta)
@@ -174,9 +249,56 @@ func _physics_process(delta: float) -> void:
 		_mind_the_gun(howard, delta)
 
 
+# --------------------------------------------------------------------- parley
+## Howard has walked in on him, and he has something to say first.
+func _wants_a_word(howard: Howard) -> bool:
+	return not parley.is_empty() and not _said_his_piece and state in [State.IDLE, State.SUSPICIOUS, State.WARNING] and not howard.is_busy() \
+			and howard.global_position.distance_to(global_position) < PARLEY_FROM and _line_of_sight(howard)
+
+
+func _open_parley() -> void:
+	_become(State.PARLEY)
+	_said_his_piece = true
+	var words: Array[Dictionary] = LoreDB.all_lines(parley)
+	_timer = 1.0
+	for line: Dictionary in words:
+		_timer += 2.0 + str(line["text"]).length() * 0.045
+	CaseState.say_all(parley)
+
+
+func _on_parley(howard: Howard, delta: float) -> void:
+	_stand(delta, howard.global_position - global_position)
+	if _timer <= 0.0:
+		# He has been heard out. Howard was looking the whole time.
+		if not tell.is_empty():
+			CaseState.mark("tell_" + character_id)
+			CaseState.say(tell)
+		_lose_patience(false)
+
+
+## In the middle of a sentence.
+func _cut_off() -> void:
+	_timer = 0.0
+	CaseState.shoot_first()
+	if LoreDB.has_loop(character_id + "_shot_first"):
+		CaseState.lines_queued.emit([] as Array[Dictionary])
+		CaseState.say(character_id + "_shot_first")
+
+
+func _line_of_sight(howard: Howard) -> bool:
+	return get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(global_position + Vector3.UP * 1.65, howard.eye_position(), 1)).is_empty()
+
+
 # ------------------------------------------------------------------- patience
 ## One, two, and the third time he stops talking. Coming in is one, and so is not leaving.
 func _mind_his_space(howard: Howard, delta: float) -> void:
+	if _wants_a_word(howard):
+		_open_parley()
+		return
+	if tier == 4 and _said_his_piece and state != State.COOLDOWN and howard.global_position.distance_to(global_position) < PARLEY_FROM and can_see(howard):
+		# They have been introduced.
+		_lose_patience()
+		return
 	var away: Vector3 = howard.global_position - global_position
 	var near: float = Vector2(away.x, away.z).length()
 	var inside: bool = near < (BACK_OFF if _crowded else SPACE) and absf(away.y) < 1.4 and not howard.high.is_aloft() and not howard.is_busy()
@@ -214,14 +336,41 @@ func _mind_the_gun(howard: Howard, delta: float) -> void:
 		_lose_patience()
 
 
-func _lose_patience() -> void:
+func _lose_patience(out_loud: bool = true) -> void:
+	if state == State.PARLEY and _timer > 0.0:
+		_cut_off()
+		out_loud = false
 	var howard: Howard = _howard()
 	strikes = STRIKES
 	_forgive = FORGIVES
 	_unseen = 0.0
 	last_seen = howard.global_position if howard != null else global_position
 	_become(State.AGGRO)
-	_say("aggro")
+	if out_loud:
+		_say("aggro")
+	if tier == 1 and _whistle <= 0.0:
+		blow_whistle()
+
+
+## Two notes on a brass whistle, and everybody bigger comes to see.
+func blow_whistle() -> void:
+	_whistle = WHISTLE_AGAIN
+	SoundBank.play_at("whistle", global_position + Vector3.UP * 1.6, 4.0)
+	for node: Node in get_tree().get_nodes_in_group(&"lookouts"):
+		var man: StreetGoon = node as StreetGoon
+		if man != self and man.tier >= 2 and man.here and man.global_position.distance_to(global_position) < WHISTLE_CARRIES:
+			man.answer_whistle(last_seen)
+
+
+func answer_whistle(at: Vector3) -> void:
+	if not state in [State.IDLE, State.SUSPICIOUS, State.WARNING, State.COOLDOWN] or (not parley.is_empty() and not _said_his_piece):
+		return
+	strikes = STRIKES
+	_forgive = FORGIVES
+	_unseen = 0.0
+	last_seen = at
+	_become(State.HUNTING)
+	_say("aggro", false)
 
 
 # --------------------------------------------------------------- what he does
@@ -268,10 +417,10 @@ func _on_chase(howard: Howard, delta: float) -> void:
 		elif _unseen > 0.8:
 			_become(State.HUNTING)
 			return
-	if _shove_wait > SHOVE_EVERY - 0.8:
+	if _shove_wait > _hits_every() - 0.7 or _flinch > 0.0:
 		_stand(delta, howard.global_position - global_position)
 	else:
-		_go(last_seen, CHASE, delta, 0.9)
+		_go(last_seen, _chases_at(), delta, 0.9)
 		_try_shove(howard)
 	_mutter("aggro", 8.0)
 
@@ -312,6 +461,7 @@ func _give_up() -> void:
 
 ## He's done what he was paid for. Back to standing still.
 func stand_down() -> void:
+	hp = most_hp() if state != State.DOWN else hp
 	if state in [State.DOWN, State.STAGGERED, State.DAZZLED, State.SEATED]:
 		return
 	_become(State.COOLDOWN)
@@ -331,6 +481,8 @@ func _look_for(at: Vector3) -> void:
 
 # ------------------------------------------------------------- eyes and ears
 func can_see(howard: Howard) -> bool:
+	if not here:
+		return false
 	# Under a tarp, unless he watched him go in.
 	if HideSpot.hides(howard) and (state != State.AGGRO or _unseen > 0.0):
 		return false
@@ -352,7 +504,7 @@ func can_see(howard: Howard) -> bool:
 
 ## A decoy has landed. If he can hear it he walks over, even if it's a little way off his patch. A man on the hunt falls for it too.
 func go_and_look(at: Vector3, carries: float) -> void:
-	if at.distance_to(global_position) > carries:
+	if not here or at.distance_to(global_position) > carries:
 		return
 	if state == State.HUNTING:
 		_send_hunting(at)
@@ -368,7 +520,7 @@ func go_and_look(at: Vector3, carries: float) -> void:
 
 
 func _on_noise(at: Vector3, radius: float) -> void:
-	if not CaseState.carries(at, global_position, radius):
+	if not here or not CaseState.carries(at, global_position, radius):
 		return
 	if state == State.HUNTING:
 		_send_hunting(at)
@@ -379,7 +531,10 @@ func _on_noise(at: Vector3, radius: float) -> void:
 
 
 func _on_gunfire(at: Vector3, radius: float, quiet: bool) -> void:
-	if not CaseState.carries(at, global_position, radius) or state in [State.DOWN, State.STAGGERED, State.DAZZLED, State.SEATED, State.AGGRO]:
+	if state == State.PARLEY and not quiet and CaseState.carries(at, global_position, radius):
+		_lose_patience()
+		return
+	if not here or not CaseState.carries(at, global_position, radius) or state in [State.DOWN, State.STAGGERED, State.DAZZLED, State.SEATED, State.AGGRO]:
 		return
 	var off: float = at.distance_to(global_position)
 	var howard: Howard = _howard()
@@ -416,7 +571,13 @@ func flashed(seconds: float) -> void:
 
 
 func take_kick(direction: Vector3, shove: float) -> void:
-	if state == State.DOWN:
+	if state == State.DOWN or not here:
+		return
+	if state == State.PARLEY:
+		_cut_off()
+	var harm: float = BRICK if shove <= BRICK_SHOVE else BOOT + (SOLE if CaseState.has_mod("breaching_sole") else 0.0)
+	# He's six and a half feet of barrels. It takes a good boot.
+	if tier > 0 and _take(harm * (KNEE if CaseState.marks.has("tell_" + character_id) and tier == 4 else 1.0), direction):
 		return
 	_become(State.STAGGERED)
 	_timer = STAGGER
@@ -435,7 +596,7 @@ func take_brick(direction: Vector3) -> void:
 
 ## Sat down, by the collar. Nobody else hears it. Whatever was in his hand is on the floor, once.
 func take_hook(seconds: float) -> bool:
-	if state in [State.DOWN, State.SEATED]:
+	if state in [State.DOWN, State.SEATED, State.PARLEY] or not here or not (bool(TIERS[tier]["hook"]) or CaseState.has_mod("hook_cuff") and tier == 3):
 		return false
 	_become(State.SEATED)
 	_timer = seconds
@@ -453,13 +614,43 @@ func take_hook(seconds: float) -> bool:
 	return true
 
 
-func take_shot(_version: int, direction: Vector3) -> void:
-	if state == State.DOWN:
+func take_shot(version: int, direction: Vector3, where: Vector3 = Vector3.INF) -> void:
+	if state == State.DOWN or not here:
 		return
+	if state == State.PARLEY:
+		_cut_off()
+	var harm: float = ROUNDS[version] * float(TIERS[tier]["plain" if version < 2 and not CaseState.has_mod("lock_slug") else "heavy"])
+	if where != Vector3.INF and where.y - global_position.y > 1.5:
+		harm *= HEAD
+	if version >= 3 and state in [State.IDLE, State.SUSPICIOUS, State.COOLDOWN]:
+		harm *= WHISPER
+	if state == State.DAZZLED:
+		harm *= DAZED
+	if _take(harm, direction):
+		return
+	# Still standing. He leans on it, and then he comes.
+	if harm >= 2.0:
+		_flinch = 0.45
+		SoundBank.play_at("land", global_position + Vector3.UP, -2.0, 1.2)
+	else:
+		SoundBank.play_at("step_dirt", global_position + Vector3.UP, -2.0, 0.6)
+	if state != State.DAZZLED and state != State.STAGGERED:
+		var was_angry: bool = is_angry()
+		_lose_patience(not was_angry and state != State.PARLEY)
+		if tier >= 3 and harm < 1.0:
+			_say("shot", false)
+
+
+## Some of it out of him. True if that was the last of it.
+func _take(harm: float, direction: Vector3) -> bool:
+	hp -= harm
+	if hp > 0.0:
+		return false
 	_become(State.DOWN)
 	apply_central_impulse(direction * mass * 1.2)
 	linear_damp = 4.0
 	_say("down")
+	return true
 
 
 func _become(next: State) -> void:
@@ -563,14 +754,23 @@ func _turn(toward: Vector3, delta: float) -> void:
 func _try_shove(howard: Howard) -> void:
 	if _shove_wait > 0.0 or howard.is_busy() or howard.high.is_aloft() or howard.global_position.distance_to(global_position) > 1.3:
 		return
-	_shove_wait = SHOVE_EVERY
+	_shove_wait = _hits_every()
+	_swing()
 	var away: Vector3 = howard.global_position - global_position
 	away.y = 0.0
-	howard.take_shove(away.normalized() * SHOVE + Vector3.UP * 1.6)
+	howard.take_shove(away.normalized() * SHOVE + Vector3.UP * 1.6, float(TIERS[tier]["hurts"]))
 	# With his arms out he can be ducked under. Nobody gets held in a corner.
 	add_collision_exception_with(howard)
 	howard.add_collision_exception_with(self)
-	SoundBank.play_at("land", howard.global_position + Vector3.UP, -2.0)
+	SoundBank.play_at("punch", howard.global_position + Vector3.UP, 0.0, randf_range(0.9, 1.1))
+
+
+## Whatever he's holding, round and back.
+func _swing() -> void:
+	var tween: Tween = create_tween().set_trans(Tween.TRANS_QUAD)
+	tween.tween_property(_weapon, "rotation:x", -1.5, 0.08).set_ease(Tween.EASE_OUT)
+	tween.tween_property(_weapon, "rotation:x", 1.1, 0.12).set_ease(Tween.EASE_IN)
+	tween.tween_property(_weapon, "rotation:x", 0.0, 0.35)
 
 
 ## Solid again once there's daylight between them.

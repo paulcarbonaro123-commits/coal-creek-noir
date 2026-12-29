@@ -18,7 +18,11 @@ Rigged, facing +Z (the glTF default), feet at the origin. Any size: each one is 
 - [ ] `stan_wojcik.glb` : 71. Work coat, flat cap. Points when he talks
 - [ ] `denny_rourke.glb` : 68. Beer distributor's jacket. Shrugs
 - [ ] `lookout.glb` : 23. Hooded coat, cold hands. Idle, walk, stagger and down clips
-- [ ] `enforcer.glb` : No age on record, fifties. Heavy car coat, watch cap, one stiff knee. Idle, walk, run, tense, stagger and down clips
+- [ ] `enforcer.glb` : No age on record, fifties. 6'2", heavy. Maroon tuxedo jacket, black lapels, fedora, mustache, goat's head tattoo on the neck, bat. Idle, walk, run, tense, stagger and down clips
+- [ ] `spotter.glb` : Early twenties, wiry. Maroon tuxedo jacket a size too big, fedora, brass whistle, goat's head tattoo. Idle, walk, run, tense, stagger and down clips
+- [ ] `bruiser.glb` : 6'7", enormous. Maroon tuxedo jacket with the sleeves cut off, mustache, back brace, pipe wrench. The grunts' clips
+- [ ] `foreman.glb` : Ambrose Tunn, sixties, 6'1". Good maroon tuxedo, fedora, waxed mustache, favors his right leg. Talk clip, and the grunts'
+- [ ] `vera.glb` : 54. Green velvet dress, cardigan, reading glasses on a chain. Sits at a bar
 - [ ] `diner_regular.glb` : No age on record. Canvas work coat, wool cap. Sits or stands at a curb
 - [ ] `union_smoker.glb` : No age on record. Donkey jacket, one hand up with a cigarette
 - [ ] `bus_commuter.glb` : No age on record. Long parka, bag over a shoulder. Looks up the street
@@ -141,6 +145,10 @@ Origin on the ground, in the middle, unless it says otherwise. Collision stays a
 - [x] `whiskey_barrel.glb` : Oak barrel with steel hoops, 0.9 m, standing
 - [x] `turntable.glb` : Record player, about 0.5 m, lid open, front along +Z
 - [x] `safe.glb` : Old iron floor safe, 0.98 m, dial on the front, facing +Z
+- [ ] `blackjack.glb` : Leather sap, 0.3 m, and a whistle. Hangs down from the grip
+- [ ] `bat.glb` : Wooden bat, 0.8 m. Hangs down from the grip
+- [ ] `wrench.glb` : Pipe wrench, 0.9 m. Hangs down from the grip
+- [ ] `bottle_green.glb` : Full green bottle, 0.31 m, held by the neck
 - [ ] `brick.glb` : One red brick, 21 cm along X
 - [ ] `stick.glb` : Broken broom handle, 0.72 m along X
 - [x] `briar_pipe.glb` : Smoking pipe, 15 cm, bowl toward -Z
@@ -179,4 +187,4 @@ One folder a slot, 1K. Inside, any names that contain `Color` (or `albedo`, `dif
 
 Each has a synthesized stand-in. `.ogg` or `.wav`, mono, by these names:
 
-`step_asphalt`, `step_concrete`, `step_dirt`, `step_snow`, `step_tile`, `step_metal`, `step_wood`, `fire`, `neon`, `hiss`, `wind`, `tape_hum`, `drip`, `knock`, `coin`, `cup`, `cassette`, `learn`, `kick`, `splinter`, `land`, `shot`, `dry_fire`, `lock_break`, `clang`, `lathe`, `paper`, `wire_creak`, `wood_clatter`, `glass_clink`, `tin`, `dice_shake`, `dice_wood`, `shot_silenced`, `phone_ring`, `phone_buzz`, `sleet`, `creek`, `weld`, `raven`, `door_rattle`, `door_clunk`, `crunch`, `squeak`, `chew`, `steam_puff`, `pour`, `grip`, `pant`, `bone_thud`, `sinking`, `heartbeat`, `match`, `stone_crack`, `stone_fall`, `glass_break`, `muzak_rexall`, `muzak_liquor`, `muzak_hall`, `muzak_doctor`, `murmur_ah`, `murmur_eh`, `murmur_oh`, `murmur_oo`, `murmur_uh`
+`step_asphalt`, `step_concrete`, `step_dirt`, `step_snow`, `step_tile`, `step_metal`, `step_wood`, `fire`, `neon`, `hiss`, `wind`, `tape_hum`, `drip`, `knock`, `coin`, `cup`, `cassette`, `learn`, `kick`, `splinter`, `land`, `shot`, `dry_fire`, `lock_break`, `clang`, `lathe`, `paper`, `wire_creak`, `wood_clatter`, `glass_clink`, `tin`, `dice_shake`, `dice_wood`, `shot_silenced`, `phone_ring`, `phone_buzz`, `sleet`, `creek`, `weld`, `raven`, `door_rattle`, `door_clunk`, `crunch`, `squeak`, `chew`, `steam_puff`, `pour`, `grip`, `pant`, `bone_thud`, `sinking`, `heartbeat`, `match`, `stone_crack`, `stone_fall`, `glass_break`, `whistle`, `punch`, `evolve_jingle`, `laser_sweep`, `muzak_rexall`, `muzak_liquor`, `muzak_hall`, `muzak_doctor`, `murmur_ah`, `murmur_eh`, `murmur_oh`, `murmur_oo`, `murmur_uh`

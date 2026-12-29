@@ -110,4 +110,19 @@ func _stock() -> void:
 	_batch.block(Vector3(4.0, 0.0, 31.4), Vector3(5.0, 0.76, 33.6), wood, "wood", 0.03)
 	_batch.turned_box(Vector3(4.5, 0.785, 32.3), Vector3(0.34, 0.04, 0.46), Vector3(0, 0.2, 0), PBRMaterialLibrary.worn(Color("4a1f1c"), 0.6))
 	_batch.turned_box(Vector3(4.5, 0.81, 32.3), Vector3(0.31, 0.012, 0.43), Vector3(0, 0.2, 0), PBRMaterialLibrary.worn(Color("d6cba8"), 0.9))
-	CloseLook.at(self, "lockup_in", Vector3(4.6, 0.86, 32.3), 0.4).looked_at.connect(func(_line: String) -> void: CaseState.mark("lockup"))
+	CloseLook.at(self, "ledger", Vector3(4.6, 0.86, 32.3), 0.4).looked_at.connect(func(_line: String) -> void: CaseState.mark("ledger"))
+	# A step inside is all it takes.
+	var inside: Area3D = Area3D.new()
+	inside.collision_layer = 0
+	inside.collision_mask = 2
+	var room: BoxShape3D = BoxShape3D.new()
+	room.size = Vector3(3.0, 2.0, 8.0)
+	var collider: CollisionShape3D = CollisionShape3D.new()
+	collider.shape = room
+	inside.add_child(collider)
+	inside.position = Vector3(17.4, 1.0, 26.0)
+	add_child(inside)
+	inside.body_entered.connect(func(body: Node3D) -> void:
+		if body is Howard:
+			CaseState.mark("lockup")
+			CaseState.think_once("lockup_smell"))

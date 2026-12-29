@@ -50,6 +50,6 @@ func _take(_by: Howard) -> void:
 		CaseState.cutscene_wanted.emit("arc_lamp")
 	else:
 		SoundBank.play_at("coin", global_position, -4.0, randf_range(0.94, 1.06))
-		CaseState.add_scrip(scrip_value)
+		CaseState.earn(scrip_value)
 		CaseState.think_once("scrip_first")
 	queue_free()

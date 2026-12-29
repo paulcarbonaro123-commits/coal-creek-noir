@@ -35,7 +35,7 @@ const BUILDINGS: Array[Dictionary] = [
 	{"id": "diner", "x0": -26.0, "x1": -12.0, "h": 6.8, "gable": 2.6, "ridge_x": true, "south": true, "wall": "stucco", "sign": "DOTTIES DINER", "paint": "d0826c", "front": "soaped"},
 	{"id": "liquor", "x0": -12.0, "x1": 2.0, "h": 6.0, "south": true, "wall": "brick_red", "front": "open", "lit": "ffb060"},
 	{"id": "drug", "x0": 2.0, "x1": 19.5, "h": 7.8, "gable": 2.8, "ridge_x": true, "south": true, "wall": "clapboard", "sign": "GABLE'S REXALL", "paint": "a9c7a4", "front": "shop"},
-	{"id": "union", "x0": 27.0, "x1": 40.0, "h": 8.2, "south": true, "wall": "brick_red", "sign": "UNION HALL  LOCAL 214", "paint": "e6d9b8", "front": "open", "lit": "ff9a3c", "curtains": true},
+	{"id": "union", "x0": 27.0, "x1": 40.0, "h": 8.2, "south": true, "wall": "brick_red", "sign": "UNION HALL  LOCAL 214", "paint": "e6d9b8", "front": "open", "lit": "ff9a3c", "curtains": true, "snug": true},
 ]
 
 ## The one shop with a floor, and a stockroom somebody shut in a hurry.
@@ -48,8 +48,11 @@ const CLINIC: Dictionary = {"x0": -34.2, "x1": -29.2, "z1": -15.6, "h": 3.1, "do
 const LOCKUP: Dictionary = {"x0": 3.0, "x1": 19.5, "z0": 21.0, "z1": 35.0, "h": 5.2, "door0": 24.2, "door1": 26.6, "door_h": 2.8, "racks": [
 	[3.8, 21.8, 10, true, 2], [3.8, 23.4, 9, false, 2], [6.4, 34.2, 9, true, 2], [14.6, 34.2, 5, true, 1], [13.6, 21.8, 4, true, 1], [8.6, 26.6, 3, true, 1], [12.6, 30.6, 3, true, 1], [15.4, 28.8, 2, false, 1]]}
 
+## The back room of the pub, in the hall's side. The way in is off the side road, just south of the pipe.
+const SNUG: Dictionary = {"x0": 27.35, "x1": 35.4, "z0": 11.2, "z1": 19.5, "h": 3.15, "door0": 17.5, "door1": 18.6, "door_h": 2.35}
+
 ## Places with a ceiling, where the wind drops.
-const INDOORS: Array[AABB] = [AABB(Vector3(7.6, 0, 8.05), Vector3(6.8, 3.3, 6.75)), AABB(Vector3(-34.2, 0, -15.6), Vector3(5.0, 3.2, 7.55)), AABB(Vector3(-16.6, -3.2, -35.6), Vector3(8.6, 2.9, 9.1)), AABB(Vector3(3.3, -0.7, 21.3), Vector3(16.0, 5.9, 13.4))]
+const INDOORS: Array[AABB] = [AABB(Vector3(7.6, 0, 8.05), Vector3(6.8, 3.3, 6.75)), AABB(Vector3(-34.2, 0, -15.6), Vector3(5.0, 3.2, 7.55)), AABB(Vector3(-16.6, -3.2, -35.6), Vector3(8.6, 2.9, 9.1)), AABB(Vector3(3.3, -0.7, 21.3), Vector3(16.0, 5.9, 13.4)), AABB(Vector3(27.35, 0, 11.2), Vector3(8.05, 3.2, 8.3))]
 
 const LAMPS: Array[Vector3] = [Vector3(-31, 0, -5.35), Vector3(-13.5, 0, -5.35), Vector3(8.5, 0, -5.35), Vector3(31, 0, -5.35), Vector3(-21, 0, 5.35), Vector3(18.6, 0, 5.35)]
 const POLES: Array[float] = [-36.0, -16.5, 10.6, 32.0]

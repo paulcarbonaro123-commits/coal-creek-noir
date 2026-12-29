@@ -11,7 +11,7 @@ const SYLLABLE: float = 0.165
 const BREATH: float = 0.3
 ## How high they talk. Anybody else gets one from their name.
 const PITCHES: Dictionary[String, float] = {"luther_gaines": 0.84, "enforcer": 0.72, "lookout": 1.16, "wes_trimble": 1.2, "denny_rourke": 0.9, "stan_wojcik": 0.97,
-	"alexandra_suarez": 1.42, "maya_roarke": 1.85, "miles_novak": 1.15, "jess_oconnell": 1.34, "maeve_callahan": 1.3}
+	"alexandra_suarez": 1.42, "maya_roarke": 1.85, "miles_novak": 1.15, "jess_oconnell": 1.34, "maeve_callahan": 1.3, "vera": 1.22, "foreman": 0.8, "bruiser": 0.6, "spotter": 1.2}
 
 var character_id: String = ""
 ## Shouting.
@@ -37,10 +37,16 @@ static func give(parent: Node3D, id: String, mouth: float = 1.6) -> VoiceBox:
 static func of(tree: SceneTree, who: String) -> VoiceBox:
 	if who.is_empty():
 		return null
+	# Two men can answer to the same word. It's whichever is nearer.
+	var howard: Node3D = tree.get_first_node_in_group(&"howard") as Node3D
+	var best: VoiceBox = null
 	for node: Node in tree.get_nodes_in_group(&"voices"):
-		if (node as VoiceBox).character_id.contains(who.to_lower()):
-			return node as VoiceBox
-	return null
+		var box: VoiceBox = node as VoiceBox
+		if not box.character_id.contains(who.to_lower()) or not box.is_visible_in_tree():
+			continue
+		if best == null or (howard != null and box.global_position.distance_squared_to(howard.global_position) < best.global_position.distance_squared_to(howard.global_position)):
+			best = box
+	return best
 
 
 ## How much of a voice is left at a distance: 1 close by, 0 at REACH, falling off the way ears work.

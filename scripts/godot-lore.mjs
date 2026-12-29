@@ -46,7 +46,7 @@ function characters() {
 const KIT = 'vault/03_Cassettes_and_Episodes/Desktop_Case_Kit.md';
 const CAMP = 'vault/03_Cassettes_and_Episodes/New_Marrow_Creek.md';
 const BOTTLE = 'vault/03_Cassettes_and_Episodes/World_1_The_Bottle.md';
-const BOTTLE_LINES = ['The opening', 'Gus', 'Coffee, and the honor box', 'The door with a light on', 'Keeping body and soul together'];
+const BOTTLE_LINES = ['The opening', 'Gus', 'Coffee, and the honor box', 'The door with a light on', 'Keeping body and soul together', 'The men in the maroon jackets', 'Vera, in the back room', 'What home sounds like'];
 const CAMP_LINES = ['Around the camp', 'The supply crew', 'The tailgate', 'The welder', 'Camp favors', 'The night desk', 'What Howard thinks'];
 const known = (cell) => (cell === '-' ? [] : cell.split(', '));
 /** Every table under a heading, without the row of names on top. `first` is what that row starts with. */
@@ -94,7 +94,7 @@ export function buildLore() {
   const camp = read(CAMP);
   for (const heading of CAMP_LINES) for (const [loop, who, text] of table(camp, heading, 'Loop')) (lines[loop] ??= []).push({ who, text: unquote(text) });
   const bottle = read(BOTTLE);
-  for (const heading of BOTTLE_LINES) for (const [loop, who, text] of table(bottle, heading, 'Loop')) (lines[loop] ??= []).push({ who, text: unquote(text) });
+  for (const heading of BOTTLE_LINES) for (const [loop, who, text] of table(bottle, heading, 'Loop').filter((row) => row.length === 3 && /^[A-Z]+$/.test(row[1]))) (lines[loop] ??= []).push({ who, text: unquote(text) });
   const kit = [read(KIT), camp, bottle];
   for (const text of kit) {
     for (const heading of ['Phone calls', 'Ringing them', 'Small things']) {

@@ -4,7 +4,7 @@ extends CanvasLayer
 
 const SPEAKERS: Dictionary[String, Color] = {
 	"HOWARD": Color("d8d2c2"), "LUTHER": Color("b9a37a"), "DEVIN": Color("e58a86"), "WES": Color("a8c4d8"), "STAN": Color("d9b36c"), "DENNY": Color("8fb4c9"),
-	"LOOKOUT": Color("a8a8a0"), "HUSTLER": Color("d6b36a"), "MACHINIST": Color("b98f6a"), "VANCE": Color("c98a7a"), "GABLE": Color("a9c3a0"), "PIKE": Color("9a9a9a"), "WATCHER": Color("c8b4d6"), "SHOOTER": Color("c9a884"), "ENFORCER": Color("b08d84"), "OPERATOR": Color("e0b070"), "ALEXANDRA": Color("e6b9c4"), "MAYA": Color("f0dca0"), "MILES": Color("e2b56a"), "JESS": Color("e0a08a"), "MAEVE": Color("dfa765"),
+	"SPOTTER": Color("c98a8a"), "BRUISER": Color("a86a66"), "FOREMAN": Color("d0707a"), "VERA": Color("8fc09a"), "LOOKOUT": Color("a8a8a0"), "HUSTLER": Color("d6b36a"), "MACHINIST": Color("b98f6a"), "VANCE": Color("c98a7a"), "GABLE": Color("a9c3a0"), "PIKE": Color("9a9a9a"), "WATCHER": Color("c8b4d6"), "SHOOTER": Color("c9a884"), "ENFORCER": Color("b08d84"), "OPERATOR": Color("e0b070"), "ALEXANDRA": Color("e6b9c4"), "MAYA": Color("f0dca0"), "MILES": Color("e2b56a"), "JESS": Color("e0a08a"), "MAEVE": Color("dfa765"),
 	"REGULAR": Color("b5b09c"), "SMOKER": Color("a39a94"), "COMMUTER": Color("9fb0ba"), "SWEEPER": Color("b8a88c"), "SHOPPER": Color("a9b59a"), "CARETAKER": Color("a8a0b4"),
 }
 
@@ -20,6 +20,7 @@ var _cheeks: Cheeks
 ## How hurt he is: dark at the edges, with some red in it. Under a third, his heart as well.
 var _hurt: TextureRect
 var _beat: float = 0.0
+var _boss: BossLine = null
 var _speech: RichTextLabel
 var _speech_left: float = 0.0
 ## Whoever is saying it, if he is standing somewhere.
@@ -175,6 +176,16 @@ static func _edges() -> GradientTexture2D:
 	out.fill_from = Vector2(0.5, 0.5)
 	out.fill_to = Vector2(1.08, 0.5)
 	return out
+
+
+## Who is trying to kill him, and how that's going: one line low in the picture. "" takes it away.
+func show_boss(called: String, left: float) -> void:
+	if _boss == null:
+		_boss = BossLine.new()
+		add_child(_boss)
+	_boss.called = called if not called.is_empty() else _boss.called
+	_boss.wanted = not called.is_empty()
+	_boss.left = left
 
 
 func set_dot_visible(shown: bool) -> void:
@@ -345,6 +356,37 @@ class Cheeks:
 			draw_circle(Vector2(side * 5.6 + 0.7, -4.2), 0.7, Color.WHITE, true, -1.0, true)
 		draw_circle(Vector2(0, 1.4), 1.5, Color("a4605c"), true, -1.0, true)
 		draw_arc(Vector2(0, 7.5 if full < 0.35 else 2.6), 2.8, PI * 1.15 if full < 0.35 else 0.3, PI * 1.85 if full < 0.35 else PI - 0.3, 10, Color("3a2620"), 1.2, true)
+
+
+class BossLine:
+	extends Control
+
+	const WIDE: float = 520.0
+
+	var called: String = ""
+	var wanted: bool = false
+	var left: float = 1.0
+	var _shown: float = 1.0
+
+	func _ready() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		set_anchors_preset(Control.PRESET_CENTER_TOP)
+		offset_top = 112
+		modulate.a = 0.0
+
+	func _process(delta: float) -> void:
+		modulate.a = move_toward(modulate.a, 1.0 if wanted else 0.0, delta * 1.6)
+		_shown = move_toward(_shown, left, delta * 0.5)
+		visible = modulate.a > 0.0
+		if visible:
+			queue_redraw()
+
+	func _draw() -> void:
+		draw_string_outline(get_theme_default_font(), Vector2(-WIDE * 0.5, -9), called, HORIZONTAL_ALIGNMENT_CENTER, WIDE, 18, 6, Color(0, 0, 0, 0.7))
+		draw_string(get_theme_default_font(), Vector2(-WIDE * 0.5, -9), called, HORIZONTAL_ALIGNMENT_CENTER, WIDE, 18, Color("d8b8a8"))
+		draw_rect(Rect2(-WIDE * 0.5 - 2, -2, WIDE + 4, 9), Color(0, 0, 0, 0.6))
+		draw_rect(Rect2(-WIDE * 0.5, 0, WIDE * _shown, 5), Color("c9a27a", 0.6))
+		draw_rect(Rect2(-WIDE * 0.5, 0, WIDE * clampf(left, 0.0, 1.0), 5), Color("8e1f2c"))
 
 
 ## A small notebook, bottom left, for a second and a half: he has written it down.

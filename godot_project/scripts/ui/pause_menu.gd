@@ -84,6 +84,11 @@ func _ready() -> void:
 	stack.add_child(more)
 	_button(more, "Collar-Hook", _grant.bind("hook"))
 	travel_button = _button(more, "Drive to the creek", _drive)
+	_button(more, "Open the lockup", func() -> void:
+		toggle()
+		if CaseState.zone == "marrow_creek" and not CaseState.marks.has("wires"):
+			CaseState.mark("wires")
+			(get_parent() as MarrowCreekHub).lockup.door.let_go())
 	_button(stack, "Quit to desktop", func() -> void: get_tree().quit())
 	_readout = _heading(stack, "", 13, Color("8a8476"))
 

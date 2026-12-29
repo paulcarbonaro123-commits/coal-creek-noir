@@ -160,7 +160,16 @@ func _stuck_on() -> String:
 	return "tape" if now.begins_with("tape_") else "favor"
 
 
-func _talk(loop: String) -> void:
+## Home knows. If there is another way of saying it for how things stand, that's what he gets.
+func _as_things_stand(loop: String) -> String:
+	if _with != NAMES[0]:
+		return loop
+	var other: String = loop + CaseState.home_is()
+	return other if LoreDB.has_loop(other) else loop
+
+
+func _talk(wanted: String) -> void:
+	var loop: String = _as_things_stand(wanted)
 	mode = Mode.CALL
 	_left = 1.2
 	if not call_id.is_empty():

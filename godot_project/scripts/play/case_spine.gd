@@ -10,7 +10,7 @@ const LOOKS_EVERY: float = 0.3
 const PEOPLE: int = 2
 const ON_THE_PHONE: Array[String] = ["alexandra", "maya", "miles", "jess"]
 ## Step to node, from the top of the hub. The rest are worked out in `where`.
-const PLACES: Dictionary[String, String] = {"coffee": "HonorBox", "gus_pocket": "GusHabitat", "wires": "Lockup/Vent", "lockup": "Lockup/Door"}
+const PLACES: Dictionary[String, String] = {"coffee": "HonorBox", "gus_pocket": "GusHabitat", "wires": "Lockup/Vent", "lockup": "Lockup/Door", "foreman": "People/Foreman", "ledger": "Lockup/Ledger"}
 
 ## The step on the strip now, or {} when there's nothing left.
 var step: Dictionary = {}

@@ -397,3 +397,28 @@ static func briar_pipe(into: Node3D) -> void:
 	_put(into, MeshKit.lathe(PackedVector2Array([Vector2(0, 0), Vector2(0.015, 0.003), Vector2(0.02, 0.02), Vector2(0.018, 0.042), Vector2(0.012, 0.042), Vector2(0.01, 0.02), Vector2(0, 0.012)]), 20), briar, Vector3(0, 0, -0.06))
 	_put(into, MeshKit.bar(Vector3(0, 0.01, -0.045), Vector3(0, 0.02, 0.01), 0.007, 10), briar)
 	_put(into, MeshKit.bar(Vector3(0, 0.02, 0.01), Vector3(0, 0.045, 0.075), 0.0045, 10), PBRMaterialLibrary.plain(Color("0c0b0b"), 0.2))
+
+
+# ------------------------------------------------- what the jackets carry
+static func blackjack(into: Node3D) -> void:
+	var hide: Material = PBRMaterialLibrary.plain(Color("1a1210"), 0.45)
+	_put(into, MeshKit.bar(Vector3.ZERO, Vector3(0, -0.2, 0.03), 0.014, 10), hide)
+	_put(into, MeshKit.lathe(PackedVector2Array([Vector2(0, 0), Vector2(0.03, 0.015), Vector2(0.034, 0.05), Vector2(0.018, 0.09), Vector2(0, 0.095)]), 14), hide, Vector3(0, -0.29, 0.035))
+	_put(into, MeshKit.bar(Vector3(0, 0.02, 0.02), Vector3(0, 0.02, 0.07), 0.012, 10), _brass())
+
+
+static func bat(into: Node3D) -> void:
+	_put(into, MeshKit.lathe(PackedVector2Array([Vector2(0, 0), Vector2(0.03, 0.01), Vector2(0.034, 0.12), Vector2(0.03, 0.34), Vector2(0.015, 0.62), Vector2(0.014, 0.78), Vector2(0.023, 0.8), Vector2(0, 0.81)]), 18), PBRMaterialLibrary.worn(Color("a87c4a"), 0.4), Vector3(0, -0.62, 0.08), Vector3(-0.12, 0, 0))
+
+
+static func wrench(into: Node3D) -> void:
+	var red: Material = PBRMaterialLibrary.worn(Color("7c2018"), 0.5, 0.3)
+	_box(into, Vector3(-0.018, -0.55, -0.012), Vector3(0.018, 0.1, 0.03), red, 0.006)
+	_box(into, Vector3(-0.022, -0.68, -0.02), Vector3(0.022, -0.55, 0.11), _steel(), 0.008)
+	_box(into, Vector3(-0.022, -0.8, -0.01), Vector3(0.022, -0.74, 0.12), _steel(), 0.008)
+	_box(into, Vector3(-0.012, -0.76, -0.02), Vector3(0.012, -0.55, 0.02), _steel(), 0.004)
+
+
+static func bottle_green(into: Node3D) -> void:
+	_put(into, MeshKit.lathe(PackedVector2Array([Vector2(0, 0), Vector2(0.042, 0), Vector2(0.044, 0.17), Vector2(0.018, 0.23), Vector2(0.016, 0.3), Vector2(0.019, 0.305), Vector2(0, 0.31)]), 16), PBRMaterialLibrary.plain(Color("16331f"), 0.08), Vector3(0, -0.2, 0.02))
+	_put(into, MeshKit.lathe(PackedVector2Array([Vector2(0.0448, 0.05), Vector2(0.0452, 0.06), Vector2(0.0452, 0.13), Vector2(0.0448, 0.14)]), 16), PBRMaterialLibrary.plain(Color("cbb98e"), 0.8), Vector3(0, -0.2, 0.02))

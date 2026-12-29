@@ -17,7 +17,7 @@ static func ask(id: String, lines: String) -> void:
 static func settle(id: String, lines: String) -> void:
 	CaseState.say_all(lines)
 	CaseState.set_favor(id, CaseState.Favor.DONE)
-	CaseState.add_scrip(PAY[id])
+	CaseState.earn(PAY[id])
 	SoundBank.play_flat("coin", -6.0)
 	if GIFTS.has(id):
 		CaseState.evolve(GIFTS[id])

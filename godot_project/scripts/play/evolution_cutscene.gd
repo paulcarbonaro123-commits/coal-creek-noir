@@ -1,21 +1,26 @@
 class_name EvolutionCutscene
 extends CanvasLayer
-## V1 turns, goes to wire, and comes back as V2. Space or Enter ends it at once. It only ever shows what has already happened.
+## V1 turns, a calibration beam goes over it, it goes to wire, and it comes back as V2, with what that does for him and what it's called. Space or Enter ends it at once.
+## It only ever shows what has already happened.
 
 signal finished
 
 const TO_WIRE: float = 1.5
 const TO_NEW: float = 3.6
 const FLASH: float = 4.4
-const DONE: float = 9.0
+const DONE: float = 9.5
 const CARDS: Dictionary[String, Array] = {
-	"revolver_v2": ["EVOLVED: Coal-Town .357 Custom (V2)", "Shatters Heavy Padlocks", "revolver_v1", "revolver_v2"],
-	"revolver_v3": ["EVOLVED: Threaded Suppressor (V3)", "Says It Quietly", "revolver_v2", "revolver_v3"],
+	"revolver_v2": ["EVOLVED: Coal-Town .357 Custom (V2)", "Shatters Heavy Padlocks", "revolver_v1", "revolver_v2",
+		"Deadbolt Buster", [["STOPPING POWER", 0.3, 0.8], ["ARMOR PEN", 0.1, 0.7], ["STAGGER", 0.3, 0.6]]],
+	"revolver_v3": ["EVOLVED: Threaded Suppressor (V3)", "Says It Quietly", "revolver_v2", "revolver_v3",
+		"Whisper Tap", [["STOPPING POWER", 0.8, 0.7], ["SURPRISE", 0.2, 1.0], ["NOISE", 1.0, 0.06]]],
 	"arc_lamp": ["FOUND: Overclocked Arc-Lamp", "Reads Hidden Ink (F)", "lamp_v1", "lamp_v2"],
-	"arc_flash": ["FITTED: Arc-Flash Capacitor", "Blows Out Lights, and Blinds Whoever Is Looking (Right Mouse)", "lamp_v2", "lamp_v2"],
+	"arc_flash": ["FITTED: Arc-Flash Capacitor", "Blows Out Lights, and Blinds Whoever Is Looking (Right Mouse)", "lamp_v2", "lamp_v2",
+		"Arc Overload", [["DAZZLE", 0.0, 0.8], ["LAMPS OUT", 0.0, 1.0], ["OPENING", 0.0, 0.7]]],
 	"loupe": ["FOUND: Usher's Loupe", "The Flash, and the Ink, Reach Further", "loupe", "loupe"],
 	"hook": ["LEARNED: Jersey Collar-Hook", "Sits Somebody Down, Quietly, at Arm's Length (Q)", "collar", "collar"],
-	"kick": ["LEARNED: Breaching Boot-Kick", "Splinters Padlocked Doors, and Moves People (V)", "howard_boot", "howard_boot"],
+	"kick": ["LEARNED: Breaching Boot-Kick", "Splinters Padlocked Doors, and Moves People (V)", "howard_boot", "howard_boot",
+		"Landlord's Knock", [["BREACH", 0.0, 0.9], ["STAGGER", 0.2, 0.8]]],
 }
 
 var _howard: Howard
@@ -28,6 +33,10 @@ var _detail: Label
 var _time: float = 0.0
 var _sounds: Array[AudioStreamPlayer] = []
 var _wire: ShaderMaterial
+var _beam: MeshInstance3D
+var _spark: OmniLight3D
+var _boosts: Control
+var _stats: Array = []
 var _solid: Dictionary[MeshInstance3D, Material] = {}
 var _over: bool = false
 
@@ -66,6 +75,17 @@ func _start(what: String) -> void:
 	_new.visible = false
 	for model: Node3D in [_old, _new]:
 		center(model)
+	# The beam: a thin sheet of light that goes over the piece and back.
+	var light: StandardMaterial3D = PBRMaterialLibrary.glow(Color("ff3b2a"), 7.0).duplicate() as StandardMaterial3D
+	_beam = MeshKit.instance(MeshKit.box(Vector3(0.0018, 0.2, 0.0018), 0.0), light)
+	_beam.visible = false
+	view.add_child(_beam)
+	_spark = OmniLight3D.new()
+	_spark.light_color = Color("ff4a30")
+	_spark.light_energy = 0.0
+	_spark.omni_range = 0.6
+	_beam.add_child(_spark)
+	_stats = card[5] if card.size() > 5 else []
 	_wire = ShaderMaterial.new()
 	_wire.shader = load("res://shaders/wireframe.gdshader")
 
@@ -78,6 +98,11 @@ func _start(what: String) -> void:
 	_detail = _label(card[1], 20, Color("cfc7b4"), 0.83)
 	_title.modulate.a = 0.0
 	_detail.modulate.a = 0.0
+	_boosts = Control.new()
+	_boosts.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_boosts.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_boosts.draw.connect(_draw_boosts.bind(str(card[4]) if card.size() > 4 else ""))
+	add_child(_boosts)
 	var skip: Label = _label("[SPACE] Skip Cutscene", 14, Color(0.7, 0.68, 0.62, 0.6), 0.945)
 	skip.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	skip.offset_right = -28
@@ -112,6 +137,10 @@ func _process(delta: float) -> void:
 	_time += delta
 	var spin: float = 0.7 + 5.5 * smoothstep(TO_WIRE, TO_NEW, _time) * (1.0 - smoothstep(TO_NEW, FLASH + 0.4, _time))
 	_table.rotation.y += spin * delta
+	_sweep()
+	_boosts.queue_redraw()
+	if before < 0.35 and _time >= 0.35:
+		_sounds.append(SoundBank.play_flat("laser_sweep", -12.0))
 	if before < TO_WIRE and _time >= TO_WIRE:
 		_paint(_old, _wire)
 	if before < TO_NEW and _time >= TO_NEW:
@@ -121,13 +150,54 @@ func _process(delta: float) -> void:
 	if before < FLASH and _time >= FLASH:
 		_paint(_new, null)
 		_flash.color.a = 0.9
-		_sounds.append(SoundBank.play_flat("learn", -4.0))
+		_sounds.append(SoundBank.play_flat("learn", -10.0))
+		_sounds.append(SoundBank.play_flat("evolve_jingle", -5.0))
 		var tween: Tween = create_tween()
 		tween.tween_property(_flash, "color:a", 0.0, 0.7)
 		tween.parallel().tween_property(_title, "modulate:a", 1.0, 0.6).set_delay(0.3)
 		tween.parallel().tween_property(_detail, "modulate:a", 1.0, 0.6).set_delay(0.6)
 	if _time >= DONE:
 		end()
+
+
+## Left to right, right to left, and once more very fast before it changes.
+func _sweep() -> void:
+	var on: bool = _time > 0.35 and _time < FLASH - 0.1
+	_beam.visible = on
+	if not on:
+		_spark.light_energy = 0.0
+		return
+	var pace: float = 1.6 if _time < TO_WIRE else lerpf(3.0, 9.0, clampf((_time - TO_WIRE) / (FLASH - TO_WIRE), 0.0, 1.0))
+	_beam.position = Vector3(sin((_time - 0.35) * pace) * 0.17, 0.035, 0.09)
+	_beam.scale.y = 0.8 + 0.2 * sin(_time * 47.0)
+	_spark.light_energy = 1.2 + randf() * 1.6
+
+
+## Three bars that fill from what it was to what it is, and the name of the thing.
+func _draw_boosts(signature: String) -> void:
+	var since: float = _time - FLASH - 0.4
+	if since <= 0.0 or _stats.is_empty():
+		return
+	var font: Font = _boosts.get_theme_default_font()
+	var at: Vector2 = Vector2(_boosts.size.x * 0.68, _boosts.size.y * 0.34)
+	for i: int in _stats.size():
+		var t: float = clampf((since - i * 0.18) / 0.55, 0.0, 1.0)
+		if t <= 0.0:
+			continue
+		var row: Array = _stats[i]
+		var y: float = at.y + i * 46.0
+		var now: float = lerpf(row[1], row[2], ease(t, 0.35))
+		var better: bool = float(row[2]) > float(row[1]) or row[0] == "NOISE"
+		var tone: Color = Color("ffb04a") if better else Color("8a8476")
+		_boosts.draw_string(font, Vector2(at.x, y), "%s%s" % ["+" if better and row[0] != "NOISE" else "-", row[0]], HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color(tone, t))
+		_boosts.draw_rect(Rect2(at.x, y + 8, 260, 7), Color(1, 1, 1, 0.1 * t))
+		_boosts.draw_rect(Rect2(at.x, y + 8, 260 * float(row[1]), 7), Color(0.8, 0.76, 0.68, 0.4 * t))
+		_boosts.draw_rect(Rect2(at.x + 260 * minf(row[1], now), y + 8, 260 * absf(now - float(row[1])), 7), Color(tone, t))
+	var named: float = clampf((since - 0.8) / 0.3, 0.0, 1.0)
+	if named > 0.0 and not signature.is_empty():
+		var y: float = at.y + _stats.size() * 46.0 + 22.0
+		_boosts.draw_string(font, Vector2(at.x, y), "SIGNATURE MOVE", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0.8, 0.76, 0.68, 0.7 * named))
+		_boosts.draw_string(font, Vector2(at.x - (1.0 - named) * 30.0, y + 32), signature, HORIZONTAL_ALIGNMENT_LEFT, -1, 30, Color(1.0, 0.86, 0.6, named))
 
 
 func _input(event: InputEvent) -> void:

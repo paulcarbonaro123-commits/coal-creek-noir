@@ -1,9 +1,9 @@
 extends Node
 ## Plays the hub with real input and real physics, headless. Each part starts from a fresh scene and needs none of the others, so they can run side by side:
 ## godot --headless --fixed-fps 60 --path godot_project res://tests/smoke.tscn -- movement
-## Parts: movement, climbing, wires, tapes, kick, gate, clutter, goon, chase, gunfire, voices, clinic, locals, hints, arm, save, detective_kit, weather, table, dice, bench, favors, menus, art, spine_and_gus, stamina_and_physics, and out at the creek: travel, camp_walk, camp_tapes, camp_favors, camp_crew, camp_bench, poker. No name runs them all.
+## Parts: movement, climbing, wires, tapes, kick, gate, clutter, goon, chase, gunfire, voices, clinic, locals, hints, arm, save, detective_kit, weather, table, dice, bench, favors, menus, art, spine_and_gus, stamina_and_physics, tiers_and_ledgers, and out at the creek: travel, camp_walk, camp_tapes, camp_favors, camp_crew, camp_bench, poker. No name runs them all.
 
-const PARTS: Array[String] = ["movement", "climbing", "wires", "tapes", "kick", "gate", "clutter", "goon", "chase", "gunfire", "voices", "clinic", "locals", "hints", "arm", "save", "detective_kit", "weather", "table", "dice", "bench", "favors", "menus", "art", "spine_and_gus", "stamina_and_physics", "travel", "camp_walk", "camp_tapes", "camp_favors", "camp_crew", "camp_bench", "poker"]
+const PARTS: Array[String] = ["movement", "climbing", "wires", "tapes", "kick", "gate", "clutter", "goon", "chase", "gunfire", "voices", "clinic", "locals", "hints", "arm", "save", "detective_kit", "weather", "table", "dice", "bench", "favors", "menus", "art", "spine_and_gus", "stamina_and_physics", "tiers_and_ledgers", "travel", "camp_walk", "camp_tapes", "camp_favors", "camp_crew", "camp_bench", "poker"]
 
 ## Coal Street, or the camp: whichever is up. `place` is always one of them.
 var hub: MarrowCreekHub
@@ -2317,7 +2317,8 @@ func _part_spine_and_gus() -> void:
 	check(sounds.count("crunch") >= 3, "and you can hear it (%d)" % sounds.count("crunch"))
 	check(hub.hud._cheeks.visible, "with his face in the corner")
 
-	# The lockup.
+	# The lockup, with nobody in it: that's another part.
+	CaseState.mark("foreman")
 	check(hub.spine.step["id"] == "gus_pocket", "next, he's wanted (%s)" % hub.spine.step["id"])
 	var crawl: GusCrawl = hub.lockup.crawl
 	var by_vent: Vector3 = GusCrawl.MOUTH + Vector3(1.3, -0.15, 0)
@@ -2367,11 +2368,11 @@ func _part_spine_and_gus() -> void:
 	check(CaseState.marks.has("wires") and hub.lockup.door.open and not howard.is_busy() and get_viewport().get_camera_3d() == howard.camera(), "and the bolts let go")
 	await _frames(150)
 	await _walk(Vector3(21.2, 0.05, 25.4), Vector3(-1, 0, 0), 150)
-	check(howard.global_position.x < 17.5 and howard.surface_below() == "wood", "he walks in (%s)" % howard.global_position)
+	check(howard.global_position.x < 17.5 and howard.surface_below() == "wood" and CaseState.marks.has("lockup"), "he walks in (%s)" % howard.global_position)
 	await _reach_for(Vector3(4.6, 0.86, 32.3), Vector3(6.1, 0.05, 32.3))
 	await _tap("interact")
 	await _frames(30)
-	check(CaseState.marks.has("lockup") and hub.spine.step.is_empty(), "and reads the ledger")
+	check(CaseState.marks.has("ledger") and hub.spine.step.is_empty(), "and reads the ledger")
 	SoundBank.played.disconnect(ear)
 
 	# All of it is there the next night.
@@ -2563,6 +2564,200 @@ func _part_stamina_and_physics() -> void:
 	await _tap("interact")
 	check(sounds.has("door_clunk") and _was_said(said, ["door_lit"]), "the liquor store is locked, with the lights on")
 	SoundBank.played.disconnect(ear)
+
+
+## Four sizes of maroon jacket, a man who talks first, and what follows Howard home.
+func _part_tiers_and_ledgers() -> void:
+	CaseState.mark("wires")
+	hub.lockup.door.let_go()
+	var spotter: StreetGoon = hub.get_node("People/CellarSpotter") as StreetGoon
+	var enforcer: StreetGoon = hub.get_node("People/Enforcer") as StreetGoon
+	var bruiser: StreetGoon = hub.get_node("People/Bruiser") as StreetGoon
+	var boss: BottleForeman = hub.get_node("People/Foreman") as BottleForeman
+	check([spotter.tier, enforcer.tier, bruiser.tier, boss.tier] == [1, 2, 3, 4], "four sizes")
+	check(spotter.most_hp() < enforcer.most_hp() and enforcer.most_hp() < bruiser.most_hp() and bruiser.most_hp() < boss.most_hp(), "each takes more putting down than the last")
+	for man: StreetGoon in [spotter, enforcer, bruiser, boss]:
+		check(man._weapon.get_child_count() > 0 and CharacterVisualLoader.OUTFITS.has(man.character_id) and man.here, "%s is dressed for it, and carrying" % man.name)
+	check(StreetGoon.TIERS.all(func(t: Dictionary) -> bool: return float(t["chase"]) < Howard.RUN), "and all of them can be outrun")
+
+	# A plain round, and a better one.
+	var front: Callable = func(man: StreetGoon, version: int) -> float:
+		var before: float = man.hp
+		man.take_shot(version, Vector3.RIGHT, man.global_position + Vector3.UP * 1.1)
+		return before - man.hp
+	await _stand(Vector3(-30, 0.05, 0))
+	check(is_equal_approx(front.call(enforcer, 1), 1.0) and enforcer.state == StreetGoon.State.AGGRO, "the enforcer shrugs one off")
+	check(front.call(enforcer, 2) >= 2.5, "and doesn't shrug off a V2")
+	bruiser._said_his_piece = true
+	check(front.call(bruiser, 1) < 0.25 and front.call(bruiser, 2) > 2.0, "a plain round is wasted on the bruiser")
+	check(not bruiser.take_hook(9.0), "nobody hooks him")
+	bruiser.take_brick(Vector3.RIGHT)
+	check(bruiser.state == StreetGoon.State.STAGGERED, "a brick puts him off his stride")
+	bruiser.stand_down()
+	enforcer.hp = 4.0
+	enforcer.state = StreetGoon.State.IDLE
+	enforcer.flashed(5.0)
+	check(is_equal_approx(front.call(enforcer, 1), 2.0), "dazzled, it counts double: that's the overload")
+	enforcer.hp = 9.0
+	enforcer.state = StreetGoon.State.IDLE
+	check(front.call(enforcer, 3) > 6.0, "and a V3 he never heard counts for three")
+
+	# The whistle.
+	bruiser.state = StreetGoon.State.IDLE
+	bruiser.hp = bruiser.most_hp()
+	boss._said_his_piece = false
+	bruiser._said_his_piece = true
+	var sounds: Array[String] = []
+	var ear: Callable = func(sound: String, _at: Vector3) -> void: sounds.append(sound)
+	SoundBank.played.connect(ear)
+	spotter._lose_patience()
+	check(sounds.has("whistle") and bruiser.state == StreetGoon.State.HUNTING, "a spotter whistles, and the big one comes")
+	check(boss.state == StreetGoon.State.IDLE, "the Foreman lets them get on with it")
+	spotter.take_shot(1, Vector3.RIGHT, spotter.global_position)
+	check(spotter.state == StreetGoon.State.DOWN, "one round is enough for a boy with a whistle")
+
+	# Shot in the middle of a sentence.
+	hub.queue_free()
+	await _frames(3)
+	await _fresh()
+	CaseState.mark("wires")
+	hub.lockup.door.let_go()
+	boss = hub.get_node("People/Foreman") as BottleForeman
+	(hub.get_node("People/Bruiser") as StreetGoon).queue_free()
+	(hub.get_node("People/CellarSpotter") as StreetGoon).queue_free()
+	await _stand(Vector3(11.4, 0.05, 28.4))
+	howard.look_at_point(boss.global_position + Vector3.UP * 1.2)
+	await _until(func() -> bool: return boss.state == StreetGoon.State.PARLEY, 60)
+	check(boss.state == StreetGoon.State.PARLEY and hub.hud.line.get("who", "") in ["FOREMAN", "HOWARD", ""], "he'd like a word")
+	await _frames(60)
+	boss.take_shot(1, Vector3.LEFT, boss.global_position + Vector3.UP)
+	check(CaseState.shot_first_ledger == 1 and boss.is_angry() and not CaseState.marks.has("tell_foreman"), "shot in the middle of it, he never finishes, and it's written down")
+	boss.stand_down()
+	check(is_equal_approx(boss.hp, boss.most_hp()), "and he has his breath back for next time")
+
+	# Heard out.
+	hub.queue_free()
+	await _frames(3)
+	await _fresh()
+	CaseState.mark("wires")
+	CaseState.moves.append("kick")
+	hub.lockup.door.let_go()
+	boss = hub.get_node("People/Foreman") as BottleForeman
+	(hub.get_node("People/Bruiser") as StreetGoon).queue_free()
+	(hub.get_node("People/CellarSpotter") as StreetGoon).queue_free()
+	await _stand(Vector3(11.4, 0.05, 28.4))
+	await _until(func() -> bool: return boss.state == StreetGoon.State.PARLEY, 60)
+	await _until(func() -> bool: return CaseState.marks.has("tell_foreman"), 2400)
+	check(CaseState.marks.has("tell_foreman") and CaseState.shot_first_ledger == 0 and boss.is_angry(), "let him finish, and Howard sees the knee")
+	await _frames(20)
+	check(boss.stage == BottleForeman.Stage.FISTS and hub.hud._boss.wanted, "then it starts")
+	howard._sore = 999.0
+	var before: float = boss.hp
+	boss.take_kick(Vector3.LEFT, Howard.KICK_SHOVE)
+	check(before - boss.hp > 2.0, "a boot to it is worth a good deal (%.1f)" % (before - boss.hp))
+	boss.hp = boss.most_hp() * 0.6
+	await _frames(4)
+	check(boss.stage == BottleForeman.Stage.BOTTLES and boss._backup.size() == 1, "hurt, he shouts for help")
+	boss._backup[0].take_shot(1, Vector3.LEFT)
+	await _stand(Vector3(14.5, 0.05, 25.0))
+	boss.global_position = Vector3(8.5, 0.05, 25.0)
+	boss._become(StreetGoon.State.AGGRO)
+	boss._throw = 0.0
+	CaseState.health = 100.0
+	await _until(func() -> bool: return CaseState.health < 100.0, 240)
+	check(CaseState.health < 100.0 and sounds.has("glass_break"), "and throws the stock (%.0f)" % CaseState.health)
+	boss.hp = boss.most_hp() * 0.2
+	await _frames(4)
+	check(boss.stage == BottleForeman.Stage.LAST, "and then he stops being careful")
+	CaseState.health = 100.0
+	var purse: int = CaseState.scrip
+	boss.take_shot(2, Vector3.LEFT, boss.global_position + Vector3.UP * 1.7)
+	boss.take_shot(2, Vector3.LEFT, boss.global_position + Vector3.UP * 1.7)
+	await _frames(30)
+	check(boss.state == StreetGoon.State.DOWN and CaseState.marks.has("foreman") and CaseState.scrip == purse + BottleForeman.PAYS, "and sits down")
+	check(CaseState.honest_scrip_earned >= BottleForeman.PAYS and not hub.hud._boss.wanted, "that's honest money")
+
+	# Fed at the tables.
+	hub.queue_free()
+	await _frames(3)
+	await _fresh()
+	boss = hub.get_node("People/Foreman") as BottleForeman
+	var plain: float = boss.most_hp()
+	var pace: float = boss._hits_every()
+	CaseState.win(15, 15)
+	check(CaseState.gambling_scrip_earned == 0, "getting his stake back isn't winning")
+	CaseState.earn(20)
+	for i: int in 6:
+		CaseState.win(18, 6)
+	check(CaseState.feeds_gluttony() and is_equal_approx(boss.most_hp(), plain * 1.4) and is_equal_approx(boss.hp, plain * 1.4) and boss._hits_every() < pace, "a night at the drum, and the Foreman has eaten well")
+	CaseState.earn(200)
+	check(not CaseState.feeds_gluttony(), "work it off, and he hasn't")
+	CaseState.gambling_scrip_earned = 0
+	hub.shell_game.stake = 1
+	CaseState.set_favor("snowblower", CaseState.Favor.ASKED)
+	var honest: int = CaseState.honest_scrip_earned
+	FavorBook.settle("snowblower", "favor_snowblower_done")
+	check(CaseState.honest_scrip_earned == honest + FavorBook.PAY["snowblower"], "favors are honest")
+
+	# Vera.
+	CaseState.talks.erase("vera")
+	await _talk_to_vera(1)
+	check(CaseState.family_loyalty < CaseState.COLD and CaseState.lust_boss_advantage and CaseState.home_is() == "_cold", "flirting with Vera follows him home (%.0f)" % CaseState.family_loyalty)
+	var said: Array[String] = []
+	CaseState.line_spoken.connect(func(_who: String, text: String) -> void: said.append(text))
+	await _ring_home()
+	check(_was_said(said, ["dial_alexandra_cold"]), "where it's short")
+	CaseState.family_loyalty = CaseState.FAMILY_AT_FIRST
+	CaseState.lust_boss_advantage = false
+	CaseState.talks.erase("vera")
+	await _talk_to_vera(2)
+	check(CaseState.home_is() == "_warm" and not CaseState.lust_boss_advantage, "being straight with her does too")
+	said.clear()
+	await _ring_home()
+	check(_was_said(said, ["dial_alexandra_warm"]), "where it isn't")
+	var kept: Dictionary = JSON.parse_string(JSON.stringify(CaseState.to_save()))
+	CaseState.reset()
+	CaseState.from_save(kept)
+	check(CaseState.family_loyalty > 75.0 and CaseState.honest_scrip_earned > 200, "and all of it is in the save")
+
+	# The new cutscene.
+	hub._play_evolution("revolver_v2")
+	await _frames(40)
+	check(hub.cutscene._beam.visible, "a beam goes over it")
+	await _frames(int(EvolutionCutscene.FLASH * 60.0))
+	check(not hub.cutscene._beam.visible and hub.cutscene._stats.size() == 3 and hub.cutscene._new.visible, "and it comes back with something to say for itself")
+	await _tap("walk_away")
+	check(not howard.is_busy(), "Space ends it")
+	SoundBank.played.disconnect(ear)
+
+
+## `reply` is which line on her card, from 0.
+func _talk_to_vera(reply: int) -> void:
+	var vera: StreetNPC = hub.get_node("People/Vera") as StreetNPC
+	await _until(func() -> bool: return not howard.is_busy(), 300)
+	await _stand(vera.global_position + Vector3(-0.9, 0.05, 0.5))
+	howard.look_at_point(vera.global_position + Vector3.UP * 1.35)
+	await _frames(3)
+	await _tap("interact")
+	check(hub.director.is_talking(), "she's happy to talk")
+	for line: int in 3:
+		await _tap("interact")
+		await _frames(6)
+	await _tap("choice_%d" % (reply + 1))
+	await _frames(4)
+	await _tap("walk_away")
+	await _frames(4)
+
+
+func _ring_home() -> void:
+	hub.hud.stop_lines()
+	hub.phone._shut()
+	hub.phone._quiet = 999.0
+	await _frames(20)
+	CaseState.calls = {"canberra": "taken", "gus": "taken", "noise": "taken"}
+	await _tap("phone")
+	await _tap("choice_1")
+	await _frames(40)
 
 
 func _get_on_perch(perch: SpirePerch) -> void:

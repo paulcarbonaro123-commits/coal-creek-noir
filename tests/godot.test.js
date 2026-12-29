@@ -320,6 +320,22 @@ test('arms and knees: every wire but the iced one can be walked on nothing, and 
   for (const loop of ['briar', 'briar_not_now', 'grip_gone', 'fall_hard', 'door_locked', 'door_lit']) assert.ok(lore.lines[loop].every((l) => l.who === 'HOWARD'), loop);
 });
 
+test('four tiers in maroon, each with something to say, and ledgers that go in the save', () => {
+  const goon = text('scripts/world/street_goon.gd');
+  const tiers = [...goon.match(/const TIERS[^=]*= \[([\s\S]*?)\n\]/)[1].matchAll(/"hp": ([\d.]+), "chase": ([\d.]+), "hurts": ([\d.]+)/g)].map((m) => m.slice(1).map(Number));
+  assert.equal(tiers.length, 5);
+  for (let i = 2; i < 5; i++) assert.ok(tiers[i][0] > tiers[i - 1][0], `tier ${i} takes more`);
+  for (const [, chase] of tiers) assert.ok(chase < 5, 'everybody can be outrun');
+  for (const who of ['spotter', 'bruiser', 'foreman']) for (const mood of ['mutter', 'suspicious', 'warn1', 'warn2', 'aggro', 'hunt', 'shot', 'hush', 'lost', 'dark', 'hit', 'down']) assert.ok(lore.lines[`grunt_${who}_${mood}`], `${who} ${mood}`);
+  for (const loop of ['foreman_parley', 'foreman_tell', 'foreman_shot_first', 'foreman_bottles', 'foreman_last', 'foreman_fed', 'foreman_after', 'bruiser_parley', 'bruiser_tell', 'dial_alexandra_cold', 'dial_alexandra_warm']) assert.ok(lore.lines[loop], loop);
+  const looks = text('scripts/assets/character_visual_loader.gd');
+  for (const who of ['spotter', 'enforcer', 'bruiser', 'foreman']) assert.match(looks, new RegExp(`"${who}": \\{"jacket": 1\\.0`), who);
+  const saved = text('scripts/autoload/case_state.gd').match(/func to_save\(\)[^{]*\{([\s\S]*?)\n\t\}/)[1];
+  for (const key of ['gambling_scrip_earned', 'honest_scrip_earned', 'shot_first_ledger', 'family_loyalty', 'lust_boss_advantage', 'health', 'composure', 'gus_hunger', 'marks']) assert.ok(saved.includes(`"${key}"`), key);
+  const cut = text('scripts/play/evolution_cutscene.gd');
+  for (const move of ['Deadbolt Buster', 'Whisper Tap', 'Arc Overload']) assert.ok(cut.includes(move), move);
+});
+
 test('poker dice: played perfectly, the card on the tailgate keeps two or three in the hundred', () => {
   const pays = text('scripts/play/poker_dice_logic.gd').match(/const PAYS: Array\[float\] = \[([^\]]+)\]/)[1].split(',').map(Number);
   assert.equal(pays.length, 7);

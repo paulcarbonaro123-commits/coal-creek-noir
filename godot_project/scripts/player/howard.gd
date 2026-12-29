@@ -857,7 +857,9 @@ func fire() -> bool:
 	var hit: Dictionary = get_world_3d().direct_space_state.intersect_ray(query)
 	if not hit.is_empty():
 		var thing: Object = hit["collider"]
-		if thing.has_method(&"take_shot"):
+		if thing is StreetGoon:
+			(thing as StreetGoon).take_shot(version, look_direction(), hit["position"])
+		elif thing.has_method(&"take_shot"):
 			thing.call(&"take_shot", version, look_direction())
 		elif thing is RigidBody3D:
 			(thing as RigidBody3D).apply_impulse(look_direction() * 3.0, (hit["position"] as Vector3) - (thing as RigidBody3D).global_position)
@@ -950,6 +952,7 @@ func arc_flash() -> bool:
 		var hit: Dictionary = get_world_3d().direct_space_state.intersect_ray(query)
 		# A lamp may be inside its own post. Close enough is seen.
 		if hit.is_empty() or (hit["position"] as Vector3).distance_to(spot) < 0.6:
+			# A good look at it, and whatever comes next lands twice as hard: see StreetGoon.
 			node.call(&"flashed", DAZZLE * (1.4 if CaseState.has_mod("battery_heater") else 1.0) if node is StreetGoon else LIGHTS_OUT)
 	return true
 

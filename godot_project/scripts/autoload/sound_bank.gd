@@ -15,6 +15,7 @@ const NAMES: Array[String] = [
 	"wire_creak", "wood_clatter", "glass_clink", "tin", "dice_shake", "dice_wood", "shot_silenced", "phone_ring", "phone_buzz", "sleet", "creek", "weld",
 	"raven", "door_rattle", "door_clunk", "crunch", "squeak", "chew", "steam_puff", "pour",
 	"grip", "pant", "bone_thud", "sinking", "heartbeat", "match", "stone_crack", "stone_fall", "glass_break",
+	"whistle", "punch", "evolve_jingle", "laser_sweep",
 	"muzak_rexall", "muzak_liquor", "muzak_hall", "muzak_doctor", "murmur_ah", "murmur_eh", "murmur_oh", "murmur_oo", "murmur_uh",
 ]
 
@@ -167,6 +168,10 @@ func _make(sound: String) -> AudioStreamWAV:
 		"stone_crack": return _burst(0.95, 0.4, 3.0, 26.0, 0.8)
 		"stone_fall": return _burst(1.5, 0.12, 2.0, 18.0, 1.6)
 		"glass_break": return _smash()
+		"whistle": return _pea_whistle()
+		"punch": return _punch()
+		"evolve_jingle": return _jingle([392.0, 523.3, 659.3, 1046.5], 0.13, 1.7)
+		"laser_sweep": return _laser()
 		"murmur_ah": return _murmur(700.0, 1150.0)
 		"murmur_eh": return _murmur(530.0, 1700.0)
 		"murmur_oh": return _murmur(480.0, 850.0)
@@ -410,6 +415,59 @@ func _smash() -> AudioStreamWAV:
 			if after > 0.0 and after < 0.3:
 				v += sin(TAU * piece.y * after) * exp(-after * 26.0) * piece.z
 		out[i] = v * 0.7 * minf(1.0, (1.5 - t) * 10.0)
+	return _pack(out, false)
+
+
+## Two notes, with a pea in them.
+func _pea_whistle() -> AudioStreamWAV:
+	var out: PackedFloat32Array = _silence(0.95)
+	var phase: float = 0.0
+	for i: int in out.size():
+		var t: float = float(i) / RATE
+		phase += (2350.0 + 90.0 * signf(sin(TAU * 34.0 * t)) + (0.0 if t < 0.4 else 260.0)) / RATE
+		var blown: float = (smoothstep(0.0, 0.02, t) - smoothstep(0.3, 0.34, t)) + (smoothstep(0.42, 0.44, t) - smoothstep(0.85, 0.95, t))
+		out[i] = (sin(TAU * phase) * 0.4 + sin(TAU * phase * 2.0) * 0.12 + _rng.randf_range(-0.07, 0.07)) * blown * (0.75 + 0.25 * sin(TAU * 34.0 * t))
+	return _pack(out, false)
+
+
+## Knuckles, and a coat, and what's under the coat.
+func _punch() -> AudioStreamWAV:
+	var out: PackedFloat32Array = _silence(0.3)
+	var low: float = 0.0
+	for i: int in out.size():
+		var t: float = float(i) / RATE
+		low = lerpf(low, _rng.randf_range(-1.0, 1.0), 0.28)
+		out[i] = low * exp(-t * 42.0) * 1.5 + sin(TAU * 84.0 * t * (1.0 - t)) * exp(-t * 21.0) * 1.1 + _rng.randf_range(-1.0, 1.0) * exp(-t * 260.0) * 0.6
+	return _pack(out, false)
+
+
+## A few notes going up on a cheap, cheerful synth, and the last one held.
+func _jingle(notes: Array[float], each: float, held: float) -> AudioStreamWAV:
+	var out: PackedFloat32Array = _silence(each * (notes.size() - 1) + held)
+	for i: int in out.size():
+		var t: float = float(i) / RATE
+		var v: float = 0.0
+		for k: int in notes.size():
+			var after: float = t - k * each
+			if after < 0.0:
+				continue
+			var last: bool = k == notes.size() - 1
+			var body: float = signf(sin(TAU * notes[k] * after)) * 0.16 + sin(TAU * notes[k] * 2.0 * after) * 0.1 + sin(TAU * notes[k] * 1.005 * after) * 0.2
+			if last:
+				body += sin(TAU * notes[0] * 2.0 * after) * 0.12 + sin(TAU * notes[2] * after) * 0.12
+			v += body * minf(1.0, after * 200.0) * exp(-after * (2.2 if last else 9.0))
+		out[i] = v * minf(1.0, (float(out.size()) / RATE - t) * 6.0)
+	return _pack(out, false)
+
+
+## A beam going back and forth over something it's measuring.
+func _laser() -> AudioStreamWAV:
+	var out: PackedFloat32Array = _silence(3.6)
+	var phase: float = 0.0
+	for i: int in out.size():
+		var t: float = float(i) / RATE
+		phase += (260.0 + 190.0 * sin(t * (2.2 + t * 1.8)) + t * 120.0) / RATE
+		out[i] = (fmod(phase, 1.0) * 0.3 - 0.15 + sin(TAU * phase * 3.0) * 0.07 + _rng.randf_range(-0.03, 0.03)) * minf(1.0, t * 5.0) * minf(1.0, (3.6 - t) * 4.0)
 	return _pack(out, false)
 
 

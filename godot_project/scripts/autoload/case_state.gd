@@ -26,6 +26,8 @@ signal noted(what: String)
 signal marked(id: String)
 ## Gus has eaten, or gone into a pocket, or there's something to give him.
 signal gus_changed
+## One of the ledgers nobody shows him has moved: "gluttony", "shot_first" or "family".
+signal ledger_moved(which: String)
 
 ## A favor is asked, then what it wants is done, then it is handed in and paid for.
 enum Favor { NONE, ASKED, READY, DONE }
@@ -44,6 +46,12 @@ const DECOYS: int = 3
 const GOOD_WORD: int = 5
 const LINE_GAP: float = 3.4
 ## Gus goes from full to hungry in about a quarter of an hour. Past this he says so, with his whole face.
+## Off the tables, past this much, and more than he has earned any other way, and somebody is eating well on it.
+const GLUTTON_AT: int = 60
+## Family starts in the middle. Under COLD the calls are short, and past WARM they aren't.
+const FAMILY_AT_FIRST: float = 60.0
+const COLD: float = 45.0
+const WARM: float = 75.0
 const GUS_EMPTIES: float = 900.0
 const GUS_HUNGRY: float = 0.7
 const GUS_AT_FIRST: float = 0.55
@@ -101,6 +109,15 @@ var gus_in_pocket: bool = false
 var seen_intro: bool = false
 ## Both out of 100. A night's sleep by the car puts them back.
 var health: float = 100.0
+## Three ledgers. He never sees them. What comes of them, he does.
+## What he has taken off the tables, and what he has been paid or found.
+var gambling_scrip_earned: int = 0
+var honest_scrip_earned: int = 0
+## Men he shot in the middle of a sentence. Kept for the last ones on the list.
+var shot_first_ledger: int = 0
+var family_loyalty: float = FAMILY_AT_FIRST
+## For the world whose vice is Lust: she'll have heard.
+var lust_boss_advantage: bool = false
 var composure: float = 100.0
 ## The strip along the top and the bottle caps on the ground. Coal Street has them from the start, and nowhere else does.
 var level_1_bumpers: bool = true
@@ -145,6 +162,11 @@ func reset() -> void:
 	gus_in_pocket = false
 	seen_intro = false
 	health = 100.0
+	gambling_scrip_earned = 0
+	honest_scrip_earned = 0
+	shot_first_ledger = 0
+	family_loyalty = FAMILY_AT_FIRST
+	lust_boss_advantage = false
 	composure = 100.0
 	level_1_bumpers = true
 	later_bumpers = false
@@ -159,6 +181,8 @@ func to_save() -> Dictionary:
 		"talks": talks.duplicate(true), "memories": memories.duplicate(), "clues": clues.duplicate(), "items": items.duplicate(), "met": met.duplicate(), "calls": calls.duplicate(),
 		"zone": zone, "road": road, "weather": weather, "spots": spots.duplicate(true), "gone": gone.duplicate(true),
 		"marks": marks.duplicate(), "gus_hunger": gus_hunger, "gus_fed_count": gus_fed_count, "gus_food": gus_food.duplicate(), "gus_in_pocket": gus_in_pocket,
+		"gambling_scrip_earned": gambling_scrip_earned, "honest_scrip_earned": honest_scrip_earned, "shot_first_ledger": shot_first_ledger,
+		"family_loyalty": family_loyalty, "lust_boss_advantage": lust_boss_advantage,
 		"health": snappedf(health, 0.1), "composure": snappedf(composure, 0.1), "seen_intro": seen_intro, "level_1_bumpers": level_1_bumpers, "later_bumpers": later_bumpers,
 	}
 
@@ -175,6 +199,11 @@ func from_save(from: Dictionary) -> void:
 	road = bool(from.get("road", road))
 	gus_hunger = float(from.get("gus_hunger", gus_hunger))
 	health = float(from.get("health", health))
+	gambling_scrip_earned = int(from.get("gambling_scrip_earned", gambling_scrip_earned))
+	honest_scrip_earned = int(from.get("honest_scrip_earned", honest_scrip_earned))
+	shot_first_ledger = int(from.get("shot_first_ledger", shot_first_ledger))
+	family_loyalty = float(from.get("family_loyalty", family_loyalty))
+	lust_boss_advantage = bool(from.get("lust_boss_advantage", lust_boss_advantage))
 	composure = float(from.get("composure", composure))
 	gus_fed_count = int(from.get("gus_fed_count", gus_fed_count))
 	gus_in_pocket = bool(from.get("gus_in_pocket", gus_in_pocket))
@@ -334,6 +363,49 @@ func _path_in_place(thing: Node) -> String:
 func add_scrip(amount: int) -> void:
 	scrip += amount
 	scrip_changed.emit(scrip, amount)
+
+
+## Found, or paid for something done.
+func earn(amount: int) -> void:
+	honest_scrip_earned += amount
+	add_scrip(amount)
+
+
+## Off a table. Only what he comes away with over his stake is counted as winning.
+func win(paid: int, stake: int) -> void:
+	var was: bool = feeds_gluttony()
+	gambling_scrip_earned += maxi(0, paid - stake)
+	add_scrip(paid)
+	if feeds_gluttony() and not was:
+		ledger_moved.emit("gluttony")
+
+
+## Whether the bottle has been living off him.
+func feeds_gluttony() -> bool:
+	return gambling_scrip_earned >= GLUTTON_AT and gambling_scrip_earned > honest_scrip_earned
+
+
+func shoot_first() -> void:
+	shot_first_ledger += 1
+	ledger_moved.emit("shot_first")
+	SaveManager.save_soon()
+
+
+## What he has just said to somebody, by the id of the question. Most of it is only talk.
+func answered(person: String, question: String) -> void:
+	match "%s:%s" % [person, question]:
+		"vera:flirt":
+			family_loyalty = maxf(0.0, family_loyalty - 25.0)
+			lust_boss_advantage = true
+			ledger_moved.emit("family")
+		"vera:home":
+			family_loyalty = minf(100.0, family_loyalty + 20.0)
+			ledger_moved.emit("family")
+
+
+## The end of a set of lines from home, for how things stand: "", "_cold" or "_warm".
+func home_is() -> String:
+	return "_cold" if family_loyalty < COLD else ("_warm" if family_loyalty >= WARM else "")
 
 
 func spend_scrip(amount: int) -> bool:

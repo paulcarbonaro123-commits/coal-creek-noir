@@ -121,7 +121,9 @@ func _hurry() -> void:
 
 
 func _on_chosen(i: int) -> void:
+	var offered: Array[Dictionary] = _talk.options() if _talk != null else ([] as Array[Dictionary])
 	if _talk != null and _talk.choose(i):
+		CaseState.answered(talking_to, offered[i].get("to", ""))
 		SoundBank.play_flat("paper", -22.0, 1.5)
 		_show()
 

@@ -33,7 +33,7 @@ func _opened(_by: Howard) -> void:
 	_reach.enabled = false
 	SoundBank.play_at("step_concrete", global_position, 0.0, 0.7)
 	create_tween().tween_property(_brick, "position", Vector3(0.1, -0.05, 0.16), 0.35).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	CaseState.add_scrip(INSIDE)
+	CaseState.earn(INSIDE)
 	SoundBank.play_at("coin", global_position, -2.0)
 	if number == LAST:
 		CaseState.say("stash_%d" % number)
