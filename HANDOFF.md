@@ -1,5 +1,15 @@
 # Handoff
 
+## Prompt 01.5: how everybody talks
+
+- **`vault/00_Index/Character_Voice_Guardrails`** (review): a row for every speaker in the game and for the canon people who haven't spoken yet. What they want, how it sounds, what they fidget with, and what they'd never say.
+- **Dossiers** for the Captain (Lorraine Stokes), the Bottle Foreman (Ambrose Tunn) and the boy at the lab (Theo Lindqvist), all `review`.
+- **Ten lines** in Act 1 were rewritten or tightened. The list, with reasons, is at the end of the guardrails.
+- **New rule** in `CLAUDE.md`: dossier, then row, then dialogue. A test fails if a speaker has no row.
+- **For the user to decide:** Ricky Halvorsen's canon dossier has an unnamed captain who told him that he looked tired. Stokes's dossier says that it was her. The librarian, Sal, Zora, Dale, the yard man and Dr. Squip already speak, and don't have dossiers yet.
+
+---
+
 ## Prompt 01: the syndicate on paper, and Act 1 one name at a time
 
 Story structure, and the small amount of code that reads it. No new keys, places or model slots, so `ASSETS_NEEDED.md` hasn't changed.

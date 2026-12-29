@@ -483,7 +483,7 @@ test('Act 1 hands him one name at a time, and the van is on the wrong corner on 
   assert.ok(lore.briefing.lines.length === 3 && lore.briefing.who === 'Ambrose Tunn');
   for (const key of ['job', 'where', 'when']) assert.ok(lore.briefing[key], key);
   const chat = lore.talks.gamer.beats.chat.say.join(' ');
-  for (const word of ['8:41', 'corner', 'maroon', 'Tuesdays']) assert.ok(chat.includes(word), word);
+  for (const word of ['8:41', 'corner', 'Maroon', 'Tuesday']) assert.ok(chat.includes(word), word);
   assert.ok(lore.leads.gamer_chat.includes('8:41') && lore.leads.gamer_chat.includes("Tunn's van"));
   // It can't have been a Tuesday: none of the three dates is.
   const calendar = readFileSync(fileURLToPath(new URL('../vault/00_Index/Marrow Creek 2026.md', import.meta.url)), 'utf8');
@@ -494,6 +494,34 @@ test('Act 1 hands him one name at a time, and the van is on the wrong corner on 
   for (const loop of ['intro']) assert.equal(lore.lines[loop].length, 6);
   const bible = readFileSync(fileURLToPath(new URL('../vault/00_Index/Coal_Creek_Master_Bible.md', import.meta.url)), 'utf8');
   for (const name of ['Villain_Hierarchy_and_Syndicate_Spine', 'Act1_Focused_Pacing_and_Precinct_Script']) assert.match(bible, new RegExp(`\\[\\[${name}[^\\n]*\\(review`), name);
+});
+
+test('everybody who speaks has a row in the voice guardrails, and the new ones have a dossier', () => {
+  const vault = (path) => readFileSync(fileURLToPath(new URL(`../vault/${path}`, import.meta.url)), 'utf8').replace(/\r\n/g, '\n');
+  const page = vault('00_Index/Character_Voice_Guardrails.md');
+  assert.match(page, /^status: review$/m);
+  // | TAG | Who | Wants | Rhythm | Habit | Never |. A wikilink's own bar is written \\|, and doesn't count.
+  const rows = [...page.matchAll(/^\| ([A-Z]+) \| (.+) \|$/gm)].map(([, tag, rest]) => ({ tag, cells: rest.split(/(?<!\\) \| /) }));
+  const tags = rows.map((r) => r.tag);
+  assert.equal(new Set(tags).size, tags.length, 'one row each');
+  for (const { tag, cells } of rows) { assert.equal(cells.length, 5, tag); for (const cell of cells) assert.ok(cell.trim().length > 3, `${tag} has an empty cell`); }
+  const speakers = new Set();
+  const listen = (value) => {
+    if (Array.isArray(value)) value.forEach(listen);
+    else if (value && typeof value === 'object') { if (typeof value.who === 'string' && /^[A-Z]+$/.test(value.who)) speakers.add(value.who); Object.values(value).forEach(listen); }
+  };
+  listen(lore);
+  for (const person of Object.keys(lore.talks)) speakers.add(person.toUpperCase());
+  assert.ok(speakers.size > 55, String(speakers.size));
+  assert.deepEqual([...speakers].filter((who) => !tags.includes(who)).sort(), [], 'each of these needs a dossier, and then a row in Character_Voice_Guardrails');
+  for (const [tag, name] of Object.entries({ CAPTAIN: 'Captain Lorraine Stokes', FOREMAN: 'Ambrose Tunn', GAMER: 'Theo Lindqvist' })) {
+    const dossier = vault(`01_Characters/${name}.md`);
+    assert.match(dossier, /^status: review$/m, name);
+    for (const part of ['Quick facts', 'Early life', 'Working life', 'Things (she|he) says', 'Trivia']) assert.match(dossier, new RegExp(`^## ${part}`, 'm'), `${name}: ${part}`);
+    assert.ok(rows.find((r) => r.tag === tag).cells[0].includes(`[[${name}]]`), tag);
+  }
+  for (const name of ['Hannah', 'Nora', 'Tessa']) assert.ok(!tags.includes(name.toUpperCase()), `nobody writes ${name} a line`);
+  assert.match(vault('00_Index/Coal_Creek_Master_Bible.md'), /\[\[Character_Voice_Guardrails\]\] \(review\)/);
 });
 
 test('the snug: one password, one right record, and a safe that opens to what Vera says', () => {

@@ -23,7 +23,7 @@ PIPER = "https://github.com/rhasspy/piper/releases/download/2023.11.14-2/"
 PIPER_VOICE = "https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/en/en_US/libritts_r/medium/"
 LOUD = 0.085  # RMS that every line is brought to, so nobody has to reach for the volume.
 # What a voice should say for what a subtitle shows.
-SAID = [(r"\.357", "three fifty-seven"), (r"'91\b", "ninety-one"), (r"'61\b", "sixty-one"), (r"\bSt\. ", "Saint "), (r"\bMr\. ", "Mister "), (r"\bMrs\. ", "Missus "),
+SAID = [(r"\bbrb\b", "be right back"), (r"\.357", "three fifty-seven"), (r"'91\b", "ninety-one"), (r"'61\b", "sixty-one"), (r"\bSt\. ", "Saint "), (r"\bMr\. ", "Mister "), (r"\bMrs\. ", "Missus "),
         (r"\bDr\. ", "Doctor "), (r"\bNo\. (?=\d)", "number "), (r"\bV-?(\d)", r"V \1"), (r"^\.\.\.", ""), (r"\bW-?MCP\b", "W M C P")]
 
 

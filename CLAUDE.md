@@ -139,6 +139,7 @@ Godot 4.8, Forward+, Direct3D 12, Jolt. The target is a 4 GB RTX 3050 laptop at 
 - **Nothing may pin him.** Anything that swings, falls or rolls opens away from him, or is on a layer he can push through. Small clutter never blocks. `smoke.gd` part `gate` is the example.
 - **Grunts** are `StreetGoon`: two warnings for standing in his space, then he runs. Every grunt can be outrun, lost and ducked past. His lines are `grunt_<id>_<mood>` in `Hub_Street_Lines.md`.
 - **Gunfire** goes through `CaseState.make_gunfire()`. A loud shot rattles everybody in earshot (`StreetHeat`): they duck, and favors and tables shut for a while. The suppressed one never does.
+- **Dossier before dialogue** (see above) goes for every speaker tag. `godot.test.js` fails if anybody in `lore.json` has no row in `Character_Voice_Guardrails`. Write the dossier, then the row, then the lines, then the voice in `voice-cast.json`.
 - **Voices are recorded, or silent.** `npm run godot:voices` speaks every line in `lore.json` on this computer into `assets/audio/vo/` (not in git), with the cast in `scripts/voice-cast.json`. `VoiceBank` plays them, one at a time.
   A new speaker needs a line in the cast. Nothing ever hums, beeps or mumbles in place of a voice: with no recording there is only the subtitle. How long a line lasts is always `VoiceBank.seconds()`.
 - **Anybody who talks has a `VoiceBox`.** The subtitle fades with the distance to it. Howard's thoughts and tapes don't fade. A man who is hit groans first (`SoundBank.GROANS`, real CC0 recordings) and talks after.
@@ -210,6 +211,16 @@ Godot 4.8, Forward+, Direct3D 12, Jolt. The target is a 4 GB RTX 3050 laptop at 
   Four seasons run the campaign: `ch1_hard_freeze`, `ch2_dirty_slush_thaw`, `ch3_ridge_blizzard`, `epilogue_spring_thaw`.
   `src/world/weatherSystem.js` dresses a level for them. A new level needs its eaves, boilers, ruts and nails in `SEASON_SPOTS`.
 - Every noise the player can make goes through `game.emitNoise()`, so the AI hears what the player hears.
+
+## Dossier before dialogue
+
+Holds for both versions, and for every prompt.
+
+- **An existing character.** Before writing or editing a line, read their dossier in `vault/01_Characters/` and their row in `vault/00_Index/Character_Voice_Guardrails.md`, **in that turn**. Not from memory, and not from a summary.
+- **A new speaking character** (a librarian, a pizzaiolo, a fortune teller, a night clerk, a rail master, a bog guide, a street racer, anybody). First a `status: review` dossier in `vault/01_Characters/`, from `Wiki_Dossier_Template.md`. Then a row in the
+  guardrails. Then the scene. Some of those already have a loop and a row, but no dossier: they get one before they get another scene.
+- The dossier wins over the row, and canon wins over both. The missing girls and Danny Novak never get a line.
+- After writing, check each line against the *Never* column. If somebody else on the page could say it, it isn't theirs yet.
 
 ## Content guardrails
 

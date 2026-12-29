@@ -3385,7 +3385,7 @@
    },
    {
     "who": "HOWARD",
-    "text": "There are families here still setting a place at the table. That's my hill."
+    "text": "There are families here still setting a place at the table. I can still knock on a door."
    }
   ],
   "captain": [
@@ -5163,7 +5163,7 @@
     "ask": {
      "replies": [
       {
-       "text": "What's the job, Captain?",
+       "text": "You've got the good folder out, Captain. Who's it for?",
        "to": "file"
       },
       {
@@ -5171,7 +5171,7 @@
        "to": "girls"
       },
       {
-       "text": "Anything I should know about the street?",
+       "text": "What don't I do down there?",
        "to": "rules"
       },
       {
@@ -5184,9 +5184,9 @@
     },
     "file": {
      "say": [
-      "One man. Take that file down to Coal Street, and shake his night run until something falls out of it.",
+      "One man. Pull his night run over, look in the back, and bring it to me in writing.",
       "Ambrose Tunn. Liquor by the pallet, on credit, and eleven families have signed a house over to him.",
-      "Tuesdays, at two. Three people have rung in a white van, and nobody's written down a plate."
+      "Tuesdays, at two. Three people have called in a white van, and nobody's written down a plate."
      ],
      "lead": "captain_file",
      "next": "ask"
@@ -5199,7 +5199,7 @@
     },
     "rules": {
      "say": [
-      "It's a public one. Every window that goes out on it comes off your scrip, and I'll ring to tell you so."
+      "Shoot. It's a public street, every window on it comes off your scrip, and I'll call to say so."
      ],
      "next": "ask"
     },
@@ -5246,7 +5246,7 @@
     },
     "late": {
      "say": [
-      "My mom's on nights at the laundry, across the way. She can see this chair from the dryers."
+      "My mom works nights at the laundry across the street. She can see this chair from the dryers."
      ],
      "next": "ask"
     },
@@ -5259,10 +5259,10 @@
     },
     "chat": {
      "say": [
-      "8:41. 'Back in a bit, only going to the corner. The beer van's out there again, and it isn't clinking.'",
-      "There were two big guys with it, in maroon tuxedos. I thought it was a wedding.",
+      "8:41. 'brb, just going to the corner. The beer van's out there again, and it isn't clinking.'",
+      "There were two huge guys with it in, like, tuxedos. Maroon ones, I thought it was a wedding.",
       "I said 'lol' and I went to get a snack. That's what I said.",
-      "I wrote it down, with the day. That van's only ever here Tuesdays, and it wasn't one."
+      "I wrote it down, with the day. That's a Tuesday van, and it wasn't a Tuesday."
      ],
      "lead": "gamer_chat",
      "next": "ask"
@@ -5910,9 +5910,9 @@
   "where": "Coal Street, and the side road behind it",
   "when": "Tuesdays, at two",
   "lines": [
-   "One man. Take that file down to Coal Street, and shake his night run until something falls out of it.",
+   "One man. Pull his night run over, look in the back, and bring it to me in writing.",
    "Ambrose Tunn. Liquor by the pallet, on credit, and eleven families have signed a house over to him.",
-   "Tuesdays, at two. Three people have rung in a white van, and nobody's written down a plate."
+   "Tuesdays, at two. Three people have called in a white van, and nobody's written down a plate."
   ]
  },
  "password": [
