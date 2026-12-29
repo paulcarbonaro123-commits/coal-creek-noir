@@ -17,8 +17,8 @@ What keeps the desktop (Godot) version's Howard in one piece, and what lets him 
 
 | New thing | Status |
 | --- | --- |
-| Dr. Lionel Squip, who has the office next to Hollis Shoes | review. [[Hub_Street_Lines]] says that nobody has decided whose office it is. This is a suggestion |
-| Dr. Squip's Gel Insoles | review. They work, which surprises him as well |
+| [[Dr Lionel Squip]], who has the office next to Hollis Shoes | review. [[Hub_Street_Lines]] says that nobody has decided whose office it is. This is a suggestion |
+| Dr. Squip's Miracle Gel Insoles | review. They work, which surprises him as well |
 | Three tools: a prybar, bolt cutters and a bypass pick | review |
 | Health as three bars, and a vest as a fourth | review |
 
@@ -45,9 +45,18 @@ He isn't [[Dr Emmett Gable|Gable]], and doesn't care for him. Gable has never on
 
 | Thing | What it does |
 | --- | --- |
-| Field First-Aid Pack | Two bars back, and the vest patched, in a second and a half. Works with somebody after him, which the pipe doesn't. He can carry three |
-| Dr. Squip's Gel Insoles | No fall hurts him any more, from anything. They squeak a little |
-| Padded Under-Coat Vest | A fourth bar, that goes before the other three. Only for people: it's no help with the ground |
+| Field First-Aid Packet | Two bars back, and the vest patched, in a second and a half. Works with somebody after him, which the pipe doesn't. He can carry two |
+| Dr. Squip's Miracle Gel Insoles | No fall hurts him any more, from anything. On the box: *Clinically cushioned for detectives who leave buildings the wrong way* |
+| Stitched Kevlar Under-Vest | A fourth bar, that goes before the other three. Only for people: it's no help with the ground |
+
+## What hurts, and what mends
+
+| What | Costs, or gives back |
+| --- | --- |
+| A drop of a man's height and a half, or thereabouts | One bar, from 3.8 meters |
+| A roof, or the top of a pole | Two bars, from 6.5 meters. There's no walking away from a water tank |
+| The pipe, standing still, with nobody after him | One bar for every four and a half seconds of looking at nothing in particular |
+| A night's sleep by the car | All of it |
 
 ## The tools
 

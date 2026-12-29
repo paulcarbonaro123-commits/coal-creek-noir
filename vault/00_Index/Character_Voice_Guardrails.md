@@ -87,8 +87,8 @@ and it's never given a name.
 
 ## The street, the camp and the shops
 
-No dossier yet for most of these. A few words each are enough for a loop. **The next time one of them gets a scene, the dossier comes first.** The first six are next in line: they're the librarian, the pizzaiolo, the fortune teller, the night
-clerk, the rail master and the doctor.
+No dossier yet for most of these. A few words each are enough for a loop. **The next time one of them gets a scene, the dossier comes first.** The first five are next in line: they're the librarian, the pizzaiolo, the fortune teller, the night
+clerk and the rail master. The doctor has his now.
 
 | Tag | Who | Wants, and what they make of Howard | Rhythm and words | Habit and object | Never |
 | --- | --- | --- | --- | --- | --- |
@@ -97,7 +97,7 @@ clerk, the rail master and the doctor.
 | ZORA | Madame Zora, [[Town_Life\|cards and palms]] | Five scrip, and to be right once in a while | *I see*, and then something practical. Deadpan, with a cold | Holds the ball steady | An accent. Real magic. Telling him where the girls are, or pretending to |
 | CLERK | Dale, [[Mulberry_and_the_River\|nights at the Keystone]] | The restroom key | Slow, friendly, thirty years of nights in it | A boating magazine | Being the man who hired Kyle. Alarm |
 | YARDMAN | The yard man, [[Mulberry_and_the_River\|on the siding]] | To have told somebody, without having said it | Railroad facts, and then *if a man was wondering* | Counts cars | A straight warning. *The syndicate* |
-| SQUIP | Dr. Lionel Squip, [[Tools_and_Medicine\|physician and insoles]] | An audience for the insoles. Asks how far, not what happened | Bright and brisk. A bedside manner that got loose | The patent | Being a quack about real wounds. Drugs. Gloom |
+| SQUIP | [[Dr Lionel Squip]], [[Tools_and_Medicine\|physician and insoles]] | An audience for the insoles. Asks how far, not what happened | Bright and brisk. A bedside manner that got loose | The patent | Being a quack about real wounds. Drugs. Gloom |
 | VERA | Vera, [[World_1_The_Bottle\|in the snug]] | Company, and her song. Thinks he's a man who's been talking to a door | Honey, smoke, and good timing. Weddings | Her place by the pipe | Desperation. Innuendo that she'd regret. Knowing anything |
 | ENFORCER | One of Tunn's, [[Hub_Street_Lines\|on the side road]] | A quiet shift | Heavy, dry, put-upon. Knees | Stands where the light is | Real threats to anybody but Howard. Knowing what's in the van |
 | SPOTTER | Tunn's boys, [[World_1_The_Bottle\|with whistles]] | To keep the jacket | Twenty, and out of breath. Announces things | The whistle | Bravery. Malice |

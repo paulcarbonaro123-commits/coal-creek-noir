@@ -47,7 +47,7 @@ it. People who live there say "the Creek" for both.
 
 **How everybody talks.** [[Character_Voice_Guardrails]] (review): one row each, and what they'd never say. Read it before writing anybody a line.
 
-**New for the desktop version.** [[Captain Lorraine Stokes]], [[Ambrose Tunn]] and [[Theo Lindqvist]] (review).
+**New for the desktop version.** [[Captain Lorraine Stokes]], [[Ambrose Tunn]], [[Theo Lindqvist]] and [[Dr Lionel Squip]] (review).
 
 **New in Chapter 2.** [[Augie Bell]] and [[The Assessor]].
 
