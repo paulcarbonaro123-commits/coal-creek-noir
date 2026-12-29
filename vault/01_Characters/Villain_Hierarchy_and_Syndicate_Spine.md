@@ -142,7 +142,7 @@ City Hall and the estate, and the last name in Tunn's ledger. It isn't a strange
 
 It's a narrow office with a townhouse above it, next to [[Kessler Hardware]], double-locked, with a lamp on. Howard passes it in the first minute.
 
-**Whose it is.** Captain Lorraine Stokes. The lease is in the station's name, under *storage*.
+**Whose it is.** [[Captain Lorraine Stokes]]. The lease is in the station's name, under *storage*.
 
 **Who she is, then.** She isn't a monster and she isn't in on it. She's Pride. In 2004 the county stopped paying for the station, and somebody offered to make up the difference. She took it, and kept eleven officers in work, and she
 has never asked what it was for. When a white van was rung in, she was the one who wrote *liquor*. She's sure that it would all have been worse without her. When a detective from New Jersey started putting the pieces in a row, she filled
@@ -160,6 +160,7 @@ the wide pine boards that give by the sink, a clock that runs four minutes fast.
 | The station | She filled in the form herself, that morning | He'd asked for the statements the night before |
 | The station | *Liquor*, written after each of the three | It's her hand |
 | The station | One man, one street, and the rest later | That's how you keep a man on one street |
+| [[Ricky Halvorsen]] | He told his captain about a van. She told him that he looked tired, and then he was promoted | It's in his dossier, and has been all along |
 | The phone | She always knows which street he's on | The window over the hardware store has a view |
 
 **How he gets in.** He's had the key since the first night. It's on the ring that came with the file, and it has never fitted anything. In the last act he stops walking past.

@@ -45,6 +45,10 @@ it. People who live there say "the Creek" for both.
 **Deep files.** [[Howard Roarke Tranches]], [[Alexandra Suarez Tranches]], [[Maya Roarke Tranches]], [[Jess O'Connell Tranches]],
 [[Miles Novak Tranches]], [[Harlan Cross Tranches]].
 
+**How everybody talks.** [[Character_Voice_Guardrails]] (review): one row each, and what they'd never say. Read it before writing anybody a line.
+
+**New for the desktop version.** [[Captain Lorraine Stokes]], [[Ambrose Tunn]] and [[Theo Lindqvist]] (review).
+
 **New in Chapter 2.** [[Augie Bell]] and [[The Assessor]].
 
 **The wiki.** Early life, wardrobe, sayings, objects and a day by the clock. [[Howard Roarke Wiki]], [[Alexandra Suarez Wiki]],

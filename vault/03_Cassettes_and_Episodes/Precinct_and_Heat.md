@@ -18,7 +18,7 @@ The desktop (Godot) version starts here now, after the opening: a coat-check wit
 
 | New thing | Status |
 | --- | --- |
-| Captain Lorraine Stokes, 58, who runs the station, and since this morning the task force | review. [[Coal Creek Task Force]] says that nobody's in charge, and that there's a blank form for it. Somebody has filled in the form |
+| [[Captain Lorraine Stokes]], 58, who runs the station, and since this morning the task force | review. [[Coal Creek Task Force]] says that nobody's in charge, and that there's a blank form for it. Somebody has filled in the form |
 | Howard starting at the station, and being handed one name | review. See [[Villain_Hierarchy_and_Syndicate_Spine]] |
 | The Captain ringing about gunfire, and taking it out of his scrip | review |
 

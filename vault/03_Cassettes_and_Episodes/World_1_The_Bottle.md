@@ -23,7 +23,7 @@ changed to fit it.
 | New thing | Status |
 | --- | --- |
 | Seven places, seven vices, and Gluttony for the first | review |
-| Ambrose Tunn, the Bottle Foreman, and Valley Bottle and Bond on the side road | review. He is new, and works for nobody the vault has named |
+| [[Ambrose Tunn]], the Bottle Foreman, and Valley Bottle and Bond on the side road | review. He is new, and works for nobody the vault has named |
 | Gus the hamster. Maya sent him so that Howard wouldn't be on his own. He is no relation to the Gus in [[Earl and Gus]] | review |
 | Gus rides on the passenger side of [[Howard's Sedan]], in the booster seat that Howard keeps forgetting to take out | review |
 | Howard gets hurt, gets his breath back, and smokes his father's briar pipe. [[Desktop_Case_Kit]] says he quit cigarettes the day Maya was born, and he did | review |
