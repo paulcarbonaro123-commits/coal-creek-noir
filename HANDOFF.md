@@ -34,8 +34,8 @@ map, the pause menu.
 **The user's models.** `revolver_v1.glb` is in Howard's hand, and V2 and V3 are built onto it. `transit_bus.glb` is Bus 17 (the slot used to be called `bus`). `Idle.fbx` moves Luther. `AssetManifest.FITS` places them.
 
 - **In git:** the revolver (CC-BY, so **the released game must credit ShutUL**). See `assets/CREDITS_OTHERS.md`.
-- **On this computer only:** the bus (CC-BY-NC, so **it can't be in a game that is sold**), Luther and every Mixamo file. A fresh clone shows stand-ins for them. `luther_gaines.fbx` is out of the branch now, but it is still in the
-  history of `758b879`. Taking it out of there means rewriting the branch, and that hasn't been done.
+- **On this computer only:** the bus (CC-BY-NC, so **it can't be in a game that is sold**), Luther and every Mixamo file. A fresh clone shows stand-ins for them. `luther_gaines.fbx` was taken out of this branch's
+  history too, so commit ids from `758b879` on have changed. Local copies are backed up in `C:\Projects\coal-street-local-backup`.
 
 **People still missing a model:** `devin_morales`, `wes_trimble`, `stan_wojcik`, `denny_rourke`, `lookout`, `hustler`, `machinist`, `rooftop_watcher`, `dice_shooter`. They are flat markers until then. Luther's model is a young man in sunglasses,
 and the dossier says 62 and white-haired. What each slot wants is in `godot_project/ASSETS_NEEDED.md`.
