@@ -145,6 +145,9 @@ Every line spoken in [[Act1_Focused_Pacing_and_Precinct_Script]], against this p
 | The job, in the notepad | "Shake down the night run on Coal Street" | "Pull over the night run on Coal Street, and look in the back" | It's her order, so it's in her words |
 | Captain | "Three people have rung in..." and "I'll ring to tell you so" | *Called in*, and *I'll call to say so* | She's from Pennsylvania |
 | Captain | "The form for the other thing is nine pages." | The same | It's the best thing she says |
+| Howard | "So you pick a thing and you carry it up the hill..." | "I've got New Jersey plates, an ex-wife with a point, and a rock to get up a hill." | *You* was a sermon. Three things he owns isn't |
+| Howard | "They say a town dies all at once..." | "It used to be two cars in every drive here. Then the mine shut, and the liquor store didn't." | He counts something first |
+| Howard | "You've got the good folder out, Captain. Who's it for?" | "Who's in the good folder, Captain?" | By now it may be under his arm |
 | Gamer | "My mom's on nights at the laundry, across the way." | "My mom works nights at the laundry across the street." | He's sixteen, and he isn't in an English novel |
 | Gamer | "'Back in a bit, only going to the corner...'" | "'brb, just going to the corner...'" | It was typed |
 | Gamer | "There were two big guys with it, in maroon tuxedos." | "There were two huge guys with it in, like, tuxedos. Maroon ones, I thought it was a wedding." | He corrects himself |

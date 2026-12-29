@@ -12,7 +12,7 @@ tags:
 
 # The Field Station
 
-The desktop (Godot) version starts here now, after the opening: a coat-check with a desk in it, one conversation, one file, one name. Then the door. Everything here is `review`. No dossier is to be changed to fit it.
+The desktop (Godot) version starts here now, after the opening: a coat-check with three desks in it, one maroon file, one name. Then the door. Everything here is `review`. No dossier is to be changed to fit it.
 
 ## Still under review
 
@@ -37,7 +37,7 @@ What she says at the desk is in [[Act1_Focused_Pacing_and_Precinct_Script]]. Thi
 
 ## The room
 
-The old coat-check. It has a half door with a counter, and people still hand them coats.
+The old coat-check. It has a half door with a counter, and people still hand them coats. Wooden desks, blinds, a radiator that hums, and cork tiles glued to the back of a mattress box. The Captain and [[Miles Novak]] are in. Nobody else is.
 
 | Loop | Who | Line |
 | --- | --- | --- |
@@ -48,18 +48,16 @@ The old coat-check. It has a half door with a counter, and people still hand the
 | precinct_miles | MILES | "I've put one name in there, sir, and kept the rest in mine. You can have them when you've eaten." |
 | precinct_miles | MILES | "I brought my own chair. It isn't a statement, it's my back." |
 | precinct_miles | MILES | "The tickets go up to four hundred, so that's how we number the evidence." |
-| precinct_jess | JESS | "One name, one street. Even my bookie lets you start with one horse." |
-| precinct_jess | JESS | "He's proud of that two o'clock run. A proud man keeps a timetable." |
-| precinct_jess | JESS | "I grew up under that union hall, Roarke. If the pipe knocks, it's only being polite." |
 | look_board | HOWARD | "The back of a mattress box. Three posters, a street map, and a good deal of string that's mostly mine." |
 | look_coats | HOWARD | "Two hundred hooks, and one umbrella. Nobody's come back for the umbrella." |
 | look_statements | HOWARD | "Three statements, one white van, two in the morning. Somebody's written 'liquor' after each of them." |
 | look_machine | HOWARD | "It makes coffee the way that a radiator makes music." |
+| look_radiator | HOWARD | "The only thing in the building that runs hot. Everybody's chair has crept an inch toward it." |
 
 ## When the gun goes off in the street
 
 The Captain rings a few seconds after the last shot, if it was loud, and if it was anywhere that people live. The suppressed one never gets her on the phone. Neither does a warehouse with nobody's name on the lease.
-She takes the damage out of his scrip whether he answers or not. It goes up each time, and she cools off if he behaves.
+She takes ten brass scrip whether he answers or not, or whatever he has, if that's less. A burst is one call. Her temper goes up each time, and the price doesn't. She cools off if he behaves, but the count of shots in his file only goes up.
 
 | Call | From | When |
 | --- | --- | --- |
@@ -89,9 +87,8 @@ These come before the ones in [[World_1_The_Bottle]].
 
 | Id | Act | Title | Step |
 | --- | --- | --- | --- |
-| briefed | 0 | The Coat-Check | The Captain wants a word. She's under the good lamp. |
-| dossier | 0 | The Coat-Check | There's a file on the middle desk. |
-| signed_out | 0 | The Coat-Check | The car's outside. So is Coal Street. |
+| dossier | 0 | The Coat-Check | There's a maroon file on the assignment desk. |
+| signed_out | 0 | The Coat-Check | Out of the door. Coal Street's waiting. |
 
 ## See also
 

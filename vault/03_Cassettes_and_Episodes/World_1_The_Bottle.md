@@ -38,7 +38,7 @@ The six lines over the empty street are in [[Act1_Focused_Pacing_and_Precinct_Sc
 
 ## The territory
 
-The card that comes up when he takes the case. `steps` are the four acts, as Howard would put them.
+The card that comes up as he gets to Coal Street with the file. What he says over it is in [[Act1_Focused_Pacing_and_Precinct_Script]]. `steps` are the four acts, as Howard would put them.
 
 | Key | Words |
 | --- | --- |
@@ -56,7 +56,7 @@ The card that comes up when he takes the case. `steps` are the four acts, as How
 
 ## The case, step by step
 
-What the strip along the top of the screen says, while the signposts are on. Only Coal Street has them switched on from the start.
+What the one line at the top of the screen says. It fades when he's had time to read it, and it's there again in his notepad and in `Esc`. Only Coal Street has them switched on from the start.
 
 | Id | Act | Title | Step |
 | --- | --- | --- | --- |

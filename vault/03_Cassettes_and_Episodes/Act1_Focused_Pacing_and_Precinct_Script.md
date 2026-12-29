@@ -21,29 +21,36 @@ The desktop (Godot) version used to hand Howard a dozen names in the first minut
 | Scene | New names | He leaves with |
 | --- | --- | --- |
 | 1. The opening | None | A reason |
-| 2. The desk | Tunn | One job, one street, one hour |
+| 2. The desk | Tunn | The maroon file: one job, one street, one hour |
+| 2b. Out of the door | None | The territory card |
 | 3. The lab | None. A boy, and a gray dot | A corner, and a van on the wrong night |
 
-- Miles and Jess are in the room for scene 2. They've each got one joke, and no exposition.
+- The Captain is the only person in scene 2 that he has to notice. [[Miles Novak]] is at the desk by the wall, for anybody who walks over. [[Jess O'Connell]] isn't in the building: he hears from her on the phone, later.
 - Nobody in the first three scenes says *Vance*, *Lackawan*, *the Collector* or *syndicate*. `npm test` checks.
 - The girls are three posters and a month each. Nobody says a name out loud, and Howard notices that.
 
 ## Scene 1: the opening
 
-Six shots of the town, wet, with nobody in it. Howard doesn't hope for much. He's decided to go on anyway, and he's nearly cheerful about it: the hill's his, and so is the rock. He doesn't make a vow. He says what he can still do.
+Six shots of the town, wet, with nobody in it, in about thirty seconds. Nobody is seen to speak. It was two cars in every drive here once, and what's left of it owes money to somebody. Howard doesn't hope for much. He's decided to go on anyway, and he's nearly cheerful about it: the hill's his, and so is the rock. He doesn't make a vow. He says what he can still do.
 
 | Loop | Who | Line |
 | --- | --- | --- |
-| intro | HOWARD | "They say a town dies all at once. It doesn't, it closes one window at a time and leaves the sign on." |
-| intro | HOWARD | "Liquor's the only light still paid for. A man can owe on his house in there, by the glass." |
+| intro | HOWARD | "It used to be two cars in every drive here. Then the mine shut, and the liquor store didn't." |
+| intro | HOWARD | "What the bottle didn't take, the card table did. They still leave the porch light on." |
 | intro | HOWARD | "The pipes knock all night. I used to think that they were asking for something." |
-| intro | HOWARD | "Nobody's coming to say what it was all for. I stopped waiting on that around forty." |
-| intro | HOWARD | "So you pick a thing and you carry it up the hill, and in the morning you go and find it again." |
-| intro | HOWARD | "There are families here still setting a place at the table. I can still knock on a door." |
+| intro | HOWARD | "Nobody's coming to say what it's all for. I quit waiting around forty." |
+| intro | HOWARD | "I've got New Jersey plates, an ex-wife with a point, and a rock to get up a hill." |
+| intro | HOWARD | "It rolls back every night, and every morning I go and find it. I can still knock on a door." |
 
 ## Scene 2: the desk
 
-[[Captain Lorraine Stokes|The Captain]] gives him one job. She doesn't explain the town.
+[[Captain Lorraine Stokes|The Captain]] gives him one job. She doesn't explain the town. The file is maroon, it's on the assignment desk, and picking it up is the first thing he's asked to do. Talking to her is up to him: everything that he
+needs is in the file, and she's the one who knows what it's like.
+
+| Loop | Who | Line |
+| --- | --- | --- |
+| captain_desk | CAPTAIN | "That's yours, Roarke, the maroon one on the middle desk. I've already signed for it." |
+| captain_rules | CAPTAIN | "It's a public street. Every time I have to call you about the noise, it's ten scrip." |
 
 | Key | Words |
 | --- | --- |
@@ -54,7 +61,7 @@ Six shots of the town, wet, with nobody in it. Howard doesn't hope for much. He'
 
 | Who | Id | Needs | Howard | They say | Lead |
 | --- | --- | --- | --- | --- | --- |
-| captain | file | - | "You've got the good folder out, Captain. Who's it for?" | "One man. Pull his night run over, look in the back, and bring it to me in writing." | - |
+| captain | file | - | "Who's in the good folder, Captain?" | "One man. Pull his night run over, look in the back, and bring it to me in writing." | - |
 | captain | file | - | - | "Ambrose Tunn. Liquor by the pallet, on credit, and eleven families have signed a house over to him." | - |
 | captain | file | - | - | "Tuesdays, at two. Three people have called in a white van, and nobody's written down a plate." | "Tunn runs Tuesdays, at two. Three statements have a white van in them, and none has a plate." |
 | captain | girls | - | "What's a bootlegger got to do with the girls?" | "Maybe nothing. But there's a white van in all three files, and he owns the only ones anybody admits to." | - |
@@ -66,6 +73,16 @@ Six shots of the town, wet, with nobody in it. Howard doesn't hope for much. He'
 | captain | hello | "Roarke. Somebody filled in the form, so as of this morning I'm in charge of you." |
 | captain | back | "I wasn't finished. Neither were you." |
 | captain | left | "The file's on the desk. It won't walk there for you." |
+
+## Out of the door
+
+The street stops for a moment, the way that it would in a photograph, and the card comes up over it. This is Howard reading it to himself in the car. The card is in [[World_1_The_Bottle#The territory]].
+
+| Loop | Who | Line |
+| --- | --- | --- |
+| territory_1 | HOWARD | "Ambrose Tunn, the Bottle Foreman. They say he's never finished a glass." |
+| territory_1 | HOWARD | "He sells it by the pallet, on credit. When a man can't pay, he takes the house." |
+| territory_1 | HOWARD | "He won't come out for a knock. It'll take a few neighbors, the right record, and somebody small." |
 
 ## Scene 3: the boy at the back
 
