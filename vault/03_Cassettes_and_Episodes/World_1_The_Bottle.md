@@ -107,7 +107,7 @@ Gus is a hamster. He has no lines. What Howard says to him is more than he says 
 
 ## Coffee, and the honor box
 
-Outside Dottie's, for whoever is still up. It's on a trolley with a tin for the money.
+Outside Dottie's window, for whoever is still up. It's on a trolley with a tin for the money. There are two more places to get one: [[Precinct_and_Heat|Miles's thermos]], and the counter at [[Town_Life|Bean and Byte]]. What a cup does for him is in [[Tools_and_Medicine]].
 
 | Loop | Who | Line |
 | --- | --- | --- |
@@ -311,6 +311,7 @@ Next to the hardware store, up one step. The light is always on. He doesn't know
 | briar_not_now | HOWARD | "Not with him looking for me. I'd like to enjoy it." |
 | grip_gone | HOWARD | "Hands went. I'm fifty-one, and I'd like that noted." |
 | grip_going | HOWARD | "Arms are shaking. Cold gets into the hands first." |
+| wire_long | HOWARD | "Not halfway, and I'm breathing like a bus on a hill." |
 | fall_hard | HOWARD | "That was a knee. I'd grown attached to it." |
 | ledge_goes | HOWARD | "That's not a ledge, that's a rumor." |
 | tank_stash | HOWARD | "Somebody's rainy day, forty feet up. They'd have needed warm hands, and so did I." |

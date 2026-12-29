@@ -52,6 +52,7 @@ The old coat-check. It has a half door with a counter, and people still hand the
 | look_coats | HOWARD | "Two hundred hooks, and one umbrella. Nobody's come back for the umbrella." |
 | look_statements | HOWARD | "Three statements, one white van, two in the morning. Somebody's written 'liquor' after each of them." |
 | look_machine | HOWARD | "It makes coffee the way that a radiator makes music." |
+| coffee_precinct | HOWARD | "Miles's thermos, poured to a line. We don't discuss it in front of the machine." |
 | look_radiator | HOWARD | "The only thing in the building that runs hot. Everybody's chair has crept an inch toward it." |
 
 ## When the gun goes off in the street

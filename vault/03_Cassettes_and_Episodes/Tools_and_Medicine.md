@@ -58,6 +58,22 @@ He isn't [[Dr Emmett Gable|Gable]], and doesn't care for him. Gable has never on
 | The pipe, standing still, with nobody after him | One bar for every four and a half seconds of looking at nothing in particular |
 | A night's sleep by the car | All of it |
 
+## What tires him, and what helps
+
+He's fifty-one, and it's March. He gets quieter on the way up and louder at the top.
+
+| What | How long he's good for |
+| --- | --- |
+| Going up a pipe, a ladder or a pole | About eight seconds. No pipe in town takes that long |
+| Holding still on one | Forty seconds |
+| A plain wire | Twenty-two seconds. No plain wire takes that long |
+| The iced one, up to the water tank | He's done about two thirds of the way along. Coming back down it is easier, so if he turns round when he first hears himself, he'll make the pole |
+| Standing on a roof, the street, or the top of a pole | It comes back: a couple of seconds on his feet, and less on a pole |
+| Resin-Treated Grip Liners | A quarter less effort, on anything. Still not enough for the iced one |
+| **A black coffee, hot** | Sixty seconds of being thirty-five. Three quarters as much again in his arms, and quicker hands. Enough for the iced one, with a little over |
+
+Under half he's breathing hard. Under a fifth he's panting, and his hands shake. At nothing they open, and the drop costs what a drop costs.
+
 ## The tools
 
 The machinist makes all three. Two of them can also be had for a favor.

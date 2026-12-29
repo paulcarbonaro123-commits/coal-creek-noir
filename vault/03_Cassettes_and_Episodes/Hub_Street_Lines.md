@@ -60,7 +60,7 @@ Decided for the desktop version. The browser version still does it the old way, 
 | Wide-Beam UV Ballast | The machinist, once he has the arc lamp. Ink shows from the corner of the light |
 | Rewound Copper Coil | The machinist, after the capacitor. The flash is ready again sooner |
 | Steel-Shank Breaching Soles | The machinist, once he has the kick. It moves more |
-| Resin-Treated Grip Liners | The machinist, once he has the gloves. Climbs faster, lands quieter |
+| Resin-Treated Grip Liners | The machinist, once he has the gloves. Climbs faster, tires a quarter slower, lands quieter |
 | Weighted Brass Decoy Tokens | The machinist. Three of them. Somebody always goes to look |
 | Spare battery | [[Wes Trimble Wiki|Wes]], for a favor. The lamp holds a second flash |
 | Usher's Loupe | The watcher on the roof, for three riddles. The lamp's flash and the ink both reach further |
