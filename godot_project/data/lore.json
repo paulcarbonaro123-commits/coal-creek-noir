@@ -1656,6 +1656,292 @@
     "text": "Something for the cough, something for the nerves, something to sleep. By February it's all one line."
    }
   ],
+  "local_regular": [
+   {
+    "who": "REGULAR",
+    "text": "Dottie's did a bean soup for a dollar ten. It's been closed six years, and it's still the best offer in town."
+   },
+   {
+    "who": "REGULAR",
+    "text": "I sit here so I'm first in line if it opens."
+   },
+   {
+    "who": "REGULAR",
+    "text": "Wet socks. That's the whole report."
+   },
+   {
+    "who": "REGULAR",
+    "text": "They filled that pothole in June. It didn't take."
+   }
+  ],
+  "local_smoker": [
+   {
+    "who": "SMOKER",
+    "text": "I quit in January. This is a different one."
+   },
+   {
+    "who": "SMOKER",
+    "text": "The hall radiator clanks in fours. It used to be eights, so that's a cutback."
+   },
+   {
+    "who": "SMOKER",
+    "text": "Dues went up. Nobody could tell me what for, but they were polite."
+   },
+   {
+    "who": "SMOKER",
+    "text": "It's warmer inside. That's where the meeting is, though."
+   }
+  ],
+  "local_commuter": [
+   {
+    "who": "COMMUTER",
+    "text": "The schedule says every forty minutes. It doesn't say of what."
+   },
+   {
+    "who": "COMMUTER",
+    "text": "I've got a transfer from Thursday. I'm hoping he's sentimental."
+   },
+   {
+    "who": "COMMUTER",
+    "text": "My left boot leaks. I only step in things with the right."
+   },
+   {
+    "who": "COMMUTER",
+    "text": "That bus is right there. It's just not my bus."
+   }
+  ],
+  "local_sweeper": [
+   {
+    "who": "SWEEPER",
+    "text": "Nobody's been to a picture here in years. There's still popcorn."
+   },
+   {
+    "who": "SWEEPER",
+    "text": "I do the front on Tuesdays. Nobody's asked me to stop."
+   },
+   {
+    "who": "SWEEPER",
+    "text": "Salt, slush, gum. In that order, till April."
+   },
+   {
+    "who": "SWEEPER",
+    "text": "This broom's older than the sign. It's had two heads and three handles."
+   }
+  ],
+  "local_shopper": [
+   {
+    "who": "SHOPPER",
+    "text": "Same hinge in the window since fall. I've grown attached to it."
+   },
+   {
+    "who": "SHOPPER",
+    "text": "I don't need a snowblower. I need somebody to agree that I don't."
+   },
+   {
+    "who": "SHOPPER",
+    "text": "Kessler had a bell on that door. You miss a bell."
+   },
+   {
+    "who": "SHOPPER",
+    "text": "Sixty for a used one. I've got a shovel and a nephew."
+   }
+  ],
+  "local_caretaker": [
+   {
+    "who": "CARETAKER",
+    "text": "I've got the keys to the rink. There's no rink, but they're good keys."
+   },
+   {
+    "who": "CARETAKER",
+    "text": "The boiler's off, and it still knocks. That's just manners."
+   },
+   {
+    "who": "CARETAKER",
+    "text": "Two hundred pair of skates in there, all lefts by now."
+   },
+   {
+    "who": "CARETAKER",
+    "text": "Soup's gone up to three-fifty at the pub. It's still the same onion."
+   }
+  ],
+  "rare_bother": [
+   {
+    "who": "LOCAL",
+    "text": "If you poke me again, I'm going to say something boring. Watch."
+   },
+   {
+    "who": "LOCAL",
+    "text": "I've been standing here since 2011. I think I'm a landmark now."
+   },
+   {
+    "who": "LOCAL",
+    "text": "There's a raccoon that owes me eleven dollars."
+   },
+   {
+    "who": "LOCAL",
+    "text": "I named all the potholes. That one's Gerald, and he's had a hard year."
+   },
+   {
+    "who": "LOCAL",
+    "text": "I once ate a whole pierogi sideways. You're the first person I've told."
+   },
+   {
+    "who": "LOCAL",
+    "text": "I'm two raccoons and a good scarf. Keep walking."
+   },
+   {
+    "who": "LOCAL",
+    "text": "I've got a twin out here somewhere. He's shy, so that's also me."
+   },
+   {
+    "who": "LOCAL",
+    "text": "I had soup so thin once, I could read the menu through it. It said soup."
+   },
+   {
+    "who": "LOCAL",
+    "text": "My horoscope said a man in a coat would bother me. It didn't say how often."
+   },
+   {
+    "who": "LOCAL",
+    "text": "I'm not allowed back in the library. Neither is the book."
+   },
+   {
+    "who": "LOCAL",
+    "text": "Do you ever think the street's just one very long driveway?"
+   },
+   {
+    "who": "LOCAL",
+    "text": "I'd tell you a secret, but I've only got the one, and it's load-bearing."
+   }
+  ],
+  "hint_snowblower_asked": [
+   {
+    "who": "OPERATOR",
+    "text": "Your carburetor's on the crates behind the bank. Far corner, in a coffee can."
+   }
+  ],
+  "hint_snowblower_ready": [
+   {
+    "who": "OPERATOR",
+    "text": "You're carrying a man's carburetor. He's outside the liquor store, being right about it."
+   }
+  ],
+  "hint_manifest_asked": [
+   {
+    "who": "OPERATOR",
+    "text": "Clipboard's in the wire cage behind the picture house. That padlock wants a better barrel than the one you came with."
+   }
+  ],
+  "hint_manifest_ready": [
+   {
+    "who": "OPERATOR",
+    "text": "The driver would like his paperwork back. He's by the bus, on time."
+   }
+  ],
+  "hint_drop_asked": [
+   {
+    "who": "OPERATOR",
+    "text": "Side road, steel box, against Gable's wall. Lift the lid and hold your breath."
+   }
+  ],
+  "hint_drop_ready": [
+   {
+    "who": "OPERATOR",
+    "text": "The trap's empty. Go and tell the cook, he's under the ON TAP sign."
+   }
+  ],
+  "hint_live_asked": [
+   {
+    "who": "OPERATOR",
+    "text": "He needs a show at the mouth of the alley. Put out a lamp there, or give the lookout something to chase."
+   }
+  ],
+  "hint_live_ready": [
+   {
+    "who": "OPERATOR",
+    "text": "The boy with the phone got his eight seconds. He owes you for it."
+   }
+  ],
+  "hint_riddle_1": [
+   {
+    "who": "OPERATOR",
+    "text": "A mouth, bricked shut? That's the old underpass, west end, down on its right."
+   }
+  ],
+  "hint_riddle_2": [
+   {
+    "who": "OPERATOR",
+    "text": "Everybody's money, and a loose left foot. Try the corner of the bank, at the alley."
+   }
+  ],
+  "hint_riddle_3": [
+   {
+    "who": "OPERATOR",
+    "text": "The three that came for coal are hoppers, east end. It's the last one, low down."
+   }
+  ],
+  "hint_riddles_ready": [
+   {
+    "who": "OPERATOR",
+    "text": "That's all three. Back up to the roof, he'll be pretending he isn't waiting."
+   }
+  ],
+  "hint_tape_bus": [
+   {
+    "who": "OPERATOR",
+    "text": "There's a tape on the bench at the bus stop. People leave everything at bus stops."
+   }
+  ],
+  "hint_tape_rexall": [
+   {
+    "who": "OPERATOR",
+    "text": "Gable left a tape on his counter. The door's open, somebody saw to that."
+   }
+  ],
+  "hint_tape_lamp": [
+   {
+    "who": "OPERATOR",
+    "text": "Try the pub's window ledge, union hall side. It's a tape and not an ashtray."
+   }
+  ],
+  "hint_tape_sideroad": [
+   {
+    "who": "OPERATOR",
+    "text": "End of the dirt road, on a stack of tires. Mind the man with the knee."
+   }
+  ],
+  "hint_tape_dumpster": [
+   {
+    "who": "OPERATOR",
+    "text": "It's in the dumpster, down the alley. I'm sorry, it just is."
+   }
+  ],
+  "hint_tape_landing": [
+   {
+    "who": "OPERATOR",
+    "text": "Up the fire escape and along the catwalk. A ladder doesn't ask for gloves."
+   }
+  ],
+  "hint_trunk": [
+   {
+    "who": "OPERATOR",
+    "text": "You've got three tapes, and a drawer in your own trunk that opens at three."
+   }
+  ],
+  "knockout": [
+   {
+    "who": "HOWARD",
+    "text": "Back beside the car, with everything still in my pockets. They hit like amateurs."
+   },
+   {
+    "who": "HOWARD",
+    "text": "Somebody dusted off my coat. That's the part that worries me."
+   },
+   {
+    "who": "HOWARD",
+    "text": "The heater's on, both settings. One of them's still just a noise."
+   }
+  ],
   "start": [
    {
     "who": "HOWARD",

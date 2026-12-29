@@ -44,7 +44,7 @@ export function buildLore() {
   const hub = read('vault/03_Cassettes_and_Episodes/Hub_Street_Lines.md');
   const people = characters();
   const lines = {};
-  for (const heading of ['Street loops', 'The hustler', 'The machinist', 'Street favors', 'The watcher on the roof', 'The dice', 'The grunts', 'When the gun goes off', 'The painted walls', "The doctor's office", 'What Howard thinks']) {
+  for (const heading of ['Street loops', 'The hustler', 'The machinist', 'Street favors', 'The watcher on the roof', 'The dice', 'The grunts', 'When the gun goes off', 'The painted walls', "The doctor's office", 'Out late', 'One time in twenty', 'The night desk', 'What Howard thinks']) {
     for (const [loop, who, text] of rows(section(hub, heading)).filter((row) => row[0] !== 'Loop')) (lines[loop] ??= []).push({ who, text: unquote(text) });
   }
   const web = read('vault/05_Red_Herrings/Red_Herring_Web.md').split(/^## /m)[0];

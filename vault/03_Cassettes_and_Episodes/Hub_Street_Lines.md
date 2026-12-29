@@ -41,6 +41,9 @@ Nothing here is canon until it has been playtested and locked. No dossier is to 
 | What people say when a gun goes off, in [[#When the gun goes off]] | review |
 | The painted walls: the bank's old sign, the stencil, the tallies and the three acts | review |
 | The doctor's office next to Hollis Shoes, and the four books in it | review |
+| Six more people out late, in [[#Out late]], and the odd things anybody might say, in [[#One time in twenty]] | review |
+| The night-desk operator, and the payphone that rings when he is stuck | review |
+| Waking up beside the car after a beating, with everything still in his pockets | review |
 
 ## What he carries, and where it comes from
 
@@ -315,6 +318,86 @@ A door next to Hollis Shoes, with a lamp on behind the frosted glass. Whose offi
 | book_dante | HOWARD | "Dante, marked near the bottom, with the traitors. It isn't fire down there, it's a frozen lake waiting on a thaw." |
 | book_atlas | HOWARD | "Subsidence atlas, 1974. Hollow under Coal Street, hollow under the ridge estates, and only one of them was told." |
 | book_ledger | HOWARD | "Something for the cough, something for the nerves, something to sleep. By February it's all one line." |
+
+## Out late
+
+Six people with nothing to do with anything. No names, on purpose. They don't look round when he walks past, because why would they.
+
+| Loop | Who | Line |
+| --- | --- | --- |
+| local_regular | REGULAR | "Dottie's did a bean soup for a dollar ten. It's been closed six years, and it's still the best offer in town." |
+| local_regular | REGULAR | "I sit here so I'm first in line if it opens." |
+| local_regular | REGULAR | "Wet socks. That's the whole report." |
+| local_regular | REGULAR | "They filled that pothole in June. It didn't take." |
+| local_smoker | SMOKER | "I quit in January. This is a different one." |
+| local_smoker | SMOKER | "The hall radiator clanks in fours. It used to be eights, so that's a cutback." |
+| local_smoker | SMOKER | "Dues went up. Nobody could tell me what for, but they were polite." |
+| local_smoker | SMOKER | "It's warmer inside. That's where the meeting is, though." |
+| local_commuter | COMMUTER | "The schedule says every forty minutes. It doesn't say of what." |
+| local_commuter | COMMUTER | "I've got a transfer from Thursday. I'm hoping he's sentimental." |
+| local_commuter | COMMUTER | "My left boot leaks. I only step in things with the right." |
+| local_commuter | COMMUTER | "That bus is right there. It's just not my bus." |
+| local_sweeper | SWEEPER | "Nobody's been to a picture here in years. There's still popcorn." |
+| local_sweeper | SWEEPER | "I do the front on Tuesdays. Nobody's asked me to stop." |
+| local_sweeper | SWEEPER | "Salt, slush, gum. In that order, till April." |
+| local_sweeper | SWEEPER | "This broom's older than the sign. It's had two heads and three handles." |
+| local_shopper | SHOPPER | "Same hinge in the window since fall. I've grown attached to it." |
+| local_shopper | SHOPPER | "I don't need a snowblower. I need somebody to agree that I don't." |
+| local_shopper | SHOPPER | "Kessler had a bell on that door. You miss a bell." |
+| local_shopper | SHOPPER | "Sixty for a used one. I've got a shovel and a nephew." |
+| local_caretaker | CARETAKER | "I've got the keys to the rink. There's no rink, but they're good keys." |
+| local_caretaker | CARETAKER | "The boiler's off, and it still knocks. That's just manners." |
+| local_caretaker | CARETAKER | "Two hundred pair of skates in there, all lefts by now." |
+| local_caretaker | CARETAKER | "Soup's gone up to three-fifty at the pub. It's still the same onion." |
+
+## One time in twenty
+
+What anybody on the street might say instead, if he bothers them. The game puts their own name on it. The next time he asks, they're boring again.
+
+| Loop | Who | Line |
+| --- | --- | --- |
+| rare_bother | LOCAL | "If you poke me again, I'm going to say something boring. Watch." |
+| rare_bother | LOCAL | "I've been standing here since 2011. I think I'm a landmark now." |
+| rare_bother | LOCAL | "There's a raccoon that owes me eleven dollars." |
+| rare_bother | LOCAL | "I named all the potholes. That one's Gerald, and he's had a hard year." |
+| rare_bother | LOCAL | "I once ate a whole pierogi sideways. You're the first person I've told." |
+| rare_bother | LOCAL | "I'm two raccoons and a good scarf. Keep walking." |
+| rare_bother | LOCAL | "I've got a twin out here somewhere. He's shy, so that's also me." |
+| rare_bother | LOCAL | "I had soup so thin once, I could read the menu through it. It said soup." |
+| rare_bother | LOCAL | "My horoscope said a man in a coat would bother me. It didn't say how often." |
+| rare_bother | LOCAL | "I'm not allowed back in the library. Neither is the book." |
+| rare_bother | LOCAL | "Do you ever think the street's just one very long driveway?" |
+| rare_bother | LOCAL | "I'd tell you a secret, but I've only got the one, and it's load-bearing." |
+
+## The night desk
+
+The payphone outside Gable's rings when Howard has been knocked about four times, or has got nowhere for three and a half minutes. He can answer it or not. It's a woman on a
+night desk somewhere, and she has never said which one. She knows where things are, and nothing about who.
+
+| Loop | Who | Line |
+| --- | --- | --- |
+| hint_snowblower_asked | OPERATOR | "Your carburetor's on the crates behind the bank. Far corner, in a coffee can." |
+| hint_snowblower_ready | OPERATOR | "You're carrying a man's carburetor. He's outside the liquor store, being right about it." |
+| hint_manifest_asked | OPERATOR | "Clipboard's in the wire cage behind the picture house. That padlock wants a better barrel than the one you came with." |
+| hint_manifest_ready | OPERATOR | "The driver would like his paperwork back. He's by the bus, on time." |
+| hint_drop_asked | OPERATOR | "Side road, steel box, against Gable's wall. Lift the lid and hold your breath." |
+| hint_drop_ready | OPERATOR | "The trap's empty. Go and tell the cook, he's under the ON TAP sign." |
+| hint_live_asked | OPERATOR | "He needs a show at the mouth of the alley. Put out a lamp there, or give the lookout something to chase." |
+| hint_live_ready | OPERATOR | "The boy with the phone got his eight seconds. He owes you for it." |
+| hint_riddle_1 | OPERATOR | "A mouth, bricked shut? That's the old underpass, west end, down on its right." |
+| hint_riddle_2 | OPERATOR | "Everybody's money, and a loose left foot. Try the corner of the bank, at the alley." |
+| hint_riddle_3 | OPERATOR | "The three that came for coal are hoppers, east end. It's the last one, low down." |
+| hint_riddles_ready | OPERATOR | "That's all three. Back up to the roof, he'll be pretending he isn't waiting." |
+| hint_tape_bus | OPERATOR | "There's a tape on the bench at the bus stop. People leave everything at bus stops." |
+| hint_tape_rexall | OPERATOR | "Gable left a tape on his counter. The door's open, somebody saw to that." |
+| hint_tape_lamp | OPERATOR | "Try the pub's window ledge, union hall side. It's a tape and not an ashtray." |
+| hint_tape_sideroad | OPERATOR | "End of the dirt road, on a stack of tires. Mind the man with the knee." |
+| hint_tape_dumpster | OPERATOR | "It's in the dumpster, down the alley. I'm sorry, it just is." |
+| hint_tape_landing | OPERATOR | "Up the fire escape and along the catwalk. A ladder doesn't ask for gloves." |
+| hint_trunk | OPERATOR | "You've got three tapes, and a drawer in your own trunk that opens at three." |
+| knockout | HOWARD | "Back beside the car, with everything still in my pockets. They hit like amateurs." |
+| knockout | HOWARD | "Somebody dusted off my coat. That's the part that worries me." |
+| knockout | HOWARD | "The heater's on, both settings. One of them's still just a noise." |
 
 ## What Howard thinks
 
