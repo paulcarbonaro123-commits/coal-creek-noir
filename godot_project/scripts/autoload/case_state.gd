@@ -18,12 +18,17 @@ signal spectacle(at: Vector3, what: String)
 signal favor_changed(id: String)
 ## A few lines said one after another.
 signal lines_queued(lines: Array[Dictionary])
+## A tape has been put in the machine. The hud says the lines.
+signal tape_played(id: String)
+## Something new in the notepad: a clue, a lead, or a thing in his pocket.
+signal noted(what: String)
 
 ## A favor is asked, then what it wants is done, then it is handed in and paid for.
 enum Favor { NONE, ASKED, READY, DONE }
 
 const TAPES_PER_LEVEL: int = 6
 const GLOVES_AT: int = 3
+const DIE_AT: int = 9
 const STARTING_SCRIP: int = 6
 ## He walks in with the .357 and a pocket lamp. The arc lamp is found. "arc_flash" is a mod for it: 0 until it is fitted.
 const STARTING_GEAR: Dictionary[String, int] = {"revolver": 1, "lamp": 1, "arc_flash": 0}
@@ -56,8 +61,22 @@ var spots: Dictionary[String, Array] = {}
 var gone: Dictionary[String, Array] = {}
 ## Where the night desk said to look, if she has: in world space. INF when there is nothing pencilled in.
 var circled: Vector3 = Vector3.INF
+## Where each conversation has got to, by first name. See Conversation.
+var talks: Dictionary[String, Dictionary] = {}
+## What people remember about him. Only ever added to.
+var memories: Array[String] = []
+## Clues for the board, and leads he has written down: keys of LoreDB.clues and LoreDB.leads.
+var clues: Array[String] = []
+## Things he has been handed: mitten, thermos, soup, die.
+var items: Array[String] = []
+## Everybody he has spoken to, by first name or on the phone.
+var met: Array[String] = []
+## Phone calls: id to "missed" or "taken".
+var calls: Dictionary[String, String] = {}
 ## True while a line is coming off a cassette, so nobody on the street moves his lips to it.
 var on_tape: bool = false
+## True during a conversation. His own thoughts keep till afterward.
+var in_company: bool = false
 
 var _thoughts_had: Array[String] = []
 var _last_line_at: float = -10.0
@@ -74,6 +93,11 @@ func reset() -> void:
 	found.clear()
 	riddle = 0
 	knockouts = 0
+	in_company = false
+	for list: Array in [memories, clues, items, met]:
+		list.clear()
+	talks.clear()
+	calls.clear()
 	zone = "marrow_creek"
 	weather = "fog"
 	spots.clear()
@@ -88,6 +112,7 @@ func to_save() -> Dictionary:
 	return {
 		"scrip": scrip, "tapes": tapes.duplicate(), "moves": moves.duplicate(), "gear": gear.duplicate(), "gloves": gloves, "decoys": decoys, "knockouts": knockouts,
 		"favors": favors.duplicate(), "found": found.duplicate(), "riddle": riddle, "thoughts_had": _thoughts_had.duplicate(),
+		"talks": talks.duplicate(true), "memories": memories.duplicate(), "clues": clues.duplicate(), "items": items.duplicate(), "met": met.duplicate(), "calls": calls.duplicate(),
 		"zone": zone, "weather": weather, "spots": spots.duplicate(true), "gone": gone.duplicate(true),
 	}
 
@@ -101,12 +126,19 @@ func from_save(from: Dictionary) -> void:
 	riddle = int(from.get("riddle", riddle))
 	zone = str(from.get("zone", zone))
 	weather = str(from.get("weather", weather))
-	for list: Array in [[tapes, "tapes"], [moves, "moves"], [found, "found"], [_thoughts_had, "thoughts_had"]]:
+	for list: Array in [[tapes, "tapes"], [moves, "moves"], [found, "found"], [_thoughts_had, "thoughts_had"],
+			[memories, "memories"], [clues, "clues"], [items, "items"], [met, "met"]]:
 		(list[0] as Array).assign(_words(from.get(list[1], [])))
 	for count: Array in [[gear, "gear"], [favors, "favors"]]:
 		var kept: Dictionary = from.get(count[1], {})
 		for key: String in kept:
 			(count[0] as Dictionary)[key] = int(kept[key])
+	var said: Dictionary = from.get("talks", {})
+	for person: String in said:
+		talks[person] = (said[person] as Dictionary).duplicate(true)
+	var rung: Dictionary = from.get("calls", {})
+	for call_id: String in rung:
+		calls[call_id] = str(rung[call_id])
 	var stood: Dictionary = from.get("spots", {})
 	for place: String in stood:
 		spots[place] = (stood[place] as Array).duplicate()
@@ -117,6 +149,62 @@ func from_save(from: Dictionary) -> void:
 
 func _words(from: Array) -> Array:
 	return from.map(func(word: Variant) -> String: return str(word))
+
+
+func remember(what: String) -> void:
+	if not memories.has(what):
+		memories.append(what)
+
+
+## Something for the board. What it does to a name is worked out from the clues.
+func find_clue(id: String) -> void:
+	if not clues.has(id):
+		clues.append(id)
+		noted.emit(id)
+		SaveManager.save_soon()
+
+
+func find_lead(id: String) -> void:
+	find_clue(id)
+
+
+func pocket(what: String) -> void:
+	if not items.has(what):
+		items.append(what)
+		noted.emit(what)
+		SaveManager.save_soon()
+
+
+func meet(who: String) -> void:
+	if not met.has(who):
+		met.append(who)
+
+
+## Whether something a question or a pocket needs is so. "tape:tape_bus", "item:mitten", "clue:harlan_card", "favor:manifest", "memory:luther_hook", "gear:lamp:2", or a word
+## on its own: always, gloves, decoys.
+func knows(need: String) -> bool:
+	var what: PackedStringArray = need.split(":")
+	match what[0]:
+		"always": return true
+		"gloves": return gloves
+		"decoys": return decoys > 0
+		"tape": return tapes.has(what[1])
+		"item": return items.has(what[1])
+		"clue": return clues.has(what[1])
+		"memory": return memories.has(what[1])
+		"favor": return favor(what[1]) == Favor.DONE
+		"gear": return gear.get(what[1], 0) >= int(what[2])
+	push_error("CaseState: nobody knows what '%s' is" % need)
+	return false
+
+
+## How far a name on the board has got: 0 nobody has said it, 1 active suspect, 2 cleared, 3 new lead. It only goes forward.
+func stage_of(suspect: String) -> int:
+	var out: int = 0
+	for id: String in clues:
+		if LoreDB.clues.has(id) and LoreDB.clues[id]["suspect"] == suspect:
+			out = maxi(out, ["active", "cleared", "lead"].find(LoreDB.clues[id]["to"]) + 1)
+	return out
 
 
 ## This one is gone, broken or open from now on, here.
@@ -215,8 +303,13 @@ func say(loop: String) -> void:
 
 ## A line from a pool that belongs to nobody, in the mouth of whoever is saying it.
 func say_as(loop: String, who: String) -> void:
+	say_line(who, str(LoreDB.next_line(loop)["text"]))
+
+
+## One line that has already been picked out, from a conversation.
+func say_line(who: String, text: String) -> void:
 	_last_line_at = _now()
-	line_spoken.emit(who, str(LoreDB.next_line(loop)["text"]))
+	line_spoken.emit(who, text)
 
 
 ## Somebody's loop on the street. It waits its turn: nobody talks over anybody.
@@ -229,10 +322,13 @@ func say_if_quiet(loop: String) -> bool:
 
 ## Howard thinks a thing once.
 func think_once(loop: String) -> void:
-	if _thoughts_had.has(loop):
+	if in_company or _thoughts_had.has(loop):
 		return
 	_thoughts_had.append(loop)
 	say(loop)
+	# The card in Gable's lock is Cross's, and he knows it.
+	if loop == "rexall":
+		find_clue("harlan_card")
 
 
 ## When somebody last spoke, on the same clock as `now()`.

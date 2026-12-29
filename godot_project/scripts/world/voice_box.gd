@@ -10,7 +10,8 @@ const CLEAR: float = 5.0
 const SYLLABLE: float = 0.165
 const BREATH: float = 0.3
 ## How high they talk. Anybody else gets one from their name.
-const PITCHES: Dictionary[String, float] = {"luther_gaines": 0.84, "enforcer": 0.72, "lookout": 1.16, "wes_trimble": 1.2, "denny_rourke": 0.9, "stan_wojcik": 0.97}
+const PITCHES: Dictionary[String, float] = {"luther_gaines": 0.84, "enforcer": 0.72, "lookout": 1.16, "wes_trimble": 1.2, "denny_rourke": 0.9, "stan_wojcik": 0.97,
+	"alexandra_suarez": 1.42, "maya_roarke": 1.85, "miles_novak": 1.15, "jess_oconnell": 1.34, "maeve_callahan": 1.3}
 
 var character_id: String = ""
 ## Shouting.

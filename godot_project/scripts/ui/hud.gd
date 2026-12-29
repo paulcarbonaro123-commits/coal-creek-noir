@@ -4,7 +4,7 @@ extends CanvasLayer
 
 const SPEAKERS: Dictionary[String, Color] = {
 	"HOWARD": Color("d8d2c2"), "LUTHER": Color("b9a37a"), "DEVIN": Color("e58a86"), "WES": Color("a8c4d8"), "STAN": Color("d9b36c"), "DENNY": Color("8fb4c9"),
-	"LOOKOUT": Color("a8a8a0"), "HUSTLER": Color("d6b36a"), "MACHINIST": Color("b98f6a"), "VANCE": Color("c98a7a"), "GABLE": Color("a9c3a0"), "PIKE": Color("9a9a9a"), "WATCHER": Color("c8b4d6"), "SHOOTER": Color("c9a884"), "ENFORCER": Color("b08d84"), "OPERATOR": Color("e0b070"),
+	"LOOKOUT": Color("a8a8a0"), "HUSTLER": Color("d6b36a"), "MACHINIST": Color("b98f6a"), "VANCE": Color("c98a7a"), "GABLE": Color("a9c3a0"), "PIKE": Color("9a9a9a"), "WATCHER": Color("c8b4d6"), "SHOOTER": Color("c9a884"), "ENFORCER": Color("b08d84"), "OPERATOR": Color("e0b070"), "ALEXANDRA": Color("e6b9c4"), "MAYA": Color("f0dca0"), "MILES": Color("e2b56a"), "JESS": Color("e0a08a"), "MAEVE": Color("dfa765"),
 	"REGULAR": Color("b5b09c"), "SMOKER": Color("a39a94"), "COMMUTER": Color("9fb0ba"), "SWEEPER": Color("b8a88c"), "SHOPPER": Color("a9b59a"), "CARETAKER": Color("a8a0b4"),
 }
 
@@ -30,6 +30,10 @@ var _card_rows: Label
 var _toast: CassetteToast
 var _tape_lines: Array[Dictionary] = []
 var _off_a_tape: bool = false
+## The tape in the machine, while it has anything left to say.
+var playing: String = ""
+## What is on screen now: { who, text }.
+var line: Dictionary = {}
 
 
 func _ready() -> void:
@@ -81,6 +85,7 @@ func _ready() -> void:
 	CaseState.lines_queued.connect(_on_lines)
 	CaseState.scrip_changed.connect(_on_scrip)
 	CaseState.tape_collected.connect(_on_tape)
+	CaseState.tape_played.connect(_on_tape_played)
 	CaseState.gunfire.connect(_on_gunfire)
 
 
@@ -97,6 +102,8 @@ func _process(delta: float) -> void:
 		CaseState.on_tape = _off_a_tape
 		CaseState.line_spoken.emit(str(line["who"]), str(line["text"]))
 		CaseState.on_tape = false
+	if not has_lines():
+		playing = ""
 	_purse_left -= delta
 	_purse.modulate.a = move_toward(_purse.modulate.a, 1.0 if _purse_left > 0.0 or _card.visible else 0.0, delta * 3.0)
 
@@ -140,6 +147,7 @@ func show_line(who: String, text: String) -> void:
 	var color: Color = SPEAKERS.get(who, Color("cfc7b4"))
 	_speech.text = "[center][color=#%s]%s[/color]   %s[/center]" % [color.to_html(false), who, text]
 	_speech_left = 2.0 + text.length() * 0.045
+	line = {"who": who, "text": text}
 	_speaker = null if CaseState.on_tape else VoiceBox.of(get_tree(), who)
 
 
@@ -153,8 +161,27 @@ func show_card(title: String, rows: PackedStringArray) -> void:
 ## A few lines in a row. Whatever was queued before gives way.
 func _on_lines(lines: Array[Dictionary]) -> void:
 	_tape_lines.assign(lines)
+	playing = ""
 	_off_a_tape = false
 	_speech_left = 0.0
+
+
+## Whether anybody is still talking, or has more to say.
+func has_lines() -> bool:
+	return not _tape_lines.is_empty() or _speech_left > 0.0
+
+
+func stop_lines() -> void:
+	_tape_lines.clear()
+	_speech_left = minf(_speech_left, 0.2)
+	playing = ""
+
+
+func _on_tape_played(id: String) -> void:
+	_tape_lines.assign(LoreDB.tape(id).get("lines", []))
+	_off_a_tape = true
+	_speech_left = 0.0
+	playing = id
 
 
 ## Nobody finishes a story over that.
@@ -173,6 +200,7 @@ func _on_tape(id: String, count: int) -> void:
 	var tape: Dictionary = LoreDB.tape(id)
 	_toast.show_tape(tape, count)
 	_tape_lines.assign(tape.get("lines", []))
+	playing = id
 	_off_a_tape = true
 	_speech_left = minf(_speech_left, 0.6)
 

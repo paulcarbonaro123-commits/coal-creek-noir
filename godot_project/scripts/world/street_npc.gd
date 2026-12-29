@@ -68,6 +68,8 @@ func _process(delta: float) -> void:
 		return
 	var near: bool = howard.global_position.distance_to(global_position) < hear_radius
 	_attending = maxf(0.0, _attending - delta)
+	if DialogueDirector.of(get_tree()) != null and DialogueDirector.of(get_tree()).is_talking() and DialogueDirector.filed_under(character_id) == DialogueDirector.of(get_tree()).talking_to:
+		_attending = 1.0
 	if _attending > 0.0 or (turns_to_look and howard.global_position.distance_to(global_position) < 3.5):
 		_visual.face(howard.global_position, delta)
 	elif not turns_to_look:
@@ -89,7 +91,7 @@ func _spoken_to(_by: Howard) -> void:
 		return
 	_wait = gap
 	_attending = ATTENDS
-	if _says_something_else():
+	if _has_a_talk() or _says_something_else():
 		return
 	match CaseState.favor(favor) if not favor.is_empty() else CaseState.Favor.DONE:
 		CaseState.Favor.NONE: FavorBook.ask(favor, "favor_%s_ask" % favor)
@@ -117,6 +119,34 @@ func refuses() -> bool:
 	if not _nerves.is_empty():
 		CaseState.say("heat_" + _nerves)
 	return true
+
+
+## Pay first. Then a proper conversation, if they have one in them. Then the favor. Then whatever he has found out since.
+func _has_a_talk() -> bool:
+	var person: String = DialogueDirector.filed_under(character_id)
+	var director: DialogueDirector = DialogueDirector.of(get_tree())
+	CaseState.meet(tag().to_lower())
+	if person.is_empty() or director == null:
+		return false
+	var stage: CaseState.Favor = CaseState.favor(favor) if not favor.is_empty() else CaseState.Favor.DONE
+	if stage == CaseState.Favor.READY:
+		return false
+	if director.begin(person):
+		if not director.finished.is_connected(_on_talked):
+			director.finished.connect(_on_talked, CONNECT_ONE_SHOT)
+		return true
+	return stage != CaseState.Favor.NONE and director.begin_evidence(person)
+
+
+## They have said what they had to say, and there's one more thing.
+func _on_talked(_person: String, walked: bool) -> void:
+	_attending = ATTENDS
+	_wait = gap
+	if walked or favor.is_empty() or CaseState.favor(favor) != CaseState.Favor.NONE:
+		return
+	await get_tree().create_timer(0.5, false).timeout
+	if CaseState.favor(favor) == CaseState.Favor.NONE:
+		FavorBook.ask(favor, "favor_%s_ask" % favor)
 
 
 ## Whether being bothered now would get a favor asked, or paid for. Nobody jokes over that.

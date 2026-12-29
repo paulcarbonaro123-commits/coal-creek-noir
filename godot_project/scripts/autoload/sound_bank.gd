@@ -12,7 +12,7 @@ const NAMES: Array[String] = [
 	"step_asphalt", "step_concrete", "step_dirt", "step_snow", "step_tile", "step_metal", "step_wood",
 	"fire", "neon", "hiss", "wind", "tape_hum", "drip", "knock", "coin", "cup", "cassette", "learn",
 	"kick", "splinter", "land", "shot", "dry_fire", "lock_break", "clang", "lathe", "paper",
-	"wire_creak", "wood_clatter", "glass_clink", "tin", "dice_shake", "dice_wood", "shot_silenced", "phone_ring",
+	"wire_creak", "wood_clatter", "glass_clink", "tin", "dice_shake", "dice_wood", "shot_silenced", "phone_ring", "phone_buzz",
 	"muzak_rexall", "muzak_liquor", "muzak_hall", "muzak_doctor", "murmur_ah", "murmur_eh", "murmur_oh", "murmur_oo", "murmur_uh",
 ]
 
@@ -144,6 +144,7 @@ func _make(sound: String) -> AudioStreamWAV:
 		"dice_shake": return _rattle()
 		"shot_silenced": return _thud()
 		"phone_ring": return _bells()
+		"phone_buzz": return _buzz()
 		"murmur_ah": return _murmur(700.0, 1150.0)
 		"murmur_eh": return _murmur(530.0, 1700.0)
 		"murmur_oh": return _murmur(480.0, 850.0)
@@ -199,6 +200,16 @@ func _thud() -> AudioStreamWAV:
 			var after: float = t - 0.045
 			works = (sin(TAU * 1720.0 * after) + 0.6 * sin(TAU * 3140.0 * after)) * exp(-after * 95.0) * 0.32
 		out[i] = puff + works
+	return _pack(out, false)
+
+
+## A phone on silent, in a wool pocket.
+func _buzz() -> AudioStreamWAV:
+	var out: PackedFloat32Array = _silence(1.1)
+	for i: int in out.size():
+		var t: float = float(i) / RATE
+		var on: float = 1.0 if fmod(t, 0.55) < 0.36 else 0.0
+		out[i] = (sin(TAU * 155.0 * t) + 0.5 * sin(TAU * 310.0 * t + sin(t * 40.0))) * 0.34 * on * minf(1.0, (1.1 - t) * 20.0)
 	return _pack(out, false)
 
 

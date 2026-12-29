@@ -5,7 +5,8 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ARGUMENT, BARKS, DEVIN_ASIDES, LUTHER_ASIDES } from '../src/data/dialogue.js';
+import { ARGUMENT, BARKS, DEVIN_ASIDES, LUTHER_ASIDES, PHONE_CALL } from '../src/data/dialogue.js';
+import { TALKS } from '../src/data/talks.js';
 import { TAPES } from '../src/data/cassettes.js';
 import { MIRROR, mirrorText, sentences } from '../scripts/godot-lore.mjs';
 import { LICENSES, PICKS, pack, refusal, unzip } from '../scripts/fetch-sketchfab.mjs';
@@ -190,6 +191,31 @@ test('the case is saved: every list and number CaseState keeps is written and re
   assert.match(text('scripts/autoload/save_manager.gd'), /const VERSION: int = \d+/);
   assert.match(text('project.godot'), /SaveManager="\*res:/);
   assert.match(text('../scripts/godot-check.mjs'), /'--fresh'/);
+});
+
+test('the case kit: conversations are the vault\'s, questions are short, and everything it names exists', () => {
+  for (const who of ['luther', 'devin', 'maeve']) assert.deepEqual(lore.talks[who], TALKS[who], who);
+  const note = readFileSync(fileURLToPath(new URL('../vault/03_Cassettes_and_Episodes/Desktop_Case_Kit.md', import.meta.url)), 'utf8');
+  assert.match(note, /^status: review$/m);
+  const short = (said, most = 125) => assert.ok(sentences(said) >= 1 && sentences(said) <= 2 && said.length <= most, `(${said.length}) ${said}`);
+  for (const [who, all] of Object.entries(lore.evidence)) {
+    assert.ok(lore.talks[who], who);
+    for (const q of all) {
+      short(q.ask, 90);
+      q.say.forEach((said) => short(said));
+      for (const need of q.needs) {
+        const [kind, id] = need.split(':');
+        assert.ok({ tape: TAPES.some((t) => t.id === id), item: lore.pockets.some((p) => p.id === id), clue: lore.board.clues[id], favor: lore.favors.some((f) => f.id === id) }[kind], need);
+      }
+    }
+  }
+  for (const beat of Object.values(lore.talks.wes.beats)) { (beat.say ?? []).forEach((said) => short(said)); (beat.replies ?? []).forEach((r) => short(r.text, 90)); }
+  for (const said of [...Object.values(lore.leads), ...lore.pockets.map((p) => p.line), ...Object.values(lore.field_notes)]) short(said);
+  for (const call of lore.calls) assert.ok(lore.lines[`call_${call.id}`], call.id);
+  assert.deepEqual(lore.lines.call_canberra.map((l) => l.text), PHONE_CALL.map((l) => l.text));
+  for (const id of ['token', 'medal', 'die', 'mitten']) assert.ok(lore.pockets.some((p) => p.id === id), id);
+  for (const id of Object.keys(lore.field_notes)) assert.ok(lore.characters.some((c) => c.id === id), id);
+  for (const action of ['notepad', 'phone']) assert.match(text('project.godot'), new RegExp(`^${action}=\\{`, 'm'));
 });
 
 test('git holds no model we may not pass on, and credits the ones we may', () => {

@@ -15,6 +15,18 @@ var pocket_items: Array[Dictionary] = []
 var regions: Array[Dictionary] = []
 ## What the margin of the map says about each favor: id to { title, who, asked, ready }.
 var favors: Dictionary[String, Dictionary] = {}
+## Conversations with choices, by first name. See Conversation.
+var talks: Dictionary[String, Dictionary] = {}
+## Questions that need something first, by first name: { id, needs, ask, say, lead }.
+var evidence: Dictionary[String, Array] = {}
+## What Howard writes down, by id.
+var leads: Dictionary[String, String] = {}
+var clues: Dictionary[String, Dictionary] = {}
+## The four names on the board: { name, who }.
+var board: Dictionary[String, Dictionary] = {}
+var calls: Array[Dictionary] = []
+var pockets: Array[Dictionary] = []
+var field_notes: Dictionary[String, String] = {}
 
 var _lines: Dictionary[String, Array] = {}
 var _cursor: Dictionary[String, int] = {}
@@ -35,6 +47,14 @@ func _ready() -> void:
 	regions.assign(lore["regions"])
 	for entry: Dictionary in lore["favors"]:
 		favors[str(entry["id"])] = entry
+	talks.assign(lore["talks"])
+	evidence.assign(lore["evidence"])
+	leads.assign(lore["leads"])
+	clues.assign(lore["board"]["clues"])
+	board.assign(lore["board"]["suspects"])
+	calls.assign(lore["calls"])
+	pockets.assign(lore["pockets"])
+	field_notes.assign(lore["field_notes"])
 	var lines: Dictionary = lore["lines"]
 	for key: String in lines:
 		_lines[key] = lines[key]

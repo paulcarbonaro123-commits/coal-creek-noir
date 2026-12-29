@@ -145,6 +145,9 @@ Godot 4.8, Forward+, Direct3D 12, Jolt. The target is a 4 GB RTX 3050 laptop at 
 - **Nobody stares.** `turns_to_look` is off. People face what they are doing, and look round for four seconds if he speaks to them. One time in twenty, being bothered gets a line from `rare_bother`,
   and never while there is a favor to ask or pay.
 - **Help is optional and has to be asked for.** `HintGuide` rings the payphone after four knockouts or 210 seconds stuck. A new favor, riddle or tape needs a `hint_<id>` line, and a place in `where()`.
+- **Conversations** are data in `LoreDB.talks`, copied from `src/data/talks.js`, and run by `Conversation` (the rules) and `DialogueDirector` (the timing). Questions that need a tape, a clue or a thing in his pocket
+  are in `Desktop_Case_Kit.md`. The order is always: pay a favor, have the conversation, ask the favor, then what he has found out, then small talk.
+- **The notepad** (`N`, `Tab`), **the phone** (`C`) and the choices in a conversation are on-screen exceptions too. Crouch is `Ctrl` (hold) or `X` (toggle).
 - **The case is saved** by `SaveManager`, in one versioned JSON file, whenever a tape, a mod, a move or a favor changes. New state goes in `CaseState.to_save()` and `from_save()`, with a starting value for old saves.
   Anything that can only be taken, broken or opened once calls `CaseState.use_up(self)` and looks at `is_used_up(self)` in `_ready`. Never rename a placed node without thinking about saves.
 - **A place is a `Zone`.** Shared things (hud, map, phone, knockouts) are in `scripts/zone.gd`. The game starts at `scenes/boot.tscn`. Tests and tools run with `-- --fresh`, which never touches the player's save.

@@ -16,6 +16,9 @@ var menu: PauseMenu
 var cutscene: EvolutionCutscene
 var nav: StreetNav
 var guide: HintGuide
+var director: DialogueDirector
+var notepad: CaseNotepad
+var phone: FlipPhone
 var wind: AudioStreamPlayer
 
 
@@ -73,6 +76,17 @@ func _ready() -> void:
 	(get_node("Payphone") as Payphone).listen_to(guide)
 	hud.show_matchbook_for(guide)
 	howard.knocked_out.connect(_on_knocked_out)
+	var box: ConversationBox = ConversationBox.new()
+	add_child(box)
+	director = DialogueDirector.new()
+	add_child(director)
+	director.watch(howard, box)
+	notepad = CaseNotepad.new()
+	add_child(notepad)
+	notepad.watch(howard, hud)
+	phone = FlipPhone.new()
+	add_child(phone)
+	phone.watch(howard, hud, guide)
 	nav = StreetNav.new()
 	add_child(nav)
 	nav.build(self)
@@ -90,7 +104,13 @@ func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	if OS.has_feature("editor"):
 		AssetChecklist.refresh()
-	get_tree().create_timer(1.8, false).timeout.connect(func() -> void: CaseState.think_once(first_thought()))
+	get_tree().create_timer(1.8, false).timeout.connect(_look_around)
+
+
+func _look_around() -> void:
+	while howard.is_busy():
+		await get_tree().process_frame
+	CaseState.think_once(first_thought())
 
 
 ## Where the save left him, if it left him somewhere here.

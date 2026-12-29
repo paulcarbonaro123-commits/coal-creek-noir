@@ -41,6 +41,7 @@
 [ext_resource type="Script" path="res://scripts/world/thought_spot.gd" id="m16_5"]
 [ext_resource type="Script" path="res://scripts/world/wall_light.gd" id="m16_6"]
 [ext_resource type="Script" path="res://scripts/world/payphone.gd" id="m17_1"]
+[ext_resource type="Script" path="res://scripts/world/voice_through_door.gd" id="m20_1"]
 
 [node name="MarrowCreekHub" type="Node3D" unique_id=1187696515]
 script = ExtResource("1_f1g5b")
@@ -864,3 +865,8 @@ character_id = "rink_caretaker"
 loop = "local_caretaker"
 hear_radius = 5.0
 gap = 15.0
+
+[node name="PubDoor" type="Node3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 33.35, 1.45, 7.9)
+script = ExtResource("m20_1")
+loop = "pub_door"

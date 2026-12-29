@@ -1,9 +1,9 @@
 extends Node
 ## Plays the hub with real input and real physics, headless. Each part starts from a fresh scene and needs none of the others, so they can run side by side:
 ## godot --headless --fixed-fps 60 --path godot_project res://tests/smoke.tscn -- movement
-## Parts: movement, climbing, wires, tapes, kick, gate, clutter, goon, chase, gunfire, voices, clinic, locals, hints, arm, save, table, dice, bench, favors, menus, art. No name runs them all.
+## Parts: movement, climbing, wires, tapes, kick, gate, clutter, goon, chase, gunfire, voices, clinic, locals, hints, arm, save, detective_kit, table, dice, bench, favors, menus, art. No name runs them all.
 
-const PARTS: Array[String] = ["movement", "climbing", "wires", "tapes", "kick", "gate", "clutter", "goon", "chase", "gunfire", "voices", "clinic", "locals", "hints", "arm", "save", "table", "dice", "bench", "favors", "menus", "art"]
+const PARTS: Array[String] = ["movement", "climbing", "wires", "tapes", "kick", "gate", "clutter", "goon", "chase", "gunfire", "voices", "clinic", "locals", "hints", "arm", "save", "detective_kit", "table", "dice", "bench", "favors", "menus", "art"]
 
 var hub: MarrowCreekHub
 var howard: Howard
@@ -35,8 +35,12 @@ func _ready() -> void:
 	get_tree().quit(1 if _fails > 0 else 0)
 
 
-func _fresh() -> void:
+## `talked_out` means everybody has had their long conversation already, which is what most parts want.
+func _fresh(talked_out: bool = true) -> void:
 	CaseState.reset()
+	if talked_out:
+		for person: String in LoreDB.talks:
+			CaseState.talks[person] = {"at": ""}
 	get_tree().paused = false
 	hub = (load("res://scenes/marrow_creek_hub.tscn") as PackedScene).instantiate() as MarrowCreekHub
 	add_child(hub)
@@ -1117,6 +1121,205 @@ func _part_save() -> void:
 	check(not CaseState.gloves and CaseState.tapes.is_empty() and hub.has_node("Tapes/TapeBus") and hub.has_node("StockroomDoor"), "then it's Tuesday again")
 	SaveManager.automatic = false
 	SceneTravel.put_up = Callable()
+
+
+## Lets whoever is talking finish, by hurrying them. Stops when Howard has something to choose, or it's over.
+func _hear_them_out() -> void:
+	for i: int in 60:
+		if not hub.director.is_talking() or not _box().rows.is_empty():
+			return
+		await _tap("interact")
+		await _frames(4)
+
+
+func _box() -> ConversationBox:
+	return hub.director._box
+
+
+func _say_it(words: String) -> void:
+	var at: int = -1
+	for i: int in _box().rows.size():
+		if _box().rows[i].text.contains(words):
+			at = i
+	check(at >= 0, "he can say '%s'" % words)
+	await _tap("choice_%d" % (at + 1))
+	await _frames(2)
+
+
+## Talking, reading and ringing.
+func _part_detective_kit() -> void:
+	hub.queue_free()
+	await _frames(3)
+	await _fresh(false)
+	var said: Array[String] = []
+	CaseState.line_spoken.connect(func(_who: String, text: String) -> void: said.append(text))
+	# Every tree hangs together, and every need is something that can be known.
+	for person: String in LoreDB.talks:
+		var beats: Dictionary = LoreDB.talks[person]["beats"]
+		for id: String in beats:
+			var beat: Dictionary = beats[id]
+			var ends: Array = [beat.get("next", ""), beat.get("then", "")]
+			for reply: Dictionary in beat.get("replies", []):
+				ends.append(reply.get("to", ""))
+			check(ends.all(func(to: String) -> bool: return to.is_empty() or beats.has(to)), "%s: %s leads somewhere" % [person, id])
+	for person: String in LoreDB.evidence:
+		for question: Dictionary in LoreDB.evidence[person]:
+			for need: String in question["needs"]:
+				check(not CaseState.knows(need), "%s %s waits for %s" % [person, question["id"], need])
+
+	# Luther, all the way through, then his favor, as if it were one thing.
+	await _speak("Luther")
+	check(hub.director.is_talking() and howard.is_busy(), "E starts a conversation")
+	check(said.has("Luther Gaines, Route 17. Thirty-one years, and I write down every mile in golf pencil, because ink freezes."), "with the vault's own words")
+	check(_box().rows.is_empty(), "and he's let finish")
+	await _hear_them_out()
+	check(_box().rows.size() == 4 and CaseState.memories.has("luther_miles"), "then there are four things to say")
+	await _say_it("You drove the Kowalski girl")
+	await _hear_them_out()
+	await _say_it("One. She's eleven")
+	check(CaseState.memories.has("luther_daughter"), "he remembers what he's told")
+	await _hear_them_out()
+	check(CaseState.items.has("thermos"), "and hands over his coffee")
+	check(_box().rows.size() == 3, "what's been said is off the list (%d)" % _box().rows.size())
+	await _tap("walk_away")
+	check(not hub.director.is_talking() and not howard.is_busy() and said.has("Bench is for passengers."), "Space walks away, from anybody")
+	check(CaseState.favor("manifest") == CaseState.Favor.NONE, "and nobody asks a man's back for a favor")
+	await _speak("Luther")
+	check(said.has("Still here, Detective. So is the arithmetic."), "he picks up where they were")
+	await _hear_them_out()
+	await _say_it("That's what I needed")
+	await _hear_them_out()
+	await _say_it("If I find her")
+	await _hear_them_out()
+	await _frames(60)
+	check(not hub.director.is_talking() and CaseState.favor("manifest") == CaseState.Favor.ASKED, "and at the end of it there's one more thing")
+	await _frames(500)
+	var before: int = said.size()
+	StreetNPC.luck = func() -> float: return 1.0
+	await _speak("Luther")
+	check(not hub.director.is_talking() and said.size() > before, "after that it's small talk")
+
+	# What he knows opens what he can ask.
+	CaseState.collect_tape("tape_bus")
+	await _frames(5)
+	await _speak("Wes")
+	await _hear_them_out()
+	check(_box().rows.size() == 4, "Wes has a conversation too")
+	await _say_it("cameras go dark")
+	await _hear_them_out()
+	check(CaseState.clues.has("wes_drive"), "and Howard writes something down")
+	await _say_it("Get something hot")
+	await _hear_them_out()
+	await _frames(60)
+	await _frames(300)
+	await _speak("Wes")
+	check(hub.director.is_talking() and _box().rows.size() == 1, "a tape on the bus gives him one more question")
+	await _say_it("bus barn")
+	await _hear_them_out()
+	await _frames(10)
+	check(CaseState.items.has("mitten") and not hub.director.is_talking(), "and a mitten to look after")
+	await _speak("Luther")
+	check(hub.director.is_talking(), "which Luther would want to know about")
+	await _hear_them_out()
+	await _say_it("came out of a ditch")
+	await _hear_them_out()
+	check(CaseState.clues.has("luther_mitten"), "he does")
+	await _tap("walk_away")
+	await _speak("Devin")
+	await _hear_them_out()
+	await _say_it("burgundy coupe")
+	await _hear_them_out()
+	await _frames(5)
+	check(CaseState.clues.has("harlan_devin") and CaseState.stage_of("harlan") == 1 and CaseState.stage_of("hutch") == 0, "being short with Devin gets one name, and not two")
+	var door: VoiceThroughDoor = hub.get_node("PubDoor") as VoiceThroughDoor
+	await _stand(door.global_position + Vector3(0, -1.25, -1.2))
+	howard.look_at_point(door.global_position)
+	await _frames(3)
+	await _tap("interact")
+	check(hub.director.talking_to == "maeve", "somebody's behind the pub door")
+	await _hear_them_out()
+	await _say_it("Not since New Jersey")
+	await _tap("walk_away")
+
+	# The pad.
+	CaseState.collect_tape("tape_rexall")
+	await _frames(400)
+	hub.hud.stop_lines()
+	await _tap("notepad")
+	await _frames(15)
+	var pad: CaseNotepad = hub.notepad
+	check(pad.opened and pad.visible and howard.is_busy() and pad.page == CaseNotepad.Page.TAPES, "N opens the pad, at the tapes")
+	check(pad.rows.size() == 19 and pad.rows.filter(func(row: Dictionary) -> bool: return not str(row["id"]).is_empty()).size() == 2, "eighteen places, and two of them filled")
+	check(pad.rows[pad.row]["id"] == "tape_rexall", "it starts on one he has (%s)" % pad.rows[pad.row]["id"])
+	said.clear()
+	await _tap("interact")
+	await _frames(20)
+	check(pad._deck.is_running() and hub.hud.playing == "tape_rexall" and said.has(LoreDB.tape("tape_rexall")["lines"][0]["text"]), "E plays it, from the first line")
+	var turned: float = pad._deck.spin
+	await _frames(30)
+	check(pad._deck.spin > turned + 0.5, "and the reels go round")
+	await _until(func() -> bool: return hub.hud.playing.is_empty(), 1500)
+	check(said.size() == (LoreDB.tape("tape_rexall")["lines"] as Array).size() and not pad._deck.is_running(), "to the last, and then it stops (%d lines)" % said.size())
+	await _tap("interact")
+	await _frames(10)
+	await _tap("interact")
+	await _frames(20)
+	check(hub.hud.playing.is_empty(), "or he stops it")
+	await _tap("choice_2")
+	check(pad.page == CaseNotepad.Page.PEOPLE and pad.rows.any(func(row: Dictionary) -> bool: return str(row["title"]).contains("ACTIVE SUSPECT")), "2 is people, with a name on the board")
+	check(pad.rows.any(func(row: Dictionary) -> bool: return row["id"] == "luther_gaines") and not pad.rows.any(func(row: Dictionary) -> bool: return row["id"] == "jess_oconnell"), "and nobody he hasn't met")
+	await _tap("move_right")
+	check(pad.page == CaseNotepad.Page.LEADS and pad.rows.any(func(row: Dictionary) -> bool: return row["id"] == "wes_drive") and pad.rows.any(func(row: Dictionary) -> bool: return row["id"] == "Last Run Manifest"), "then leads, and what he owes")
+	await _tap("choice_4")
+	var things: Array = pad.rows.map(func(row: Dictionary) -> String: return row["id"])
+	check(things.has("token") and things.has("medal") and things.has("mitten") and things.has("thermos") and not things.has("die"), "then his pockets (%s)" % ", ".join(PackedStringArray(things)))
+	said.clear()
+	await _tap("move_back")
+	await _tap("interact")
+	check(said.size() == 1 and said[0] == pad.rows[pad.row]["note"], "and what he thinks of each")
+	await _tap("notepad")
+	await _frames(5)
+	check(not pad.visible and not howard.is_busy(), "N puts it away")
+
+	# The phone.
+	var phone: FlipPhone = hub.phone
+	hub.hud.stop_lines()
+	phone._shut()
+	CaseState.calls.clear()
+	phone._quiet = 0.1
+	await _until(func() -> bool: return phone.mode == FlipPhone.Mode.RINGING, 120)
+	check(phone.mode == FlipPhone.Mode.RINGING and phone.call_id == "canberra", "New Jersey rings")
+	said.clear()
+	await _tap("phone")
+	await _frames(20)
+	check(phone.mode == FlipPhone.Mode.CALL and not howard.is_busy(), "C answers, and he can walk while he talks")
+	await _until(func() -> bool: return phone.mode == FlipPhone.Mode.SHUT, 6000)
+	check(said.has("Wrong. It's Canberra, and you have not.") and said.size() == 15, "all of it, word for word (%d)" % said.size())
+	check(CaseState.calls["canberra"] == "taken" and CaseState.met.has("maya"), "and that's a call he took")
+	phone._quiet = 0.1
+	await _until(func() -> bool: return phone.mode == FlipPhone.Mode.RINGING, 120)
+	check(phone.call_id == "ledger", "two tapes, and Miles has noticed something")
+	await _until(func() -> bool: return phone.mode == FlipPhone.Mode.SHUT, 1300)
+	check(CaseState.calls["ledger"] == "missed", "a call can be missed")
+	await _tap("phone")
+	check(phone.mode == FlipPhone.Mode.MENU and phone.missed(1), "C opens the phone, with a mark by his name")
+	said.clear()
+	await _tap("choice_2")
+	await _frames(20)
+	check(CaseState.calls["ledger"] == "taken" and said.has(LoreDB.all_lines("call_ledger")[0]["text"]), "2 rings him back, and it keeps")
+	await _tap("phone")
+	await _frames(20)
+	check(phone.mode == FlipPhone.Mode.SHUT and not hub.hud.has_lines(), "C hangs up")
+	for contact: int in 3:
+		await _tap("phone")
+		said.clear()
+		await _tap("choice_%d" % (contact + 1))
+		await _frames(20)
+		check(phone.mode == FlipPhone.Mode.CALL and said.size() >= 1, "%s picks up" % FlipPhone.NAMES[contact])
+		await _tap("phone")
+		await _frames(20)
+	check(not howard._drawn, "and the 1 key was the phone's")
+	StreetNPC.luck = randf
 
 
 func _part_table() -> void:
