@@ -1,9 +1,9 @@
 extends Node
 ## Plays the hub with real input and real physics, headless. Each part starts from a fresh scene and needs none of the others, so they can run side by side:
 ## godot --headless --fixed-fps 60 --path godot_project res://tests/smoke.tscn -- movement
-## Parts: movement, climbing, wires, tapes, kick, gate, clutter, goon, chase, gunfire, voices, clinic, locals, hints, arm, save, detective_kit, table, dice, bench, favors, menus, art. No name runs them all.
+## Parts: movement, climbing, wires, tapes, kick, gate, clutter, goon, chase, gunfire, voices, clinic, locals, hints, arm, save, detective_kit, weather, table, dice, bench, favors, menus, art. No name runs them all.
 
-const PARTS: Array[String] = ["movement", "climbing", "wires", "tapes", "kick", "gate", "clutter", "goon", "chase", "gunfire", "voices", "clinic", "locals", "hints", "arm", "save", "detective_kit", "table", "dice", "bench", "favors", "menus", "art"]
+const PARTS: Array[String] = ["movement", "climbing", "wires", "tapes", "kick", "gate", "clutter", "goon", "chase", "gunfire", "voices", "clinic", "locals", "hints", "arm", "save", "detective_kit", "weather", "table", "dice", "bench", "favors", "menus", "art"]
 
 var hub: MarrowCreekHub
 var howard: Howard
@@ -765,7 +765,7 @@ func _part_voices() -> void:
 	check(hub.wind.volume_db < wind - 8.0, "and the wind drops (%.0f to %.0f dB)" % [wind, hub.wind.volume_db])
 	await _stand(Vector3(21.0, 0.1, 13.0))
 	await _frames(260)
-	check(radio.cutoff() < 700.0 and hub.wind.volume_db > -18.5, "and it closes behind him")
+	check(radio.cutoff() < 700.0 and hub.wind.volume_db > -19.5, "and it closes behind him")
 
 
 ## The doctor's shelves and the painted walls. Everything is found by eye, from standing height, with E.
@@ -1320,6 +1320,88 @@ func _part_detective_kit() -> void:
 		await _frames(20)
 	check(not howard._drawn, "and the 1 key was the phone's")
 	StreetNPC.luck = randf
+
+
+## Four kinds of night, and what each one does.
+func _part_weather() -> void:
+	var rig: EnvironmentRig = hub.rig
+	check(rig.weather == EnvironmentRig.Weather.FOG and EnvironmentRig.KINDS.size() == 4 and EnvironmentRig.NAMES.size() == 4, "it starts in the fog")
+	# How far a step carries, by ear.
+	var steps: Array[float] = []
+	var ear: Callable = func(_at: Vector3, radius: float) -> void: steps.append(radius)
+	CaseState.noise_made.connect(ear)
+	await _walk(Vector3(-28, 0.05, 0), Vector3(1, 0, 0), 120)
+	var still: float = steps.max()
+	var env: Environment = rig.environment
+	var mist: float = env.volumetric_fog_density
+	var wind: float = hub.wind.volume_db
+	rig.set_weather(EnvironmentRig.Weather.SLEET)
+	await _frames(4)
+	check(absf(env.volumetric_fog_density - mist) < 0.0005, "it doesn't jump")
+	var last: float = EnvironmentRig.value("damp")
+	var smooth: bool = true
+	for i: int in int(EnvironmentRig.TURNS_IN * 60.0) + 10:
+		await _frames(1)
+		var now: float = EnvironmentRig.value("damp")
+		smooth = smooth and now >= last - 0.0001 and now - last < 0.01
+		last = now
+	check(smooth and is_equal_approx(last, 0.9), "it comes in over nine seconds")
+	steps.clear()
+	await _walk(Vector3(-28, 0.05, 0), Vector3(1, 0, 0), 120)
+	check(absf(steps.max() / still - 0.65) < 0.02, "needles cover a third of every footstep (%.1f m, from %.1f)" % [steps.max(), still])
+	check(hub.wind.volume_db > wind + 4.0 and hub.needles.volume_db > -30.0, "the wind gets up (%.0f dB, from %.0f)" % [hub.wind.volume_db, wind])
+	check(CaseState.weather == "sleet", "and the save knows")
+	var air: WeatherAir = rig._air
+	check(air.falls[EnvironmentRig.Weather.SLEET].emitting and not air.falls[EnvironmentRig.Weather.FOG].emitting, "it's sleet that's falling")
+	check(Vector2(air.falls[1].global_position.x - howard.global_position.x, air.falls[1].global_position.z - howard.global_position.z).length() < 10.0, "on him")
+
+	# A lookout who would have heard that on a still night.
+	var goon: StreetGoon = hub.get_node("People/Lookout") as StreetGoon
+	await _until(func() -> bool: return goon.state == StreetGoon.State.IDLE, 600)
+	var off: float = still * 0.8
+	CaseState.make_noise(goon.global_position + Vector3(0, 0, -off), still * EnvironmentRig.value("steps"))
+	check(goon.state == StreetGoon.State.IDLE, "a step at %.1f m gets by him" % off)
+	CaseState.make_noise(goon.global_position + Vector3(0, 0, -off), still)
+	check(goon.state == StreetGoon.State.SUSPICIOUS, "and on a still night it wouldn't")
+	CaseState.noise_made.disconnect(ear)
+
+	rig.set_weather(EnvironmentRig.Weather.THAW, true)
+	var road: ShaderMaterial = PBRMaterialLibrary.wet("asphalt", 0.76)
+	check(float(road.get_shader_parameter("more_puddles")) > 0.3 and is_equal_approx(road.get_shader_parameter("dampness"), 1.0), "a thaw is all puddles")
+	await _frames(5)
+	var eave: EavesDrip = hub.get_node("Eaves/Rexall") as EavesDrip
+	var running: float = eave.amount_ratio
+	rig.set_weather(EnvironmentRig.Weather.FLURRY, true)
+	await _frames(5)
+	check(running > eave.amount_ratio * 3.0, "and the eaves run (%.2f, and %.2f in the cold)" % [running, eave.amount_ratio])
+	var moon: DirectionalLight3D = hub.get_node("Moon") as DirectionalLight3D
+	check(moon.light_color.b - moon.light_color.r > 0.35 and moon.light_energy > 0.45 and float(road.get_shader_parameter("dust")) > 0.5, "the ridge brings blue light and new snow")
+
+	# The menu, and the valley's own mind.
+	await _tap("pause")
+	check(hub.menu.weather_choice.item_count == 5 and hub.menu.weather_choice.selected == 0, "the menu leaves it to the valley")
+	hub.menu.weather_choice.item_selected.emit(2)
+	check(rig.weather == EnvironmentRig.Weather.SLEET and rig.pinned, "or picks one")
+	await _tap("pause")
+	rig._age = EnvironmentRig.LASTS + 1.0
+	await _frames(3)
+	check(rig.weather == EnvironmentRig.Weather.SLEET, "which stays")
+	rig.pinned = false
+	await _frames(3)
+	check(rig.weather == EnvironmentRig.Weather.THAW, "and left alone it moves on")
+	var before: GraphicsSettings.Preset = GraphicsSettings.preset
+	var share: Array[float] = []
+	for preset: GraphicsSettings.Preset in [GraphicsSettings.Preset.LOW, GraphicsSettings.Preset.MEDIUM, GraphicsSettings.Preset.HIGH]:
+		GraphicsSettings.preset = preset
+		GraphicsSettings.apply(env)
+		share.append(air.falls[1].amount_ratio)
+	check(share[0] < share[1] and share[1] < share[2], "less of it on Low (%s)" % str(share))
+	GraphicsSettings.preset = GraphicsSettings.Preset.LOW
+	rig.set_weather(EnvironmentRig.Weather.SLEET, true)
+	check(is_equal_approx(env.fog_density, 0.022 * 1.35), "and plain fog has the weather in it too")
+	GraphicsSettings.preset = before
+	GraphicsSettings.apply(env)
+	rig.set_weather(EnvironmentRig.Weather.FOG, true)
 
 
 func _part_table() -> void:

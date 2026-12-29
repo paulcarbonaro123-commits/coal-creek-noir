@@ -2,6 +2,7 @@ class_name PauseMenu
 extends CanvasLayer
 ## Esc. Graphics preset, smoothing, sound and mouse, and a few things for playtesting.
 
+const AS_IT_COMES: String = "As it comes"
 const NEW_CASE: String = "New Case (Reset)"
 
 var save_button: Button
@@ -14,6 +15,8 @@ var _smoothing: OptionButton
 var _readout: Label
 var _howard: Howard
 var _environment: Environment
+var _rig: EnvironmentRig
+var weather_choice: OptionButton
 
 
 func _ready() -> void:
@@ -60,6 +63,9 @@ func _ready() -> void:
 		_changed())
 
 	_heading(stack, "Playtest", 15, Color("a89f8c"))
+	var kinds: Array[String] = [AS_IT_COMES]
+	kinds.append_array(EnvironmentRig.NAMES)
+	weather_choice = _choice(stack, "Weather", kinds, _pick_weather)
 	var row: HBoxContainer = HBoxContainer.new()
 	stack.add_child(row)
 	_button(row, "+25 scrip", func() -> void: CaseState.add_scrip(25))
@@ -69,9 +75,10 @@ func _ready() -> void:
 	_readout = _heading(stack, "", 13, Color("8a8476"))
 
 
-func watch(howard: Howard, environment: Environment) -> void:
+func watch(howard: Howard, rig: EnvironmentRig) -> void:
 	_howard = howard
-	_environment = environment
+	_rig = rig
+	_environment = rig.environment
 
 
 func _process(_delta: float) -> void:
@@ -97,6 +104,14 @@ func toggle() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if visible else Input.MOUSE_MODE_CAPTURED
 	_presets.select(GraphicsSettings.preset)
 	_smoothing.select(GraphicsSettings.smoothing)
+	weather_choice.select(_rig.weather + 1 if _rig.pinned else 0)
+
+
+## The first one gives it back to the valley. The rest stay until somebody picks again.
+func _pick_weather(i: int) -> void:
+	_rig.pinned = i > 0
+	if i > 0:
+		_rig.set_weather((i - 1) as EnvironmentRig.Weather)
 
 
 func _changed() -> void:

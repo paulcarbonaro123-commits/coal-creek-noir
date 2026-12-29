@@ -38,6 +38,8 @@ var sensitivity: float = 1.0
 var volume: float = 0.8
 var invert_y: bool = false
 var fullscreen: bool = false
+## How thick the weather makes the distance: see EnvironmentRig.
+var haze: float = 1.0
 
 
 func _ready() -> void:
@@ -66,6 +68,11 @@ func value(key: String) -> Variant:
 	return PRESETS[preset][key]
 
 
+## Plain distance fog, for the preset and for the weather.
+func fog_density() -> float:
+	return (0.008 if value("volumetric") else 0.022) * haze
+
+
 ## Puts the current choices on screen. Called when the level starts, and again whenever a choice changes.
 func apply(environment: Environment) -> void:
 	var p: Dictionary = PRESETS[preset]
@@ -89,7 +96,7 @@ func apply(environment: Environment) -> void:
 	environment.ssr_max_steps = maxi(1, p["ssr_steps"])
 	environment.volumetric_fog_enabled = p["volumetric"]
 	# Without the volumetric kind, plain depth fog has to do the whole job.
-	environment.fog_density = 0.008 if p["volumetric"] else 0.022
+	environment.fog_density = fog_density()
 
 	for node: Node in get_tree().get_nodes_in_group(KEY_LAMPS):
 		(node as Light3D).shadow_enabled = preset >= Preset.MEDIUM

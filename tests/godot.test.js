@@ -218,6 +218,20 @@ test('the case kit: conversations are the vault\'s, questions are short, and eve
   for (const action of ['notepad', 'phone']) assert.match(text('project.godot'), new RegExp(`^${action}=\\{`, 'm'));
 });
 
+test('four kinds of weather, each with every number, and sleet covers a third of a footstep', () => {
+  const rig = text('scripts/world/environment_rig.gd');
+  const [, kinds] = rig.match(/const KINDS: Array\[Dictionary\] = \[\n([\s\S]*?)\n\]/);
+  const each = kinds.split(/\n(?=\t\{)/);
+  assert.equal(each.length, 4);
+  const keys = each.map((k) => [...k.matchAll(/"(\w+)":/g)].map(([, n]) => n).sort().join());
+  assert.equal(new Set(keys).size, 1);
+  assert.match(each[1], /"steps": 0\.65/);
+  for (const i of [0, 2, 3]) assert.match(each[i], /"steps": 1\.0/);
+  const patterns = readFileSync(fileURLToPath(new URL('../vault/02_Town_Ecosystem_and_Weather/Coal Creek Weather Patterns.md', import.meta.url)), 'utf8');
+  for (const name of ['Anthracite Freezing Fog', 'Sleet-Needle Squall', 'Black-Ice Thaw']) assert.ok(rig.includes(name) && patterns.includes(name), name);
+  for (const id of ['sleet', 'thaw', 'flurry']) assert.ok(lore.lines[`weather_${id}`], id);
+});
+
 test('git holds no model we may not pass on, and credits the ones we may', () => {
   const tracked = execFileSync('git', ['ls-files', 'godot_project'], { cwd: join(project, '..'), encoding: 'utf8' }).split('\n').filter(Boolean);
   assert.ok(tracked.length > 100);

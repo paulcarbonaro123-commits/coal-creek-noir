@@ -3,9 +3,8 @@ extends Node3D
 ## A place on Howard's map. What every one of them has: him, the weather, the hud, the map, the menu, somebody to ring, and a way home when he's been put on the ground.
 ## The scene needs a Howard, an Environment and a Payphone. What is only true of one place is in its own script.
 
-const WIND_DB: float = -17.0
-## What is left of it with a roof on.
-const WIND_INDOORS_DB: float = -31.0
+## What a roof takes off the wind, and off the ice.
+const ROOF_DB: float = -14.0
 
 @onready var howard: Howard = $Howard
 @onready var rig: EnvironmentRig = $Environment
@@ -20,6 +19,10 @@ var director: DialogueDirector
 var notepad: CaseNotepad
 var phone: FlipPhone
 var wind: AudioStreamPlayer
+var needles: AudioStreamPlayer
+
+var _under_roof: float = 0.0
+var _clock: float = 0.0
 
 
 ## A key of SceneTravel.SCENES.
@@ -65,7 +68,7 @@ func _ready() -> void:
 	add_child(menu)
 	hud.watch(howard)
 	map.watch(howard)
-	menu.watch(howard, rig.environment)
+	menu.watch(howard, rig)
 	CaseState.cutscene_wanted.connect(_play_evolution)
 	CaseState.move_learned.connect(_on_move_learned)
 	CaseState.gear_evolved.connect(_on_gear_evolved)
@@ -91,11 +94,8 @@ func _ready() -> void:
 	add_child(nav)
 	nav.build(self)
 
-	wind = AudioStreamPlayer.new()
-	wind.stream = SoundBank.stream("wind")
-	wind.volume_db = WIND_DB
-	add_child(wind)
-	wind.play()
+	wind = _bed("wind")
+	needles = _bed("sleet")
 	_put_him_back()
 	_set_the_table()
 
@@ -105,6 +105,16 @@ func _ready() -> void:
 	if OS.has_feature("editor"):
 		AssetChecklist.refresh()
 	get_tree().create_timer(1.8, false).timeout.connect(_look_around)
+
+
+## A sound that is simply there.
+func _bed(sound: String) -> AudioStreamPlayer:
+	var out: AudioStreamPlayer = AudioStreamPlayer.new()
+	out.stream = SoundBank.stream(sound)
+	out.volume_db = -60.0
+	add_child(out)
+	out.play()
+	return out
 
 
 func _look_around() -> void:
@@ -124,7 +134,13 @@ func _put_him_back() -> void:
 func _process(delta: float) -> void:
 	var ear: Vector3 = howard.eye_position()
 	var inside: bool = indoors().any(func(room: AABB) -> bool: return room.has_point(ear))
-	wind.volume_db = lerpf(wind.volume_db, WIND_INDOORS_DB if inside else WIND_DB, 1.0 - exp(-1.9 * delta))
+	_under_roof = lerpf(_under_roof, 1.0 if inside else 0.0, 1.0 - exp(-1.9 * delta))
+	_clock += delta
+	# Three slow waves that never line up, so a gust is always a surprise.
+	var gust: float = sin(_clock * 0.61) * 0.5 + sin(_clock * 1.13 + 1.7) * 0.3 + sin(_clock * 0.27 + 0.4) * 0.5
+	wind.volume_db = EnvironmentRig.value("wind_db") + gust * EnvironmentRig.value("gust") * 5.0 + _under_roof * ROOF_DB
+	wind.pitch_scale = 1.0 + gust * EnvironmentRig.value("gust") * 0.12
+	needles.volume_db = EnvironmentRig.value("sleet_db") + gust * EnvironmentRig.value("gust") * 3.0 + _under_roof * ROOF_DB * 0.6
 
 
 ## Dark, a car door, and the west end of the street. Nobody has been through his pockets.

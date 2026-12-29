@@ -10,6 +10,9 @@ uniform bool roughness_in_green = false;
 uniform float repeat_size = 3.0;
 uniform float puddles : hint_range(0.0, 1.0) = 0.5;
 uniform float dampness : hint_range(0.0, 1.0) = 0.55;
+// The weather: more water or less, and new snow on what is left.
+uniform float more_puddles : hint_range(-0.5, 0.5) = 0.0;
+uniform float dust : hint_range(0.0, 1.0) = 0.0;
 
 varying vec3 world_position;
 varying vec3 world_normal;
@@ -27,7 +30,7 @@ void fragment() {
 
 	float shape = texture(puddle_shape, world_position.xz / 17.0).r;
 	float ragged = texture(puddle_shape, world_position.xz / 3.1).r * 0.18;
-	float edge = 1.0 - puddles * 0.62;
+	float edge = 1.0 - clamp(puddles + more_puddles, 0.0, 1.3) * 0.62;
 	float pool = smoothstep(edge, edge + 0.13, shape + ragged) * up;
 	// Damp ground darkens before it shines.
 	float soak = smoothstep(edge - 0.22, edge + 0.05, shape + ragged) * up;
@@ -41,4 +44,9 @@ void fragment() {
 	ROUGHNESS = mix(mix(dry, dry * 0.5, max(dampness * 0.7, soak)), 0.04, pool);
 	SPECULAR = mix(0.5, 0.75, pool);
 	METALLIC = 0.0;
+	// It lies where the ground is high and dry, and melts at the edge of a puddle.
+	float grain = texture(puddle_shape, world_position.xz / 1.3).r;
+	float lies = dust * up * (1.0 - soak) * smoothstep(0.3, 0.85, grain + (1.0 - shape) * 0.35);
+	ALBEDO = mix(ALBEDO, vec3(0.62, 0.67, 0.74), lies * 0.8);
+	ROUGHNESS = mix(ROUGHNESS, 0.85, lies);
 }

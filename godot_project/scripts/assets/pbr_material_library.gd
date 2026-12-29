@@ -115,6 +115,16 @@ static func wet(slot: String, puddles: float) -> ShaderMaterial:
 	return out
 
 
+## What the weather does to every wet surface there is: more standing water, a darker shine, or a skin of new snow.
+static func weather_ground(more_puddles: float, damp: float, dust: float) -> void:
+	for key: String in _materials:
+		if key.begins_with("wet_"):
+			var ground: ShaderMaterial = _materials[key] as ShaderMaterial
+			ground.set_shader_parameter("more_puddles", more_puddles)
+			ground.set_shader_parameter("dampness", damp)
+			ground.set_shader_parameter("dust", dust)
+
+
 ## Something that glows: neon, a lit window, a coal.
 static func glow(color: Color, energy: float) -> StandardMaterial3D:
 	var key: String = "glow%s%.2f" % [color.to_html(), energy]

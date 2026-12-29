@@ -42,6 +42,7 @@
 [ext_resource type="Script" path="res://scripts/world/wall_light.gd" id="m16_6"]
 [ext_resource type="Script" path="res://scripts/world/payphone.gd" id="m17_1"]
 [ext_resource type="Script" path="res://scripts/world/voice_through_door.gd" id="m20_1"]
+[ext_resource type="Script" path="res://scripts/world/eaves_drip.gd" id="m20_2"]
 
 [node name="MarrowCreekHub" type="Node3D" unique_id=1187696515]
 script = ExtResource("1_f1g5b")
@@ -870,3 +871,47 @@ gap = 15.0
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 33.35, 1.45, 7.9)
 script = ExtResource("m20_1")
 loop = "pub_door"
+
+[node name="Eaves" type="Node3D" parent="."]
+
+[node name="Rexall" type="GPUParticles3D" parent="Eaves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 11, 3.02, 7.78)
+script = ExtResource("m20_2")
+length = 6.6
+drop = 2.87
+
+[node name="Liquor" type="GPUParticles3D" parent="Eaves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -5, 3.02, 7.8)
+script = ExtResource("m20_2")
+length = 12.0
+drop = 2.87
+
+[node name="Clinic" type="GPUParticles3D" parent="Eaves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -31.7, 2.96, -7.78)
+script = ExtResource("m20_2")
+length = 5.0
+drop = 2.8
+
+[node name="Marquee" type="GPUParticles3D" parent="Eaves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -11.2, 3.88, -5.75)
+script = ExtResource("m20_2")
+length = 6.2
+drop = 3.7
+
+[node name="FiveTen" type="GPUParticles3D" parent="Eaves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 20.5, 3.02, -7.8)
+script = ExtResource("m20_2")
+length = 11.0
+drop = 2.87
+
+[node name="Catwalk" type="GPUParticles3D" parent="Eaves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -6.4, 3.86, -21.4)
+script = ExtResource("m20_2")
+length = 4.8
+drop = 3.8
+
+[node name="Landing" type="GPUParticles3D" parent="Eaves"]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -3.6, 3.86, -17)
+script = ExtResource("m20_2")
+length = 5.6
+drop = 3.8

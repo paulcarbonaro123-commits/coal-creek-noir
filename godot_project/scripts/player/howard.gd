@@ -484,7 +484,7 @@ func _land(speed: float) -> void:
 	_dip_speed = -minf(2.4, speed * 0.22)
 	var soft: bool = CaseState.has_mod("grip_liners")
 	SoundBank.play_at("land", global_position, -10.0 + minf(speed, 9.0) - (9.0 if soft else 0.0))
-	CaseState.make_noise(global_position, minf(16.0, speed * 1.6) * (0.35 if soft else 1.0))
+	CaseState.make_noise(global_position, minf(16.0, speed * 1.6) * (0.35 if soft else 1.0) * EnvironmentRig.value("steps"))
 
 
 func _footsteps(delta: float) -> void:
@@ -504,7 +504,7 @@ func _footsteps(delta: float) -> void:
 	_feet.volume_db = -12.0 + linear_to_db(weight)
 	_feet.pitch_scale = randf_range(0.92, 1.08)
 	_feet.play()
-	CaseState.make_noise(global_position, float(surface[1]) * weight * (0.45 if crouching else 1.0))
+	CaseState.make_noise(global_position, float(surface[1]) * weight * (0.45 if crouching else 1.0) * EnvironmentRig.value("steps"))
 
 
 func _set_crouch(down: bool) -> void:

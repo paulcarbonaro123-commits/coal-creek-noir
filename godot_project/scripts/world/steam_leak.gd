@@ -71,7 +71,7 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	_time += delta
+	_time += delta * clampf(EnvironmentRig.value("drip"), 0.7, 1.8)
 	var beats: Array[float] = [0.0, 0.9, 1.9, 4.2, 4.55, 4.9]
 	while _step < beats.size() and _time >= beats[_step]:
 		_beat(_step)
