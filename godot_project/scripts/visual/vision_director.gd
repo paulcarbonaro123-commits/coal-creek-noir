@@ -62,11 +62,11 @@ const VISIONS: Dictionary[String, Dictionary] = {
 		"focal_pool_falloff": 0.55, "light_terminator_hardness": 1.0, "rim_razor_emphasis": 1.3, "hatch_midtone": 1.0, "calligraphic_ink_weight": 0.0, "haze_slab_stepping": 2.0,
 		"mood": {"ambient": 0.12, "moon": 2.0, "mist": 0.1, "exposure": 0.95, "saturation": 1.0, "cut": 1.0, "far": 0.9, "colossus": 1.0, "into_mist": 0.0, "haze_near": Color("050506"), "haze_far": Color("8a8274"), "edge": Color("f0e4cc")},
 	},
-	## Yours. vision_recipe.json is read over the top of this.
+	## Yours: the monolith's skyline and lens, in the chiaroscuro's light. vision_recipe.json is read over the top of this.
 	CUSTOM: {
-		"lens_fov": 58.0, "arch_massing": 1.4, "arch_lean_skew": 0.06, "chassis_widen_chop": 0.4, "planar_faceting": 0.5, "shadow_detail_erasure": 0.8,
-		"focal_pool_falloff": 0.6, "light_terminator_hardness": 0.5, "rim_razor_emphasis": 0.6, "hatch_midtone": 0.0, "calligraphic_ink_weight": 0.6, "haze_slab_stepping": 4.0,
-		"mood": {"ambient": 0.65, "moon": 1.3, "mist": 0.5, "exposure": 1.15, "saturation": 0.9, "far": 0.6, "colossus": 1.0, "eaves": 0.0, "anima": 0.5},
+		"lens_fov": 44.0, "arch_massing": 2.4, "arch_lean_skew": 0.0, "chassis_widen_chop": 0.6, "planar_faceting": 0.35, "shadow_detail_erasure": 0.95,
+		"focal_pool_falloff": 0.9, "light_terminator_hardness": 0.45, "rim_razor_emphasis": 0.35, "hatch_midtone": 0.0, "calligraphic_ink_weight": 0.2, "haze_slab_stepping": 6.0,
+		"mood": {"ambient": 0.55, "moon": 0.9, "mist": 0.3, "exposure": 1.15, "saturation": 1.0, "cut": 0.0, "far": 0.95, "colossus": 1.0, "eaves": 0.0, "anima": 1.0, "into_mist": 0.55, "haze_near": Color("11151d"), "haze_far": Color("5f6c79"), "edge": Color("ffbe7a")},
 	},
 }
 
@@ -79,6 +79,8 @@ const HOOKED: Array[String] = ["wet_ground", "painted_wall", "road_dirt", "climb
 const LETS_GO: Vector2 = Vector2(1.1, 3.2)
 const LOOK_AGAIN: float = 0.5
 const NAME_STAYS: float = 2.4
+## How far Howard sees, in meters: as it is, and with a viaduct a long way behind the end of the street.
+const SEES: Vector2 = Vector2(160.0, 240.0)
 const WAS: StringName = &"vision_was"
 
 var current: String = RAW
@@ -127,6 +129,7 @@ func _ready() -> void:
 	_label.modulate.a = 0.0
 	over.add_child(_label)
 	get_tree().node_added.connect(_on_node_added)
+	get_tree().node_removed.connect(_on_node_removed)
 	for arg: String in OS.get_cmdline_user_args():
 		if arg.begins_with("--vision="):
 			show_as.call_deferred(arg.trim_prefix("--vision="))
@@ -185,6 +188,10 @@ func mood(called: String) -> float:
 ## The field of view for a camera that would have had `usual`. 72 is what the game is used to, so a camera that's a little closer than that stays a little closer.
 func lens(usual: float) -> float:
 	return usual if is_raw() else clampf(float(recipe["lens_fov"]) + usual - 72.0, 20.0, 100.0)
+
+
+func sees() -> float:
+	return SEES.y if not is_raw() and mood("colossus") > 0.0 else SEES.x
 
 
 ## How far off to stand with one lens for something to be the size it was from `away` with another.
@@ -311,12 +318,19 @@ func _set_numbers() -> void:
 
 func _set_arch() -> void:
 	# All of the extra height has to come out of what's over the eaves, 5.6 to 8.
-	var steeper: float = (float(recipe["arch_massing"]) - 1.0) * 8.0 / 2.4
 	var lean: float = recipe["arch_lean_skew"]
-	RenderingServer.global_shader_parameter_set(&"vision_arch", Vector4(steeper, lean, lean, 0.0) * tall)
+	RenderingServer.global_shader_parameter_set(&"vision_arch", Vector4(_steeper(), lean, lean, 0.0) * tall)
 	for words: Label3D in _signs:
 		if is_instance_valid(words) and words.is_inside_tree():
-			words.global_position = street_warp(_signs[words], steeper * tall, lean * tall)
+			_move_sign(words)
+
+
+func _steeper() -> float:
+	return (float(recipe["arch_massing"]) - 1.0) * 8.0 / 2.4
+
+
+func _move_sign(words: Label3D) -> void:
+	words.global_position = street_warp(_signs[words], _steeper() * tall, float(recipe["arch_lean_skew"]) * tall)
 
 
 ## What vision_street() in vision_warp.gdshaderinc does, for the things that shader never sees. The two have to agree.
@@ -379,12 +393,7 @@ func _take_off() -> void:
 	for node: Node in get_tree().root.find_children("*", "MeshInstance3D", true, false):
 		if node.has_meta(WAS):
 			_undress(node as MeshInstance3D)
-	for look: ShaderMaterial in _rewired:
-		look.shader = _rewired[look]
-	_rewired.clear()
-	_surfaces.clear()
-	_shared.clear()
-	_glows.clear()
+	_let_go_of_surfaces()
 	_people.clear()
 	_strike_the_set()
 	_pen.queue_free()
@@ -395,14 +404,47 @@ func _take_off() -> void:
 
 func _on_node_added(node: Node) -> void:
 	# By the end of the frame whoever made it has finished with it.
-	if current != RAW and node is MeshInstance3D:
+	if current != RAW and (node is MeshInstance3D or node is Label3D or node is VisionMark):
 		_dress_if_still_there.call_deferred(node.get_instance_id())
 
 
 func _dress_if_still_there(id: int) -> void:
-	var part: MeshInstance3D = instance_from_id(id) as MeshInstance3D
-	if part != null and part.is_inside_tree() and current != RAW:
-		_dress(part)
+	var node: Node3D = instance_from_id(id) as Node3D
+	if node == null or not node.is_inside_tree() or current == RAW:
+		return
+	if node is MeshInstance3D:
+		_dress(node as MeshInstance3D)
+	elif node is VisionMark:
+		_put_up_on(node as VisionMark)
+	elif not _signs.has(node as Label3D):
+		_carry_sign(node as Label3D)
+		if _signs.has(node as Label3D):
+			_move_sign(node as Label3D)
+
+
+## Whatever goes, goes off the lists too. When it's the whole place, on the way to another one, so does everything that was made for it: it's no small amount of memory.
+func _on_node_removed(node: Node) -> void:
+	if current == RAW:
+		return
+	if node is MeshInstance3D:
+		_people.erase(node as MeshInstance3D)
+	elif node is Label3D and _signs.has(node as Label3D):
+		if node.is_inside_tree():
+			(node as Label3D).global_position = _signs[node as Label3D]
+		_signs.erase(node as Label3D)
+	elif node is Zone and get_tree().root.find_children("*", "Zone", true, false).all(func(other: Node) -> bool: return other == node):
+		_let_go_of_surfaces()
+	elif node.is_in_group(&"vision_set"):
+		_put_up.erase(node as Node3D)
+
+
+func _let_go_of_surfaces() -> void:
+	for look: ShaderMaterial in _rewired:
+		look.shader = _rewired[look]
+	_rewired.clear()
+	_surfaces.clear()
+	_shared.clear()
+	_glows.clear()
 
 
 func _dress(part: MeshInstance3D) -> void:
@@ -573,23 +615,29 @@ static func _channel(from: BaseMaterial3D.TextureChannel) -> Vector4:
 ## The scene says where, with VisionMark nodes. A scene with none of them gets none of it.
 func _dress_the_set() -> void:
 	for node: Node in get_tree().get_nodes_in_group(&"vision_marks"):
-		var mark: VisionMark = node as VisionMark
-		var built: Node3D = null
-		match mark.kind:
-			VisionMark.Kind.COLOSSUS:
-				if mood("colossus") > 0.0:
-					built = VisionSet.colossus()
-			VisionMark.Kind.EAVES:
-				if mood("eaves") > 0.0:
-					built = VisionSet.eaves(mark.reach, mark.across)
-					built.add_to_group(&"vision_eaves_up")
-			VisionMark.Kind.FOCUS:
-				if mood("anima") > 0.0:
-					built = VisionSet.pool(mark.reach, mood("anima"))
-		if built != null:
-			built.add_to_group(&"vision_set")
-			mark.add_child(built)
-			_put_up.append(built)
+		_put_up_on(node as VisionMark)
+
+
+func _put_up_on(mark: VisionMark) -> void:
+	for there: Node in mark.get_children():
+		if there.is_in_group(&"vision_set") and not there.is_queued_for_deletion():
+			return
+	var built: Node3D = null
+	match mark.kind:
+		VisionMark.Kind.COLOSSUS:
+			if mood("colossus") > 0.0:
+				built = VisionSet.colossus()
+		VisionMark.Kind.EAVES:
+			if mood("eaves") > 0.0:
+				built = VisionSet.eaves(mark.reach, mark.across)
+				built.add_to_group(&"vision_eaves_up")
+		VisionMark.Kind.FOCUS:
+			if mood("anima") > 0.0:
+				built = VisionSet.pool(mark.reach, mood("anima"))
+	if built != null:
+		built.add_to_group(&"vision_set")
+		mark.add_child(built)
+		_put_up.append(built)
 
 
 func _strike_the_set() -> void:

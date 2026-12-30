@@ -4281,6 +4281,24 @@ func _part_visions() -> void:
 	check(late.material_override is ShaderMaterial, "whatever turns up late gets dressed too")
 	late.queue_free()
 
+	# And a place he's only just driven into: its skyline goes up, its signs go up their walls, and when it's gone nothing's still holding on to it.
+	var spot: VisionMark = VisionMark.new()
+	hub.add_child(spot)
+	var words: Label3D = Label3D.new()
+	words.position = Vector3(5, 8, -8)
+	hub.add_child(words)
+	await _frames(3)
+	check(spot.get_child_count() == 1 and VisionDirector._put_up.has(spot.get_child(0)), "a skyline goes up in a place that loads late")
+	check(words.global_position.is_equal_approx(VisionDirector.street_warp(Vector3(5, 8, -8), (VisionDirector.knob("arch_massing") - 1.0) * 8.0 / 2.4, VisionDirector.knob("arch_lean_skew"))) and words.position.y > 9.0, "and its signs with the walls (%.1f)" % words.position.y)
+	var up: int = VisionDirector._put_up.size()
+	hub.remove_child(words)
+	check(words.position.is_equal_approx(Vector3(5, 8, -8)) and not VisionDirector._signs.has(words), "a sign that's taken down is where it was hung")
+	words.free()
+	spot.free()
+	check(VisionDirector._put_up.size() == up - 1, "and nothing's kept of what's gone")
+	var moon: DirectionalLight3D = hub.get_node("Moon") as DirectionalLight3D
+	check(moon.directional_shadow_mode == DirectionalLight3D.SHADOW_ORTHOGONAL, "one map for the moon, and no line across the road")
+
 	# What he can climb is where it always was, and by the time he's up there it looks it.
 	VisionDirector.show_as("1_CHADEISSON_MONOLITH")
 	check(is_equal_approx(VisionDirector.knob("arch_massing"), 2.4) and is_equal_approx(VisionDirector.tall, 1.0), "from the road, two and a half times as high")
@@ -4295,6 +4313,7 @@ func _part_visions() -> void:
 	await _frames(200)
 	check(absf(howard._camera.fov - 44.0) < 1.5, "a long lens (%.1f)" % howard._camera.fov)
 	check(get_tree().get_nodes_in_group(&"vision_set").size() >= 2, "and something behind the street")
+	check(is_equal_approx(howard._camera.far, 240.0), "and he can see as far as it")
 
 	# Whoever's in front stays the size he was.
 	for fov: float in [44.0, 56.0, 68.0]:
@@ -4329,6 +4348,9 @@ func _part_visions() -> void:
 	VisionDirector.show_as(VisionDirector.CUSTOM)
 	await _tap("vision_next")
 	check(VisionDirector.is_raw(), "once more, and it's the street")
+	check(moon.directional_shadow_mode == DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS, "with the moon's own two maps")
+	await _frames(2)
+	check(is_equal_approx(howard._camera.far, 160.0), "and he sees as far as he did")
 	await _frames(4)
 	var after: Dictionary[int, Array] = _wardrobe()
 	var changed: Array[String] = []

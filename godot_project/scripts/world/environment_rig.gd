@@ -43,6 +43,7 @@ var _from: Dictionary = KINDS[0]
 var _turn: float = 1.0
 var _age: float = 0.0
 var _moon: DirectionalLight3D
+var _moon_maps: DirectionalLight3D.ShadowMode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 var _air: WeatherAir
 
 
@@ -83,6 +84,8 @@ func _ready() -> void:
 	GraphicsSettings.apply(environment)
 	add_to_group(&"environment_rigs")
 	_moon = get_parent().get_node_or_null("Moon") as DirectionalLight3D
+	if _moon != null:
+		_moon_maps = _moon.directional_shadow_mode
 	_air = WeatherAir.new()
 	add_child(_air)
 	set_weather(maxi(0, WEATHERS.find(CaseState.weather)) as Weather, true)
@@ -133,6 +136,8 @@ func put_on() -> void:
 	if _moon != null:
 		_moon.light_color = now["moon"]
 		_moon.light_energy = now["moon_energy"] * VisionDirector.mood("moon")
+		# Buildings a vision has stretched are missing from the nearer of two maps, and it shows as a line across the road. One map has them all.
+		_moon.directional_shadow_mode = _moon_maps if VisionDirector.is_raw() else DirectionalLight3D.SHADOW_ORTHOGONAL
 	PBRMaterialLibrary.weather_ground(now["puddles"], now["damp"], now["dust"])
 
 
