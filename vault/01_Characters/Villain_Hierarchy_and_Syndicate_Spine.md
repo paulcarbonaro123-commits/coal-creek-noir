@@ -157,6 +157,9 @@ the wide pine boards that give by the sink, a clock that runs four minutes fast.
 | --- | --- | --- |
 | The door | "The exact yellow of a kitchen I used to come home to" | It's the same bulb |
 | The door | "I know that floorboard, and I've never been in there" | It was cut to sound like that |
+| The door | "I've held that coat for somebody" | He has. He hung it up at the coat-check, the first week |
+| The door | His father's pipe tobacco | It was in his answer. She had to send to Virginia for the last of it |
+| The door | A tune that stops halfway | He told them he only knew the first half, so that's all she could find |
 | The station | She filled in the form herself, that morning | He'd asked for the statements the night before |
 | The station | *Liquor*, written after each of the three | It's her hand |
 | The station | One man, one street, and the rest later | That's how you keep a man on one street |

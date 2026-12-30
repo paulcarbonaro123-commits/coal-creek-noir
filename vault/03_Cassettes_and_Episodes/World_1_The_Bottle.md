@@ -292,13 +292,16 @@ What he gets if he rings home after that. Most nights it's the one in [[Desktop_
 
 ## The door with a light on
 
-Next to the hardware store, up one step. The light is always on. He doesn't know why it bothers him.
+Next to the hardware store, up one step. Brass numbers on it: 29. The light is always on, and there's a radio going, low, that plays the first half of something and then thinks about it. Through the pebbled glass there's a coat on a hook. He doesn't know why it bothers him. It stays locked until the end.
 
 | Loop | Who | Line |
 | --- | --- | --- |
 | sealed_door | HOWARD | "Locked. The light under it is the exact yellow of a kitchen I used to come home to." |
 | sealed_door | HOWARD | "Locked twice, and somebody's home. I know that floorboard, and I've never been in there." |
 | sealed_door | HOWARD | "I've knocked on a thousand doors. This is the only one that I hope nobody answers." |
+| sealed_door | HOWARD | "There's a coat on a hook in there, and I know the cut of it. I've held that coat for somebody." |
+| sealed_door | HOWARD | "Pipe smoke, under the door. That's my father's brand, and they quit making it in '09." |
+| sealed_door | HOWARD | "That tune was on my mother's radio. I only ever knew the first half, and so does whoever's in there." |
 
 ## Keeping body and soul together
 
