@@ -1,4 +1,4 @@
-// npm run godot:muzak: writes the ten shop radios, the four records on the shelf in the snug and three station jingles to godot_project/assets/audio/. Original tunes, played by
+// npm run godot:muzak: writes the eleven radios, the four records on the shelf in the snug and three station jingles to godot_project/assets/audio/. Original tunes, played by
 // arithmetic, so there is nothing to credit.
 // Elevator music, a little too slow, off a tape that has been round too often. Every note wraps past the end, so each one loops with no seam.
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -89,6 +89,12 @@ const TRACKS = {
     bpm: 88, beats: 4, wow: 0.003, swing: 'brush', lead: 'steel', seed: 83,
     chords: [[43, 59, 62, 67], [48, 60, 64, 67], [43, 59, 62, 67], [38, 57, 62, 66], [43, 59, 62, 67], [48, 60, 64, 67], [38, 57, 60, 66], [43, 59, 62, 67]],
     tune: [[0, 71, 1.8], [2, 74, 1.8], [4, 76, 2.6], [7, 74, 0.8], [8, 71, 1.8], [10, 67, 1.8], [12, 69, 3.4], [16, 71, 1.8], [18, 74, 1.8], [20, 79, 2.6], [23, 76, 0.8], [24, 74, 1.4], [25.5, 72, 0.9], [26.5, 69, 1.4], [28, 67, 3.6]],
+  },
+  // Behind number 29: something slow, off a kitchen radio. It gets halfway, and then there's only the band, waiting for the rest.
+  muzak_sealed: {
+    bpm: 70, beats: 3, wow: 0.0036, swing: 'waltz', seed: 89,
+    chords: [[43, 59, 62, 67], [47, 59, 62, 66], [48, 60, 64, 67], [43, 59, 62, 67], [45, 60, 64, 67], [38, 57, 60, 66], [43, 59, 62, 67], [38, 57, 60, 66]],
+    tune: [[0, 71, 1.8], [2, 74, 0.9], [3, 78, 2.4], [6, 76, 1.8], [8, 72, 0.9], [9, 71, 1.8], [11, 74, 0.9]],
   },
   // What a small station plays between one thing and the next.
   jingle_wmcp: { bpm: 132, beats: 4, wow: 0.001, swing: 'none', seed: 51, chords: [[43, 59, 62, 67], [48, 60, 64, 72]], tune: [[0, 79, 0.4], [0.5, 83, 0.4], [1, 86, 0.8], [2, 83, 0.4], [2.5, 86, 0.4], [3, 91, 2.6]] },

@@ -29,13 +29,13 @@ const BUILDINGS: Array[Dictionary] = [
 	{"id": "hardware", "x0": -28.0, "x1": -17.0, "h": 6.5, "gable": 2.8, "ridge_x": false, "wall": "clapboard", "sign": "KESSLER HARDWARE", "paint": "a9c7a4", "front": "soaped"},
 	{"id": "majestic", "x0": -17.0, "x1": -5.0, "h": 10.0, "wall": "brick_dark", "sign": "MAJESTIC", "paint": "c96a55", "front": "room", "marquee": "THANK YOU\nGOODNIGHT",
 		"room": {"x0": -15.2, "x1": -7.2, "deep": 6.6, "h": 3.55, "door0": -11.8, "door1": -10.4, "floor": "wood", "tint": "7a4a44", "trim": "7a2a26", "lit": "ffb070"}},
-	{"id": "savings", "x0": 0.0, "x1": 14.0, "h": 8.5, "wall": "stucco", "sign": "FIRST ANTHRACITE SAVINGS & TRUST", "paint": "a7b9d0", "front": "boarded"},
+	{"id": "savings", "x0": 0.0, "x1": 14.0, "h": 8.5, "wall": "stucco", "sign": "FIRST ANTHRACITE SAVINGS & TRUST", "paint": "a7b9d0", "front": "boarded", "stock": true},
 	{"id": "fiveten", "x0": 14.0, "x1": 27.0, "h": 6.5, "wall": "brick_red", "sign": "MILLERS 5 AND 10", "paint": "d08a72", "front": "soaped"},
 	{"id": "bakery", "x0": 27.0, "x1": 40.0, "h": 7.2, "gable": 2.4, "ridge_x": true, "wall": "brick_dark", "sign": "COAL ST BAKERY", "paint": "e6d9b8", "front": "boarded"},
 	{"id": "skate", "x0": -40.0, "x1": -26.0, "h": 6.2, "south": true, "wall": "brick_dark", "sign": "SKATELAND", "paint": "9fb6cf", "front": "boarded"},
 	{"id": "diner", "x0": -26.0, "x1": -12.0, "h": 6.8, "gable": 2.6, "ridge_x": true, "south": true, "wall": "stucco", "sign": "DOTTIES DINER", "paint": "d0826c", "front": "room", "flag": -25.2,
 		"room": {"x0": -24.4, "x1": -14.2, "deep": 7.4, "h": 3.1, "door0": -20.2, "door1": -19.0, "floor": "tile", "tint": "c8b8a8", "trim": "6d8a84", "lit": "ff8a5c", "boarded": true}},
-	{"id": "liquor", "x0": -12.0, "x1": 2.0, "h": 6.0, "south": true, "wall": "brick_red", "front": "open", "lit": "ffb060", "flag": 1.2},
+	{"id": "liquor", "x0": -12.0, "x1": 2.0, "h": 6.0, "south": true, "wall": "brick_red", "front": "open", "lit": "ffb060", "flag": 1.2, "knock": "door_liquor"},
 	{"id": "drug", "x0": 2.0, "x1": 19.5, "h": 7.8, "gable": 2.8, "ridge_x": true, "south": true, "wall": "clapboard", "sign": "GABLE'S REXALL", "paint": "a9c7a4", "front": "shop"},
 	{"id": "union", "x0": 27.0, "x1": 40.0, "h": 8.2, "south": true, "wall": "brick_red", "sign": "UNION HALL  LOCAL 214", "paint": "e6d9b8", "front": "open", "lit": "ff9a3c", "curtains": true, "snug": true},
 ]
@@ -46,6 +46,16 @@ const REXALL: Dictionary = {"x0": 7.6, "x1": 14.4, "z1": 14.8, "h": 3.2, "door0"
 ## The other half of the shoe store: a waiting room, and a surgery behind it. `wall` is the partition, and `gap0` to `gap1` the way through it.
 const CLINIC: Dictionary = {"x0": -34.2, "x1": -29.2, "z1": -15.6, "h": 3.1, "door0": -32.3, "door1": -31.2, "wall": -11.0, "gap0": -31.7, "gap1": -30.5}
 
+## Behind the bank: a stockroom, and a loft over it. The window and the door are in the back wall, the skylight's in the roof, and `hatch` is the hole a ladder comes up through. All of it is holes in the
+## one building: [x0, x1, y0, y1, z0, z1].
+const STOCKROOM: Dictionary = {"x0": 8.4, "x1": 13.4, "z0": -19.75, "z1": -15.0, "top": 4.6, "loft": 4.9, "ceiling": 8.2, "holes": {
+	"room": [8.4, 13.4, 0.15, 4.6, -19.75, -15.0], "loft": [8.4, 13.4, 4.9, 8.2, -19.75, -15.0],
+	"window": [9.0, 10.2, 0.6, 2.65, -20.1, -19.75], "door": [11.7, 12.7, 0.15, 2.54, -20.1, -19.75],
+	"hatch": [12.3, 13.4, 4.6, 4.9, -16.4, -15.0], "skylight": [9.0, 10.4, 8.2, 8.6, -18.0, -16.6]}}
+
+## What's left of a footbridge from the hall's roof to the drug store's, over the side road: two girders, and the slabs that haven't gone yet. The slabs are CrumblingLedges in the scene.
+const FOOTBRIDGE: Dictionary = {"x0": 19.5, "x1": 27.0, "z": 10.0, "y0": 8.42, "y1": 7.92}
+
 ## The bonded warehouse on the side road, behind the drug store. `racks` are barrels: [x, z, how many, along x, how high].
 const LOCKUP: Dictionary = {"x0": 3.0, "x1": 19.5, "z0": 21.0, "z1": 35.0, "h": 5.2, "door0": 24.2, "door1": 26.6, "door_h": 2.8, "racks": [
 	[3.8, 21.8, 10, true, 2], [3.8, 23.4, 9, false, 2], [6.4, 34.2, 9, true, 2], [14.6, 34.2, 5, true, 1], [13.6, 21.8, 4, true, 1], [8.6, 26.6, 3, true, 1], [12.6, 30.6, 3, true, 1], [15.4, 28.8, 2, false, 1]]}
@@ -54,7 +64,7 @@ const LOCKUP: Dictionary = {"x0": 3.0, "x1": 19.5, "z0": 21.0, "z1": 35.0, "h": 
 const SNUG: Dictionary = {"x0": 27.35, "x1": 35.4, "z0": 11.2, "z1": 19.5, "h": 3.15, "door0": 17.5, "door1": 18.6, "door_h": 2.35}
 
 ## Places with a ceiling, where the wind drops.
-const INDOORS: Array[AABB] = [AABB(Vector3(7.6, 0, 8.05), Vector3(6.8, 3.3, 6.75)), AABB(Vector3(-34.2, 0, -15.6), Vector3(5.0, 3.2, 7.55)), AABB(Vector3(-16.6, -3.2, -35.6), Vector3(8.6, 2.9, 9.1)), AABB(Vector3(3.3, -0.7, 21.3), Vector3(16.0, 5.9, 13.4)), AABB(Vector3(27.35, 0, 11.2), Vector3(8.05, 3.2, 8.3))]
+const INDOORS: Array[AABB] = [AABB(Vector3(7.6, 0, 8.05), Vector3(6.8, 3.3, 6.75)), AABB(Vector3(-34.2, 0, -15.6), Vector3(5.0, 3.2, 7.55)), AABB(Vector3(-16.6, -3.2, -35.6), Vector3(8.6, 2.9, 9.1)), AABB(Vector3(3.3, -0.7, 21.3), Vector3(16.0, 5.9, 13.4)), AABB(Vector3(27.35, 0, 11.2), Vector3(8.05, 3.2, 8.3)), AABB(Vector3(8.4, 0, -19.75), Vector3(5.0, 8.2, 4.75))]
 
 const LAMPS: Array[Vector3] = [Vector3(-31, 0, -5.35), Vector3(-13.5, 0, -5.35), Vector3(8.5, 0, -5.35), Vector3(31, 0, -5.35), Vector3(-21, 0, 5.35), Vector3(18.6, 0, 5.35)]
 const POLES: Array[float] = [-36.0, -16.5, 10.6, 32.0]

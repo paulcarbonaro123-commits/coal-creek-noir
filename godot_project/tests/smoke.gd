@@ -1,9 +1,9 @@
 extends Node
 ## Plays the hub with real input and real physics, headless. Each part starts from a fresh scene and needs none of the others, so they can run side by side:
 ## godot --headless --fixed-fps 60 --path godot_project res://tests/smoke.tscn -- movement
-## Parts: movement, climbing, wires, tapes, kick, gate, clutter, goon, chase, gunfire, voices, foley, own_business, opening, precinct_and_heat, health_and_tools, falls_and_pipe, town_life, outer_districts, syndicate, clinic, locals, hints, arm, save, detective_kit, weather, table, dice, bench, favors, menus, art, spine_and_gus, stamina_and_physics, grip_and_coffee, tiers_and_ledgers, bar_and_locks, and out at the creek: travel, camp_walk, camp_tapes, camp_favors, camp_crew, camp_bench, poker. No name runs them all.
+## Parts: movement, climbing, wires, tapes, kick, gate, clutter, goon, chase, gunfire, voices, foley, own_business, opening, precinct_and_heat, health_and_tools, falls_and_pipe, town_life, outer_districts, syndicate, clinic, locals, hints, arm, save, detective_kit, weather, table, dice, bench, favors, menus, art, spine_and_gus, stamina_and_physics, grip_and_coffee, bricks_and_glass, tiers_and_ledgers, bar_and_locks, and out at the creek: travel, camp_walk, camp_tapes, camp_favors, camp_crew, camp_bench, poker. No name runs them all.
 
-const PARTS: Array[String] = ["movement", "climbing", "wires", "tapes", "kick", "gate", "clutter", "goon", "chase", "gunfire", "voices", "foley", "own_business", "opening", "precinct_and_heat", "health_and_tools", "falls_and_pipe", "town_life", "outer_districts", "syndicate", "clinic", "locals", "hints", "arm", "save", "detective_kit", "weather", "table", "dice", "bench", "favors", "menus", "art", "spine_and_gus", "stamina_and_physics", "grip_and_coffee", "tiers_and_ledgers", "bar_and_locks", "travel", "camp_walk", "camp_tapes", "camp_favors", "camp_crew", "camp_bench", "poker"]
+const PARTS: Array[String] = ["movement", "climbing", "wires", "tapes", "kick", "gate", "clutter", "goon", "chase", "gunfire", "voices", "foley", "own_business", "opening", "precinct_and_heat", "health_and_tools", "falls_and_pipe", "town_life", "outer_districts", "syndicate", "clinic", "locals", "hints", "arm", "save", "detective_kit", "weather", "table", "dice", "bench", "favors", "menus", "art", "spine_and_gus", "stamina_and_physics", "grip_and_coffee", "bricks_and_glass", "tiers_and_ledgers", "bar_and_locks", "travel", "camp_walk", "camp_tapes", "camp_favors", "camp_crew", "camp_bench", "poker"]
 
 ## Coal Street, or the camp: whichever is up. `place` is always one of them.
 var hub: MarrowCreekHub
@@ -3341,7 +3341,7 @@ func _part_spine_and_gus() -> void:
 	await _reach_for(sealed.global_position + Vector3(0.25, 1.1, 0.1), sealed.global_position + Vector3(0.1, 0.1, 1.3))
 	said.clear()
 	await _tap("interact")
-	check(sounds.count("door_rattle") == 1 and _was_said(said, ["sealed_door"]) and sealed.tries == 1, "the door with the light on rattles twice and stays shut")
+	check(sounds.count("door_double") == 1 and _was_said(said, ["sealed_door"]) and sealed.tries == 1, "the door with the light on rattles twice and stays shut")
 
 	# Gus.
 	var cage: GusHabitat = hub.get_node("GusHabitat") as GusHabitat
@@ -3548,7 +3548,7 @@ func _part_stamina_and_physics() -> void:
 	await _until(func() -> bool: return goon.state == StreetGoon.State.IDLE, 900)
 	await _reach_for(brick.global_position + Vector3.UP * 0.03, brick.global_position + Vector3(0.4, 0.05, 0.7))
 	await _tap("interact")
-	check(howard.carrying == StreetClutter.Kind.BRICK and howard._carry_hand.visible, "a brick, in his left hand")
+	check(howard.carrying == StreetClutter.Kind.BRICK and howard.throw_hand.visible, "a brick, in his left hand")
 	goon.global_position = Vector3(-3, 0.05, -10.9)
 	goon._facing = Vector3(0, 0, -1)
 	await _stand(Vector3(-3.0, 0.05, -5.4))
@@ -3583,7 +3583,7 @@ func _part_stamina_and_physics() -> void:
 	check(not ledge.standing and ledge._collider.disabled, "and then it goes")
 	await _frames(30)
 	check(howard.global_position.y < ledge.global_position.y - 1.0, "and so does he")
-	await _until(func() -> bool: return ledge.standing, 600)
+	await _until(func() -> bool: return ledge.standing, 900)
 	check(ledge.standing and not ledge._collider.disabled, "and it's there again for the next time")
 	await _until(func() -> bool: return not howard.is_busy(), 400)
 	# And they do go somewhere: the bank's roof, two hops, the picture house.
@@ -3618,15 +3618,15 @@ func _part_stamina_and_physics() -> void:
 	check(goon.can_see(howard), "beside it he is")
 	howard._set_crouch(false)
 
-	# Two clunks.
+	# Clack-clack.
 	sounds.clear()
 	var said: Array[String] = []
 	CaseState.line_spoken.connect(func(_who: String, text: String) -> void: said.append(text))
 	await _frames(240)
 	CaseState._last_line_at = -10.0
-	await _reach_for(Vector3(-4.85, 1.2, 7.88), Vector3(-4.85, 0.2, 6.5))
+	await _reach_for(Vector3(-5.44, 1.17, 7.9), Vector3(-5.44, 0.2, 6.5))
 	await _tap("interact")
-	check(sounds.has("door_clunk") and _was_said(said, ["door_lit"]), "the liquor store is locked, with the lights on")
+	check(sounds.has("door_double") and _was_said(said, ["door_liquor"]), "the liquor store is locked, with the lights on")
 	SoundBank.played.disconnect(ear)
 
 
@@ -3965,6 +3965,259 @@ func _get_on_perch(perch: SpirePerch) -> void:
 	howard.velocity = Vector3(0, -1, 0)
 	await _until(func() -> bool: return howard.high.perch == perch, 60)
 	await _frames(70)
+
+
+## Things to throw, things to go through, things that don't hold, places to get out of sight, and doors.
+func _part_bricks_and_glass() -> void:
+	var sounds: Array[String] = []
+	var ear: Callable = func(sound: String, _at: Vector3) -> void: sounds.append(sound)
+	SoundBank.played.connect(ear)
+	var said: Array[String] = []
+	CaseState.line_spoken.connect(func(_who: String, text: String) -> void: said.append(text))
+	var kinds: Dictionary[int, int] = {}
+	for node: Node in hub.get_node("Clutter").get_children():
+		kinds[(node as StreetClutter).kind] = kinds.get((node as StreetClutter).kind, 0) + 1
+	check(kinds[StreetClutter.Kind.BRICK] >= 9 and kinds[StreetClutter.Kind.STICK] >= 5 and kinds[StreetClutter.Kind.COBBLE] >= 7, "bricks, sticks and cobbles about the town (%s)" % str(kinds))
+
+	# A cobble, with G.
+	var goon: StreetGoon = hub.get_node("People/Lookout") as StreetGoon
+	var cobble: StreetClutter = hub.get_node("Clutter/Cobble12") as StreetClutter
+	await _reach_for(cobble.global_position, cobble.global_position + Vector3(0.4, 0.05, 0.8))
+	await _tap("interact")
+	check(howard.carrying == StreetClutter.Kind.COBBLE and howard.throw_hand.visible, "a cobble will do")
+	CaseState.decoys = 2
+	goon.global_position = goon._home
+	await _stand(goon.global_position + Vector3(0.6, 0.1, 9.0))
+	howard.look_at_point(goon.global_position + Vector3(3.0, 0.2, 2.4))
+	await _frames(20)
+	sounds.clear()
+	var went: Vector3 = howard.eye_position()
+	await _tap("decoy")
+	check(howard.carrying < 0 and CaseState.decoys == 2, "G throws it, and leaves the slugs alone")
+	check(howard.throw_hand.visible and howard.throw_hand.rotation.x < -0.05, "his arm goes after it")
+	await _until(func() -> bool: return goon.state == StreetGoon.State.SUSPICIOUS, 120)
+	check(goon.state == StreetGoon.State.SUSPICIOUS and goon._lured and goon._interest.distance_to(went) > 3.0, "and the lookout goes to see what that was (%s)" % StreetGoon.State.keys()[goon.state])
+	check(sounds.has("step_concrete") and CaseState.public_shots_fired == 0 and CaseState.precinct_heat == 0, "nobody rings about a stone")
+	await _frames(20)
+	check(not howard.throw_hand.visible, "then the hand's put away")
+
+	# A stick is good for one.
+	var stick: StreetClutter = StreetClutter.new()
+	stick.kind = StreetClutter.Kind.STICK
+	hub.add_child(stick)
+	howard.pick_up(stick)
+	await _stand(Vector3(-22.0, 0.2, -4.0))
+	howard.look_at_point(Vector3(-22.0, 1.4, -8.0))
+	sounds.clear()
+	howard.throw_it()
+	await _frames(45)
+	check(sounds.has("splinter") and get_tree().get_nodes_in_group(&"clutter").all(func(n: Node) -> bool: return not (n as StreetClutter).thrown), "a stick is two sticks")
+
+	# A man on his way to hit him.
+	var enforcer: StreetGoon = hub.get_node("People/Enforcer") as StreetGoon
+	await _stand(enforcer.global_position + Vector3(0.0, 0.05, 3.2))
+	enforcer._lose_patience()
+	var hp: float = enforcer.hp
+	var brick: StreetClutter = StreetClutter.new()
+	brick.kind = StreetClutter.Kind.BRICK
+	hub.add_child(brick)
+	howard.pick_up(brick)
+	howard.look_at_point(enforcer.global_position + Vector3.UP * 1.3)
+	sounds.clear()
+	howard.throw_it()
+	await _until(func() -> bool: return enforcer.state == StreetGoon.State.STAGGERED, 40)
+	check(enforcer.state == StreetGoon.State.STAGGERED and enforcer.hp < hp and enforcer.hp > hp - 1.0, "a brick stops a man halfway, and takes a little out of him (%.1f of %.1f)" % [enforcer.hp, hp])
+	check(sounds.has("thunk") and sounds.any(func(s: String) -> bool: return s.begins_with("groan_")), "and he says so")
+	enforcer.stand_down()
+	CaseState.health = 100.0
+
+	# The back of the bank: the window.
+	var pane: BreakableWindow = hub.get_node("Windows/StockWindow") as BreakableWindow
+	await _stand(Vector3(9.6, 0.05, -23.6))
+	await _walk(Vector3(9.6, 0.05, -22.0), Vector3(0, 0, 1), 70)
+	check(howard.global_position.z < -20.2, "the glass keeps him out (%.2f)" % howard.global_position.z)
+	brick = StreetClutter.new()
+	brick.kind = StreetClutter.Kind.BRICK
+	hub.add_child(brick)
+	howard.pick_up(brick)
+	await _stand(Vector3(9.6, 0.05, -23.4))
+	howard.look_at_point(pane.global_position)
+	await _tap("fire")
+	await _until(func() -> bool: return pane.broken, 60)
+	check(pane.broken and pane._teeth.visible and sounds.has("glass_break") and CaseState.is_used_up(pane), "a brick doesn't stay out")
+	check(hub.find_children("*", "RigidBody3D", true, false).size() > 20, "in pieces")
+	await _frames(20)
+	await _mantle(Vector3(9.6, 0.05, -21.2), Vector3(0, 0, 1))
+	Input.action_press("move_forward")
+	await _frames(35)
+	_let_go_of_everything()
+	await _frames(12)
+	check(howard.global_position.z > -19.7 and absf(howard.global_position.y - 0.16) < 0.1 and howard.surface_below() == "wood", "and then nor does he (%s)" % howard.global_position)
+	await _until(func() -> bool: return _was_said(said, ["window_in"]), 60)
+	check(_was_said(said, ["window_in"]), "which he has a view on")
+	var files: CloseLook = hub.get_node("LookForeclosures") as CloseLook
+	await _reach_for(files.global_position, Vector3(10.3, 0.2, -16.8))
+	await _tap("interact")
+	check(_was_said(said, ["look_foreclosures"]), "boxes, by street")
+
+	# The ladder, and the loft.
+	var ladder: Climbable = hub.find_child("StockLadder", true, false) as Climbable
+	await _stand(ladder.foot() + Vector3.UP * 0.05)
+	howard.high.tap()
+	Input.action_press("move_forward")
+	await _until(func() -> bool: return howard.high.mode == HighMoves.Mode.NONE, 400)
+	_let_go_of_everything()
+	await _frames(20)
+	check(absf(howard.global_position.y - 4.92) < 0.08 and howard.is_on_floor(), "up through the hatch (%s)" % howard.global_position)
+	await _tap("interact")
+	await _until(func() -> bool: return howard.climbing == ladder, 90)
+	check(howard.climbing == ladder, "and back down it")
+	await _tap("interact")
+	await _until(func() -> bool: return howard.is_on_floor(), 200)
+	CaseState.health = 100.0
+
+	# The skylight.
+	var light: BreakableWindow = hub.get_node("Windows/StockSkylight") as BreakableWindow
+	await _stand(Vector3(9.4, 8.62, -17.3))
+	await _frames(20)
+	check(not light.broken and howard.global_position.y > 8.5, "it holds him while he stands there (%.2f)" % howard.global_position.y)
+	await _tap("jump")
+	await _until(func() -> bool: return light.broken, 90)
+	await _until(func() -> bool: return howard.is_on_floor() and howard.global_position.y < 6.0, 120)
+	check(light.broken and absf(howard.global_position.y - 4.92) < 0.1 and CaseState.health > 99.0, "and not when he jumps. The loft's not far down (%s, %.0f)" % [howard.global_position, CaseState.health])
+
+	# The back door.
+	var door: PickedDoor = hub.get_node("StockDoor") as PickedDoor
+	await _reach_for(door.lock.global_position, Vector3(11.85, 0.1, -21.2))
+	await _tap("interact")
+	check(_was_said(said, ["needs_pick_bank"]) and not door.lock.is_open and sounds.has("door_double"), "a deadbolt, and an opinion")
+	CaseState.gear["bypass_pick"] = 1
+	await _tap("interact")
+	await _until(func() -> bool: return door.lock.is_open, 90)
+	await _frames(90)
+	await _walk(Vector3(12.2, 0.1, -21.2), Vector3(0, 0, 1), 80)
+	check(door.lock.is_open and howard.global_position.z > -19.2, "the lockpick has it (%s)" % howard.global_position)
+
+	# What each tool looks like in his hands.
+	var moved: Dictionary[String, Vector3] = {}
+	for tool_name: String in Howard.WORKS:
+		howard._show_tool(tool_name, 1.0)
+		var from: Vector3 = howard._tool_hand.rotation
+		var most: Vector3 = Vector3.ZERO
+		for i: int in 40:
+			await _frames(1)
+			most = most.max((howard._tool_hand.rotation - from).abs())
+		moved[tool_name] = most
+		await _frames(30)
+	check(moved["prybar"].max_axis_index() == 0 and moved["bolt_cutters"].max_axis_index() == 1 and moved["bypass_pick"].max_axis_index() == 2, "one's leaned on, one's squeezed and one's wound (%s)" % str(moved))
+	check(not howard._tool_hand.visible, "and they go back in the coat")
+
+	# Three slabs over the side road.
+	var slabs: Array[CrumblingLedge] = []
+	for i: int in 3:
+		slabs.append(hub.get_node("Ledges/Bridge%d" % (i + 1)) as CrumblingLedge)
+	await _stand(slabs[0].global_position + Vector3.UP * 0.03)
+	await _until(func() -> bool: return slabs[0]._time > 0.0, 30)
+	var early: float = slabs[0]._time * 60.0
+	var stood: int = 0
+	check(slabs[0]._grind.playing and slabs[0]._dust.emitting and sounds.has("stone_crack"), "it starts the moment he's on it")
+	await _frames(40)
+	var gap: float = (slabs[0]._whole.get_child(0) as Node3D).position.distance_to(slabs[0]._pieces[0].origin)
+	check(gap > 0.012, "the joints open (%.0f mm)" % (gap * 1000.0))
+	while slabs[0].standing and stood < 60:
+		await _frames(1)
+		stood += 1
+	check(absf((early + stood + 40) / 60.0 - 0.9) < 0.06, "nine tenths of a second (%.2f)" % ((early + stood + 40) / 60.0))
+	await _until(func() -> bool: return howard.is_on_floor() and not howard.is_busy(), 700)
+	CaseState.health = 100.0
+	var gone: int = 0
+	while not slabs[0].standing and gone < 900:
+		await _frames(1)
+		gone += 1
+	check(slabs[0].standing and gone > 300, "then it's back")
+	# Whoever is on the road can have an opinion some other time.
+	get_tree().call_group(&"lookouts", &"stand_down")
+	await _stand(Vector3(30.6, 8.3, 10.0))
+	CaseState.health = 100.0
+	howard.look_at_point(howard.eye_position() + Vector3.LEFT)
+	Input.action_press("move_forward")
+	Input.action_press("run")
+	for hop: int in 400:
+		# From the roof, and then the moment he's down on each of them.
+		if howard.is_on_floor() and howard.global_position.x < 28.9 and howard.global_position.x > 19.4:
+			Input.action_press("jump")
+			await _frames(2)
+			Input.action_release("jump")
+		await _frames(1)
+		if howard.global_position.x < 18.6 or howard.global_position.y < 6.5:
+			break
+	_let_go_of_everything()
+	await _frames(20)
+	check(howard.global_position.x < 19.4 and howard.global_position.y > 8.5 and CaseState.health > 99.0, "at a run, over the road and onto the drug store (%s)" % howard.global_position)
+
+	# Out of sight, with somebody looking for him.
+	var nooks: Array[Node] = hub.get_node("HideSpots").get_children()
+	var looks: Dictionary[int, bool] = {}
+	goon.stand_down()
+	goon.set_physics_process(false)
+	for node: Node in nooks:
+		var nook: HideSpot = node as HideSpot
+		looks[nook.look] = true
+		howard._set_crouch(true)
+		await _stand(nook.global_transform * Vector3(0, 0.05, 0.1))
+		goon.state = StreetGoon.State.HUNTING
+		goon.here = true
+		goon.global_position = nook.global_transform * Vector3(0, 0.05, 2.6)
+		goon._facing = -nook.global_basis.z
+		check(howard.crouching and HideSpot.hides(howard) and not goon.can_see(howard), "%s: he walks straight past" % nook.name)
+		check(howard.global_position.distance_to(nook.global_transform * Vector3(0, 0.05, 0.1)) < 0.35, "%s: and there's room in it" % nook.name)
+	check(looks.size() == HideSpot.Look.size(), "five sorts of low place")
+	howard._set_crouch(false)
+	goon.set_physics_process(true)
+
+	# Doors.
+	var doors: Array[Node] = hub.find_children("*", "LockedDoor", true, false)
+	var known: int = 0
+	for node: Node in doors:
+		var one: LockedDoor = node as LockedDoor
+		if not one.line.is_empty():
+			known += 1
+			check(one.lit and LoreDB.has_loop(one.line), "%s: there's a lamp on, and he knows whose" % one.line)
+	check(doors.size() >= 15 and known >= 9, "%d doors, and he knows %d of them" % [doors.size(), known])
+	check(doors.all(func(n: Node) -> bool: return (n as Node3D).global_position.distance_to(Vector3(-57.0, 1.6, 63.4)) > 2.0), "nobody rattles the one with salt on the step")
+	var jess: LockedDoor = doors.filter(func(n: Node) -> bool: return (n as LockedDoor).line == "door_jess")[0] as LockedDoor
+	await _reach_for(jess.global_position, jess.global_position + Vector3(0.1, -1.0, -1.1))
+	check(howard.in_reach() != null and howard.in_reach().get_parent() == jess, "the handle's in reach from the mat")
+	sounds.clear()
+	await _tap("interact")
+	await _frames(50)
+	check(sounds.count("door_double") == 1, "one sound for it, with both knocks in")
+	jess._tried(howard)
+	var lever: Node3D = jess._handle.get_node("Lever") as Node3D
+	var turns: int = 0
+	var down: bool = false
+	for i: int in 50:
+		await _frames(1)
+		var now: bool = lever.rotation.z > 0.3
+		turns += 1 if now and not down else 0
+		down = now
+	check(turns == 2 and absf(lever.rotation.z) < 0.02, "clack, clack: the handle goes down twice (%d)" % turns)
+	check(_was_said(said, ["door_jess"]), "and he knows whose lamp that is")
+
+	# Number 29.
+	var sealed: SealedDoor = hub.get_node("SealedDoor") as SealedDoor
+	var radio: StoreRadio = hub.get_node("Radios/SealedRadio") as StoreRadio
+	check((sealed.get_node("Number2") as Label3D).text + (sealed.get_node("Number9") as Label3D).text == "29", "it's number 29")
+	await _stand(Vector3(-22.6, 0.2, -6.4))
+	await _frames(220)
+	check((radio._player.playing or radio._player.stream_paused) and radio.cutoff() < 900.0 and radio.cutoff() > StoreRadio.SHUT_HZ, "a radio, through a door (%.0f Hz)" % radio.cutoff())
+	said.clear()
+	for i: int in LoreDB.all_lines("sealed_door").size():
+		sealed._tried(howard)
+		await _frames(45)
+	check(said.any(func(t: String) -> bool: return t.contains("coat")) and said.any(func(t: String) -> bool: return t.contains("my father's brand")), "he knows the coat, and the smoke")
+	check(sealed.find_children("*", "ToolLock", true, false).is_empty() and not sealed.has_method(&"take_kick"), "and nothing he owns opens it")
+	SoundBank.played.disconnect(ear)
 
 
 ## Whether the last thing SoundBank put in his own ears was one of those.

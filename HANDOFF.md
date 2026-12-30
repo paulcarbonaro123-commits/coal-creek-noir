@@ -1,5 +1,42 @@
 # Handoff
 
+## Prompt 06: things to throw, glass, ledges, doors and three tools
+
+One new key: with something in his hand, `G` throws it, the same as the left mouse button. Otherwise `G` is still a brass slug.
+
+First versions of nearly all of this were in 2.5 and 3.0. What changed:
+
+- **Throwing** (`scripts/player/throw_hand.gd`): bricks are half-bricks now, and there are cobbles. Eighteen more things lying about, on Coal Street, Breaker Street and Mulberry Row. A stick snaps in two on whatever it hits. **A bug from before:** anything thrown was silent for its first
+  second, so a short throw didn't clatter. It does now.
+- **Glass you can go through:** the back of the bank has a tall window, a skylight and a deadbolted door, and behind them a stockroom with a loft over it.
+- **Ledges** hold for 0.9 s (it was 0.85) and are back after 12 (it was 7). They grind, and the joints open. Three more make a way over the side road, from the union hall's roof to the drug store's, on what's left of a footbridge.
+- **Hide spots:** four new ones. Each was tried with a man hunting for him right in front of it.
+- **Locked doors** all make one sound, twice, and the handle goes down twice. Nine of them have a lamp on and somebody he has a remark about, Jess's among them.
+- **Number 29**, by the hardware store, has its number, a radio that plays the first half of a tune, and a coat on a hook behind the glass. Three new lines.
+- **The tools** have the names that were asked for, and each moves differently in his hands. An old save keeps its tools.
+
+| Where (spoilers) | What |
+| --- | --- |
+| Behind the bank, x 9.6 | The window. Anything thrown, a boot or a round |
+| The bank's roof, x 9.7 | The skylight. Jump on it. The drop is free |
+| Behind the bank, x 12.2 | The back door. The lockpick |
+| In there | 14 scrip, a nailed crate with 12 in it, and boxes with street names on |
+| The union hall's roof, west edge | The slabs. 10 scrip on the drug store's ridge |
+| Out of sight | The dumpster in the alley, the back stairs in the lot, a loading table and a duct on the side road |
+
+- **Vault:** new sections in `Tools_and_Medicine`, the door in `World_1`, and three rows in the syndicate note's *What's fair* table. All `review`.
+- **New slot:** `cobble`. `brick` is a half now. **New tune:** `muzak_sealed`.
+- **Checks:** smoke part `bricks_and_glass` (63), and a test in `godot.test.js`.
+- **Measured** on the RTX 3050 laptop at 1080p High, one run, six places: 8 to 11 ms, and 1.61 to 1.65 GB. That's close to the 1.7 GB limit.
+- **Not checked by a person:** the new sounds, how far throws feel, and whether 0.9 seconds is fair.
+
+**Where the request and the vault disagreed**
+
+- *A cigar brand* behind number 29 is his father's **pipe tobacco**. The only cigars in the vault are Harlan Cross's, and that would have pointed at him.
+- *Residential back doors:* he doesn't break into anybody's house. The lockpick's doors are the bank, the archive and the empty house at 410.
+
+---
+
 ## Prompt 05: a hand on the iron, what it costs him, and a coffee
 
 No new keys. The stamina, the urn and the iced wire were in 2.5 already. What changed:
@@ -26,7 +63,7 @@ No new keys. The stamina, the urn and the iced wire were in 2.5 already. What ch
 - **`npm run godot:foley`** now fetches a 142 MB pack for one folder in it. That's only for changing a cut.
 - **Not checked by a person:** how any of the breathing sounds, how loud it is, and whether the shaking is too much or too little.
 
-**For the user to decide:** falling off the iced wire mostly lands him on somebody's roof, three meters down, which is free. The two bars are for getting off the roof. If the fall itself should hurt, the wire has to move.
+**Decided:** the iced wire stays where it is. Falling off it mostly lands him on somebody's roof, three meters down, which is free. The two bars are for getting off the roof.
 
 ---
 

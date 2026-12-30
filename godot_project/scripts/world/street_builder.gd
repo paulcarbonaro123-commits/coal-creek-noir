@@ -17,6 +17,8 @@ func _ready() -> void:
 	_shop()
 	_clinic()
 	_back_lot()
+	_stockroom()
+	_footbridge()
 	_cellar()
 	_edges()
 	_street_furniture()
@@ -117,6 +119,8 @@ func _building(b: Dictionary) -> void:
 		_batch.block(Vector3(x0, s["door_h"], s["door0"]), Vector3(s["x0"], s["h"], s["door1"]), wall)
 		_batch.block(Vector3(x0, -0.25, s["z0"]), Vector3(s["x1"], 0.15, s["z1"]), _mat("wood", Color("8a7360")), "wood", 0.0)
 		_batch.block(Vector3(x0 - 0.3, -0.1, float(s["door0"]) - 0.1), Vector3(x0, 0.08, float(s["door1"]) + 0.1), trim, "concrete", 0.02)
+	elif b.get("stock", false):
+		_carve(AABB(Vector3(x0, -0.25, back), Vector3(x1 - x0, h + 0.25, face - back)), wall, "concrete")
 	else:
 		_batch.block(Vector3(x0, -0.25, minf(face, back)), Vector3(x1, h, maxf(face, back)), wall, "concrete", 0.04)
 
@@ -152,7 +156,11 @@ func _building(b: Dictionary) -> void:
 	else:
 		# Tar and gravel, a hatch, and two vents nobody has looked at since the furnace went.
 		var tar: Material = _mat("asphalt", Color("8d9092"))
-		_batch.block(Vector3(x0 + 0.02, h - 0.02, minf(face - out * 0.3, back)), Vector3(x1 - 0.02, h + 0.012, maxf(face - out * 0.3, back)), tar, "asphalt", 0.0)
+		var flat: AABB = AABB(Vector3(x0 + 0.02, h - 0.02, minf(face - out * 0.3, back)), Vector3(x1 - x0 - 0.04, 0.032, deep - 0.3))
+		if b.get("stock", false):
+			_carve(flat, tar, "asphalt")
+		else:
+			_batch.block(flat.position, flat.end, tar, "asphalt", 0.0)
 		for vent: Vector2 in [Vector2(x0 + 2.2, face - out * deep * 0.62), Vector2(x1 - 2.4, face - out * deep * 0.78)]:
 			_batch.add_arrays(MeshKit.lathe_arrays(PackedVector2Array([Vector2(0.13, 0), Vector2(0.13, 0.5), Vector2(0.24, 0.52), Vector2(0.24, 0.6), Vector2(0, 0.74)]), 16), _mat("rust"), Transform3D(Basis.IDENTITY, Vector3(vent.x, h, vent.y)))
 			_batch.solid(Vector3(vent.x - 0.16, h, vent.y - 0.16), Vector3(vent.x + 0.16, h + 0.7, vent.y + 0.16), "metal")
@@ -165,6 +173,34 @@ func _building(b: Dictionary) -> void:
 	for y: float in [0.9, 2.8, 4.7]:
 		_batch.box(Vector3(px - 0.08, y, pz - 0.07), Vector3(px + 0.08, y + 0.06, pz + 0.07), _mat("rust"))
 	_batch.commit(b["id"])
+
+
+## A block with the STOCKROOM's holes cut out of it. Each hole takes whatever it touches apart into the pieces on its six sides.
+func _carve(whole: AABB, look: Material, surface: String) -> void:
+	var pieces: Array[AABB] = [whole]
+	for hole: Array in (StreetLayout.STOCKROOM["holes"] as Dictionary).values():
+		var gap: AABB = AABB(Vector3(hole[0], hole[2], hole[4]), Vector3(float(hole[1]) - float(hole[0]), float(hole[3]) - float(hole[2]), float(hole[5]) - float(hole[4])))
+		var left: Array[AABB] = []
+		for piece: AABB in pieces:
+			if not piece.intersects(gap):
+				left.append(piece)
+				continue
+			var low: Vector3 = piece.position
+			var high: Vector3 = piece.end
+			for axis: int in [1, 0, 2]:
+				if gap.position[axis] > low[axis]:
+					var top: Vector3 = high
+					top[axis] = gap.position[axis]
+					left.append(AABB(low, top - low))
+					low[axis] = gap.position[axis]
+				if gap.end[axis] < high[axis]:
+					var from: Vector3 = low
+					from[axis] = gap.end[axis]
+					left.append(AABB(from, high - from))
+					high[axis] = gap.end[axis]
+		pieces = left
+	for piece: AABB in pieces:
+		_batch.block(piece.position, piece.end, look, surface, 0.0)
 
 
 ## A room behind the front, with a floor in it: { x0, x1, deep, h, door0, door1, floor, trim, boarded }. The walls are what's left of the building. What's in the room is a ShopRoom.
@@ -290,7 +326,9 @@ func _storefront(b: Dictionary, face: float, out: float, trim: Material, wood: M
 	if not b["id"] in ["union", "hardware"]:
 		var knob: LockedDoor = LockedDoor.new()
 		knob.lit = front == "open"
-		knob.position = Vector3(middle + 0.3, 1.2, face + out * 0.1)
+		knob.line = b.get("knock", "")
+		knob.position = Vector3(middle + 0.44 * out, 1.17, face + out * 0.056)
+		knob.rotation.y = 0.0 if out > 0.0 else PI
 		add_child(knob)
 	# The door, set back behind its frame, with a transom over it.
 	for x: float in [door0 - 0.14, door1]:
@@ -300,7 +338,6 @@ func _storefront(b: Dictionary, face: float, out: float, trim: Material, wood: M
 	for panel: float in [0.35, 1.3]:
 		_face_box(door0 + 0.16, door1 - 0.16, panel, panel + 0.8, face, out, 0.075, wood)
 	_face_box(door0, door1, 2.36, 2.8, face, out, 0.03, PBRMaterialLibrary.worn(Color("22272b"), 0.12), 0.0)
-	_batch.add_arrays(MeshKit.lathe_arrays(PackedVector2Array([Vector2(0, -0.035), Vector2(0.03, -0.02), Vector2(0.03, 0.02), Vector2(0, 0.035)]), 12), PBRMaterialLibrary.worn(Color("a07c3c"), 0.3, 0.9, 0.1), Transform3D(Basis.IDENTITY, Vector3(door1 - 0.1, 1.15, face + out * 0.1)))
 
 
 ## Something to see against a lit window.
@@ -512,7 +549,7 @@ func _back_lot() -> void:
 	# The bank's alley side was never rendered. It's the brick that the sign is painted on.
 	_batch.box(Vector3(-0.012, 0.0, -19.96), Vector3(0.0, 8.0, -8.04), _mat("brick_red", Color("b7a79c")), 0.0)
 	# Backs of the buildings, so the alley has something to look at.
-	for x: float in [2.0, 5.5, 9.0]:
+	for x: float in [2.0, 5.5]:
 		_batch.box(Vector3(x, 1.6, -20.12), Vector3(x + 1.1, 3.1, -20.0), cap)
 		_batch.box(Vector3(x + 0.1, 1.7, -20.14), Vector3(x + 1.0, 3.0, -20.1), PBRMaterialLibrary.worn(Color("171b20"), 0.1), 0.0)
 
@@ -625,6 +662,105 @@ static func chain_link() -> StandardMaterial3D:
 	_chain.uv1_scale = Vector3.ONE * 5.0
 	_chain.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 	return _chain
+
+
+# -------------------------------------------------------- behind the bank
+## The inside of it: boards on both floors, shelves of boxes with street names on, a ladder, and one bulb a floor that nobody has turned off. The glass and the door are nodes in the scene.
+func _stockroom() -> void:
+	_begin("Stockroom")
+	var s: Dictionary = StreetLayout.STOCKROOM
+	var x0: float = s["x0"]
+	var x1: float = s["x1"]
+	var z0: float = s["z0"]
+	var z1: float = s["z1"]
+	var loft: float = s["loft"]
+	var boards: Material = _mat("wood", Color("8a7a64"))
+	var plaster: Material = _mat("plaster", Color("a8a08c"))
+	var timber: Material = _mat("painted")
+	_batch.block(Vector3(x0, 0.13, z0), Vector3(x1, 0.162, z1), boards, "wood", 0.0)
+	for floor_piece: Array in [[x0, z0, x1, -16.4], [x0, -16.4, 12.3, z1]]:
+		_batch.block(Vector3(floor_piece[0], loft - 0.02, floor_piece[1]), Vector3(floor_piece[2], loft + 0.02, floor_piece[3]), boards, "wood", 0.0)
+	for level: Vector2 in [Vector2(0.16, s["top"]), Vector2(loft + 0.02, s["ceiling"])]:
+		for wall: Array in [[x0, z0, x0 + 0.015, z1], [x1 - 0.015, z0, x1, z1], [x0, z1 - 0.015, x1, z1]]:
+			_batch.box(Vector3(wall[0], level.x, wall[1]), Vector3(wall[2], level.y, wall[3]), plaster, 0.0)
+	for z: float in [-18.8, -17.4, -16.6]:
+		_batch.box(Vector3(x0, float(s["top"]) - 0.18, z), Vector3(x1, s["top"], z + 0.12), timber, 0.01)
+	# A step at the back door, and a lintel over each hole in the wall.
+	_batch.block(Vector3(11.6, -0.1, -20.35), Vector3(12.8, 0.13, -20.0), _mat("concrete"), "concrete", 0.02)
+	for lintel: Vector3 in [Vector3(8.85, 10.35, 2.65), Vector3(11.55, 12.85, 2.54)]:
+		_batch.box(Vector3(lintel.x, lintel.z, -20.07), Vector3(lintel.y, lintel.z + 0.2, -19.98), _mat("concrete", Color("a8a297")), 0.015)
+	for y: float in [0.16, loft + 0.02]:
+		_files(Vector3(x0 + 0.03, y, -18.6 if y < 1.0 else -19.6), Vector3(x0 + 0.46, y + 2.05, -15.1), y < 1.0)
+	_files(Vector3(9.2, 0.16, z1 - 0.46), Vector3(11.8, 2.2, z1 - 0.03), true)
+	# Round the hatch, so nobody walks into it reading.
+	_railing(Vector3(12.26, loft + 0.02, -16.4), Vector3(12.26, loft + 0.02, -15.05))
+	_batch.commit("stockroom", 60.0)
+	for bulb: Vector3 in [Vector3(10.9, 3.2, -17.3), Vector3(11.6, 7.2, -17.6)]:
+		_batch.add_child(MeshKit.instance(MeshKit.bar(bulb, bulb + Vector3.UP * (1.4 if bulb.y < 4.0 else 1.0), 0.006, 6), timber))
+		_batch.add_child(MeshKit.instance(MeshKit.lathe(PackedVector2Array([Vector2(0, -0.09), Vector2(0.03, -0.07), Vector2(0.034, -0.03), Vector2(0.016, 0.02), Vector2(0, 0.02)]), 14), PBRMaterialLibrary.glow(Color("ffc37a"), 2.2), bulb))
+		_lamp_at(bulb - Vector3.UP * 0.15, Color("ffbe78"), 1.1, 4.6, "StockLamp")
+		(_batch.get_child(-1) as OmniLight3D).distance_fade_enabled = true
+		(_batch.get_child(-1) as OmniLight3D).distance_fade_begin = 24.0
+	var ladder: Climbable = Climbable.new()
+	ladder.name = "StockLadder"
+	ladder.look = Climbable.Look.LADDER
+	ladder.needs_gloves = false
+	ladder.height = loft - 0.13
+	ladder.ledge = Vector3(0, loft - 0.1, 1.95)
+	ladder.position = Vector3(12.85, 0.15, z1 - 0.03)
+	ladder.rotation.y = PI
+	add_child(ladder)
+
+
+## Steel shelving with archive boxes on it, each with a label.
+func _files(low: Vector3, high: Vector3, labels: bool) -> void:
+	var steel: Material = _mat("metal", Color("7c8278"))
+	var card: Material = PBRMaterialLibrary.worn(Color("8a7450"), 0.95)
+	var label: Material = PBRMaterialLibrary.plain(Color("d8d0b8"), 0.9)
+	var along_z: bool = high.z - low.z > high.x - low.x
+	_batch.solid(low, high, "metal")
+	for shelf: int in 4:
+		var y: float = low.y + 0.08 + shelf * 0.62
+		_batch.box(Vector3(low.x, y, low.z), Vector3(high.x, y + 0.025, high.z), steel, 0.0)
+		var from: float = (low.z if along_z else low.x) + 0.08
+		var to: float = high.z if along_z else high.x
+		while from < to - 0.42 and shelf < 3:
+			var roll: int = absi(hash(Vector2(from, y))) % 7
+			if roll > 1:
+				var a: Vector3 = Vector3(low.x + 0.05, y + 0.03, from) if along_z else Vector3(from, y + 0.03, low.z + 0.05)
+				var b: Vector3 = Vector3(high.x - 0.04, y + 0.36, from + 0.34) if along_z else Vector3(from + 0.34, y + 0.36, high.z - 0.04)
+				_batch.box(a, b, card, 0.006)
+				if along_z:
+					_batch.box(Vector3(b.x, y + 0.14, from + 0.09), Vector3(b.x + 0.004, y + 0.26, from + 0.25), label, 0.0)
+				else:
+					_batch.box(Vector3(from + 0.09, y + 0.14, a.z - 0.004), Vector3(from + 0.25, y + 0.26, a.z), label, 0.0)
+			from += 0.4
+	for x: float in [low.x, high.x - 0.03]:
+		for z: float in [low.z, high.z - 0.03]:
+			_batch.box(Vector3(x, low.y, z), Vector3(x + 0.03, high.y, z + 0.03), steel, 0.0)
+	if labels and along_z:
+		RoomKit.words(_batch, "MULBERRY ROW", Vector3(high.x + 0.005, low.y + 1.99, (low.z + high.z) * 0.5), PI * 0.5, 0.09, Color("d8d0b8"))
+
+
+## Two girders over the side road with nothing much left on them. They're too thin to stand on, and he knows it.
+func _footbridge() -> void:
+	_begin("Footbridge")
+	var f: Dictionary = StreetLayout.FOOTBRIDGE
+	var iron: Material = _mat("rust")
+	for side: float in [-0.5, 0.5]:
+		var a: Vector3 = Vector3(f["x0"], f["y0"], float(f["z"]) + side)
+		var b: Vector3 = Vector3(f["x1"], f["y1"], float(f["z"]) + side)
+		var turn: float = atan2(b.y - a.y, b.x - a.x)
+		for part: Array in [[0.0, 0.035, 0.14], [-0.17, 0.035, 0.14], [-0.085, 0.16, 0.03]]:
+			_batch.turned_box((a + b) * 0.5 + Vector3.UP * (float(part[0]) - 0.02), Vector3(a.distance_to(b) + 0.3, part[1], part[2]), Vector3(0, 0, turn), iron, 0.004)
+		# What's left of a handrail.
+		for i: int in 4:
+			var foot: Vector3 = a.lerp(b, 0.12 + i * 0.25)
+			_batch.bar(foot, foot + Vector3(0.05 * (i - 1.5), 1.0 - (i % 2) * 0.3, side * 0.16), 0.016, iron)
+	for i: int in 5:
+		var at: Vector3 = Vector3(lerpf(f["x0"], f["x1"], (i + 0.5) / 5.0), lerpf(f["y0"], f["y1"], (i + 0.5) / 5.0) - 0.12, f["z"])
+		_batch.bar(at + Vector3(0, 0, -0.5), at + Vector3(0, 0, 0.5), 0.02, iron)
+	_batch.commit("footbridge")
 
 
 # ------------------------------------------------------------------- cellar

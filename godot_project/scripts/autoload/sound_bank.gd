@@ -9,7 +9,7 @@ const RATE: int = 22050
 const FOLDER: String = "res://assets/audio/"
 ## Cut by `npm run godot:foley`. CC0, all of it: see assets/CREDITS_OTHERS.md.
 const FOLEY: String = "res://assets/audio/foley/"
-const LOOPS: Array[String] = ["fire", "radiator", "neon", "hiss", "wind", "sleet", "creek", "tape_hum", "muzak_rexall", "muzak_liquor", "muzak_hall", "muzak_doctor", "muzak_diner", "muzak_pizza", "muzak_cone", "muzak_byte", "muzak_zora", "muzak_gas"]
+const LOOPS: Array[String] = ["fire", "radiator", "neon", "hiss", "wind", "sleet", "creek", "tape_hum", "muzak_rexall", "muzak_liquor", "muzak_hall", "muzak_doctor", "muzak_diner", "muzak_pizza", "muzak_cone", "muzak_byte", "muzak_zora", "muzak_gas", "muzak_sealed"]
 ## Real ones, out of real people. A short one for lead, the wind going out of him for a boot, what's left in him when he's pushed, a long one for the last, and what a man says who has been
 ## put down without being shot.
 const GROANS: Dictionary[String, Array] = {
@@ -30,10 +30,10 @@ const NAMES: Array[String] = [
 	"kick", "splinter", "land", "shot", "dry_fire", "lock_break", "clang", "lathe", "paper",
 	"wire_creak", "wood_clatter", "glass_clink", "tin", "dice_shake", "dice_wood", "shot_silenced", "phone_ring", "phone_buzz", "sleet", "creek", "weld",
 	"door_rattle", "door_clunk", "crunch", "squeak", "steam_puff", "pour",
-	"grip", "bone_thud", "sinking", "heartbeat", "match", "stone_crack", "stone_fall", "glass_break",
+	"grip", "bone_thud", "sinking", "heartbeat", "match", "stone_crack", "stone_fall", "stone_grind", "door_double", "glass_break",
 	"whistle", "evolve_jingle", "laser_sweep",
 	"coo", "flutter", "page",
-	"muzak_diner", "muzak_pizza", "muzak_cone", "muzak_byte", "muzak_zora", "muzak_gas",
+	"muzak_diner", "muzak_pizza", "muzak_cone", "muzak_byte", "muzak_zora", "muzak_gas", "muzak_sealed",
 	"dial_tick", "tumbler", "slit", "needle",
 	"record_cellar", "record_tram", "record_snow", "record_stools", "jingle_wmcp", "jingle_savings", "jingle_weather",
 	"muzak_rexall", "muzak_liquor", "muzak_hall", "muzak_doctor",
@@ -255,6 +255,8 @@ func _make(sound: String) -> AudioStreamWAV:
 		"heartbeat": return _twice(_step(0.2, 0.03, 48.0, 1.3, 0.0), 0.2)
 		"match": return _strike()
 		"stone_crack": return _burst(0.95, 0.4, 3.0, 26.0, 0.8)
+		"stone_grind": return _grinding()
+		"door_double": return _twice(_knob_and_bolt(), 0.25)
 		"stone_fall": return _burst(1.5, 0.12, 2.0, 18.0, 1.6)
 		"glass_break": return _smash()
 		"whistle": return _pea_whistle()
@@ -268,7 +270,7 @@ func _make(sound: String) -> AudioStreamWAV:
 		"slit": return _burst(0.16, 0.6, 7.0, 90.0, 0.7)
 		"needle": return _burst(0.9, 0.7, 1.8, 34.0, 0.35)
 		# The real ones are files, from `npm run godot:muzak`. Without them the set is on and nothing's playing.
-		"muzak_rexall", "muzak_liquor", "muzak_hall", "muzak_doctor", "muzak_diner", "muzak_pizza", "muzak_cone", "muzak_byte", "muzak_zora", "muzak_gas", "record_cellar", "record_tram", "record_snow", "record_stools", "jingle_wmcp", "jingle_savings", "jingle_weather": return _hum([110.0, 165.0], 0.03, 0.03)
+		"muzak_rexall", "muzak_liquor", "muzak_hall", "muzak_doctor", "muzak_diner", "muzak_pizza", "muzak_cone", "muzak_byte", "muzak_zora", "muzak_gas", "muzak_sealed", "record_cellar", "record_tram", "record_snow", "record_stools", "jingle_wmcp", "jingle_savings", "jingle_weather": return _hum([110.0, 165.0], 0.03, 0.03)
 		"fire": return _fire()
 		"rubber_thump": return _rubber()
 		"cloth_tear": return _tear()
@@ -390,6 +392,37 @@ func _twice(once: AudioStreamWAV, apart: float) -> AudioStreamWAV:
 
 
 ## A knob that turns as far as it's allowed, and a deadbolt that was expecting it.
+func _knob_and_bolt() -> AudioStreamWAV:
+	var out: PackedFloat32Array = _silence(0.24)
+	for i: int in out.size():
+		var t: float = float(i) / RATE
+		# The bolt meets the plate, the plate meets the door, and the knob has some play in it.
+		var v: float = (sin(TAU * 96.0 * t) * 0.9 + sin(TAU * 210.0 * t) * 0.5) * exp(-t * 24.0) + sin(TAU * 1180.0 * t) * exp(-t * 60.0) * 0.5 + _rng.randf_range(-1.0, 1.0) * exp(-t * 240.0) * 0.8
+		if t > 0.05:
+			v += (sin(TAU * 1730.0 * (t - 0.05)) * 0.35 + _rng.randf_range(-1.0, 1.0) * 0.3) * exp(-(t - 0.05) * 95.0)
+		out[i] = v * 0.62
+	return _pack(out, false)
+
+
+## Sandstone, moving on sandstone, for as long as it's got.
+func _grinding() -> AudioStreamWAV:
+	var out: PackedFloat32Array = _silence(1.05)
+	var low: float = 0.0
+	var deep: float = 0.0
+	var catch_at: float = 0.0
+	for i: int in out.size():
+		var t: float = float(i) / RATE
+		if _rng.randf() < 0.0016 + t * 0.002:
+			catch_at = 1.0
+		catch_at *= 0.9965
+		var hiss: float = _rng.randf_range(-1.0, 1.0)
+		low = lerpf(low, hiss, 0.2)
+		deep = lerpf(deep, hiss, 0.02)
+		out[i] = (deep * 4.2 * (0.7 + 0.3 * sin(TAU * 17.0 * t)) + low * (0.25 + catch_at * 0.9)) * (0.45 + 0.55 * t) * minf(1.0, t * 30.0)
+	return _pack(out, false)
+
+
+## A loose one.
 func _rattled() -> AudioStreamWAV:
 	var out: PackedFloat32Array = _silence(0.22)
 	for i: int in out.size():

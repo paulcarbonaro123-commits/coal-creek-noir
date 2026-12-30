@@ -2786,6 +2786,18 @@
    {
     "who": "HOWARD",
     "text": "I've knocked on a thousand doors. This is the only one that I hope nobody answers."
+   },
+   {
+    "who": "HOWARD",
+    "text": "There's a coat on a hook in there, and I know the cut of it. I've held that coat for somebody."
+   },
+   {
+    "who": "HOWARD",
+    "text": "Pipe smoke, under the door. That's my father's brand, and they quit making it in '09."
+   },
+   {
+    "who": "HOWARD",
+    "text": "That tune was on my mother's radio. I only ever knew the first half, and so does whoever's in there."
    }
   ],
   "briar": [
@@ -3708,6 +3720,64 @@
    {
     "who": "HOWARD",
     "text": "Not a thing. I owe that ridiculous man a letter."
+   }
+  ],
+  "window_in": [
+   {
+    "who": "HOWARD",
+    "text": "In through a window, at my age. I'd have me arrested."
+   }
+  ],
+  "look_foreclosures": [
+   {
+    "who": "HOWARD",
+    "text": "Foreclosures, boxed by street. Mulberry Row's got a shelf to itself."
+   }
+  ],
+  "needs_pick_bank": [
+   {
+    "who": "HOWARD",
+    "text": "A new deadbolt on a bank that's been dead two years. Somebody's still making withdrawals."
+   }
+  ],
+  "door_liquor": [
+   {
+    "who": "HOWARD",
+    "text": "Paul Demchak and a paperback, and the door's locked. He knows I only want gum."
+   }
+  ],
+  "door_laundry": [
+   {
+    "who": "HOWARD",
+    "text": "Six dryers going, and nobody folding. Somebody's clean, and in no hurry."
+   }
+  ],
+  "door_rooms": [
+   {
+    "who": "HOWARD",
+    "text": "Lamps on, desk empty, register open. I'd bet the names in it were all named Smith."
+   }
+  ],
+  "door_jess": [
+   {
+    "who": "HOWARD",
+    "text": "Jess's half. She leaves a lamp on when she's out, so nobody has to ask her where."
+   }
+  ],
+  "door_414": [
+   {
+    "who": "HOWARD",
+    "text": "Locked, thank God. They'd have laid a fifth place."
+   }
+  ],
+  "door_house": [
+   {
+    "who": "HOWARD",
+    "text": "Somebody's up. They heard the knob, and they're being very polite about it."
+   },
+   {
+    "who": "HOWARD",
+    "text": "Wrong end of the evening to meet the neighbors. You'd want a casserole."
    }
   ],
   "kids_cone": [

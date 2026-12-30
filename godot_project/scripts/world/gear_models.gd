@@ -398,7 +398,16 @@ static func whiskey_barrel(into: Node3D) -> void:
 
 
 static func brick(into: Node3D) -> void:
-	_put(into, MeshKit.box(Vector3(0.21, 0.065, 0.1), 0.007), PBRMaterialLibrary.worn(Color("8a4433"), 0.92, 0.0, 0.16), Vector3(0, 0.0325, 0))
+	var red: Material = PBRMaterialLibrary.worn(Color("8a4433"), 0.92, 0.0, 0.16)
+	_put(into, MeshKit.box(Vector3(0.09, 0.065, 0.1), 0.007), red, Vector3(-0.02, 0.0325, 0))
+	# The end that isn't there any more.
+	for bit: Array in [[Vector3(0.05, 0.058, 0.055), Vector3(0.028, 0.03, -0.018), Vector3(0.1, 0.42, 0.12)], [Vector3(0.045, 0.045, 0.05), Vector3(0.022, 0.024, 0.024), Vector3(-0.16, -0.5, 0.1)], [Vector3(0.03, 0.025, 0.035), Vector3(0.038, 0.048, 0.006), Vector3(0.4, 0.2, -0.5)]]:
+		_put(into, MeshKit.box(bit[0], 0.004), PBRMaterialLibrary.worn(Color("a05a44"), 0.97, 0.0, 0.2), bit[1], bit[2])
+
+
+## Out of the road, where the frost has been at it: a rounded granite sett.
+static func cobble(into: Node3D) -> void:
+	_put(into, MeshKit.box(Vector3(0.115, 0.08, 0.095), 0.03), PBRMaterialLibrary.worn(Color("6f7076"), 0.8, 0.0, 0.22), Vector3(0, 0.0425, 0))
 
 
 static func stick(into: Node3D) -> void:

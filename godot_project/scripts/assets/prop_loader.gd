@@ -3,7 +3,7 @@ extends RefCounted
 ## Puts a dropped-in model in a slot, or the stand-in that `fallback` builds.
 
 ## Stand-ins made of a lot of small pieces that never move by themselves. They're gathered into one mesh for each material, and every one of them in the scene shares it.
-const GATHERED: Array[String] = ["brass_scrip", "gus_cage", "coffee_trolley", "coffee_cup", "coffee_flask", "medkit", "insoles", "vest", "precinct_desk"]
+const GATHERED: Array[String] = ["brass_scrip", "gus_cage", "coffee_trolley", "coffee_cup", "coffee_flask", "medkit", "insoles", "vest", "precinct_desk", "brick"]
 
 static var _painted: Dictionary[String, BaseMaterial3D] = {}
 static var _melts: Dictionary[String, ArrayMesh] = {}

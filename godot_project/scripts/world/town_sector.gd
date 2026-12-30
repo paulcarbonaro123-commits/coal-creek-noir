@@ -186,9 +186,12 @@ func _house(h: Dictionary) -> void:
 		put.call(-0.52, 0.52, FLOOR, FLOOR + 2.15, 0.0, 0.04, RoomKit.paint(Color(h.get("door", "4a2a20")), 0.5), false)
 		for y: float in [0.25, 1.2]:
 			put.call(-0.34, 0.34, FLOOR + y, FLOOR + y + 0.75, 0.04, 0.055, RoomKit.paint(Color(h.get("door", "4a2a20")), 0.5), false)
-		if dark:
+		if dark or h.has("knock"):
 			var knob: LockedDoor = LockedDoor.new()
-			knob.position = Vector3(cx + 0.38, FLOOR + 1.05, face + out * 0.12)
+			knob.lit = not dark
+			knob.line = h.get("knock", "")
+			knob.position = Vector3(cx + 0.4 * out, FLOOR + 1.05, face + out * 0.047)
+			knob.rotation.y = PI if south else 0.0
 			add_child(knob)
 	for frame: Array in [[-0.66, -0.52, FLOOR, FLOOR + 2.3], [0.52, 0.66, FLOOR, FLOOR + 2.3], [-0.66, 0.66, FLOOR + 2.16, FLOOR + 2.3]]:
 		put.call(frame[0], frame[1], frame[2], frame[3], 0.0, 0.07, trim, false)

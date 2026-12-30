@@ -3,13 +3,14 @@ extends RigidBody3D
 ## Loose things in an alley. Each is a Jolt body with a voice: kick it, shoot it or walk into it and it clatters, and whoever is listening hears where.
 ## Only what Howard has set moving counts as noise, so the lookout never gives himself a fright.
 
-enum Kind { CRATE, BOTTLE, CAN, CINDERBLOCK, BOARD, BRICK, STICK }
+enum Kind { CRATE, BOTTLE, CAN, CINDERBLOCK, BOARD, BRICK, STICK, COBBLE }
 
 ## Heavy enough to stop a man. The rest is brushed aside, so nothing can ever pin him in a corner.
 const HEAVY: int = 64
 const LIGHT: int = 8
 const STIRRED: float = 4.0
 const HARD_LANDING: float = 0.9
+const HALVES_LAST: float = 9.0
 ## [slot, mass, box or drum size, sound, pitch, how far a good knock carries]
 const KINDS: Array[Array] = [
 	["crate", 14.0, Vector3(0.58, 0.5, 1.2), "wood_clatter", 0.75, 15.0],
@@ -17,14 +18,18 @@ const KINDS: Array[Array] = [
 	["can", 0.12, Vector3(0.09, 0.11, 0.09), "tin", 1.0, 11.0],
 	["cinderblock", 13.0, Vector3(0.4, 0.2, 0.2), "step_concrete", 0.6, 9.0],
 	["loose_board", 1.6, Vector3(1.1, 0.03, 0.14), "wood_clatter", 1.15, 11.0],
-	["brick", 2.2, Vector3(0.21, 0.065, 0.1), "step_concrete", 0.85, 14.0],
+	["brick", 1.4, Vector3(0.13, 0.065, 0.1), "step_concrete", 0.85, 14.0],
 	["stick", 0.6, Vector3(0.72, 0.045, 0.045), "wood_clatter", 1.3, 12.0],
+	["cobble", 1.6, Vector3(0.12, 0.085, 0.1), "step_concrete", 0.7, 14.0],
 ]
-## The two he can pick up, and how each sits in his fist.
+## The ones he can pick up, and how each sits in his fist.
 const IN_HAND: Dictionary[int, Transform3D] = {
 	Kind.BRICK: Transform3D(Basis(Vector3(0, 0, -1), Vector3(0, 1, 0), Vector3(1, 0, 0)), Vector3(0, 0.02, -0.05)),
 	Kind.STICK: Transform3D(Basis(Vector3(0, 0.35, -0.94), Vector3(0, 0.94, 0.35), Vector3(1, 0, 0)), Vector3(0, 0.05, -0.16)),
+	Kind.COBBLE: Transform3D(Basis.IDENTITY, Vector3(0, 0.01, -0.05)),
 }
+## Thrown at something harder than itself, at this many meters a second, it comes apart, or something comes off it.
+const SMASHES: float = 6.0
 
 @export var kind: Kind = Kind.CAN
 
@@ -62,7 +67,7 @@ func _ready() -> void:
 		box.size = size
 		collider.shape = box
 	add_child(collider)
-	if kind == Kind.BRICK or kind == Kind.STICK:
+	if IN_HAND.has(kind):
 		Interactable.ball(self, 0.24, Vector3(0, 0.04, 0)).used.connect(func(by: Howard) -> void: by.pick_up(self))
 	PropLoader.spawn(spec[0], self, shape_of(kind), Transform3D(Basis.IDENTITY, Vector3.DOWN * size.y * 0.5))
 	# The node in the scene is where it stands. The body turns about its middle.
@@ -91,9 +96,10 @@ func take_shot(_version: int, direction: Vector3) -> void:
 	_say_it(6.0)
 
 
-## From now until it settles, whatever it hits is Howard's doing.
+## From now until it settles, whatever it hits is Howard's doing, and it's heard.
 func stir() -> void:
 	_stirred = STIRRED
+	_hush = minf(_hush, 0.05)
 	sleeping = false
 
 
@@ -122,7 +128,7 @@ static func brush_past(howard: Howard) -> void:
 
 
 static func shape_of(what: int) -> Callable:
-	return [StandIns.crate, GearModels.bottle, GearModels.can, GearModels.cinderblock, GearModels.loose_board, GearModels.brick, GearModels.stick][what]
+	return [StandIns.crate, GearModels.bottle, GearModels.can, GearModels.cinderblock, GearModels.loose_board, GearModels.brick, GearModels.stick, GearModels.cobble][what]
 
 
 func _on_hit(body: Node) -> void:
@@ -132,11 +138,40 @@ func _on_hit(body: Node) -> void:
 			body.call(&"take_brick", linear_velocity.normalized() if linear_velocity.length() > 0.5 else -global_basis.z)
 		# And somebody goes to see what that was.
 		get_tree().call_group(&"lookouts", &"go_and_look", global_position, float(KINDS[kind][5]))
+		if _speed > SMASHES:
+			_smash()
 	if _speed < HARD_LANDING or _hush > 0.0:
 		return
 	if _stirred > 0.0 and body is StreetClutter:
 		(body as StreetClutter).stir()
 	_say_it(_speed)
+
+
+## A stick is two sticks. Stone only loses a corner, and says so to the whole street.
+func _smash() -> void:
+	HitPuff.at(get_parent(), global_position, linear_velocity, false)
+	if kind != Kind.STICK:
+		SoundBank.play_at("stone_crack", global_position, -5.0, 1.7 if kind == Kind.BRICK else 1.35)
+		return
+	SoundBank.play_at("splinter", global_position, -9.0, 1.5)
+	CaseState.make_noise(global_position, KINDS[kind][5])
+	for side: float in [-1.0, 1.0]:
+		var half: RigidBody3D = RigidBody3D.new()
+		half.mass = 0.3
+		half.collision_layer = 0
+		half.collision_mask = 1
+		var box: BoxShape3D = BoxShape3D.new()
+		box.size = Vector3(0.34, 0.04, 0.04)
+		var collider: CollisionShape3D = CollisionShape3D.new()
+		collider.shape = box
+		half.add_child(collider)
+		half.add_child(MeshKit.instance(MeshKit.bar(Vector3(-0.17, 0, 0), Vector3(0.17, 0, 0), 0.018, 10), PBRMaterialLibrary.material("wood")))
+		get_parent().add_child(half)
+		half.global_transform = global_transform * Transform3D(Basis.IDENTITY, Vector3(side * 0.18, 0, 0))
+		half.linear_velocity = linear_velocity * 0.4 + global_basis.x * side * 1.4 + Vector3.UP * 1.2
+		half.angular_velocity = Vector3(randf_range(-8, 8), randf_range(-8, 8), randf_range(-8, 8))
+		get_tree().create_timer(HALVES_LAST, false).timeout.connect(half.queue_free)
+	queue_free()
 
 
 func _say_it(speed: float) -> void:

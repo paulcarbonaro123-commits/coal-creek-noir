@@ -1,10 +1,10 @@
 class_name CrumblingLedge
 extends StaticBody3D
-## A shelf of old masonry that has been waiting for an excuse. It cracks and trickles while he is on it, and then it isn't there. It is back after a while, for the next go.
+## A shelf of old masonry that has been waiting for an excuse. The moment his shoes are on it, it grinds, the joints open and it trickles, and then it isn't there. It is back after a while, for the next go.
 ## The node is the middle of the top.
 
-const HOLDS: float = 0.85
-const GONE: float = 7.0
+const HOLDS: float = 0.9
+const GONE: float = 12.0
 const LUMPS: int = 6
 
 @export var size: Vector3 = Vector3(1.2, 0.34, 1.3)
@@ -18,6 +18,7 @@ var _dust: GPUParticles3D
 var _pieces: Array[Transform3D] = []
 var _lump: ArrayMesh
 var _stone: Material
+var _grind: AudioStreamPlayer3D
 
 
 func _ready() -> void:
@@ -32,7 +33,7 @@ func _ready() -> void:
 	add_child(_collider)
 	_whole = Node3D.new()
 	add_child(_whole)
-	_stone = PBRMaterialLibrary.material("concrete", Color("9d9284"))
+	_stone = PBRMaterialLibrary.material("concrete", Color("a8916f"))
 	# Three by two, with the joints showing.
 	_lump = MeshKit.box(Vector3(size.x / 3.0 - 0.02, size.y, size.z / 2.0 - 0.02), 0.035)
 	for i: int in LUMPS:
@@ -41,6 +42,9 @@ func _ready() -> void:
 		var part: MeshInstance3D = MeshKit.instance(_lump, _stone)
 		part.transform = _pieces[i]
 		_whole.add_child(part)
+	_grind = SoundBank.make_speaker("stone_grind", 2.0, 26.0)
+	_grind.position.y = -size.y
+	add_child(_grind)
 	_dust = GPUParticles3D.new()
 	_dust.amount = 30
 	_dust.lifetime = 1.3
@@ -70,12 +74,22 @@ func _physics_process(delta: float) -> void:
 	if on_it and _time <= 0.0:
 		SoundBank.play_at("stone_crack", global_position, 0.0)
 		_dust.emitting = true
+		_grind.play()
 	# Once it has started, stepping off doesn't talk it out of it.
 	if on_it or _time > 0.0:
 		_time += delta
-		_whole.position = Vector3(sin(_time * 71.0), 0.0, sin(_time * 53.0)) * 0.012 * (_time / HOLDS)
+		_open_up(_time / HOLDS)
 	if _time >= HOLDS:
 		_give_way()
+
+
+## The joints open from the middle out, and each stone finds its own angle.
+func _open_up(far: float) -> void:
+	_whole.position = Vector3(sin(_time * 71.0), 0.0, sin(_time * 53.0)) * 0.012 * far
+	for i: int in LUMPS:
+		var out: Vector3 = Vector3((i % 3) - 1.0, -0.35 - (i % 2) * 0.5, (i / 3) - 0.5)
+		var part: Node3D = _whole.get_child(i) as Node3D
+		part.transform = _pieces[i].translated(out * 0.045 * far * far) * Transform3D(Basis.from_euler(Vector3(((i % 2) - 0.5) * 0.12, 0.0, ((i % 3) - 1.0) * 0.1) * far * far), Vector3.ZERO)
 
 
 func _is_on(howard: Howard) -> bool:
@@ -88,6 +102,7 @@ func _give_way() -> void:
 	_time = 0.0
 	_collider.disabled = true
 	_whole.visible = false
+	_grind.stop()
 	SoundBank.play_at("stone_fall", global_position, 2.0)
 	CaseState.make_noise(global_position, 14.0)
 	CaseState.think_once("ledge_goes")
@@ -120,7 +135,7 @@ func _mend() -> void:
 		await get_tree().physics_frame
 	_collider.disabled = false
 	_whole.visible = true
-	_whole.position = Vector3.ZERO
+	_open_up(0.0)
 	_whole.scale = Vector3.ONE * 0.6
 	create_tween().tween_property(_whole, "scale", Vector3.ONE, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	standing = true

@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 
 const GODOT = process.env.GODOT ?? 'godot';
 const project = fileURLToPath(new URL('../godot_project', import.meta.url));
-const PARTS = ['own_business', 'opening', 'spine_and_gus', 'stamina_and_physics', 'grip_and_coffee', 'tiers_and_ledgers', 'bar_and_locks', 'camp_crew', 'travel', 'poker', 'camp_walk', 'camp_tapes', 'camp_favors', 'camp_bench', 'chase', 'hints', 'favors', 'locals', 'arm', 'save', 'detective_kit', 'weather', 'goon', 'climbing', 'wires', 'gunfire', 'bench', 'dice', 'voices', 'foley', 'precinct_and_heat', 'health_and_tools', 'falls_and_pipe', 'town_life', 'outer_districts', 'syndicate', 'movement', 'clinic', 'gate', 'clutter', 'tapes', 'kick', 'table', 'menus', 'art'];
+const PARTS = ['own_business', 'opening', 'spine_and_gus', 'stamina_and_physics', 'grip_and_coffee', 'bricks_and_glass', 'tiers_and_ledgers', 'bar_and_locks', 'camp_crew', 'travel', 'poker', 'camp_walk', 'camp_tapes', 'camp_favors', 'camp_bench', 'chase', 'hints', 'favors', 'locals', 'arm', 'save', 'detective_kit', 'weather', 'goon', 'climbing', 'wires', 'gunfire', 'bench', 'dice', 'voices', 'foley', 'precinct_and_heat', 'health_and_tools', 'falls_and_pipe', 'town_life', 'outer_districts', 'syndicate', 'movement', 'clinic', 'gate', 'clutter', 'tapes', 'kick', 'table', 'menus', 'art'];
 const AT_ONCE = Math.max(2, Math.min(8, Math.floor(availableParallelism() / 2)));
 const LIMIT = 120_000;
 

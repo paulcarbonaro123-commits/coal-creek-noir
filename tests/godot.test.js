@@ -354,6 +354,28 @@ test('four tiers in maroon, each with something to say, and ledgers that go in t
   for (const move of ['Deadbolt Buster', 'Whisper Tap', 'Arc Overload']) assert.ok(cut.includes(move), move);
 });
 
+test('bricks, glass, ledges, doors and three tools: the numbers, the names, and a door that gives nothing away', () => {
+  const ledge = text('scripts/world/crumbling_ledge.gd');
+  assert.match(ledge, /const HOLDS: float = 0\.9$/m);
+  assert.match(ledge, /const GONE: float = 12\.0$/m);
+  const bench = text('scripts/play/machinist_bench.gd');
+  const tools = readFileSync(fileURLToPath(new URL('../vault/03_Cassettes_and_Episodes/Tools_and_Medicine.md', import.meta.url)), 'utf8');
+  for (const name of ['Tempered Crowbar', 'Heavy Insulated Bolt-Cutters', 'Precision Rotary Lockpick']) { assert.ok(bench.includes(`"${name}"`), name); assert.ok(tools.includes(`| ${name} |`), name); }
+  assert.match(text('scripts/player/throw_hand.gd'), /class_name ThrowHand/);
+  assert.match(tools, /^status: review$/m);
+  const knocks = [...(text('scripts/world/street_layout.gd') + text('scripts/world/town_layout.gd')).matchAll(/"knock": "(\w+)"/g)].map((m) => m[1]);
+  assert.ok(knocks.length >= 9);
+  for (const loop of [...new Set(knocks), 'window_in', 'look_foreclosures', 'needs_pick_bank', 'sealed_door']) assert.ok(lore.lines[loop].every((l) => l.who === 'HOWARD' && l.text.length <= 125), loop);
+  assert.ok(!/"house_7"[^}]*knock/.test(text('scripts/world/town_layout.gd')), 'he leaves the door with salt on the step alone');
+  // Six things to notice, and none of them is a name.
+  assert.equal(lore.lines.sealed_door.length, 6);
+  assert.ok(!/stokes|captain|precinct|station|harlan/i.test(lore.lines.sealed_door.map((l) => l.text).join(' ') + text('scripts/world/sealed_door.gd')));
+  assert.ok(readFileSync(join(project, 'assets/audio/muzak_sealed.wav')).length > 300_000);
+  // Every hole is inside the bank, and big enough for him.
+  const holes = JSON.parse(`{${text('scripts/world/street_layout.gd').match(/"holes": \{([\s\S]*?)\}\}/)[1]}}`);
+  for (const [name, [x0, x1, y0, y1, z0, z1]] of Object.entries(holes)) { assert.ok(x0 >= 0 && x1 <= 14 && z0 >= -20.2 && z1 <= -8 && y0 > 0 && y1 <= 8.6, name); assert.ok(x1 - x0 > 0.7, name); }
+});
+
 test('voices: everybody who speaks has been cast, both sides name a recording the same way, and nothing beeps', () => {
   const cast = JSON.parse(readFileSync(fileURLToPath(new URL('../scripts/voice-cast.json', import.meta.url)), 'utf8'));
   const lines = [...spokenLines(lore).values()];

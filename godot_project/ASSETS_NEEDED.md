@@ -177,7 +177,8 @@ Origin on the ground, in the middle, unless it says otherwise. Collision stays a
 - [ ] `prybar.glb` : Steel prybar, 0.52 m along Z, claw toward -Z
 - [ ] `bolt_cutters.glb` : Red-handled bolt cutters, 0.6 m along Z, jaws toward -Z
 - [ ] `bypass_pick.glb` : Pistol-grip lock pick with a brass drum, 0.2 m, needle toward -Z
-- [ ] `brick.glb` : One red brick, 21 cm along X
+- [ ] `brick.glb` : Half of a red brick, 13 cm along X, broken at the +X end
+- [ ] `cobble.glb` : One granite cobble with rounded edges, 12 cm, resting on its origin
 - [ ] `stick.glb` : Broken broom handle, 0.72 m along X
 - [x] `briar_pipe.glb` : Smoking pipe, 15 cm, bowl toward -Z
 
@@ -215,7 +216,7 @@ One folder a slot, 1K. Inside, any names that contain `Color` (or `albedo`, `dif
 
 Each has a synthesized stand-in. `.ogg` or `.wav`, mono, by these names:
 
-`step_asphalt`, `step_concrete`, `step_dirt`, `step_snow`, `step_tile`, `step_metal`, `step_wood`, `rubber_thump`, `cloth_tear`, `fire`, `radiator`, `neon`, `hiss`, `wind`, `tape_hum`, `drip`, `knock`, `coin`, `cup`, `cassette`, `learn`, `kick`, `splinter`, `land`, `shot`, `dry_fire`, `lock_break`, `clang`, `lathe`, `paper`, `wire_creak`, `wood_clatter`, `glass_clink`, `tin`, `dice_shake`, `dice_wood`, `shot_silenced`, `phone_ring`, `phone_buzz`, `sleet`, `creek`, `weld`, `door_rattle`, `door_clunk`, `crunch`, `squeak`, `steam_puff`, `pour`, `grip`, `bone_thud`, `sinking`, `heartbeat`, `match`, `stone_crack`, `stone_fall`, `glass_break`, `whistle`, `evolve_jingle`, `laser_sweep`, `coo`, `flutter`, `page`, `muzak_diner`, `muzak_pizza`, `muzak_cone`, `muzak_byte`, `muzak_zora`, `muzak_gas`, `dial_tick`, `tumbler`, `slit`, `needle`, `record_cellar`, `record_tram`, `record_snow`, `record_stools`, `jingle_wmcp`, `jingle_savings`, `jingle_weather`, `muzak_rexall`, `muzak_liquor`, `muzak_hall`, `muzak_doctor`
+`step_asphalt`, `step_concrete`, `step_dirt`, `step_snow`, `step_tile`, `step_metal`, `step_wood`, `rubber_thump`, `cloth_tear`, `fire`, `radiator`, `neon`, `hiss`, `wind`, `tape_hum`, `drip`, `knock`, `coin`, `cup`, `cassette`, `learn`, `kick`, `splinter`, `land`, `shot`, `dry_fire`, `lock_break`, `clang`, `lathe`, `paper`, `wire_creak`, `wood_clatter`, `glass_clink`, `tin`, `dice_shake`, `dice_wood`, `shot_silenced`, `phone_ring`, `phone_buzz`, `sleet`, `creek`, `weld`, `door_rattle`, `door_clunk`, `crunch`, `squeak`, `steam_puff`, `pour`, `grip`, `bone_thud`, `sinking`, `heartbeat`, `match`, `stone_crack`, `stone_fall`, `stone_grind`, `door_double`, `glass_break`, `whistle`, `evolve_jingle`, `laser_sweep`, `coo`, `flutter`, `page`, `muzak_diner`, `muzak_pizza`, `muzak_cone`, `muzak_byte`, `muzak_zora`, `muzak_gas`, `muzak_sealed`, `dial_tick`, `tumbler`, `slit`, `needle`, `record_cellar`, `record_tram`, `record_snow`, `record_stools`, `jingle_wmcp`, `jingle_savings`, `jingle_weather`, `muzak_rexall`, `muzak_liquor`, `muzak_hall`, `muzak_doctor`
 
 ## Recordings: `godot_project/assets/audio/foley/` and `vo/`
 

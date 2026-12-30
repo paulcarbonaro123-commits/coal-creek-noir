@@ -71,15 +71,13 @@ const GETS_WIND: float = 1.1
 ## Bars back from a field kit, and how long it takes with cold hands.
 const KIT_MENDS: int = 2
 const KIT_TAKES: float = 1.5
-const THROW: float = 14.5
 ## Where his hands are, from his eyes: the gun low on the right, the lamp low on the left.
 const GUN_AT: Vector3 = Vector3(0.15, -0.165, -0.36)
 const LAMP_AT: Vector3 = Vector3(-0.2, -0.2, -0.4)
 ## How the gun sits in the glove, and how the other fist turns to hold a lamp level.
 const GUN_IN_HAND: Vector3 = Vector3(0, 0, 0)
 const LAMP_FIST: Vector3 = Vector3(1.35, 0, 0)
-## A brick in the left hand, and the pipe near his chin.
-const CARRY_AT: Vector3 = Vector3(-0.24, -0.22, -0.46)
+## The pipe, near his chin.
 const PIPE_AT: Vector3 = Vector3(-0.05, -0.165, -0.34)
 ## A paper cup, out of the picture and at his mouth, and how long it takes to get there.
 const CUP_LOW: Vector3 = Vector3(0.2, -0.5, -0.34)
@@ -87,6 +85,8 @@ const CUP_HIGH: Vector3 = Vector3(0.05, -0.15, -0.34)
 const CUP_UP: float = 0.45
 const CUP_GRIP: float = 0.16
 const RAISE: float = 0.32
+## What each tool does in his hands, three times: a crowbar is leaned on, bolt-cutters are squeezed, and a pick is wound.
+const WORKS: Dictionary[String, Vector3] = {"prybar": Vector3(0.62, 0.0, 0.1), "bolt_cutters": Vector3(-0.12, 0.34, 0.0), "bypass_pick": Vector3(0.0, 0.05, 0.7)}
 const LIGHTS_OUT: float = 14.0
 const DAZZLE: float = 6.0
 
@@ -121,13 +121,14 @@ var _lamp_hand: Node3D
 var _lamp_held: Node3D
 var _hook_hand: Node3D
 var _hook_wait: float = 0.0
+var throw_hand: ThrowHand
 ## What he picked up off the ground, as a StreetClutter.Kind, or -1.
-var carrying: int = -1
+var carrying: int:
+	get:
+		return throw_hand.kind
 var smoking: bool = false
 ## A line about why not, somewhere he'd never draw it. "" anywhere else.
 var keeps_it_holstered: String = ""
-var _carry_hand: Node3D
-var _carry_held: Node3D
 var _briar: BriarPipe
 var _smoke_time: float = 0.0
 ## Seconds of gauze left, and whatever tool is in his hands.
@@ -244,13 +245,9 @@ func _ready() -> void:
 	hands = ClimbingHands.new()
 	hands.of = self
 	_camera.add_child(hands)
-	_carry_hand = Node3D.new()
-	_carry_hand.visible = false
-	_carry_hand.position = CARRY_AT
-	_camera.add_child(_carry_hand)
-	var grasp: FirstPersonArm = FirstPersonArm.make(true)
-	grasp.rotation = LAMP_FIST
-	_carry_hand.add_child(grasp)
+	throw_hand = ThrowHand.new()
+	throw_hand.of = self
+	_camera.add_child(throw_hand)
 	_briar = BriarPipe.new()
 	_briar.position = PIPE_AT
 	_briar.visible = false
@@ -331,7 +328,11 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("reload"):
 		_reload()
 	elif event.is_action_pressed("decoy"):
-		toss_decoy()
+		# G throws whatever's in his hand, and otherwise it's a slug out of his pocket.
+		if carrying >= 0:
+			throw_it()
+		else:
+			toss_decoy()
 
 
 # ---------------------------------------------------------------- who has him
@@ -560,8 +561,7 @@ func _process(delta: float) -> void:
 	_lamp_hand.position = LAMP_AT + Vector3(-carry.x, carry.y, 0.0) + Vector3(-lamp * 0.08, -lamp * 0.32, lamp * 0.05)
 	_lamp_hand.rotation = Vector3(-lamp * 0.6, 0.0, -lamp * 0.3)
 	_lamp_hand.visible = _lamp_up > 0.0 and free
-	_carry_hand.visible = carrying >= 0 and free
-	_carry_hand.position = CARRY_AT + Vector3(-carry.x, carry.y, 0.0)
+	throw_hand.carry(delta, Vector3(-carry.x, carry.y, 0.0), free)
 	if not is_busy():
 		var near: bool = in_reach() != null and not high.is_aloft()
 		_set_in_reach(near)
@@ -682,8 +682,17 @@ func _land(speed: float) -> void:
 				if not is_busy():
 					CaseState.say_if_quiet("roof_drop" if bars > 1 else "fall_hard")).set_delay(GETS_WIND)
 		hurt(bars * CaseState.BAR + 0.1 * (bars / 3), false)
+	_lands_on(speed)
 	SoundBank.play_at("land", global_position, -10.0 + minf(speed, 9.0) - (9.0 if soft else 0.0))
 	CaseState.make_noise(global_position, minf(16.0, speed * 1.6) * (0.35 if soft else 1.0) * EnvironmentRig.value("steps"))
+
+
+## A skylight holds a man who's standing on it. It doesn't hold one who has jumped.
+func _lands_on(speed: float) -> void:
+	var from: Vector3 = global_position + Vector3.UP * 0.2
+	var hit: Dictionary = get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(from, from + Vector3.DOWN * 0.6, 1))
+	if not hit.is_empty() and (hit["collider"] as Object).has_method(&"take_weight"):
+		(hit["collider"] as Object).call(&"take_weight", speed)
 
 
 ## In bars, for a drop of so many meters.
@@ -849,56 +858,32 @@ func _show_tool(tool_name: String, seconds: float) -> void:
 	_tool_hand.position = rest + Vector3(0.05, -0.3, 0.1)
 	_tool_hand.rotation = Vector3(0.1, 0.25, 0.0)
 	tween.tween_property(_tool_hand, "position", rest, seconds * 0.22).set_ease(Tween.EASE_OUT)
+	var works: Vector3 = WORKS.get(tool_name, Vector3(-0.3, 0.0, 0.0))
+	var home: Vector3 = _tool_hand.rotation
 	for i: int in 3:
-		tween.tween_property(_tool_hand, "rotation:x", 0.1 - 0.3 * (1.0 - i * 0.2), seconds * 0.1)
-		tween.tween_property(_tool_hand, "rotation:x", 0.1, seconds * 0.09)
+		tween.tween_property(_tool_hand, "rotation", home + works * (1.0 - i * 0.2), seconds * 0.1)
+		tween.tween_property(_tool_hand, "rotation", home, seconds * 0.09)
 	tween.tween_property(_tool_hand, "position", rest + Vector3(0.05, -0.35, 0.1), seconds * 0.2).set_ease(Tween.EASE_IN)
 	tween.tween_callback(func() -> void: _tool_hand.visible = false)
 
 
 # ------------------------------------------------------------ bricks and sticks
-## Off the ground and into his left hand. Whatever was in it goes down first.
+## Off the ground and into his left hand. See ThrowHand.
 func pick_up(thing: StreetClutter) -> void:
-	drop_it()
-	carrying = thing.kind
 	smoke(false)
-	_carry_held = Node3D.new()
-	_carry_hand.add_child(_carry_held)
-	PropLoader.spawn(StreetClutter.KINDS[carrying][0], _carry_held, StreetClutter.shape_of(carrying), StreetClutter.IN_HAND[carrying])
-	FirstPersonArm.hold_close(_carry_held)
-	SoundBank.play_at("step_concrete", eye_position(), -16.0, 1.3)
+	throw_hand.take(thing)
 	CaseState.think_once("brick")
-	thing.queue_free()
 
 
 func throw_it() -> bool:
-	if carrying < 0 or is_busy() or high.hands_full():
+	if is_busy() or high.hands_full() or not throw_hand.throw_it():
 		return false
-	var thing: StreetClutter = _let_fly()
-	thing.linear_velocity = look_direction() * THROW + Vector3.UP * 1.5 + velocity * 0.5
-	thing.angular_velocity = Vector3(randf_range(-9, 9), randf_range(-6, 6), randf_range(-9, 9))
-	thing.thrown = true
 	_dip_speed -= 0.3
-	SoundBank.play_at("step_dirt", eye_position(), -14.0, 1.6)
 	return true
 
 
 func drop_it() -> void:
-	if carrying >= 0 and is_inside_tree():
-		_let_fly()
-
-
-func _let_fly() -> StreetClutter:
-	var thing: StreetClutter = StreetClutter.new()
-	thing.kind = carrying as StreetClutter.Kind
-	get_parent().add_child(thing)
-	thing.global_position = eye_position() + look_direction() * 0.5 + Vector3.DOWN * 0.1
-	thing.stir()
-	carrying = -1
-	if _carry_held != null:
-		_carry_held.queue_free()
-		_carry_held = null
-	return thing
+	throw_hand.put_down()
 
 
 # ---------------------------------------------------------------- boot and gun

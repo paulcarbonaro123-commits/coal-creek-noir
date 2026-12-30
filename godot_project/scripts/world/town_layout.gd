@@ -26,7 +26,7 @@ const SNOW: Array[Array] = [
 
 ## North of the road first. `room` is a shop that can be walked into: see StreetBuilder._hollow. `lived_in` has more lamps on upstairs.
 const BUILDINGS: Array[Dictionary] = [
-	{"id": "laundry", "x0": -10.0, "x1": -1.0, "h": 6.6, "wall": "brick_dark", "sign": "SUDS & SORROWS LAUNDRY", "paint": "a9c4d0", "front": "open", "lit": "cfe0e6", "lived_in": true, "face": NORTH_FACE, "deep": DEEP},
+	{"id": "laundry", "x0": -10.0, "x1": -1.0, "h": 6.6, "wall": "brick_dark", "sign": "SUDS & SORROWS LAUNDRY", "paint": "a9c4d0", "front": "open", "lit": "cfe0e6", "knock": "door_laundry", "lived_in": true, "face": NORTH_FACE, "deep": DEEP},
 	{"id": "pizza", "x0": -1.0, "x1": 11.0, "h": 6.9, "wall": "brick_red", "sign": "SAL'S BRICK OVEN PIZZA", "paint": "e8c070", "front": "room", "flag": 10.4, "lived_in": true, "face": NORTH_FACE, "deep": DEEP,
 		"room": {"x0": 0.0, "x1": 10.0, "deep": 8.8, "h": 3.3, "door0": 1.0, "door1": 2.2, "floor": "tile", "tint": "c89a80", "trim": "7a2a1e", "lit": "ffb060"}},
 	{"id": "zora", "x0": 11.0, "x1": 19.5, "h": 6.2, "gable": 2.4, "ridge_x": false, "wall": "clapboard", "sign": "MADAME ZORA SEES", "paint": "c9a0d8", "front": "room", "face": NORTH_FACE, "deep": DEEP,
@@ -40,7 +40,7 @@ const BUILDINGS: Array[Dictionary] = [
 	{"id": "tv", "x0": 0.0, "x1": 14.0, "h": 6.8, "south": true, "wall": "brick_dark", "sign": "HONEST ED'S TV REPAIR  (ED IS OUT)", "paint": "d0a880", "front": "boarded", "lived_in": true, "face": SOUTH_FACE, "deep": DEEP},
 	{"id": "byte", "x0": 14.0, "x1": 27.0, "h": 6.6, "south": true, "wall": "brick_red", "sign": "BEAN & BYTE", "paint": "a0d8c8", "front": "room", "flag": 26.3, "lived_in": true, "face": SOUTH_FACE, "deep": DEEP,
 		"room": {"x0": 15.0, "x1": 26.0, "deep": 8.8, "h": 3.3, "door0": 16.0, "door1": 17.2, "floor": "wood", "tint": "8a7060", "trim": "2f5a54", "lit": "ffcf90"}},
-	{"id": "rooms", "x0": 27.0, "x1": 40.0, "h": 9.4, "south": true, "wall": "brick_dark", "sign": "ROOMS  BY THE WEEK OR THE MOOD", "paint": "e0c090", "front": "open", "lit": "e8a860", "curtains": true, "lived_in": true, "face": SOUTH_FACE, "deep": DEEP},
+	{"id": "rooms", "x0": 27.0, "x1": 40.0, "h": 9.4, "south": true, "wall": "brick_dark", "sign": "ROOMS  BY THE WEEK OR THE MOOD", "paint": "e0c090", "front": "open", "lit": "e8a860", "curtains": true, "knock": "door_rooms", "lived_in": true, "face": SOUTH_FACE, "deep": DEEP},
 	{"id": "bowl", "x0": 40.0, "x1": 54.0, "h": 6.0, "south": true, "wall": "stucco", "sign": "LUCKY STRIKE LANES  (LANE)", "paint": "d88870", "front": "boarded", "face": SOUTH_FACE, "deep": DEEP},
 	{"id": "video", "x0": 54.0, "x1": 64.0, "h": 6.4, "south": true, "wall": "clapboard", "sign": "BE KIND VIDEO", "paint": "90b0d8", "front": "soaped", "lived_in": true, "face": SOUTH_FACE, "deep": DEEP},
 ]
@@ -51,16 +51,16 @@ const SECTORS: Dictionary[String, AABB] = {
 	"keystone": AABB(Vector3(64, -1, 28), Vector3(36, 10, 33)),
 	"river": AABB(Vector3(99, -6, 36), Vector3(57, 14, 40)),
 }
-## Mulberry Row, from the corner. `x` is the middle of the house. The families on both sides of 414 have moved out.
+## Mulberry Row, from the corner. `x` is the middle of the house. The families on both sides of 414 have moved out. `knock` is what he says at the door if it's locked with a lamp on. The one with salt on the step hasn't got one: he leaves that door alone.
 const HOUSES: Array[Dictionary] = [
-	{"id": "house_1", "x": -18.0, "number": 406, "paint": "b8c0b8", "flag": "3a5a8a", "door": "2f4a3c"},
+	{"id": "house_1", "x": -18.0, "number": 406, "paint": "b8c0b8", "flag": "3a5a8a", "door": "2f4a3c", "knock": "door_house"},
 	{"id": "house_vacant", "x": -31.0, "number": 410, "paint": "a8a294", "dark": true, "hall": true},
-	{"id": "house_414", "x": -44.0, "number": 414, "paint": "eceae0", "trim": "f0ece0", "shutters": "2f5a3c", "flag": "2f5a3c", "door": "2f5a3c"},
+	{"id": "house_414", "x": -44.0, "number": 414, "paint": "eceae0", "trim": "f0ece0", "shutters": "2f5a3c", "flag": "2f5a3c", "door": "2f5a3c", "knock": "door_414"},
 	{"id": "house_boarded", "x": -57.0, "number": 418, "paint": "98948a", "dark": true, "boarded": true},
-	{"id": "house_6", "x": -70.0, "number": 422, "paint": "c8b090", "flag": "c89a3a"},
-	{"id": "house_2", "x": -18.0, "number": 405, "south": true, "paint": "c8a890", "flag": "8a2f28"},
-	{"id": "house_3", "x": -31.0, "number": 409, "south": true, "paint": "90a0b0", "flag": "5a3a6a", "door": "7a2a22"},
-	{"id": "house_5", "x": -44.0, "number": 413, "south": true, "paint": "b0b890", "flag": "3a6a6a"},
+	{"id": "house_6", "x": -70.0, "number": 422, "paint": "c8b090", "flag": "c89a3a", "knock": "door_house"},
+	{"id": "house_2", "x": -18.0, "number": 405, "south": true, "paint": "c8a890", "flag": "8a2f28", "knock": "door_house"},
+	{"id": "house_3", "x": -31.0, "number": 409, "south": true, "paint": "90a0b0", "flag": "5a3a6a", "door": "7a2a22", "knock": "door_jess"},
+	{"id": "house_5", "x": -44.0, "number": 413, "south": true, "paint": "b0b890", "flag": "3a6a6a", "knock": "door_house"},
 	{"id": "house_7", "x": -57.0, "number": 417, "south": true, "paint": "d0c8b8", "flag": "8a8a94", "door": "3a3a4a"},
 	{"id": "house_last", "x": -70.0, "number": 421, "south": true, "paint": "a09888", "dark": true},
 ]

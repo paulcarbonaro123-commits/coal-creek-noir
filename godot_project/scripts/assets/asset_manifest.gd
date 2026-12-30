@@ -172,7 +172,8 @@ const PROP_SLOTS: Dictionary[String, String] = {
 	"prybar": "Steel prybar, 0.52 m along Z, claw toward -Z",
 	"bolt_cutters": "Red-handled bolt cutters, 0.6 m along Z, jaws toward -Z",
 	"bypass_pick": "Pistol-grip lock pick with a brass drum, 0.2 m, needle toward -Z",
-	"brick": "One red brick, 21 cm along X",
+	"brick": "Half of a red brick, 13 cm along X, broken at the +X end",
+	"cobble": "One granite cobble with rounded edges, 12 cm, resting on its origin",
 	"stick": "Broken broom handle, 0.72 m along X",
 	"briar_pipe": "Smoking pipe, 15 cm, bowl toward -Z",
 }

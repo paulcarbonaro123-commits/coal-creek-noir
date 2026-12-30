@@ -42,7 +42,7 @@ func _try(by: Howard) -> void:
 	if is_open:
 		return
 	if not CaseState.has_mod(needs):
-		SoundBank.play_at("door_rattle", global_position, -6.0)
+		SoundBank.play_at("door_double" if needs == "bypass_pick" else "door_rattle", global_position, -4.0)
 		CaseState.say(wants)
 		return
 	enabled = false
