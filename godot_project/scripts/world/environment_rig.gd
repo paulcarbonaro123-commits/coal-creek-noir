@@ -63,6 +63,9 @@ func _ready() -> void:
 	if environment == null:
 		push_error("EnvironmentRig: no environment set")
 		return
+	# What it came with. A vision goes up or down from there, and the resource is shared.
+	if not environment.has_meta(&"exposure"):
+		environment.set_meta(&"exposure", environment.tonemap_exposure)
 	var sky: Sky = Sky.new()
 	sky.radiance_size = Sky.RADIANCE_SIZE_128
 	sky.process_mode = Sky.PROCESS_MODE_QUALITY
@@ -78,6 +81,7 @@ func _ready() -> void:
 	# With nothing but trees out there, the fog is as thick over them as behind them.
 	environment.fog_sky_affect = 0.35 if town_on_the_horizon else 0.85
 	GraphicsSettings.apply(environment)
+	add_to_group(&"environment_rigs")
 	_moon = get_parent().get_node_or_null("Moon") as DirectionalLight3D
 	_air = WeatherAir.new()
 	add_child(_air)
@@ -94,7 +98,7 @@ func set_weather(to: Weather, at_once: bool = false) -> void:
 	_air.turn_to(to, at_once)
 	if at_once:
 		now = KINDS[to].duplicate()
-		_put_on()
+		put_on()
 	weather_changed.emit(to)
 
 
@@ -115,19 +119,20 @@ func _process(delta: float) -> void:
 	var to: Dictionary = KINDS[weather]
 	for key: String in to:
 		now[key] = (_from[key] as Color).lerp(to[key], t) if to[key] is Color else lerpf(_from[key], to[key], t)
-	_put_on()
+	put_on()
 
 
-func _put_on() -> void:
-	environment.volumetric_fog_density = now["mist"]
+func put_on() -> void:
+	environment.volumetric_fog_density = now["mist"] * VisionDirector.mood("mist")
 	GraphicsSettings.haze = now["haze"]
-	environment.fog_density = GraphicsSettings.fog_density()
+	environment.fog_density = GraphicsSettings.fog_density() * VisionDirector.mood("mist")
+	environment.tonemap_exposure = float(environment.get_meta(&"exposure")) * VisionDirector.mood("exposure")
 	environment.fog_light_color = now["fog"]
 	environment.ambient_light_color = now["ambient"]
-	environment.ambient_light_energy = now["ambient_energy"]
+	environment.ambient_light_energy = now["ambient_energy"] * VisionDirector.mood("ambient")
 	if _moon != null:
 		_moon.light_color = now["moon"]
-		_moon.light_energy = now["moon_energy"]
+		_moon.light_energy = now["moon_energy"] * VisionDirector.mood("moon")
 	PBRMaterialLibrary.weather_ground(now["puddles"], now["damp"], now["dust"])
 
 

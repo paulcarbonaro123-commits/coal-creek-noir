@@ -568,18 +568,52 @@ test('what a fall costs, what mends it, and the doctor\'s small print are the sa
 
 test('the Style Lab: five presets, one wall to try them on, and the originals never far away', async () => {
   const root = (path) => readFileSync(fileURLToPath(new URL(`../${path}`, import.meta.url)), 'utf8').replace(/\r\n/g, '\n');
-  const { PRESETS, differences } = await import('../scripts/render-style-trials.mjs');
+  const { PRESETS, differences } = await import('../scripts/render-texture-trials.mjs');
   assert.deepEqual(PRESETS, ['0_raw', 'A_bleach_grit', 'B_sculpted_planes', 'C_inked_cavity', 'D_ps2_crunch']);
   const lab = root('scripts/style_lab.py');
   for (const name of [...PRESETS, 'CUSTOM']) assert.ok(lab.includes(`"${name}"`), name);
   for (const line of ['godot_project/assets/.raw_backup/', 'style_trials/']) assert.ok(root('.gitignore').split('\n').includes(line), line);
-  assert.equal(JSON.parse(root('package.json')).scripts['godot:style-trials'], 'node scripts/render-style-trials.mjs');
+  assert.equal(JSON.parse(root('package.json')).scripts['godot:texture-trials'], 'node scripts/render-texture-trials.mjs');
   assert.match(root('CLAUDE.md'), /scripts\/style_lab\.py/);
   const wall = text('tools/style_lineup.gd');
   for (const slot of ['sedan', 'covered_car', 'crate', 'revolver_v1', 'lamp_v1']) assert.ok(wall.includes(`PropLoader.spawn("${slot}"`), slot);
-  for (const piece of ['PBRMaterialLibrary.wet("asphalt"', 'material("brick_red")', 'material("clapboard")', 'StreetLamp.new()', 'BurnBarrel.new()', 'driver.character_id = "luther_gaines"']) assert.ok(wall.includes(piece), piece);
+  for (const piece of ['LineupStreet.new()', 'StreetLamp.new()', 'BurnBarrel.new()', 'driver.character_id = "luther_gaines"']) assert.ok(wall.includes(piece), piece);
   assert.match(text('tools/style_lineup.tscn'), /marrow_creek_night\.tres/);
   assert.deepEqual(differences(new Map([['a', '1'], ['b', '1'], ['c', '1']]), new Map([['a', '1'], ['b', '2'], ['d', '1']])), ['b', 'c', 'd']);
+});
+
+test('visions: raw to start with, four with twelve knobs each, a file that agrees, and nothing in raw but the game', async () => {
+  const root = (path) => readFileSync(fileURLToPath(new URL(`../${path}`, import.meta.url)), 'utf8').replace(/\r\n/g, '\n');
+  const { VISIONS, VIEWS, troubles } = await import('../scripts/render-style-trials.mjs');
+  const director = text('scripts/visual/vision_director.gd');
+  assert.match(director, /^const RAW: String = "0_RAW_STOCK"$/m);
+  assert.match(director, /^var current: String = RAW$/m);
+  const knobs = [...director.match(/const KNOBS[^=]*= \{\n([\s\S]*?)\n\}/)[1].matchAll(/^\t"(\w+)": \[/gm)].map((m) => m[1]);
+  assert.deepEqual(knobs, ['lens_fov', 'arch_massing', 'arch_lean_skew', 'chassis_widen_chop', 'planar_faceting', 'shadow_detail_erasure', 'focal_pool_falloff', 'light_terminator_hardness', 'rim_razor_emphasis', 'hatch_midtone', 'calligraphic_ink_weight', 'haze_slab_stepping']);
+  const table = director.match(/const VISIONS[^=]*= \{\n([\s\S]*?)\n\}/)[1];
+  const of = (name) => Object.fromEntries([...table.slice(table.indexOf(name)).split('"mood"')[0].matchAll(/"(\w+)": ([\d.]+)/g)].map(([, k, v]) => [k, Number(v)]));
+  for (const name of [...VISIONS.slice(1).map((v) => `"${v}"`), 'CUSTOM:']) assert.deepEqual(Object.keys(of(name)).sort(), [...knobs].sort(), name);
+  // What was asked for, by name.
+  assert.equal(of('"1_CHADEISSON').lens_fov, 44); assert.equal(of('"1_CHADEISSON').arch_massing, 2.4);
+  assert.equal(of('"2_BENZAL').lens_fov, 56); assert.equal(of('"2_BENZAL').shadow_detail_erasure, 0.95);
+  assert.equal(of('"3_CHISELED').lens_fov, 68); assert.equal(of('"3_CHISELED').planar_faceting, 0.88); assert.equal(of('"3_CHISELED').arch_lean_skew, 0.14);
+  assert.equal(of('"4_STARK').hatch_midtone, 1); assert.equal(of('"4_STARK').light_terminator_hardness, 1);
+  const recipe = JSON.parse(root('godot_project/vision_recipe.json'));
+  for (const knob of knobs) assert.equal(recipe[knob], of('CUSTOM:')[knob], knob);
+  // Our own shaders say nothing about any of it until the word is put in.
+  for (const name of [...director.match(/const HOOKED[^=]*= \[([^\]]+)\]/)[1].matchAll(/"(\w+)"/g)].map((m) => m[1])) {
+    const code = text(`shaders/${name}.gdshader`);
+    const bare = code.replace(/#ifdef VISION[\s\S]*?#endif/g, '');
+    assert.ok(code !== bare && !/vision_|v_plane|#include/.test(bare), name);
+  }
+  const globals = text('project.godot').split('[shader_globals]')[1];
+  for (const g of ['arch', 'shape', 'light']) assert.match(globals, new RegExp(`vision_${g}=\\{\n"type": "vec4",\n"value": Vector4\\(0, 0, 0, 0\\)`));
+  // The two copies of what the street does have to agree.
+  const warp = text('shaders/vision_warp.gdshaderinc');
+  for (const n of ['0.27 + 1.1', '0.11 - 0.6', '0.62 + 0.4', '53.5', '0.75', '0.22']) { assert.ok(warp.includes(n), n); assert.ok(director.includes(n), n); }
+  assert.deepEqual(VIEWS, ['wide', 'closeup']);
+  assert.equal(JSON.parse(root('package.json')).scripts['godot:style-trials'], 'node scripts/render-style-trials.mjs');
+  assert.deepEqual(troubles('SHADER ERROR: no\nERROR: BUG: Unreferenced static string\nfine'), ['SHADER ERROR: no']);
 });
 
 test('the syndicate: a ladder, seven cards and the ledgers go to the game, and the ending stays in the vault', () => {

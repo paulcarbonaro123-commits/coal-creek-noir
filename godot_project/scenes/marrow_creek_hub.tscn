@@ -81,6 +81,7 @@
 [ext_resource type="Script" path="res://scripts/world/padlocked_gate.gd" id="m30_19"]
 [ext_resource type="Script" path="res://scripts/world/street_clutter.gd" id="m30_20"]
 [ext_resource type="Script" path="res://scripts/world/songbirds.gd" id="p02_1"]
+[ext_resource type="Script" path="res://scripts/visual/vision_mark.gd" id="v1_1"]
 
 [node name="MarrowCreekHub" type="Node3D" unique_id=1187696515]
 script = ExtResource("1_f1g5b")
@@ -2052,3 +2053,20 @@ kind = 5
 transform = Transform3D(-0.994082, 0, -0.108637, 0, 1, 0, 0.108637, 0, -0.994082, -64, 0.05, 55)
 script = ExtResource("m30_20")
 kind = 7
+
+[node name="VisionMarks" type="Node3D" parent="."]
+
+[node name="ColossusNorth" type="Marker3D" parent="VisionMarks"]
+transform = Transform3D(0.8, 0, 0, 0, 0.8, 0, -0, 0, 0.8, -34, 0, -98)
+script = ExtResource("v1_1")
+
+[node name="ColossusEast" type="Marker3D" parent="VisionMarks"]
+transform = Transform3D(4.28626e-17, 0, -0.7, 0, 0.7, 0, 0.7, 0, 4.28626e-17, 118, 0, -14)
+script = ExtResource("v1_1")
+
+[node name="EavesCoalStreet" type="Marker3D" parent="VisionMarks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, 0)
+script = ExtResource("v1_1")
+kind = 1
+reach = 76.0
+across = 16.0

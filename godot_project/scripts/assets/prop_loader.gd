@@ -41,6 +41,7 @@ static func spawn(slot: String, parent: Node3D, fallback: Callable, at: Transfor
 		if slot in GATHERED:
 			_gather(node, slot)
 	node.name = slot.to_pascal_case()
+	node.set_meta(&"slot", slot)
 	node.transform = at
 	parent.add_child(node, true)
 	return node

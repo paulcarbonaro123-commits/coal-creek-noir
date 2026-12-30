@@ -21,6 +21,10 @@ uniform float dust : hint_range(0.0, 1.0) = 0.0;
 
 varying vec3 world_position;
 varying vec3 world_normal;
+#ifdef VISION
+// Under a vision the road is lit the way everything standing on it is. See vision_light.gdshaderinc.
+#include "res://shaders/vision_light.gdshaderinc"
+#endif
 
 void vertex() {
 	world_position = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
@@ -55,4 +59,17 @@ void fragment() {
 	float lies = dust * up * (1.0 - soak) * smoothstep(0.3, 0.85, grain + (1.0 - shape) * 0.35);
 	ALBEDO = mix(ALBEDO, vec3(0.62, 0.67, 0.74), lies * 0.8);
 	ROUGHNESS = mix(ROUGHNESS, 0.85, lies);
+#ifdef VISION
+	float mile = smoothstep(9.0, 34.0, length(VERTEX)) * vision_light.w;
+	float lost = max(vision_shape.z, mile) * (1.0 - pool);
+	vec3 broad = textureLod(albedo_map, uv, max(0.0, log2(float(textureSize(albedo_map, 0).x) / 5.0))).rgb;
+	vec3 speckle = clamp(texture(albedo_map, uv).rgb / max(broad, vec3(0.012)), vec3(0.3), vec3(3.0));
+	v_plane = normalize((VIEW_MATRIX * vec4(world_normal, 0.0)).xyz);
+	v_bumps = normalize(mix(NORMAL, v_plane, max(mile, vision_shape.y * 0.6)));
+	v_grain = mix(vec3(1.0), speckle, lost * (1.0 - mile));
+	v_shine = SPECULAR;
+	v_curve = 0.0;
+	ALBEDO = mix(ALBEDO, ALBEDO / speckle, lost);
+	NORMAL = normalize(mix(v_bumps, v_plane, lost));
+#endif
 }

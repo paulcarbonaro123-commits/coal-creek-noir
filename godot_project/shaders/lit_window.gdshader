@@ -8,8 +8,14 @@ uniform float top = 2.78;
 uniform float curtain : hint_range(0.0, 1.0) = 0.0;
 uniform sampler2D grime : repeat_enable, filter_linear_mipmap;
 varying vec3 at;
+#ifdef VISION
+#include "res://shaders/vision_warp.gdshaderinc"
+#endif
 void vertex() {
 	at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+#ifdef VISION
+	VERTEX = (inverse(MODEL_MATRIX) * vec4(vision_warp((MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz), 1.0)).xyz;
+#endif
 }
 void fragment() {
 	float up = clamp((at.y - bottom) / (top - bottom), 0.0, 1.0);

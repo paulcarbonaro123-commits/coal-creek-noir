@@ -20,6 +20,7 @@
     "godot:voices": "node scripts/godot-voices.mjs",
     "godot:foley": "node scripts/fetch-audio-cc0.mjs",
     "godot:style-trials": "node scripts/render-style-trials.mjs",
+    "godot:texture-trials": "node scripts/render-texture-trials.mjs",
     "test": "node --test \"tests/*.test.js\""
   },
   "dependencies": {

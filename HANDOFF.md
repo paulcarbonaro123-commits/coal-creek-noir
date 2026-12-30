@@ -1,5 +1,38 @@
 # Handoff
 
+## The Vision Lab: four ways of seeing Coal Street
+
+```
+npm run godot:style-trials     # style_trials/VISION_SHEET_WIDE.jpg and VISION_SHEET_CLOSEUP.jpg, 1920x1080 a panel, in under a minute
+```
+
+**`F9` goes round them in the game:** `0_RAW_STOCK`, `1_CHADEISSON_MONOLITH`, `2_BENZAL_CHIAROSCURO`, `3_CHISELED_EXPRESSIONIST`, `4_STARK_GRAPHIC_CUTOUT` and `CUSTOM`. Every session starts raw, and none of it is saved. `-- --vision=NAME` starts with one.
+
+- **`CUSTOM`** is `godot_project/vision_recipe.json`. Change a number with the game running, save, and it's on the street in half a second. A mistake in the file changes nothing, and is shown on the screen at the next `F9`.
+- **Twelve knobs**, with what each one does, in `KNOBS` in `scripts/visual/vision_director.gd`. A `mood` beside them has the ambient, the exposure, the mist's colors, and what's been built: a coal breaker with a viaduct behind it, eaves and wires, a pool of warm light.
+- **How:** `vision_surface.gdshader` stands in for every `StandardMaterial3D`, with the same maps. It cuts planes, moves corners, and works the light out itself, one lamp at a time, so what a lamp doesn't find loses its grain. `vision_ink_post.gdshader` is the pen and the
+  sheets of mist. `vision_grade.gdshader` is the last step, for the woodcut's four inks.
+- **It's only looks.** Nothing he can touch has moved. Nothing changes shape under head height, and as he climbs the street goes back to its real size, so a roof is under his feet when he gets there. From the road, in the monolith, a pipe looks a good deal longer than it is.
+- **The texture trials** from before are `npm run godot:texture-trials`.
+
+**Measured** on the RTX 3050 laptop at 1080p High, one run, two places:
+
+| | Street | Alley | Video memory |
+| --- | --- | --- | --- |
+| Raw | 10.7 ms | 11.3 ms | 1.62 to 1.63 GB |
+| Any vision | 14 to 15 ms | 13 to 14 ms | 1.69 to 1.70 GB, which is all there is. If one is picked, that's the first thing to bring down |
+
+- **Checks:** smoke part `visions`, which goes all the way round and looks at every surface on the street to see that it got its own material back, and a test in `godot.test.js`.
+- **Left alone by a vision:** glass, smoke, lettering, the pines, and the flat silhouettes, which are already drawn.
+- **Not checked by a person:** walking about in any of them, fights least of all. The camp and the station have no `VisionMark`s, so nothing is built there.
+
+**For the user to decide**
+
+- Which one, if any. Two can be mixed in `CUSTOM`.
+- Two of the names look like real artists' names. That's fine for a trial. They should be changed before anything is released.
+
+---
+
 ## Prompt 06: things to throw, glass, ledges, doors and three tools
 
 One new key: with something in his hand, `G` throws it, the same as the left mouse button. Otherwise `G` is still a brass slug.
@@ -71,7 +104,7 @@ No new keys. The stamina, the urn and the iced wire were in 2.5 already. What ch
 
 ```
 python scripts/style_lab.py --list          # the presets, and every number in them
-npm run godot:style-trials                  # all five on the real art, into style_trials/CONTACT_SHEET_WIDE.jpg and CONTACT_SHEET_CLOSEUP.jpg
+npm run godot:texture-trials                # all five on the real art, into style_trials/CONTACT_SHEET_WIDE.jpg and CONTACT_SHEET_CLOSEUP.jpg
 python scripts/style_lab.py --preset CUSTOM # put one on. Then open the project, or run --import
 python scripts/style_lab.py --restore       # take it off again
 ```
@@ -80,7 +113,7 @@ python scripts/style_lab.py --restore       # take it off again
 - **Three small fixes to it**, none of them to a preset or an operator: each texture's cavities now come from its own normal map (every loose prop picture used to get the first one in the folder, which was a barrel's), and a normal map with no name for it, like
   Luther's, is known by its color.
 - **`godot_project/tools/style_lineup.tscn`** is the test wall. F6 opens it, `Space` changes camera.
-- **`scripts/render-style-trials.mjs`** won't start if the art has uncommitted changes, brings an old backup up to date, and checks every file's fingerprint at the end.
+- **`scripts/render-texture-trials.mjs`** won't start if the art has uncommitted changes, brings an old backup up to date, and checks every file's fingerprint at the end.
 - **OpenCV** isn't installed here, so the despeckling is the script's own simpler fallback. With `pip install opencv-python` B and C would come out a little smoother, and all five would need shooting again.
 - **For the user to decide:** which look, if any. Nothing in the game has changed.
 

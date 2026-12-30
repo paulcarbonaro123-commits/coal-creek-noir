@@ -6,12 +6,22 @@ instance uniform vec3 lamp : source_color = vec3(1.0, 0.7, 0.37);
 instance uniform float home = 1.0;
 instance uniform float curtain = 0.0;
 
+#ifdef VISION
+#include "res://shaders/vision_warp.gdshaderinc"
+#endif
+
 float hash(float n) {
 	return fract(sin(n * 91.17) * 4373.5);
 }
 float blob(vec2 p, vec2 at, vec2 size) {
 	return length((p - at) / size) - 1.0;
 }
+
+#ifdef VISION
+void vertex() {
+	VERTEX = (inverse(MODEL_MATRIX) * vec4(vision_warp((MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz), 1.0)).xyz;
+}
+#endif
 
 void fragment() {
 	// Meters, from the bottom middle of the pane.

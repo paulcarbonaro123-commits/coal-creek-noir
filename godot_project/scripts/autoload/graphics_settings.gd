@@ -32,6 +32,9 @@ const PRESETS: Array[Dictionary] = [
 	},
 ]
 
+## In megabytes, off the texture budget, while VisionDirector is doing something.
+const VISION_TAKES: int = 128
+
 var preset: Preset = Preset.HIGH
 var smoothing: Smoothing = Smoothing.FXAA
 var sensitivity: float = 1.0
@@ -73,6 +76,11 @@ func fog_density() -> float:
 	return (0.008 if value("volumetric") else 0.022) * haze
 
 
+## A vision needs some room on the card for itself, and rubs out most of what the biggest textures are for.
+func budget_textures() -> void:
+	TextureStreaming.memory_budget_mb_override = int(value("textures_mb")) - (0 if VisionDirector.is_raw() else VISION_TAKES)
+
+
 ## Puts the current choices on screen. Called when the level starts, and again whenever a choice changes.
 func apply(environment: Environment) -> void:
 	var p: Dictionary = PRESETS[preset]
@@ -89,7 +97,7 @@ func apply(environment: Environment) -> void:
 	RenderingServer.directional_soft_shadow_filter_set_quality(p["shadow_filter"])
 	RenderingServer.environment_set_ssao_quality(p["ssao_quality"], true, 0.5, 2, 50.0, 300.0)
 	RenderingServer.environment_set_volumetric_fog_volume_size(p["fog_size"], p["fog_depth"])
-	TextureStreaming.memory_budget_mb_override = p["textures_mb"]
+	budget_textures()
 
 	environment.ssao_enabled = p["ssao"]
 	environment.ssr_enabled = int(p["ssr_steps"]) > 0

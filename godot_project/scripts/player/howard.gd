@@ -545,7 +545,7 @@ func _process(delta: float) -> void:
 	_camera.rotation.x = _view_kick + high.nod
 	_camera.rotation.z = -sway.x * 0.25 + high.roll + _recoil.z * 0.06 + knockout.sunk * 0.2 + drifts * sin(_smoke_time * 0.21) * 0.008
 	# With the pipe going, everything stands off a little.
-	_camera.fov = lerpf(_camera.fov, 66.0 if smoking and _smoke_time > PIPE_LIGHTS else 72.0, 1.0 - exp(-1.2 * delta))
+	_camera.fov = lerpf(_camera.fov, VisionDirector.lens(66.0 if smoking and _smoke_time > PIPE_LIGHTS else 72.0), 1.0 - exp(-1.2 * delta))
 	_breath += delta
 	# Slower than a clock and never the same way twice. He is fifty-one, and it's cold.
 	var drift: Vector3 = Vector3(sin(_breath * 0.83) * 0.0022 + sin(_breath * 0.37) * 0.0016, sin(_breath * 1.35) * 0.0034, 0.0) * lerpf(3.2, 1.0, CaseState.composure / 100.0)

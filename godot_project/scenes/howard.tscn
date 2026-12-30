@@ -1,6 +1,13 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/player/howard.gd" id="1_sy211"]
+[ext_resource type="Script" path="res://scripts/visual/vision_mark.gd" id="2_vis"]
 
 [node name="Howard" type="CharacterBody3D" unique_id=1950458092]
 script = ExtResource("1_sy211")
+
+[node name="VisionFocus" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.9, -1.6)
+script = ExtResource("2_vis")
+kind = 2
+reach = 4.5

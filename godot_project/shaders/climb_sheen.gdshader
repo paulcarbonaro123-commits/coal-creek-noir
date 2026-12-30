@@ -9,7 +9,13 @@ uniform float near = 5.0;
 uniform float far = 12.0;
 uniform float gaze_far = 30.0;
 varying vec3 spot;
+#ifdef VISION
+#include "res://shaders/vision_warp.gdshaderinc"
+#endif
 void vertex() {
+#ifdef VISION
+	VERTEX = (inverse(MODEL_MATRIX) * vec4(vision_warp((MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz), 1.0)).xyz;
+#endif
 	spot = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 }
 void fragment() {

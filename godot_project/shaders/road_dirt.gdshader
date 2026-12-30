@@ -7,7 +7,13 @@ uniform vec4 dirt : source_color = vec4(0.23, 0.2, 0.17, 1.0);
 uniform float top = 2.6;
 varying vec3 spot;
 varying vec3 facing;
+#ifdef VISION
+#include "res://shaders/vision_warp.gdshaderinc"
+#endif
 void vertex() {
+#ifdef VISION
+	VERTEX = (inverse(MODEL_MATRIX) * vec4(vision_warp((MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz), 1.0)).xyz;
+#endif
 	spot = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	facing = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
 }

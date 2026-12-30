@@ -9,7 +9,13 @@ uniform float repeat_size = 1.0;
 uniform float peel : hint_range(0.0, 1.0) = 0.3;
 varying vec3 spot;
 varying vec3 facing;
+#ifdef VISION
+#include "res://shaders/vision_warp.gdshaderinc"
+#endif
 void vertex() {
+#ifdef VISION
+	VERTEX = (inverse(MODEL_MATRIX) * vec4(vision_warp((MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz), 1.0)).xyz;
+#endif
 	spot = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	facing = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
 }

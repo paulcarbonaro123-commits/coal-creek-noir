@@ -1,9 +1,9 @@
 extends Node
 ## Plays the hub with real input and real physics, headless. Each part starts from a fresh scene and needs none of the others, so they can run side by side:
 ## godot --headless --fixed-fps 60 --path godot_project res://tests/smoke.tscn -- movement
-## Parts: movement, climbing, wires, tapes, kick, gate, clutter, goon, chase, gunfire, voices, foley, own_business, opening, precinct_and_heat, health_and_tools, falls_and_pipe, town_life, outer_districts, syndicate, clinic, locals, hints, arm, save, detective_kit, weather, table, dice, bench, favors, menus, art, spine_and_gus, stamina_and_physics, grip_and_coffee, bricks_and_glass, tiers_and_ledgers, bar_and_locks, and out at the creek: travel, camp_walk, camp_tapes, camp_favors, camp_crew, camp_bench, poker. No name runs them all.
+## Parts: movement, climbing, wires, tapes, kick, gate, clutter, goon, chase, gunfire, voices, foley, own_business, opening, precinct_and_heat, health_and_tools, falls_and_pipe, town_life, outer_districts, syndicate, clinic, locals, hints, arm, save, detective_kit, weather, table, dice, bench, favors, menus, art, spine_and_gus, stamina_and_physics, grip_and_coffee, bricks_and_glass, visions, tiers_and_ledgers, bar_and_locks, and out at the creek: travel, camp_walk, camp_tapes, camp_favors, camp_crew, camp_bench, poker. No name runs them all.
 
-const PARTS: Array[String] = ["movement", "climbing", "wires", "tapes", "kick", "gate", "clutter", "goon", "chase", "gunfire", "voices", "foley", "own_business", "opening", "precinct_and_heat", "health_and_tools", "falls_and_pipe", "town_life", "outer_districts", "syndicate", "clinic", "locals", "hints", "arm", "save", "detective_kit", "weather", "table", "dice", "bench", "favors", "menus", "art", "spine_and_gus", "stamina_and_physics", "grip_and_coffee", "bricks_and_glass", "tiers_and_ledgers", "bar_and_locks", "travel", "camp_walk", "camp_tapes", "camp_favors", "camp_crew", "camp_bench", "poker"]
+const PARTS: Array[String] = ["movement", "climbing", "wires", "tapes", "kick", "gate", "clutter", "goon", "chase", "gunfire", "voices", "foley", "own_business", "opening", "precinct_and_heat", "health_and_tools", "falls_and_pipe", "town_life", "outer_districts", "syndicate", "clinic", "locals", "hints", "arm", "save", "detective_kit", "weather", "table", "dice", "bench", "favors", "menus", "art", "spine_and_gus", "stamina_and_physics", "grip_and_coffee", "bricks_and_glass", "visions", "tiers_and_ledgers", "bar_and_locks", "travel", "camp_walk", "camp_tapes", "camp_favors", "camp_crew", "camp_bench", "poker"]
 
 ## Coal Street, or the camp: whichever is up. `place` is always one of them.
 var hub: MarrowCreekHub
@@ -4218,6 +4218,132 @@ func _part_bricks_and_glass() -> void:
 	check(said.any(func(t: String) -> bool: return t.contains("coat")) and said.any(func(t: String) -> bool: return t.contains("my father's brand")), "he knows the coat, and the smoke")
 	check(sealed.find_children("*", "ToolLock", true, false).is_empty() and not sealed.has_method(&"take_kick"), "and nothing he owns opens it")
 	SoundBank.played.disconnect(ear)
+
+
+## What every mesh on the street is wearing, by node: enough to tell if anything didn't come back.
+func _wardrobe() -> Dictionary[int, Array]:
+	var out: Dictionary[int, Array] = {}
+	for node: Node in hub.find_children("*", "MeshInstance3D", true, false):
+		var part: MeshInstance3D = node as MeshInstance3D
+		var worn: Array = [part.material_override, part.material_overlay, part.extra_cull_margin]
+		for i: int in part.get_surface_override_material_count():
+			worn.append(part.get_surface_override_material(i))
+		for look: Variant in worn.duplicate():
+			if look is ShaderMaterial:
+				worn.append((look as ShaderMaterial).shader)
+		out[part.get_instance_id()] = worn
+	return out
+
+
+## Somebody else's eyes, and then his own again, with nothing out of place.
+func _part_visions() -> void:
+	var out_of: Node = get_tree().root.get_node("VisionDirector")
+	check(VisionDirector.current == VisionDirector.RAW and VisionDirector.is_raw() and VisionDirector._pen == null and VisionDirector._grade == null, "the street starts as it is")
+	check(is_equal_approx(VisionDirector.lens(72.0), 72.0) and is_equal_approx(VisionDirector.lens(66.0), 66.0) and is_equal_approx(VisionDirector.mood("ambient"), 1.0), "through his own eyes")
+	check(hub.find_children("*", "VisionMark", true, false).size() >= 4 and get_tree().get_nodes_in_group(&"vision_set").is_empty(), "with places marked, and nothing on them")
+	hub.rig.set_weather(EnvironmentRig.Weather.FOG, true)
+	hub.rig.pinned = true
+	# The driver's coat, the flags and a man's bar come and go by themselves. Everything else should be where it was.
+	var before: Dictionary[int, Array] = _wardrobe()
+	var bright: float = hub.rig.environment.ambient_light_energy
+	var exposed: float = hub.rig.environment.tonemap_exposure
+	var signs: Array[Node] = hub.find_children("*", "Label3D", true, false)
+	var places: Array[Vector3] = []
+	for node: Node in signs:
+		places.append((node as Node3D).global_position)
+
+	for i: int in VisionDirector.names().size() - 1:
+		await _tap("vision_next")
+		var now: String = VisionDirector.current
+		check(now == VisionDirector.names()[i + 1] and VisionDirector._label.text.contains(now.replace("_", " ")), "F9: %s" % now)
+		await _frames(12)
+		for key: String in VisionDirector.KNOBS:
+			var span: Array = VisionDirector.KNOBS[key]
+			check(VisionDirector.knob(key) >= float(span[0]) and VisionDirector.knob(key) <= float(span[1]), "%s: %s is in range" % [now, key])
+		var dressed: int = 0
+		var plain: int = 0
+		for node: Node in hub.find_children("*", "MeshInstance3D", true, false):
+			var part: MeshInstance3D = node as MeshInstance3D
+			var worn: Material = part.material_override if part.material_override != null else (part.get_active_material(0) if part.mesh != null and part.mesh.get_surface_count() > 0 else null)
+			if worn is ShaderMaterial and worn.has_meta(&"vision_was"):
+				dressed += 1
+			elif worn is StandardMaterial3D and (worn as StandardMaterial3D).transparency == BaseMaterial3D.TRANSPARENCY_DISABLED and (worn as StandardMaterial3D).shading_mode != BaseMaterial3D.SHADING_MODE_UNSHADED:
+				plain += 1
+		check(dressed > 1000 and plain == 0, "%s: all of it (%d, and %d missed)" % [now, dressed, plain])
+		check(VisionDirector._surfaces.size() + VisionDirector._shared.size() < 380, "%s: in as few materials as it can (%d)" % [now, VisionDirector._surfaces.size() + VisionDirector._shared.size()])
+		check(not VisionDirector._rewired.is_empty() and VisionDirector._pen != null, "%s: the road and the paint as well" % now)
+	check(VisionDirector.current == VisionDirector.CUSTOM, "the last one's his own")
+
+	# Somebody turning up in the middle of it.
+	var late: MeshInstance3D = MeshKit.instance(MeshKit.box(Vector3.ONE, 0.0), PBRMaterialLibrary.material("wood"))
+	hub.add_child(late)
+	await _frames(3)
+	check(late.material_override is ShaderMaterial, "whatever turns up late gets dressed too")
+	late.queue_free()
+
+	# What he can climb is where it always was, and by the time he's up there it looks it.
+	VisionDirector.show_as("1_CHADEISSON_MONOLITH")
+	check(is_equal_approx(VisionDirector.knob("arch_massing"), 2.4) and is_equal_approx(VisionDirector.tall, 1.0), "from the road, two and a half times as high")
+	check(absf(VisionDirector.street_warp(Vector3(5, 8, -8), 1.4 * 8.0 / 2.4, 0.0).y - 8.0 * 2.4) < 0.01, "to the meter")
+	check(VisionDirector.street_warp(Vector3(5, 2.5, -8), 4.0, 0.2).is_equal_approx(Vector3(5, 2.5, -8)), "and nothing moves under head height")
+	await _stand(Vector3(10.6, 8.6, -10.0))
+	await _frames(90)
+	check(howard.is_on_floor() and VisionDirector.tall < 0.01, "on the roof, the roof is where his feet are (%.2f)" % VisionDirector.tall)
+	await _stand(Vector3(-24, 0.1, 0))
+	await _frames(90)
+	check(VisionDirector.tall > 0.99, "and back down, it isn't")
+	await _frames(200)
+	check(absf(howard._camera.fov - 44.0) < 1.5, "a long lens (%.1f)" % howard._camera.fov)
+	check(get_tree().get_nodes_in_group(&"vision_set").size() >= 2, "and something behind the street")
+
+	# Whoever's in front stays the size he was.
+	for fov: float in [44.0, 56.0, 68.0]:
+		var away: float = VisionDirector.stand_off(6.0, 56.0, fov)
+		check(is_equal_approx(1.8 / (away * tan(deg_to_rad(fov * 0.5))), 1.8 / (6.0 * tan(deg_to_rad(28.0)))), "the same size at %d degrees" % fov)
+
+	# The file.
+	var file: String = "user://smoke_recipe_%d.json" % OS.get_process_id()
+	var write: Callable = func(words: String) -> void:
+		var to: FileAccess = FileAccess.open(file, FileAccess.WRITE)
+		to.store_string(words)
+		to.close()
+		VisionDirector._read_at = 0
+	VisionDirector.recipe_path = file
+	write.call('{"planar_faceting": 0.33, "lens_fov": 500, "mood": {"cut": 0.25, "edge": "ff0000"}}')
+	VisionDirector.show_as(VisionDirector.CUSTOM)
+	check(is_equal_approx(VisionDirector.knob("planar_faceting"), 0.33) and is_equal_approx(VisionDirector.knob("lens_fov"), 90.0) and is_equal_approx(VisionDirector.mood("cut"), 0.25), "his numbers, and as far as they go")
+	write.call('{"planar_faceting": 0.77}')
+	await _frames(50)
+	check(is_equal_approx(VisionDirector.knob("planar_faceting"), 0.77), "saved, and there it is, with the game still going")
+	for wrong: Array in [['{"planar_faceting": 0.1,,}', "line"], ['{"planar_facetting": 0.1}', "planar_facetting"], ['{"planar_faceting": "lots"}', "number"], ['{"mood": {"edge": "blueish"}}', "color"]]:
+		VisionDirector.recipe_path = file
+		var kept: Dictionary = VisionDirector.VISIONS[VisionDirector.CUSTOM].duplicate(true)
+		var parser: JSON = JSON.new()
+		var said: String = "line" if parser.parse(wrong[0]) != OK else VisionDirector._mix_in(kept, parser.data)
+		check(said.contains(wrong[1]), "a mistake in it is said out loud: %s" % said)
+	VisionDirector.recipe_path = VisionDirector.RECIPE
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(file))
+	check(VisionDirector._read_recipe() and VisionDirector.complaint.is_empty(), "and the one that comes with the game is a good one")
+
+	# And back.
+	VisionDirector.show_as(VisionDirector.CUSTOM)
+	await _tap("vision_next")
+	check(VisionDirector.is_raw(), "once more, and it's the street")
+	await _frames(4)
+	var after: Dictionary[int, Array] = _wardrobe()
+	var changed: Array[String] = []
+	for id: int in before:
+		if after.has(id) and str(after[id]) != str(before[id]):
+			changed.append(str((instance_from_id(id) as Node).get_path()))
+	check(changed.is_empty(), "every surface has its own back on (%s)" % str(changed.slice(0, 4)))
+	check(VisionDirector._pen == null and VisionDirector._grade == null and VisionDirector._surfaces.is_empty() and VisionDirector._shared.is_empty() and get_tree().get_nodes_in_group(&"vision_set").filter(func(n: Node) -> bool: return not n.is_queued_for_deletion()).is_empty(), "nothing's left up")
+	check(is_equal_approx(hub.rig.environment.ambient_light_energy, bright) and is_equal_approx(hub.rig.environment.tonemap_exposure, exposed), "and the night's as dark as it was")
+	var moved: int = 0
+	for i: int in signs.size():
+		if is_instance_valid(signs[i]) and (signs[i] as Node3D).global_position.distance_to(places[i]) > 0.001:
+			moved += 1
+	check(moved == 0, "every sign's back over its shop (%d)" % moved)
+	check(out_of.process_mode == Node.PROCESS_MODE_ALWAYS and not CaseState.to_save().has("vision"), "and none of it goes in the save")
 
 
 ## Whether the last thing SoundBank put in his own ears was one of those.

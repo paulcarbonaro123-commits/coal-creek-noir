@@ -130,7 +130,7 @@ Godot 4.8, Forward+, Direct3D 12, Jolt. The target is a 4 GB RTX 3050 laptop at 
 - **Every cost has a preset:** `scripts/autoload/graphics_settings.gd`, Low, Medium and High. A shadow-casting lamp joins one of its two groups.
 - Texture streaming only applies to the *Streamed Texture* importer. The `streamed_textures` addon moves everything in `assets/textures/` onto it. Keep it enabled.
 - Things that do something are nodes in `scenes/marrow_creek_hub.tscn` and `scenes/new_marrow_creek.tscn`, to be moved by hand in the editor. The ground and buildings are numbers, in `street_layout.gd` and `camp_layout.gd`.
-- On-screen exceptions, on top of the four in section 2: the story line, the health bars and enemy bars, the stamina bar, the gold cup (`CAFFEINATED`), Gus's face, the Foreman's line, the safe dial, the mirror lock, the territory card, the bars on an evolution card (this version's one exception to "no stats"), Sal's pizza ticket, the wager cards at the shell game and the dice, the machinist's bench (`WorkbenchPanel`), the folding map on `M`, and the matchbook
+- On-screen exceptions, on top of the four in section 2: the story line, the health bars and enemy bars, the stamina bar, the gold cup (`CAFFEINATED`), the name of a vision for two seconds after `F9`, Gus's face, the Foreman's line, the safe dial, the mirror lock, the territory card, the bars on an evolution card (this version's one exception to "no stats"), Sal's pizza ticket, the wager cards at the shell game and the dice, the machinist's bench (`WorkbenchPanel`), the folding map on `M`, and the matchbook
   in the corner while the payphone rings (`[T]`).
 - **What can be climbed has chalk and moonlight on it**, and nothing floats, glitters or blinks. `ClimbSheen` goes on pipes, ladders, poles, perches and wires, and shows within about 12 m or along
   his line of sight. Keep it faint. This is the desktop version's one exception to "no glows on usable props".
@@ -201,7 +201,11 @@ Godot 4.8, Forward+, Direct3D 12, Jolt. The target is a 4 GB RTX 3050 laptop at 
   Skip anything ripped from a commercial game, whatever license the uploader ticked. The token is in `.env`, which is never in git.
 - **The Style Lab** is `scripts/style_lab.py`: a deterministic, offline stylizer for textures and the pictures inside `.glb` files. Numbers in, pixels out, no generative AI. Keep it, and keep new props and surfaces coming through `PropLoader` and `PBRMaterialLibrary`,
   because it can only reach art in `assets/`. It writes over the art and keeps the originals in `assets/.raw_backup/` (not in git). Put them back with `--restore` before committing or adding art: git should only ever hold `0_raw`, until the user picks a look.
-  `npm run godot:style-trials` photographs every preset on `tools/style_lineup.tscn` into `style_trials/`, and puts the art back itself.
+  `npm run godot:texture-trials` photographs every preset on `tools/style_lineup.tscn` into `style_trials/`, and puts the art back itself.
+- **Visions** are `VisionDirector` (`scripts/visual/`): the whole street through somebody else's eyes, twelve knobs and a mood each, no generative AI. `F9` goes round them in the game, and `CUSTOM` is read from `vision_recipe.json` each time it's saved.
+  **`0_RAW_STOCK` is the default, until the user picks one.** In raw nothing is swapped and nothing is drawn: a shader of ours only learns about visions through `#ifdef VISION`, and the ones that need it are in `HOOKED`.
+  A vision changes how things look and never where they are. Collision doesn't move, so nothing changes shape under head height, and the street goes back to its real size as he climbs. Lettering is moved by `street_warp()`, which has to agree with `vision_warp.gdshaderinc`.
+  Anything a vision builds is in `VisionSet`, and goes on a `VisionMark` in the scene. A new surface needs nothing, as long as it's a `StandardMaterial3D`. `npm run godot:style-trials` photographs them all in under a minute.
 - **Licenses:** only CC0 and CC-BY models go in git, and a CC-BY one is credited in `assets/CREDITS_OTHERS.md`. Mixamo and non-commercial files stay local (`.gitignore`).
 - **The gate:** `npm run godot:check` (set `GODOT` to the console exe). It imports, loads every file, and plays the hub with real input. It must end with no
   failures. `--check-only` is no use here: it can't see autoloads.
